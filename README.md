@@ -1,5 +1,7 @@
 # Patho Slide
 
+[**Patho Slide 실습실 열기**](https://moonflute.github.io/patho-slide/)
+
 정상 대장 점막을 3D로 돌려 보고, 같은 샘이 절단 방향에 따라 어떻게 보이는지 확인하는 병리학 학습용 프로토타입입니다. [전체 기획](PLAN.md)의 GI-01 모형을 중심으로 5개 학습 시작점을 제공합니다.
 
 ## 첫 관찰
@@ -25,7 +27,7 @@ npm run test:browser
 
 ## GitHub Pages
 
-Vite가 정적 파일과 Web Worker를 상대 경로로 연결합니다. 기본 브랜치에 이 코드가 반영된 뒤 저장소의 Settings → Pages에서 GitHub Actions를 선택하고 Actions → Deploy Patho Slide to GitHub Pages → Run workflow를 실행합니다. 수동 배포만 지원하며 빌드 산출물은 `dist/`입니다.
+`main` 브랜치에 변경 사항을 푸시하면 GitHub Actions에서 테스트와 빌드를 실행한 뒤 `dist/`를 배포합니다. Actions → Deploy Patho Slide to GitHub Pages → Run workflow에서도 배포할 수 있습니다. Vite는 정적 파일과 Web Worker를 상대 경로로 연결합니다.
 
 ## 모형의 범위
 
