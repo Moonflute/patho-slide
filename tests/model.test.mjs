@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { D, H, glands, glandAt, intersection, section } from '../src/anatomy.ts'
+import { renderSlide } from '../src/slide.ts'
+
+globalThis.ImageData = class {
+  constructor(width, height) {
+    this.width = width
+    this.height = height
+    this.data = new Uint8ClampedArray(width * height * 4)
+  }
+}
+
+const start = { w: 320, h: 200, u: 0, v: 0, zoom: 200, focus: 0, position: 50, angle: 0, stain: 'H&E' }
+test('slice bounds are on the section plane and inside the tissue', () => {
+  for (let angle = 0; angle <= 90; angle++) {
+    for (let position = 0; position <= 100; position += 5) {
+      const p = section({ angle, position })
+      assert.ok(p.min < 0 && p.max > 0)
+      for (const v of [p.min, 0, p.max]) {
+        const y = p.y - p.sin*v, z = p.z + p.cos*v
+        assert.ok(Math.abs(y) <= H + 1e-6 && Math.abs(z) <= D + 1e-6)
+        assert.ok(Math.abs(y*p.cos + z*p.sin - p.offset) < 1e-6)
+      }
+    }
+  }
+})
+
+test('a crypt goes from ring to tube and can be missed entirely', () => {
+  for (const g of glands) {
+    assert.equal(glandAt(g.x, g.z), g.id)
+    assert.equal(intersection(g.id, { ...start, position: 0 }), null)
+    if (Math.abs(g.z) > .4) continue
+    const ring = intersection(g.id, start)
+    const tube = intersection(g.id, { ...start, angle: 90 })
+    assert.ok(ring.end - ring.start < 1)
+    assert.ok(tube.end - tube.start > 2.5)
+  }
+})
+
+test('changing stain or focus preserves the structures, and panning does not regenerate cells', () => {
+  const { image, labels } = renderSlide(start)
+  assert.equal(labels.length, 4)
+  for (const change of [{ stain: 'PAS' }, { focus: -90 }, { focus: 80 }]) {
+    const result = renderSlide({ ...start, ...change })
+    assert.deepEqual(labels, result.labels)
+    assert.notDeepEqual(image.data, result.image.data)
+  }
+  const panned = renderSlide({ ...start, u: 4.1 / 4 })
+  assert.deepEqual(image.data.slice(80 * 4, 320 * 4), panned.image.data.slice(0, 240 * 4))
+  const zoomed = renderSlide({ ...start, zoom: 400 })
+  for (let dx = -80; dx < 80; dx++) {
+    const center = (start.h/2 * start.w + start.w/2) * 4
+    const i = center + dx*4, j = center + dx*8
+    assert.deepEqual(image.data.slice(i,i+4), zoomed.image.data.slice(j,j+4))
+  }
+})
