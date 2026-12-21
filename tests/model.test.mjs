@@ -39,19 +39,67 @@ test('a crypt goes from ring to tube and can be missed entirely', () => {
 })
 
 test('changing stain or focus preserves the structures, and panning does not regenerate cells', () => {
-  const { image, labels } = renderSlide(start)
+  const { image, labels, cells } = renderSlide(start)
   assert.equal(labels.length, 4)
   for (const change of [{ stain: 'PAS' }, { focus: -90 }, { focus: 80 }]) {
     const result = renderSlide({ ...start, ...change })
     assert.deepEqual(labels, result.labels)
+    assert.deepEqual(cells, result.cells)
     assert.notDeepEqual(image.data, result.image.data)
   }
   const panned = renderSlide({ ...start, u: 4.1 / 4 })
   assert.deepEqual(image.data.slice(80 * 4, 320 * 4), panned.image.data.slice(0, 240 * 4))
   const zoomed = renderSlide({ ...start, zoom: 400 })
+  // Depth-dependent blur covers more screen pixels at higher magnification.
+  // Compare the exact epithelial addresses before the optical pass.
   for (let dx = -80; dx < 80; dx++) {
     const center = (start.h/2 * start.w + start.w/2) * 4
     const i = center + dx*4, j = center + dx*8
-    assert.deepEqual(image.data.slice(i,i+4), zoomed.image.data.slice(j,j+4))
+    assert.equal(cells[i/4], zoomed.cells[j/4])
   }
+})
+
+import { readFileSync } from 'node:fs'
+import { parsePlan } from '../src/catalog.ts'
+import { lessons } from '../src/lessons.ts'
+import { cellGland, goblet, profile, specimens } from '../src/anatomy.ts'
+import { cellStrip, visibleCells } from '../src/cells.ts'
+
+test('all 186 planned topics are unique and the lab presets resolve to entries',()=>{
+  const topics = parsePlan(readFileSync(new URL('../PLAN.md',import.meta.url),'utf8'))
+  const ids = new Set(topics.map(t=>t.id))
+  assert.equal(topics.length, 186)
+  assert.equal(ids.size, 186)
+  assert.equal(lessons.length,13)
+  for(const lesson of lessons) assert.ok(ids.has(lesson.id))
+  for(const topic of topics) assert.ok(topic.group && topic.name && topic.task && topic.structures)
+})
+
+test('each 3D cell in the detail strip is present in the same 2D gland',()=>{
+  for(const specimen of specimens) {
+    for(const angle of [0,45,90]) {
+      const frame=renderSlide({...start,w:156,h:112,specimen,angle})
+      const sites=visibleCells(frame.cells,156,112)
+      for(const kind of [true,false]) {
+        const ids=cellStrip(sites,0,specimen,kind)
+        assert.ok(ids.length>1)
+        assert.equal(goblet(ids[0],specimen),kind)
+        for(const id of ids) {
+          assert.equal(cellGland(id),cellGland(ids[0]))
+          assert.ok(frame.cells.includes(id))
+          assert.equal(cellStrip(sites,id,specimen)[0],id)
+        }
+      }
+    }
+  }
+})
+
+test('serration depth, basal shape and nuclear pattern differentiate the cases',()=>{
+  assert.equal(profile('hp',-1).folds,0)
+  assert.ok(profile('hp',1).folds>0)
+  assert.ok(profile('ssl',-1).shift>.2)
+  assert.ok(profile('ssl',-1).folds>0)
+  assert.ok(profile('adenoma',0).width>1)
+  const images=specimens.map(specimen=>renderSlide({...start,w:140,h:98,specimen}).image.data)
+  for (let i=0;i<4;i++) for(let j=i+1;j<4;j++) assert.notDeepEqual(images[i],images[j])
 })

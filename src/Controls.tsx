@@ -15,9 +15,9 @@ function Slider({ label, min = 0, max = 100, value, unit = '', change }:
   { label: string; min?: number; max?: number; value: number; unit?: string; change: (value: number) => void }) {
   const id = useId()
   return <div className="slider" style={{ '--pct': (value-min) * 100 / (max-min) + '%' } as CSSProperties}>
-    <input type="range" min={min} max={max} value={value} id={id} aria-label={label} aria-valuetext={value + unit}
+    <input type="range" min={min} max={max} value={value} id={id} aria-label={label} aria-valuetext={min < 0 ? (value*.02).toFixed(2) + " μm" : value + unit}
       onChange={e => change(+e.target.value)}/>
-    <output htmlFor={id}>{value > 0 && min < 0 ? '+' : ''}{value}{unit}</output>
+    <output htmlFor={id}>{value > 0 && min < 0 ? '+' : ''}{min < 0 ? Number((value*.02).toFixed(2)) : value}{min < 0 ? " μm" : unit}</output>
   </div>
 }
 
@@ -51,7 +51,7 @@ export function SlideControls({ stain, zoom, focus, onStain, onZoom, onFocus }:
     </Row>
     <Row label="배율" icon={ZoomIn}>
       <div className="options">
-        {[100,200,400].map(z => <button key={z} aria-pressed={zoom === z} onClick={() => onZoom(z)}>{z}×</button>)}
+        {[100,200,400,800].map(z => <button key={z} aria-pressed={zoom === z} onClick={() => onZoom(z)}>{z}×</button>)}
       </div>
     </Row>
     <Row label="미세 초점" icon={Focus}>

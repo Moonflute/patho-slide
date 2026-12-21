@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Maximize, Minimize, Minus, Plus, Scan, X } from 'lucide-react'
-import { clamp, glandAt, glands, intersection, section, W, type Cut, type Stain, type View } from './anatomy'
+import { clamp, glandAt, glands, intersection, profile, section, W, type Specimen, type Cut, type Stain, type View } from './anatomy'
 import { createModel, home, type Camera } from './model'
 import { createFallback } from './fallback'
 import { fieldWidth } from './slide'
 import { useSlide } from './useSlide'
 import { Axes } from './Icons'
+import { highlightCell, visibleCells, type CellSite } from './cells'
 
 export function Panel({ title, icon, expanded, expand, toggle, enabled, onToggle, children }: {
   title: string; icon: ReactNode; expanded: boolean; expand: () => void
@@ -45,9 +46,9 @@ function dragHandlers(change: (dx: number, dy: number) => void, pick: (x: number
   }
 }
 
-type ViewerProps = { cut: Cut; selected: number | null; select: (id: number | null) => void }
+type ViewerProps = { specimen: Specimen; cut: Cut; selected: number | null; select: (id: number | null) => void }
 
-export function ModelViewer({ cut, selected, select, moving, camera, change }: ViewerProps & {
+export function ModelViewer({ specimen, cut, selected, select, moving, camera, change }: ViewerProps & {
   moving: boolean; camera: Camera; change: (c:Camera) => void
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -57,13 +58,13 @@ export function ModelViewer({ cut, selected, select, moving, camera, change }: V
   const [size,resize] = useState(0)
   useEffect(() => {
     const el = canvas.current!
-    engine.current = el.getContext('webgl2', { alpha: true, antialias: true }) ? createModel(el) : createFallback(el)
+    engine.current = el.getContext('webgl2', { alpha: true, antialias: true }) ? createModel(el,specimen) : createFallback(el,specimen)
     const observer = new ResizeObserver(() => resize(i => i+1))
     observer.observe(el)
     const visibility = new IntersectionObserver(([entry]) => { visible.current = entry.isIntersecting })
     visibility.observe(el)
     return () => { visibility.disconnect(); observer.disconnect(); engine.current?.dispose() }
-  }, [])
+  }, [specimen])
   useEffect(() => {
     const draw = () => engine.current?.render({ ...camera, ...cut, selected, motion: Math.sin(motion.current) * .006 })
     draw()
@@ -72,7 +73,7 @@ export function ModelViewer({ cut, selected, select, moving, camera, change }: V
       if (!document.hidden && visible.current) { motion.current += .095; draw() }
     }, 75)
     return () => clearInterval(timer)
-  }, [camera, cut, moving, selected, size])
+  }, [camera, cut, moving, selected, size, specimen])
   const rotate = (x: number, y: number) => change({ ...camera, yaw: camera.yaw - x * 5, pitch: clamp(camera.pitch + y * 4, .05, 1.54) })
   const zoom = (factor: number) => change({ ...camera, zoom: clamp(camera.zoom * factor, .55, 2.5) })
   return <div className="viewport model">
@@ -97,23 +98,40 @@ export function ModelViewer({ cut, selected, select, moving, camera, change }: V
   </div>
 }
 
-export function SlideViewer({ cut, selected, select, stain, focus, view, change, labels, pickLabel }: ViewerProps & {
-  stain: Stain; focus: number; view: View; change: (v: View) => void; labels: boolean; pickLabel: (s: string) => void
+export function SlideViewer({ specimen, cut, cell, pickCell, onSites, compact=false, selected, select, stain, focus, view, change, labels, pickLabel }: ViewerProps & {
+  onSites?: (s:CellSite[])=>void; cell?:number|null; pickCell?:(id:number)=>void; compact?:boolean
+  stain: Stain; focus: number; view: View; change: (v: View) => void; labels: boolean; pickLabel: (s: string, id?:number) => void
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const { size, tags } = useSlide(canvas, { ...cut, ...view, stain, focus })
+  const overlay = useRef<HTMLCanvasElement>(null)
+  const { size, tags, frame } = useSlide(canvas, { ...cut, ...view, stain, focus, specimen }, compact)
+  useEffect(()=>{
+    if (frame && onSites) onSites(visibleCells(frame.cells,frame.image.width,frame.image.height))
+  },[frame,onSites])
+  useEffect(()=>{
+    if (frame && overlay.current && cell) highlightCell(overlay.current,frame.cells,frame.image.width,frame.image.height,cell)
+  },[frame,cell])
   const width = fieldWidth(view.zoom)
   const height = width * size.h / (size.w || 1)
   const plane = section(cut)
-  const target = selected === null ? null : intersection(selected, cut)
+  const target = selected === null ? null : intersection(selected, cut, specimen)
   const pan = (x:number,y:number) => change({ ...view,
     u: clamp(view.u - x*width, -W, W), v: clamp(view.v - y*width, plane.min, plane.max) })
   return <div className="viewport slide">
     <canvas ref={canvas} tabIndex={0} aria-label="교육용 대장 점막 절편. 드래그하거나 방향키로 이동합니다."
       onPointerDown={dragHandlers(pan, (x,y) => {
         const v = view.v + (y-.5)*height, u = view.u + (x-.5)*width
-        const id = glandAt(u, plane.z + plane.cos*v)
-        select(id !== null && v >= plane.min && v <= plane.max && Math.abs(u) <= W && plane.y-plane.sin*v > glands[id].bottom-glands[id].radius ? id : null)
+        if (v < plane.min || v > plane.max || Math.abs(u)>W) return
+        if (compact) { pickLabel('대장샘'); return }
+        if (frame && pickCell) {
+          const cellID = frame.cells[Math.floor(y*frame.image.height)*frame.image.width + Math.floor(x*frame.image.width)]
+          if (cellID) { pickCell(cellID); return }
+        }
+        const level = plane.y-plane.sin*v
+        const id = glandAt(u-profile(specimen,level).shift, plane.z+plane.cos*v)
+        if (id !== null && level > glands[id].bottom-glands[id].radius) select(id)
+        else if(level > -1.42) pickLabel('고유판')
+        else select(null)
       })}
       onKeyDown={e => {
         if (e.key.startsWith('Arrow')) {
@@ -121,20 +139,25 @@ export function SlideViewer({ cut, selected, select, stain, focus, view, change,
           pan(e.key === 'ArrowRight' ? -.1 : e.key === 'ArrowLeft' ? .1 : 0, e.key === 'ArrowUp' ? .1 : e.key === 'ArrowDown' ? -.1 : 0)
         }
       }}/>
+    {!!cell && <canvas ref={overlay} className="cell-highlight" aria-hidden="true"/>}
     {target && <div className="highlight" style={{
       left: 50 + 100 * (target.u - view.u) / width + '%', top: 50 + 100 * (target.v - view.v) / height + '%',
-      width: 94/width + '%', height: 100 * (target.end - target.start + .1) / height + '%'
+      width: (specimen==='normal'?94:108)/width + '%', height: 100 * (target.end - target.start + .1) / height + '%'
     }}/>}
     {selected !== null && <button className="chosen" onClick={() => select(null)}>
       {target ? '대장샘 ' + (selected + 1) : '절편 밖의 대장샘'} <X size={13}/>
     </button>}
+    {!!cell && <button className="chosen" onClick={()=>pickCell?.(cell)}>세포 #{cell}</button>}
     {labels && tags.map(l => <button className="tag" key={l.name}
-      onClick={() => pickLabel(l.name)} style={{ left: l.x*100+'%', top: l.y*100+'%' }}>{l.name}</button>)}
-    <span className="scale" style={{width: (view.zoom === 100 ? 1 : view.zoom === 400 ? .25 : .5)*100/width+'%'}}>
-      {view.zoom === 100 ? 100 : view.zoom === 400 ? 25 : 50} μm
+      onClick={() => {
+        const id=frame?.cells[Math.round(l.y*frame.image.height)*frame.image.width+Math.round(l.x*frame.image.width)]
+        pickLabel(l.name,id)
+      }} style={{ left: l.x*100+'%', top: l.y*100+'%' }}>{l.name}</button>)}
+    <span className="scale" style={{width: 10000/view.zoom/width+'%'}}>
+      {10000/view.zoom} μm
     </span>
-    <div className="view-tools">
+    {!compact && <div className="view-tools">
       <button onClick={() => change({ ...view, u: 0, v: 0 })} title="가운데로 이동" aria-label="슬라이드 가운데로 이동"><Scan/></button>
-    </div>
+    </div>}
   </div>
 }

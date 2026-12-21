@@ -1,6 +1,6 @@
 # Patho Slide · 구현 계획
 
-2026-12-21 초안 · **186개 제작 항목** · [정상 대장 점막 프로토타입](README.md) · 실표본 대조 검토 전
+2026-12-21 초안 · **186개 제작 항목** · [대장 점막과 병변 비교 실습](README.md) · 실표본 대조 검토 전
 
 **목표**　슬라이드에서 보이는 모양을 선택해 원래의 입체 구조, 절단 방향, 염색되는 성분과 연결한다. 정상 구조를 먼저 익힌 뒤, 같은 위치에서 무엇이 바뀌면 병변처럼 보이는지 비교한다.
 
@@ -495,7 +495,7 @@
 | GI-02 · 샘의 톱니 모양과 기저부 | 지금 샘 바닥이 포함된 방향인가? 과형성 용종과 SSL의 차이는 어디에서 관찰할까? | [Serrated lesions](https://www.pathologyoutlines.com/topic/colonserratedlesions.html) · courtesy of PathologyOutlines.com |
 | GI-02 · 선종의 샘 구조와 핵 배열 | 샘의 밀집과 상피의 핵 배열을 각각 어떻게 볼까? | [Adenoma overview](https://www.pathologyoutlines.com/topic/colontumoradenoma.html) · courtesy of PathologyOutlines.com |
 
-두 원문 주소는 [공식 업데이트](https://pathologyoutlinesblog.wordpress.com/2022/02/page/2/)에 실린 링크다. 실제 원문 페이지와 외부 패널 내 표시는 아직 검증하지 않았다. 공개 전 항목별로 제목·주소·최종 확인일과 연결 상태를 점검한다.
+2026-12-21에 [공식 업데이트](https://pathologyoutlinesblog.wordpress.com/2022/02/page/2/)에서 두 항목의 제목과 원문 주소를 확인했다. 원문 사이트의 자동 열람은 HTTP 429로 제한됐다. 앱에서는 이름과 출처를 표시하고 원문과 공식 공지를 새 탭에서 열 수 있게 했다. 외부 원문을 복제하거나 앱에 삽입하지 않는다.
 
 [사이트 이용 안내](https://www.pathologyoutlines.com/copyrightinfo.html)에 따라 출처를 명시하고 링크 이용에 요금을 부과하지 않는다. 원문을 앱의 자체 저작물처럼 표시하지 않는다. 원문·그림을 수집하거나 복제하여 앱에 저장하지 않는다.
 

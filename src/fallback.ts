@@ -1,13 +1,13 @@
-import { D, glands, H, section, W } from './anatomy'
+import { D, glands, H, section, W, type Specimen } from './anatomy'
 import { topTexture, wallTexture } from './tissue'
 import type { ModelState } from './model'
 
 type Point = [number,number,number]
 // Orthographic projection for browsers without WebGL. Reuse the same five face textures.
-export function createFallback(canvas: HTMLCanvasElement) {
+export function createFallback(canvas: HTMLCanvasElement, specimen: Specimen) {
   const c = canvas.getContext('2d')!
-  const top = topTexture()
-  const walls = [W,D,W,D].map((size,i) => wallTexture(size * 2,i))
+  const top = topTexture(specimen)
+  const walls = [W,D,W,D].map((size,i) => wallTexture(size * 2,i,specimen))
   let hit: (x:number,y:number) => {x:number;z:number} | undefined
   function render(state:ModelState) {
     const {yaw,pitch,zoom,motion} = state

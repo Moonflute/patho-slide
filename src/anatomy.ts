@@ -45,13 +45,55 @@ export function glandAt(x: number, z: number) {
 }
 
 // Bounds of a crypt intersected by the section, including its rounded blind end.
-export function intersection(id: number, cut: Cut) {
+export function intersection(id: number, cut: Cut, specimen: Specimen = 'normal') {
   const { sin, cos, y, z, min, max } = section(cut)
   const g = glands[id]
   let start = Infinity, end = -Infinity
   for (let v = min; v <= max; v += .005) {
     const d2 = (z + v * cos - g.z) ** 2 + Math.max(0, g.bottom - y + v * sin) ** 2
-    if (d2 < g.radius ** 2) { start = Math.min(start, v); end = v }
+    if (d2 < (g.radius * profile(specimen, y - v * sin).width) ** 2) { start = Math.min(start, v); end = v }
   }
-  return end < start ? null : { u: g.x, v: (start + end) / 2, start, end }
+  return end < start ? null : { u: g.x + profile(specimen, y - (start+end)*sin/2).shift, v: (start + end) / 2, start, end }
+}
+
+export type Specimen = 'normal' | 'hp' | 'ssl' | 'adenoma'
+export const specimens: Specimen[] = ['normal', 'hp', 'ssl', 'adenoma']
+
+// Transverse displacement of the blind end along the muscularis mucosae.
+export function profile(specimen: Specimen, y: number) {
+  const foot = specimen === 'ssl' ? clamp((-y - .44) / .52) ** 2 : 0
+  const folds = specimen === 'hp' ? clamp((y + .34) * 1.36) : specimen === 'ssl' ? .86 + .14 * clamp(-y*2) : 0
+  return {
+    shift: foot * .29,
+    width: specimen === 'adenoma' ? 1.15 : 1 + foot * .14,
+    dilation: foot * .19,
+    folds,
+  }
+}
+
+export function lumenRadius(y: number, theta: number, phase: number, folds: number, dilation: number, natural: number) {
+  const wave = Math.cos(9 * theta + phase) * .72 + .55 * Math.sin(y * 22 + phase)
+  const tooth = 2 * Math.abs(wave / 1.27) ** 1.4 - 1
+  return clamp(natural + dilation + folds * (.155 + .235 * tooth), .11, .79)
+}
+
+// Each epithelial cell has a unique row/sector address in one crypt. Zero is
+// reserved for non-epithelial pixels. The ID fits in the worker's Uint16 buffer.
+export function cellID(gland: number, row: number, sector: number) {
+  return 1 + (gland * 48 + clamp(row + 26, 0, 47)) * 40 + sector
+}
+export const cellGland = (id: number) => Math.floor((id - 1) / 1920)
+export const cellRow = (id: number) => Math.floor((id - 1) / 40) % 48
+export const cellSector = (id: number) => (id - 1) % 40
+
+export function trait(id: number, offset = 0) {
+  let n = Math.imul(id + 19, 987643117) ^ Math.imul(offset + 3, 134775813)
+  n = Math.imul(n ^ (n >>> 16), 2246822519)
+  return ((n ^ (n >>> 13)) >>> 0) / 4294967296
+}
+export function goblet(id: number, specimen: Specimen) {
+  return trait(id, 9) < (specimen === 'adenoma' ? .13 : specimen === 'normal' ? .61 : .69)
+}
+export function nuclearLevel(id: number, specimen: Specimen) {
+  return specimen === 'adenoma' ? .39 + trait(id, 6) * .45 : .718 + trait(id, 6) * .15
 }

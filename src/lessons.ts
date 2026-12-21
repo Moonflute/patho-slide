@@ -29,3 +29,19 @@ export const lessons = [
     description: '샘과 샘 사이를 채우는 성긴 결합조직이 고유판입니다. 상피의 규칙적인 핵 배열과 고유판에 흩어진 세포를 비교해 보세요.',
   },
 ]
+
+// Keep the original five indices stable for previously saved observations.
+const presets: [string,string,string,number,number,Stain,string][] = [
+  ['GI-02','대장 병변 비교','Colorectal lesions',90,200,'H&E','같은 절단면에서 네 가지 샘의 내강과 기저부를 비교하세요.'],
+  ['C-01','세포 한 개','Epithelial cell',0,800,'H&E','세포를 선택하고 핵과 세포질이 차지하는 부분을 살펴보세요.'],
+  ['C-02','핵과 염색질','Nucleus',0,800,'H&E','핵 가장자리와 안쪽의 염색질이 어떻게 물드는지 살펴보세요.'],
+  ['C-03','세포질과 극성','Cell polarity',0,800,'PAS','술잔세포의 핵과 점액이 각각 내강에서 얼마나 떨어져 있는지 비교하세요.'],
+  ['E-03','단층원주상피','Simple columnar epithelium',90,400,'H&E','기저부의 핵과 내강 쪽 꼭대기면을 따라 상피의 배열을 확인하세요.'],
+  ['S-01','절단 방향','Plane of section',45,200,'H&E','같은 대장샘을 가로, 사선, 세로로 잘라 보세요.'],
+  ['H-01','기본 염색','Hematoxylin and eosin',0,400,'H&E','청자색 핵과 분홍색 세포질 및 고유판을 구별해 보세요.'],
+  ['H-02','PAS와 점액','Periodic acid–Schiff',0,400,'PAS','점액과 기저막의 자홍색을 H&E와 비교하세요.'],
+]
+for(const [id,name,english,angle,zoom,stain,description] of presets) {
+  lessons.push({id,name,english,angle,zoom,stain,description,url:stain==='PAS' ? lessons[2].url : slide})
+}
+export const cellLessons = ['L-01','L-02','C-01','C-02','C-03','E-03']

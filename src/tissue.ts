@@ -1,4 +1,4 @@
-import { D, glands, H, random, W } from './anatomy'
+import { D, glands, H, random, W, profile, lumenRadius, type Specimen } from './anatomy'
 
 type Paint = CanvasRenderingContext2D
 const scale = 260
@@ -35,7 +35,7 @@ function finish(c: Paint) {
 }
 
 // Mucosal surface. Each opening has concentric rows of rounded apical cell faces.
-export function topTexture() {
+export function topTexture(specimen: Specimen = 'normal') {
   const c = surface(2 * W, 2 * D), rand = random(241)
   c.fillStyle = '#d5809c'
   c.fillRect(0, 0, W * 2, D * 2)
@@ -53,7 +53,7 @@ export function topTexture() {
       cell(x + rand() * .044, y + rand() * .035, .067)
     }
   }
-  for (const { x, z } of glands) {
+  for (const { x, z, phase } of glands) {
     for (let row = 4; row >= 0; row--) {
       const radius = .16 + row * .077
       const count = 11 + row * 5
@@ -69,14 +69,28 @@ export function topTexture() {
     shade.addColorStop(.62, '#d2496d78')
     shade.addColorStop(1, '#fc839100')
     oval(c, x, z, .32, .32, 0, shade)
+    if (specimen === 'hp' || specimen === 'ssl') {
+      c.beginPath()
+      for (let i = 0; i <= 128; i++) {
+        const a = tau*i/128
+        const r = .41*lumenRadius(H, a, phase, 1, 0, .36)
+        c.lineTo(x+r*Math.cos(a), z+r*Math.sin(a))
+      }
+      c.closePath()
+      c.fillStyle = shade
+      c.fill()
+      c.lineWidth = .016
+      c.strokeStyle = '#f991aa'
+      c.stroke()
+    }
   }
   return finish(c)
 }
 
-function epithelium(c: Paint, rand: () => number, radius: number) {
+function epithelium(c: Paint, rand: () => number, radius: number, adenoma = false) {
   const length = radius - .155
   const w = .053 + rand() * .011
-  const mucus = rand() < .41
+  const mucus = rand() < (adenoma ? .09 : .53)
   const g = stops(c.createLinearGradient(0, -w, 0, w),
     ['#b85b87', '#f4a3b6', '#ffc0bf', '#f89eb3', '#b94d72'])
   oval(c, length / 2, 0, length * .57, w, 0, g)
@@ -85,15 +99,15 @@ function epithelium(c: Paint, rand: () => number, radius: number) {
       ['#fff8ea','#ffe1db','#f7c5d0','#d68cab'])
     oval(c, .076, 0, .099, w * .89, 0, goblet)
   }
-  const x = length - .052 + (rand() - .5) * .038
+  const x = adenoma ? length * (.4 + rand() * .39) : length - .052 + (rand() - .5) * .038
   const nucleus = stops(c.createRadialGradient(x - .013, -.01, 0, x, 0, .047),
     ['#ad629b','#883f85','#592457'])
-  oval(c, x, 0, .039 + .015 * rand(), w * .52, rand() * .44 - .22, nucleus)
+  oval(c, x, 0, (adenoma ? .076 : .039) + .015 * rand(), w * .52, rand() * .44 - .22, nucleus)
   oval(c, x - .014, -.01, .011, .007, -.27, '#eea5c880')
 }
 
 // The four vertical faces are longitudinal cuts through the outermost crypts.
-export function wallTexture(width: number, edge: number) {
+export function wallTexture(width: number, edge: number, specimen: Specimen) {
   const c = surface(width, H * 2), rand = random(48 + edge)
   const h = 2 * H
   c.fillStyle = '#ed98a8'
@@ -113,14 +127,20 @@ export function wallTexture(width: number, edge: number) {
   for (let i = 0; i <= width; i++) {
     const g = glands[[24 + i, 29 - i * 6, 5 - i, i * 6][edge]]
     const bottom = H - g.bottom
-    const radius = g.radius
+    const adenoma = specimen === 'adenoma'
+    const radius = adenoma ? .475 : g.radius
+    const offset = (v: number) => profile(specimen, H-v).shift * [1,0,-1,0][edge]
+    function opening(v: number) {
+      const p = profile(specimen, H-v)
+      return radius*lumenRadius(H-v, 0, g.phase, p.folds, p.dilation, adenoma ? .26 : .36)
+    }
     c.save()
     c.translate(i, 0)
     c.lineCap = 'round'
     for (const [r, color] of [[radius+.05,'#ac42657c'],[radius+.025,'#ffe1d1'],[radius,'#bf5979'],[.164,'#862947']] as const) {
       c.beginPath()
       c.moveTo(0, -.04)
-      c.lineTo(0, bottom)
+      for (let j=0; j<=40; j++) c.lineTo(offset(bottom*j/40), bottom*j/40)
       c.strokeStyle = color
       c.lineWidth = 2 * r
       c.stroke()
@@ -128,20 +148,23 @@ export function wallTexture(width: number, edge: number) {
     for (let j = 0; j < 9; j++) {
       const a = Math.PI * j / 8
       c.save()
-      c.translate(0, bottom)
+      c.translate(offset(bottom), bottom)
       c.rotate(a)
-      c.translate(.152, 0)
-      epithelium(c, rand, radius)
+      c.translate(opening(bottom), 0)
+      epithelium(c, rand, radius, adenoma)
       c.restore()
     }
     for (const side of [-1, 1]) {
       c.save()
       c.scale(side, 1)
-      for (let j = 1; j <= 28; j++) {
+      const n = adenoma ? 35 : 28
+      for (let j = 1; j <= n; j++) {
+        const v = bottom * (1-j/n)
+        const bore = opening(v)
         c.save()
-        c.translate(.153 + .009 * Math.cos(j), bottom * (1 - j / 28))
+        c.translate(bore + side*offset(v), v)
         c.rotate(rand() * .17 - .085)
-        epithelium(c, rand, radius)
+        epithelium(c, rand, radius - bore + .155, adenoma)
         c.restore()
       }
       c.restore()
@@ -150,10 +173,19 @@ export function wallTexture(width: number, edge: number) {
       ['#f9919d','#c65271','#913253','#aa3b5c','#fc9da7'])
     c.fillStyle = lumen
     c.beginPath()
-    c.roundRect(-.145, -.3, .29, bottom + .45, .145)
+    for (let j=0; j<=100; j++) {
+      const v = bottom*j/100
+      c.lineTo(offset(v)+opening(v), v)
+    }
+    c.arc(offset(bottom), bottom, opening(bottom), 0, Math.PI)
+    for (let j=100; j>=0; j--) {
+      const v = bottom*j/100
+      c.lineTo(offset(v)-opening(v), v)
+    }
+    c.closePath()
     c.fill()
     for (let j = 0; j < 31; j++) {
-      oval(c, 0, j * bottom / 30, .14, .042, rand() * .25 - .12, '#ffb7c11a')
+      oval(c, offset(j*bottom/30), j * bottom / 30, opening(j*bottom/30), .042, rand() * .25 - .12, '#ffb7c11a')
     }
     c.restore()
   }

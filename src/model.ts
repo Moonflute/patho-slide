@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { clamp, D, glands, H, section, W, type Cut } from './anatomy'
+import { clamp, D, glands, H, section, W, profile, lumenRadius, type Specimen, type Cut } from './anatomy'
 import { topTexture, wallTexture } from './tissue'
 
 export const home = { yaw: .54, pitch: .46, zoom: .94 }
@@ -34,16 +34,19 @@ function mucosa() {
   return geo
 }
 
-function wall(width: number, edge: number) {
+function wall(width: number, edge: number, specimen: Specimen) {
   const geo = new THREE.PlaneGeometry(width, H * 2, width * 48, 90)
   const points = geo.attributes.position
   for (let i = 0; i < points.count; i++) {
     const u = points.getX(i) + width / 2, y = points.getY(i)
-    const col = Math.round(u)
+    const shape = profile(specimen, y)
+    const center = u - shape.shift * [1,0,-1,0][edge]
+    const col = clamp(Math.round(center), 0, width)
     const g = glands[[24 + col, 29 - col * 6, 5 - col, col * 6][edge]]
-    const d = Math.hypot(u - col, Math.max(0, g.bottom - y))
+    const d = Math.hypot(center - col, Math.max(0, g.bottom - y))
     const r = Math.abs(u - col)
-    const recess = Math.sqrt(Math.max(0, .145 ** 2 - d ** 2))
+    const radius = .411*lumenRadius(y, 0, g.phase, shape.folds, shape.dilation, specimen === 'adenoma' ? .30 : .36)
+    const recess = Math.sqrt(Math.max(0, radius**2 - d**2))
     const undulation = Math.sin(y * 64 + u * 3) * .008 - Math.cos(d * 13) * .014
     const wallDepth = (edge % 2 === 0 ? D : W) - (recess - undulation) * clamp((width / 2 - Math.abs(u - width / 2)) * 6)
     points.setZ(i, wallDepth)
@@ -57,7 +60,7 @@ function wall(width: number, edge: number) {
   return geo
 }
 
-export function createModel(canvas: HTMLCanvasElement) {
+export function createModel(canvas: HTMLCanvasElement, specimen: Specimen) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
   const scene = new THREE.Scene()
@@ -85,10 +88,10 @@ export function createModel(canvas: HTMLCanvasElement) {
     }
     block.add(new THREE.Mesh(geo, material))
   }
-  face(mucosa(), texture(topTexture()))
+  face(mucosa(), texture(topTexture(specimen)))
   for (let edge = 0; edge < 4; edge++) {
     const width = edge % 2 ? D * 2 : W * 2
-    face(wall(width, edge), texture(wallTexture(width, edge)))
+    face(wall(width, edge, specimen), texture(wallTexture(width, edge, specimen)))
   }
   const bottom = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, D * 2), new THREE.MeshBasicMaterial({color: 0xb34e77}))
   bottom.rotateX(Math.PI / 2)

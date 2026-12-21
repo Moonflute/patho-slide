@@ -1,0 +1,216 @@
+/* Specimens and linked cell detail */
+.title-row {min-height: 80px}
+.case-bar, .case-tabs, .compare-grid header, .finding header, .filter-info, .compare-presets {
+  display:flex; align-items:center; gap:8px;
+}
+.case-bar { justify-content: space-between; margin: 0 0 18px }
+.case-tabs button, .compare-button, .compare-presets button {
+  color: var(--body); background:var(--surface); border:1px solid var(--border); padding:0 14px; height:38px;
+  font-weight:600; font-size:14px; border-radius:10px; gap:8px; white-space:nowrap;
+}
+.case-tabs svg { width:15px; height:15px; stroke-width:2.3 }
+.case-tabs button[aria-pressed=true], .case-tabs button:hover, .compare-button:hover, .compare-button[aria-pressed=true],
+.compare-presets button:hover { background:var(--selected); color:var(--accent); border-color:var(--edge) }
+.tissue-chip {
+  display:inline-block; width:19px;height:19px; flex:none; border-radius:50%;
+  background:radial-gradient(circle,#fff 24%,#f5d6ed 26% 48%,transparent 49%),
+    repeating-conic-gradient(#753f99 0deg 12deg,#e697c6 15deg 26deg);
+  border:1px solid #dfacd6;
+}
+.tissue-chip.hp {background:radial-gradient(white 20%,transparent 21%),repeating-conic-gradient(#fff 0deg 10deg,#ed9ecc 14deg 40deg);border:3px solid #d07bb4}
+.tissue-chip.ssl {background:radial-gradient(white 26%,transparent 29%),repeating-conic-gradient(#f5d4f1 0deg 19deg,#ac66c0 20deg 43deg);border:2px solid #b56fc8}
+.tissue-chip.adenoma {background:radial-gradient(circle,#fcf6fa 14%,#ba82c6 18% 24%,transparent 26%),repeating-conic-gradient(#51237b 0deg 18deg,#a765bf 19deg 30deg);border:2px solid #ac65c0}
+.compare-button {color:var(--accent); padding-inline:16px}
+.model-stage {position:relative}
+.mode-switch {
+  position:absolute; top:14px; left:15px; padding:3px; border-radius:10px; background:#ffffffeb;
+  display:flex; z-index:1; box-shadow:0 2px 8px #39356813,0 0 0 1px #31314b0e;
+}
+.mode-switch button {font-size:13px; font-weight:640; border-radius:7px; color:#666e86; width:48px; height:27px}
+.mode-switch button[aria-pressed=true] {color:white; background:#6c4bed}
+.cell-caption {
+  position:absolute; left:15px; bottom:16px; padding:9px 13px; gap:7px; color:#373451; background:#fff;
+  border-radius:10px; font-size:14px; font-weight:670; box-shadow:0 2px 8px #30335620;
+}
+.marker {width:9px;height:9px;border-radius:50%;background:#01a9bf}
+.cell-caption small {font-size:12px;font-weight:550;color:#686983}
+.cell-highlight {position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 0 1.5px #004450)}
+.cells::before {inset:82% 21% 11%;filter:blur(11px)}
+.no-cells,.cell-fallback {position:absolute; left:50%;top:50%;transform:translate(-50%,-50%);color:var(--body);text-align:center}
+.cell-fallback {width:90%}
+.cell-fallback button {
+  height:clamp(100px,12vw,200px);width:14%;margin:2px;
+  background:radial-gradient(ellipse 25% 14% at 50% 76%,#743989 90%,transparent),linear-gradient(90deg,#e989ac,#fed5dd,#e989ac);
+  border-radius:20%;font-size:11px;
+}
+.cell-fallback .mucus {background:radial-gradient(ellipse 25% 14% at 50% 76%,#743989 90%,transparent),radial-gradient(ellipse 45% 28% at 50% 34%,#fff2fc 90%,#f8b9cd)}
+.cell-fallback [aria-pressed=true] {outline:3px solid #11acba}
+.cell-fallback p {margin-top:8px}
+.case-source {color:var(--accent);margin-left:auto;gap:5px;white-space:nowrap;font-size:14px;font-weight:620}
+.chosen {z-index:1}
+.slider output {width:67px;white-space:nowrap;font-size:12px}
+@media(min-width:761px) and (max-height:940px) {
+  .title-row {min-height:74px}
+  .case-bar {margin-bottom:15px}
+  .app {--viewport:clamp(285px,min(31vw,100svh - 509px),430px)}
+}
+@media(min-width:761px) and (max-height:825px) {
+  .title-row {min-height:69px}
+  .app {--viewport:clamp(270px,min(32vw,100svh - 461px),370px)}
+}
+/* A shared microscope stage for comparative pathology. */
+.comparison {display:grid;grid-template-columns:minmax(0,1fr) 342px; gap:18px;align-items:start}
+.compare-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.compare-grid header {height:46px;padding:0 16px;justify-content:space-between}
+.compare-grid header button {gap:7px;font-size:15px; font-weight:690}
+.compare-grid header button svg,.compare-caption svg {width:15px;height:15px;color:var(--muted)}
+.compare-grid header button:hover,.compare-caption:hover {color:var(--accent)}
+.compare-grid header small {font-size:12px;white-space:nowrap}
+.compare-grid .viewport {height:clamp(202px,min(29vh,20vw),342px)}
+.compare-grid .scale {bottom:10px;left:12px;font-size:10px}
+.compare-caption {width:100%;height:38px; padding:0 16px; justify-content:space-between;font-size:13px;color:var(--secondary);font-weight:560}
+.shared-settings {padding:21px 18px 6px;position:sticky;top:12px}
+.shared-settings h2 svg {color:var(--accent)}
+.shared-settings p {margin:8px 0 12px;font-size:13px}
+.compare-presets {gap:6px;margin:0 0 18px}
+.compare-presets button {height:34px;padding:0;flex:1;font-size:13px;background:var(--bg);border-radius:8px}
+.shared-settings .controls {height:auto;padding:15px 0;gap:12px;grid-template-rows:auto}
+.shared-settings .control-row {display:grid;grid-template-columns:1fr;gap:4px;font-size:13px}
+.shared-settings .control-name {width:auto}
+.shared-settings .options button {height:34px;font-size:13px;gap:4px}
+.shared-settings .slider {gap:12px}
+.shared-settings output {height:29px}
+/* Curriculum drawer */
+.library {
+  width:min(495px,100%);height:100dvh;max-height:none;max-width:none;
+  margin:0 auto 0 0;border-radius:0 20px 20px 0;border:0;outline:none;
+}
+.library-body {display:flex;flex-direction:column;height:100%;padding:24px 22px 0}
+.library header {margin-bottom:16px}
+.search {display:flex;align-items:center;padding:0 13px;gap:10px;background:var(--bg);border:1px solid var(--border);color:var(--secondary);border-radius:10px;flex-shrink:0}
+.search input {padding:0;color:var(--ink);height:43px;font:inherit;font-size:14px;background:none;outline:0;width:100%;border:0}
+.search:focus-within {border-color:var(--edge)}
+.filters {display:flex;gap:5px;flex-wrap:wrap;margin-top:15px}
+.filters button {background:var(--bg);padding:8px 11px;font-size:13px;color:var(--body);border-radius:9px;font-weight:600}
+.filters button[aria-pressed=true] {background:#6949e8;color:white}
+.filter-info {justify-content:space-between;font-size:13px;color:var(--secondary);margin:18px 0 12px}
+.filter-info label {display:flex;align-items:center;gap:6px;cursor:pointer}
+.filter-info input {margin:0;accent-color:var(--accent)}
+.topic-scroll {overflow-y:auto;overscroll-behavior:contain;margin:0 -22px;padding-bottom:18px}
+.topic-scroll h3 {margin:0;padding:11px 22px;font-size:13px;background:var(--bg);color:var(--secondary);position:sticky;top:0}
+.topic {padding:13px 22px;display:flex;gap:9px;justify-content:flex-start;width:100%;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+.topic:hover, .topic[aria-expanded=true] {background:var(--selected)}
+.topic b {font-weight:650}
+.topic em {display:block;color:var(--secondary);margin-top:3px;font-style:normal;font-size:12px}
+.topic small,.topic strong {font-size:12px;font-weight:560;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.topic small:first-child {min-width:52px}
+.topic small:last-child,.topic strong {margin-left:auto}
+.topic strong {color:var(--accent);background:var(--tint);padding:5px 8px;border-radius:7px}
+.topic svg {width:14px;height:14px}
+.outline {font-size:14px;line-height:1.55;padding:16px 24px 16px 82px}
+.outline p {margin:4px 0 10px}
+/* Finding details remain interactive alongside the specimen. */
+.finding {position:fixed;inset:0 0 0 auto;width:318px;background:var(--surface);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;box-shadow:-5px 0 20px #1413310a;z-index:7}
+.finding header {justify-content:space-between;padding:15px 18px 15px 24px;border-bottom:1px solid var(--line);
+  font-weight:600;font-size:14px;color:var(--accent)}
+.finding .resize {display:none}
+.finding-scroll {padding:23px;overflow:auto;overscroll-behavior:contain}
+.finding h2 {font-size:23px;margin-bottom:4px}
+.finding-scroll>span {font-size:14px;color:var(--secondary)}
+.finding h3 {font-size:15px;margin:24px 0 7px}
+.finding p {color:var(--body);line-height:1.65}
+.finding p + p {margin-top:4px}
+.caution {margin-top:15px;background:var(--tint);padding:13px 14px;line-height:1.6;font-size:13px;color:var(--body);border-radius:10px;word-break:keep-all}
+.finding a {display:flex;gap:4px;align-items:center;color:var(--accent);font-size:14px;margin:12px 0 4px;font-weight:580}
+.finding a:hover {text-decoration:underline}
+.finding a svg {width:15px}
+.finding small {font-size:11px}
+@media (min-width:1160px) {
+  .app:has([data-details=true]) {padding-right:318px}
+  .app:has([data-details=true]) .wrap {width:94%}
+  [data-details=true] .comparison {display:block}
+  [data-details=true] .shared-settings {position:static;margin-top:14px}
+  [data-details=true] .control-name {min-width:89px}
+  [data-details=true] .options button svg {display:none}
+  [data-details=true] .controls {padding-inline:13px}
+  [data-details=true] .cell-caption small {display:none}
+  .app:has([data-details=true]) .top-inner {gap:32px}
+  .app:has([data-details=true]) nav {gap:22px}
+}
+@media (max-width:1159px) {
+  .finding {width:300px;top:62px}
+  .comparison {display:flex;flex-direction:column}
+  .shared-settings {width:100%;position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px;order:-1;padding:16px}
+  .shared-settings p {display:none}
+  .shared-settings .controls {padding-bottom:0;gap:7px}
+  .shared-settings .control-row {display:flex}
+  .compare-presets {margin:0}
+  .compare-grid {width:100%}
+  .compare-grid .viewport {height:29vw}
+  .cell-caption small {display:none}
+}
+@media (max-width:960px) {
+  .case-tabs button {font-size:13px;padding:0 11px}
+  .compare-grid header small {display:none}
+  .shared-settings .options button svg {display:none}
+  .cell-caption {font-size:12px}
+  .cell-caption small {display:none}
+}
+@media (max-width:760px) {
+  .title-row {min-height:82px}
+  .case-bar {display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:13px;position:relative}
+  .case-tabs {gap:5px}
+  .case-tabs button,.compare-button {font-size:12px;gap:4px;border-radius:8px;height:34px;padding:0 5px}
+  .case-tabs button {flex:1}
+  .case-tabs svg {display:none}
+  .tissue-chip {width:14px;height:14px}
+  .compare-button {height:32px}
+  .compare-button svg {width:15px}
+  .mode-switch {top:10px;left:10px}
+  .mode-switch button {font-size:12px;width:37px;height:23px}
+  .cell-caption {bottom:10px;left:10px;font-size:12px;padding:8px}
+  .slider output {font-size:11px;width:56px}
+  .slider {gap:9px}
+  .case-source {grid-column:2;margin:0;justify-content:flex-start}
+  .finding {inset:auto 0 0;width:100%;max-height:43dvh;box-shadow:0 -8px 24px #18132920;border:1px solid var(--border);border-radius:18px 18px 0 0}
+  .finding.tall {max-height:77dvh}
+  .finding .resize {display:flex;margin-left:auto}
+  .finding header {padding:9px 14px 9px 20px}
+  .finding-scroll {padding:17px 20px}
+  .finding h2 {font-size:19px}
+  .finding h3 {margin-top:15px}
+  .library {border-radius:0}
+  .title .english {font-size:12px}
+  .comparison {gap:12px}
+  .shared-settings {display:flex;flex-direction:column;gap:9px;padding:12px}
+  .shared-settings h2 {font-size:14px}
+  .shared-settings .controls {gap:4px;padding-top:7px}
+  .compare-grid {gap:8px}
+  .compare-grid .panel {border-radius:10px}
+  .compare-grid .viewport {height:clamp(124px,35vw,218px)}
+  .compare-grid header {height:36px;padding:0 7px}
+  .compare-grid header button {font-size:12px;gap:4px}
+  .compare-grid header button svg {display:none}
+  .compare-grid .scale {bottom:4px;left:4px;font-size:8px;padding:2px 5px 3px}
+  .compare-caption {font-size:11px;word-break:keep-all;padding:0 7px;text-align:left;gap:4px}
+  .compare-caption svg {width:12px}
+}
+@media (max-width:389px) {
+  .title .code {display:none}
+  .case-tabs button {padding:0 3px;font-size:11px}
+  .compare-grid header .tissue-chip {display:none}
+  .shared-settings .options button {font-size:11px}
+  .options {gap:4px}
+}
+.title .code,.scale {white-space:nowrap}
+@media(max-width:405px) {
+  .title .code {display:none}
+  .compare-grid .scale {font-size:7px}
+}
+@media(max-width:355px) {
+  .title .english {font-size:11px}
+  .compare-grid header button {font-size:11px}
+}
+.compare-help {margin-left:auto;word-break:keep-all}
+@media(max-width:760px){.compare-help {grid-column:2;margin:0}}

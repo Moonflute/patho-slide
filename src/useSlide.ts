@@ -6,7 +6,7 @@ type Parameters = Omit<Drawing, 'w' | 'h'>
 
 // Keep at most one render in the worker and one pending frame. While scrubbing,
 // show intermediate results, then refine the final view at higher resolution.
-function renderer(el: HTMLCanvasElement, update: (tags: Frame['labels']) => void) {
+function renderer(el: HTMLCanvasElement, update: (frame: Frame) => void, compact: boolean) {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
   let pending: Drawing | null = null
   let busy = false
@@ -23,7 +23,7 @@ function renderer(el: HTMLCanvasElement, update: (tags: Frame['labels']) => void
     el.width = data.image.width
     el.height = data.image.height
     el.getContext('2d')!.putImageData(data.image, 0, 0)
-    update(data.labels)
+    update(data)
     busy = false
     if (pending) {
       submit(pending)
@@ -35,7 +35,7 @@ function renderer(el: HTMLCanvasElement, update: (tags: Frame['labels']) => void
       const frame = (ratio: number) => submit({ ...job, w: Math.round(width*ratio), h: Math.round(height*ratio) })
       frame(Math.min(1, 400/width, 420/height))
       clearTimeout(timer)
-      timer = window.setTimeout(() => frame(Math.min(2, 1450/width, 1100/height)), 135)
+      timer = window.setTimeout(() => frame(Math.min(compact ? 1.5 : 2, (compact ? 800 : 1450)/width, 1100/height)), 135)
     },
     dispose() {
       clearTimeout(timer)
@@ -44,20 +44,20 @@ function renderer(el: HTMLCanvasElement, update: (tags: Frame['labels']) => void
   }
 }
 
-export function useSlide(canvas: RefObject<HTMLCanvasElement | null>, job: Parameters) {
+export function useSlide(canvas: RefObject<HTMLCanvasElement | null>, job: Parameters, compact=false) {
   const instance = useRef<ReturnType<typeof renderer> | null>(null)
-  const [tags, setTags] = useState<Frame['labels']>([])
+  const [frame, setFrame] = useState<Frame | null>(null)
   const [size, resize] = useState({ w: 0, h: 0 })
   useEffect(() => {
     const el = canvas.current!
     const observer = new ResizeObserver(() => resize({ w: el.clientWidth, h: el.clientHeight }))
     observer.observe(el)
-    instance.current = renderer(el, setTags)
+    instance.current = renderer(el, setFrame, compact)
     return () => { observer.disconnect(); instance.current?.dispose() }
-  }, [])
-  const { angle, position, u, v, zoom, stain, focus } = job
+  }, [compact])
+  const { angle, position, u, v, zoom, stain, focus, specimen } = job
   useEffect(() => {
-    if (size.w && size.h) instance.current?.request({ angle, position, u, v, zoom, stain, focus }, size.w, size.h)
-  }, [size, angle, position, u, v, zoom, stain, focus])
-  return { tags, size }
+    if (size.w && size.h) instance.current?.request({ angle, position, u, v, zoom, stain, focus, specimen }, size.w, size.h)
+  }, [size, angle, position, u, v, zoom, stain, focus, specimen])
+  return { tags: frame?.labels ?? [], size, frame }
 }
