@@ -17,7 +17,7 @@ try{
       while(performance.now()-start<30000){
         await new Promise(requestAnimationFrame)
         const c=document.querySelector('.slide>canvas')
-        if(!c||before===c||!['preview','fine'].includes(c.dataset.quality))continue
+        if(!c||(before===c&&c.dataset.topic!==code)||!['preview','fine'].includes(c.dataset.quality))continue
         if(!first)first=Math.round(performance.now()-start)
         if(!fine&&c.dataset.quality==='fine')fine=Math.round(performance.now()-start)
         if(fine&&document.querySelector('.model canvas[data-quality=fine]'))break

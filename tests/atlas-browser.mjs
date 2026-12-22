@@ -32,6 +32,13 @@ try {
   assert.equal(requests.length,0)
   assert.equal(await page.locator('.organ-select option').count(),90)
   await capture('stomach')
+  const canvas=await page.locator('.slide>canvas').first().elementHandle()
+  // A pending slice from a previous organ must neither own the canvas
+  // nor replace the final selection when the user changes tabs quickly.
+  for(const name of ['신장','소장','간','위'])await click(name)
+  await slide()
+  assert.ok(await canvas.evaluate(el=>el===document.querySelector('.slide>canvas')&&el.dataset.topic==='GI-05'))
+  assert.equal(requests.length,0)
   await click('실제 표본')
   for(const [code,name,key] of primary){
     if(code!=='GI-05')await click(name)

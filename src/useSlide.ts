@@ -1,11 +1,27 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { defaultAngle } from './atlasCatalog'
+import { defaultAngle,isOrgan } from './atlasCatalog'
 import { W } from './anatomy'
 import { fieldWidth, sameSection, type Drawing } from './slide'
 import type { Frame, Overview, Request } from './worker'
 
 type Parameters = Omit<Drawing, 'w'|'h'>
 type Raster = { view: Drawing; source: HTMLCanvasElement | HTMLImageElement }
+
+// Start only the preview a pointer or keyboard user is approaching. Keep
+// decoded images separate from the per-canvas listener and frame cache.
+const warmed=new Map<string,HTMLImageElement>()
+export function warmOrgan(topic:string,altered=false) {
+  if(!isOrgan(topic))return
+  const name=topic+(altered?'-alt':'')
+  const cached=warmed.get(name)
+  if(cached)return cached
+  const img=new Image()
+  img.src='./specimens/'+name+'.webp'
+  warmed.set(name,img)
+  if(warmed.size>4)warmed.delete(warmed.keys().next().value!)
+  img.decode().catch(()=>warmed.delete(name))
+  return img
+}
 
 function raster(view: Drawing, image: ImageData): Raster {
   const source = document.createElement('canvas')
@@ -42,8 +58,10 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     if (el.width !== w) el.width = w
     if (el.height !== h) el.height = h
     ctx.putImageData(frame.image,0,0)
+    // Multiple rapid drags can return to the very same cached frame.
+    // Keep its source alive until another frame actually replaces it.
+    if(last!==frame)projection=undefined
     last = frame
-    projection = undefined
     el.dataset.quality = frame.fine ? 'fine' : 'preview'
     update(frame)
   }
@@ -72,7 +90,8 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     ctx.drawImage(source, (el.width-w)/2 + (old.u-view.u)*scale, (el.height-h)/2 + (old.v-view.v)*scale,w,h)
   }
   function loadPlane(angle:number) {
-    const name=view.topic?view.topic+(view.altered?'-alt':''):view.specimen
+    if(view.topic)return warmOrgan(view.topic,view.altered)!
+    const name=view.specimen
     if (planeSpecimen!==name) {
       planes.clear()
       planeSpecimen=name
@@ -80,8 +99,8 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     const existing=planes.get(angle)
     if (existing) return existing
     const source=new Image()
-    source.fetchPriority=view.topic?'high':'low'
-    source.src='./specimens/'+name+(view.topic?'':'-cut'+angle)+'.webp'
+    source.fetchPriority='low'
+    source.src='./specimens/'+name+'-cut'+angle+'.webp'
     planes.set(angle,source)
     return source
   }
@@ -96,11 +115,12 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       el.width=Math.round(view.w*scale)
       el.height=Math.round(view.h*scale)
       paint({source,view:{...view,zoom:820/(2*W),u:0,v:0,w,h}})
+      last=projection=undefined
       el.dataset.quality='preview'
       shownPlane=true
     }
     if (source.complete && source.naturalWidth) show()
-    else source.onload=show
+    else source.addEventListener('load',show,{once:true})
   }
   worker.onmessage = ({data}:MessageEvent<Frame | Overview>) => {
     if ('overview' in data) {
@@ -116,6 +136,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       const sameView = old.topic===view.topic && old.altered===view.altered && old.mask===view.mask && old.specimen===view.specimen && old.stain===view.stain && old.zoom===view.zoom &&
         Math.abs(old.u-view.u)<.01 && Math.abs(old.v-view.v)<.01
       if (!data.fine && sameView && performance.now()-lastInput<55 && el.dataset.quality==='pending') {
+        last=projection=undefined
         el.width = old.w
         el.height = old.h
         ctx.putImageData(data.image,0,0)
@@ -139,6 +160,11 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
   }
   return {
     request(job: Parameters,width: number,height: number) {
+      if(view&&view.topic!==job.topic) {
+        ctx.clearRect(0,0,el.width,el.height)
+        last=projection=undefined
+      }
+      if(job.topic)el.dataset.topic=job.topic
       const ratio = Math.min(Math.max(1.16, devicePixelRatio), (compact?830:1770)/width,
         (compact?620:1320)/height, Math.sqrt((compact?350000:job.topic?1140000:1450000)/(width*height)))
       view = {...job, w: Math.round(width*ratio), h: Math.round(height*ratio)}

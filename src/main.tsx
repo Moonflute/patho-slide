@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowUpRight, Bookmark, BookOpen, Box, Check, CircleHelp, History, Lightbulb,
   Link2, Link2Off, Microscope, Maximize, Minimize, GraduationCap, Pause, Play, Moon, RotateCcw, Sun, Trash2, X } from 'lucide-react'
 import { goblet, intersection, startView, type Specimen, type Cut, type Stain, type View } from './anatomy'
@@ -15,6 +15,7 @@ import { LayersPanel, CutControls, FocusControl, Toolbar } from './Controls'
 import { AtlasSidebar,OrganBar,sourceKey,topicInfo } from './Atlas'
 import { defaultAngle,isOrgan } from './atlasCatalog'
 import type { OrganView } from './slide'
+import { warmOrgan } from './useSlide'
 import type { Overview } from './worker'
 import { SlideViewer } from './Viewers'
 import '@fontsource-variable/inter'
@@ -125,15 +126,19 @@ function App() {
     if(organ)patch({organ:{...organ,...values}})
   }
   function highlight(mask:number){updateOrgan({mask:organ?.mask===mask?0:mask})}
-  function changeLab(next:Experiment,saveRoute=true){
+  const changeLab=useCallback((next:Experiment,saveRoute=true)=>{
     const code=next.organ?.topic??(next.compare?'GI-02':'')
     const path=location.pathname+location.search+(code?'#'+code:'')
     if(saveRoute && location.hash.slice(1)!==code)history.pushState(null,'',path)
     setTool('pan');set(next);setLabel('');show(null);expand(null)
     if(!next.organ)setOverview(null)
     window.scrollTo(0,0)
-  }
-  function go(code:string){changeLab(fromTopic(code,!!reference))}
+  },[])
+  const paired=!!reference
+  const go=useCallback((code:string)=>{
+    warmOrgan(code)
+    changeLab(fromTopic(code,paired))
+  },[changeLab,paired])
   useEffect(()=>{
     const route=()=>changeLab(fromTopic(location.hash.slice(1)),false)
     window.addEventListener('hashchange',route)
@@ -154,10 +159,13 @@ function App() {
     patch({reference:null,mark:null,compare:!compare,lesson:0,cell:null,selected:null,cut:frozen??cut,frozen:null})
     setLabel('')
   }
-  function togglePair() {
+  const togglePair=useCallback(()=>{
     setLabel('');setTool('pan')
-    patch({compare:false,reference:reference?null:landmark(!organ&&(frozen??cut).angle>=60,view.zoom,organ&&sourceKey(organ.topic))})
-  }
+    set(prev=>{
+      const {reference,frozen,cut,view,organ}=prev
+      return {...prev,compare:false,reference:reference?null:landmark(!organ&&(frozen??cut).angle>=60,view.zoom,organ&&sourceKey(organ.topic))}
+    })
+  },[])
   function moveScan(next:Reference) {
     if(reference?.linked && next.linked){
       patch({reference:next,view:followScan(view,reference,next,frozen??cut),cell:cell===null?null:0})
@@ -229,7 +237,7 @@ function App() {
   const fullModel = modelTitle+(expanded==='model'?' 축소':' 전체 화면')
   const plane = frozen ?? cut
   const slide=
-          <SlideViewer key={organ?.topic??'colon'} organ={organ} onMap={organ?setOverview:undefined}
+          <SlideViewer key={organ?'atlas':'colon'} organ={organ} onMap={organ?setOverview:undefined}
             specimen={specimen} cell={activeCell} pickCell={organ?highlight:pickCell} onSites={cell===null?undefined:setSites}
             cut={plane} selected={selected} select={organ?()=>highlight(0):select} stain={stain} focus={focus} view={view}
             tool={tool} mark={mark} measure={mark=>{patch({mark});setTool('pan')}} coordinates={coordinates} showMap={showMap}

@@ -1,10 +1,11 @@
-import { lazy,Suspense } from 'react'
+import { lazy,Suspense,memo } from 'react'
 import { Box,ChevronDown,Layers,Lightbulb,Maximize,Minimize,Microscope,Shapes } from 'lucide-react'
 import type { Cut,Stain } from './anatomy'
 import { isOrgan,organLabels,primary,regionChange,type TopicCode } from './atlasCatalog'
 import { topics } from './Library'
 import type { Overview } from './worker'
 import type { OrganView } from './slide'
+import { warmOrgan } from './useSlide'
 import { CutControls } from './Controls'
 
 const Block=lazy(()=>import('./AtlasBlock'))
@@ -23,7 +24,7 @@ const guidance:Partial<Record<TopicCode,string>>={
   'TH-03':'폐포중격을 선택해 공기 공간 사이의 얇은 벽을 분리해 보세요. 폐포를 확장하면 같은 시야에 보이는 벽의 수가 줄어듭니다.',
   'BR-01':'작은 샘꽈리가 모인 소엽과 큰 말단관을 구분하세요. 주변 지방세포의 밝은 공간과 관의 내강을 비교하세요.',
 }
-export function OrganBar({active,go,paired,togglePair}:{active:string;go:(id:string)=>void;paired:boolean;togglePair:()=>void}){
+export const OrganBar=memo(function OrganBar({active,go,paired,togglePair}:{active:string;go:(id:string)=>void;paired:boolean;togglePair:()=>void}){
   const hasScan=isOrgan(active)&&sourceKey(active)
   return <div className="organ-bar" role="group" aria-label="장기 탐색">
     <label className="organ-select"><Layers/><span>장기별 실습</span><b>{items.length}</b><ChevronDown/>
@@ -32,13 +33,14 @@ export function OrganBar({active,go,paired,togglePair}:{active:string;go:(id:str
     </select></label>
     <div className="organ-tabs">
       {[['GI-01','대장'],...primary].map(([id,name])=><button key={id} aria-pressed={active===id||(id==='GI-01'&&active==='GI-02')}
+        onPointerEnter={()=>warmOrgan(id)} onFocus={()=>warmOrgan(id)} onPointerDown={()=>warmOrgan(id)}
         onClick={()=>go(id)}>{name}</button>)}
     </div>
     {hasScan?<button className="compare-button pair-open" onClick={togglePair} aria-pressed={paired}
       title="GTEx H&E 전장 슬라이드와 나란히 보기"><Microscope/>실제 표본</button>:
       <small>{isOrgan(active)?'구조 관찰용 모형':'모의 절편 · 실제 표본 비교'}</small>}
   </div>
-}
+})
 
 export function AtlasSidebar({organ,change,cut,onCut,stain,overview,expanded,expand}:{
   organ:OrganView;change:(next:Partial<OrganView>)=>void;cut:Cut;onCut:(v:Cut)=>void;stain:Stain;overview:Overview|null
@@ -52,7 +54,7 @@ export function AtlasSidebar({organ,change,cut,onCut,stain,overview,expanded,exp
       <div><small>{item.group}</small><h2>{item.name}</h2></div>
       {variant&&<div role="group" aria-label="모의 조직 변화" className="options">
         <button aria-pressed={!altered} onClick={()=>change({altered:false})}>기본</button>
-        <button aria-pressed={altered} onClick={()=>change({altered:true})}>{variant}</button>
+        <button onPointerEnter={()=>warmOrgan(topic,true)} onFocus={()=>warmOrgan(topic,true)} aria-pressed={altered} onClick={()=>change({altered:true})}>{variant}</button>
       </div>}
     </section>
     <section className={'dock'+(expanded?' expanded':'')} aria-label="3D 장기 모델">
