@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
 import {D,H,W,home,specimens} from '../src/anatomy.ts'
-import {patterns,primary} from '../src/atlasCatalog.ts'
+import {patterns} from '../src/atlasCatalog.ts'
+import {anchors} from '../src/atlasLabels.ts'
 import {field} from '../src/microanatomy.ts'
 import {dimensions,sampleVolume} from '../src/volumeData.ts'
 import {volumeName,spaceCast} from '../src/volumeView.ts'
@@ -26,18 +27,18 @@ test('the 3D first view is available for every normal and altered sample',()=>{
 })
 
 test('baked geometry agrees with slide regions and materials away from the initial plane',()=>{
-  for(const [topic] of primary)for(const altered of [false,true]){
+  for(const topic of Object.keys(patterns))for(const altered of [false,true]){
     const src={topic,altered}
     const {grid,visible,rate}=baked(src)
     const [nx,ny,nz]=dimensions(rate)
-    const sample=field(topic,altered)
+    const sample=field(topic,altered),factor=topic==='HEM-02'?6:1
     assert.ok(visible.some(Boolean))
-    for(let k=171;k<grid.length;k+=3809){
+    for(let k=171;k<grid.length;k+=13007){
       const x=k%nx,y=Math.floor(k/nx)%ny,z=Math.floor(k/(nx*ny))
-      const code=sample((x+.5)*2*W/nx-W,(y+.5)*2*H/ny-H,(z+.5)*2*D/nz-D)
+      const code=sample(((x+.5)*2*W/nx-W)/factor,((y+.5)*2*H/ny-H)/factor,((z+.5)*2*D/nz-D)/factor)
       assert.equal(grid[k]>>5,code>>8,topic)
       assert.equal(grid[k]&31,code&255,topic)
-      if(visible[k])assert.equal(visible[k],code&255)
+      if(visible[k])assert.equal(visible[k],topic==='HEM-02'&&(code&255)===5?6:code&255,volumeName(src))
     }
   }
 })
@@ -63,5 +64,21 @@ test('colon projections carry an ID buffer for the camera and the selected speci
     const {ids,pixels}=render(pose)
     assert.ok(new Set(ids).size>=9)
     for(let k=0;k<ids.length;k++)if(ids[k])assert.ok(ids[k]<=30&&pixels[k*4+3]===255)
+  }
+})
+
+test('labels point into visible tissue and track rotations, sections and isolated regions',()=>{
+  const src={topic:'CNS-02',altered:false}
+  const render=tissueRenderer(src,baked(src))
+  for(const patch of [{},{yaw:1.4},{open:true,angle:54},{mask:2}]){
+    const {ids,pixels}=render({...pose,...patch})
+    const points=anchors(ids,pose.w,pose.h)
+    assert.ok(points.length>0)
+    if(patch.mask)assert.deepEqual(points.map(p=>p.id),[patch.mask])
+    for(const {x,y,id} of points){
+      const k=Math.round(x*pose.w)+Math.round(y*pose.h)*pose.w
+      assert.equal(ids[k],id)
+      assert.equal(pixels[4*k+3],255)
+    }
   }
 })

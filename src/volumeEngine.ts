@@ -11,6 +11,7 @@ export function volumeEngine(canvas:HTMLCanvasElement,source:Source,ready:()=>vo
   const angle='topic' in source?defaultAngle(source.topic):0
   const poster=new Image()
   let worker:Worker|undefined
+  let requestedFine=-1,previewAt=0,slow=0
   let latest:Pose|undefined,ids:Uint8Array|undefined
   let serial=0,previewPending=false,settled=false,key='',timer=0,disposed=false
   let showStill=false,homeView=false,failed=false,pendingPick:(()=>void)|undefined
@@ -24,17 +25,19 @@ export function volumeEngine(canvas:HTMLCanvasElement,source:Source,ready:()=>vo
   }
   // Leave the first paint to the section and the matching pre-rendered
   // pose. Rapid navigation does not fetch intermediate 3D volumes.
-  const warm=window.setTimeout(start,260)
+  const warm=window.setTimeout(start,95)
   function request(fine:boolean){
-    if(!latest||previewPending||disposed)return
+    if(!latest||previewPending||disposed||fine&&requestedFine===serial)return
     const width=canvas.clientWidth,height=canvas.clientHeight
     if(!width||!height)return
     start()
-    const cap=fine?1580000:42000
+    const cap=fine?1580000:slow>=2?21600:width<500?30800:42500
+    if(!fine)previewAt=performance.now()
     const ratio=Math.min(fine?Math.max(width<500?1.45:1.1,Math.min(2,devicePixelRatio)):1,
       Math.sqrt(cap/(width*height)))
     const w=Math.round(width*ratio),h=Math.round(height*ratio)
     const message:Request={...latest,w,h,fine,serial}
+    if(fine)requestedFine=serial
     previewPending=!fine
     worker!.postMessage(message)
   }
@@ -67,7 +70,7 @@ export function volumeEngine(canvas:HTMLCanvasElement,source:Source,ready:()=>vo
       return
     }
     request(false)
-    timer=window.setTimeout(()=>{settled=true;request(true)},112)
+    timer=window.setTimeout(()=>{settled=true;request(true)},76)
   }
   poster.onload=showPose
   poster.onerror=()=>{
@@ -76,7 +79,12 @@ export function volumeEngine(canvas:HTMLCanvasElement,source:Source,ready:()=>vo
   }
   function onFrame({data}:MessageEvent<Reply>){
     const {w,h,fine,serial:id,angle,azimuth,position,selected}=data.request
-    if(!fine)previewPending=false
+    if(!fine){
+      previewPending=false
+      const cost=performance.now()-previewAt
+      if(cost>28)slow=Math.min(5,slow+1)
+      else if(cost<13)slow=Math.max(0,slow-1)
+    }
     if(disposed||showStill&&!pendingPick)return
     if(homeView&&!fine){
       // A pending drag preview must not overwrite a restored home pose.
@@ -93,7 +101,7 @@ export function volumeEngine(canvas:HTMLCanvasElement,source:Source,ready:()=>vo
       canvas.dataset.pose=[angle,azimuth??0,position,selected].join(',')
       canvas.dataset.quality=fine?'fine':'preview'
       ready()
-      if(id===serial&&pendingPick){pendingPick();pendingPick=undefined}
+      if(fine&&id===serial&&pendingPick){pendingPick();pendingPick=undefined}
     }
     if(!fine){
       if(id!==serial)request(false)
@@ -102,12 +110,19 @@ export function volumeEngine(canvas:HTMLCanvasElement,source:Source,ready:()=>vo
   }
   return {
     render,
+    inspect(){
+      if(!ids&&showStill){
+        showStill=false
+        request(true)
+      }
+      return ids
+    },
     pick(x:number,y:number,select:(id:number|null)=>void){
       const pick=()=>{
-        const id=ids?.[Math.floor(y*canvas.height)*canvas.width+Math.floor(x*canvas.width)]
+        const id=x>=0&&x<1&&y>=0&&y<1?ids?.[Math.floor(y*canvas.height)*canvas.width+Math.floor(x*canvas.width)]:0
         select(id?id-1:null)
       }
-      if(ids)pick()
+      if(ids&&canvas.dataset.quality==='fine')pick()
       else{pendingPick=pick;request(true)}
     },
     dispose(){disposed=true;clearTimeout(warm);clearTimeout(timer);worker?.terminate()},

@@ -2,17 +2,18 @@
 import {deflateSync} from 'node:zlib'
 import {writeFileSync} from 'node:fs'
 import {prepareDissection} from '../src/tissueVolume.ts'
-import {primary} from '../src/atlasCatalog.ts'
+import {primary,patterns} from '../src/atlasCatalog.ts'
 import {specimens} from '../src/anatomy.ts'
 import {sampleVolume,bakedName} from '../src/volumeData.ts'
 
 const requested=process.argv.slice(2)
-const sources=[...primary.map(([topic])=>({topic,altered:false})),
-  ...specimens.map(specimen=>({specimen})),...primary.map(([topic])=>({topic,altered:true}))]
+const sources=[...Object.keys(patterns).flatMap(topic=>[false,true].map(altered=>({topic,altered}))),
+  ...specimens.map(specimen=>({specimen}))]
 for(const src of sources){
   if(requested.length&&!requested.includes(src.topic??src.specimen))continue
   const t=Date.now()
-  const {grid,rate}=sampleVolume(src,src.altered?32:44)
+  const detail=!src.topic||primary.some(([id])=>id===src.topic)
+  const {grid,rate}=sampleVolume(src,detail?(src.altered?36:44):src.altered?30:34)
   const visible=prepareDissection(src,{grid,rate})
   const mask=new Uint8Array(Math.ceil(grid.length/8))
   for(let k=0;k<grid.length;k++)if(visible[k])mask[k>>3]|=1<<(k&7)

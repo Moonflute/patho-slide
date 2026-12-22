@@ -1,11 +1,11 @@
 import {D,H,W,clamp,cryptAxis,glands,lumenRadius,profile,type Specimen} from './anatomy.ts'
-import {primary,type TopicCode} from './atlasCatalog.ts'
+import type {TopicCode} from './atlasCatalog.ts'
 import {volumeName} from './volumeView.ts'
 import {field} from './microanatomy.ts'
 import {noise} from './slide.ts'
 
 export type Source={topic:TopicCode;altered:boolean}|{specimen:Specimen}
-export const bakedName=(src:Source)=>'specimen' in src||primary.some(([id])=>src.topic===id)?volumeName(src):null
+export const bakedName=volumeName
 export const sampleRate=(source:Source)=>'topic' in source&&source.topic==='HEM-02'?36:24
 export const dimensions=(rate:number)=>[W,H,D].map(extent=>Math.round(2*extent*rate))
 

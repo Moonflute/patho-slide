@@ -6,7 +6,7 @@ import {inflateSync} from 'node:zlib'
 import {defaultAngle,patterns,primary} from '../src/atlasCatalog.ts'
 import {home,specimens} from '../src/anatomy.ts'
 import {volumeName,initialCamera} from '../src/volumeView.ts'
-import {bakedName,sampleRate,sampleVolume} from '../src/volumeData.ts'
+import {bakedName} from '../src/volumeData.ts'
 import {unpackVolume,tissueRenderer} from '../src/tissueVolume.ts'
 
 const requested=process.argv.slice(2)
@@ -19,12 +19,9 @@ try{
     const name=volumeName(source)
     if(requested.length&&!requested.includes(source.topic??source.specimen))continue
     const key=bakedName(source)
-    let volume
-    if(key){
-      const asset=readFileSync('public/specimens/'+key+'.vol')
-      volume=unpackVolume(source,asset[0],inflateSync(asset.subarray(1)))
-    }else volume=sampleVolume(source,sampleRate(source))
-    const size=key?560:416
+    const asset=readFileSync('public/specimens/'+key+'.vol')
+    const volume=unpackVolume(source,asset[0],inflateSync(asset.subarray(1)))
+    const size=560
     const camera=source.topic?initialCamera(source.topic):home
     const angle=source.topic?defaultAngle(source.topic):0
     const frame=tissueRenderer(source,volume)({...camera,angle,position:50,mask:0,selected:null,stain:'H&E',open:false,fine:true,w:size,h:size})

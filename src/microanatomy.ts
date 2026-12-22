@@ -80,8 +80,945 @@ export function field(id:TopicCode,altered:boolean,disease=0){
     lob.sample(x*1.47,z*1.47)
     return lob.edge<.044?collagen:fat
   }
-  function native(x:number,y:number,z:number) {
-    if(type==='blood'){
+  // Select once per section, outside the voxel loop. Each subject owns
+  // its geometry. The table must cover every solid topic in the catalogue.
+  type Shape=(x:number,y:number,z:number,a:number,b:number,n:number,wave:number)=>number
+  const anatomy:Record<Exclude<TopicCode,'HEM-02'>,Shape>={
+    'GI-03':(x,y,z,a,b,n,wave)=>{
+      const level=y-wave*.48
+      if(level>1.42)return clear
+      if(level<-1.36)return part(3,level<-1.48?muscle:collagen)
+      tube(x+.053*Math.sin(y*4+z),z+.042*Math.sin(y*4+x),.626)
+      const r=radius+.04*b+.02*n+Math.max(0,-level-1.17)
+      if(altered&&r<.28&&randomness>.42)return part(4,lymph)
+      if(r<.12+randomness*.05+Math.max(0,level-1.19)*.72)return part(2,clear)
+      if(r<wall)return part(1,b>.08?mucus:lining)
+      return b>.13?part(4,lymph):part(3,collagen)
+    },
+    'GI-04':(x,y,z,a,b)=>{
+      // Rete ridges, ducts climbing from submucosal acini and a
+      // continuous band of muscularis mucosae.
+      const h=y+.18*sq(x*.65)+.19*Math.cos(3*x+z*.6)-.23*a
+      if(h>1.41)return clear
+      const duct=dist(wrap((x-.27*y)*.61)*1.72,wrap(z*.85)*1.14)
+      if(duct<.096&&h>-.83)return part(3,duct<.037?clear:gland)
+      if(h>.67+.15*Math.cos(x*8+z*2)+.16*b)return part(1,h>.87?lining:chief)
+      if(h< -1.21||Math.abs(h+.088)<.087)return part(4,muscle)
+      if(sq(duct)+sq((h+.757)*1.16)<.24){
+        sacs.sample(x*3.76,y*4,z*4)
+        if(sacs.r<.492)return part(3,sacs.r<.114?clear:mucus)
+      }
+      return part(2,collagen)
+    },
+    'GI-05':(x,y,z,a,b,n,wave)=>{
+      const level=y-wave*.46,pit=level>.87+a*.42+b*.19
+      if(level>1.47)return clear
+      if(level<(altered?-.58:-1.42))return part(4,level<-1.48?muscle:collagen)
+      tube(x+.067*Math.sin(y*5+z*4),z+.067*Math.sin(y*4+x),altered?.77:.485)
+      const r=radius+.043*b+.018*n+Math.max(0,-level-1.21)*.85
+      if(r<(pit?.157:.06)+randomness*.046+Math.max(0,level-1.24)*.74)return pit?part(1,clear):clear
+      if(r>wall&&level<1.36)return part(4,collagen)
+      if(pit)return part(1,mucus)
+      return level<-.42+a*.61+b*.34+.086*Math.sin(x*5)?part(3,chief):part(2,b<-.24?gland:parietal)
+    },
+    'GI-06':(x,y,z,a,b,n,wave)=>{
+      // Long funnel, short divided glands at the floor of the pit.
+      const h=y-.29*Math.sin(2*x-z*.64)-wave*.34
+      if(h>1.21)return clear
+      if(h<(altered?-.73:-1.38))return part(4,collagen)
+      tube(x+.09*Math.sin(y*3+z),z+.082*h,altered?1.13:.84)
+      const funnel=radius-.17*Math.max(h-.78,0)
+      if(h>-.22+b*.32){
+        if(funnel<.169+.042*h)return part(1,clear)
+        if(funnel<.347||h>1.07)return part(1,mucus)
+        return part(4,collagen)
+      }
+      const split=.162*Math.sin(6*y+3*z)
+      tube(x+split,z+.128*Math.cos(5*y+x*2),.44)
+      if(radius>.45)return part(4,collagen)
+      return part(h<-.69+.45*a?3:2,radius<.114?clear:radius<.25?mucus:gland)
+    },
+    'GI-07':(x,y,z,a,b)=>{
+      // Broad leaf-like villi over crypts and glandular lobules.
+      const h=y-.19*a-.11*Math.sin(z*2+x)
+      if(h<-.85){
+        sacs.sample(x*2.97,y*3.43,z*3.15)
+        return part(4,sacs.edge<.054?collagen:sacs.r<.117?clear:mucus)
+      }
+      if(h<-.26){
+        tube(x+.056*Math.sin(4*y+z),z,.396)
+        return part(3,radius<.105?clear:radius<wall?gland:collagen)
+      }
+      tube((x+.11*y+.12*Math.sin(4*z+2*y))/.84,(z+.23*x)/1.87,1)
+      const level=(h+.26)/(altered?.76:1.49)
+      const d=radius+.34*sq(Math.max(0,level-.55)*2.05)+.115*level-.07*a
+      if(d>.434&&level>.045)return clear
+      return d>.30?part(1,b>.21?mucus:lining):part(2,Math.abs(z+.3*x)<.036?red:collagen)
+    },
+    'GI-08':(x,y,z,a,b,n,wave)=>{
+      const h=y-wave*.46
+      if(h<-.98)return part(4,sq(wrap(x/1.23)*2.3)+sq((h+1.49)*2)<1?lymph:collagen)
+      if(h<-.42){
+        tube(x+.025*Math.sin(7*y),z,.38)
+        return part(3,radius<.101?clear:radius<wall?gland:collagen)
+      }
+      const tip=(h+.42)/((altered?.56:1.72)+.23*Math.sin(3*x+z+seed)+.16*a+.12*b)
+      tube(x+Math.sin(y*3+z)*.09,z+.039*Math.sin(y*4),.762)
+      const boundary=.392-.073*tip+.12*a-.33*sq(Math.max(0,tip-.78)*4.55)
+      if(radius>boundary&&h>-.34)return clear
+      if(radius>boundary-.131)return part(1,b>.205?mucus:lining)
+      return part(2,radius<.073?pale:n>.29?red:collagen)
+    },
+    'GI-09':(x,y,z)=>{
+      const r=dist(x*.87,z),phi=Math.atan2(z,x)
+      const mucosa=.554+.087*Math.cos(5*phi+1.41*y)
+      if(r<mucosa||r>1.85)return clear
+      if(r<mucosa+.34){
+        tube(phi*1.65,y,.36)
+        return part(4,radius<.115?clear:radius<.39?gland:mucus)
+      }
+      const d=dist(wrap(phi*1.75+.11*y)*1.97,r-1.307)+.51*sq(wrap(y*.81))
+      return d<.217?part(2,pale):d<.48?part(1,lymph):part(3,r>1.71?muscle:collagen)
+    },
+    'GI-10':(x,y,z,a,b)=>{
+      const h=y-.36*Math.cos(1.82*x+.85*z)-.23*a
+      if(h>1.15)return clear
+      if(h<-.934)return part(4,Math.abs(wrap((x+z*.48)*2.37))>.425?collagen:muscle)
+      if(x>1.038+.286*z+.13*a){
+        if(h>.461+.134*Math.cos(8*x+z))return part(1,h>.643?lining:chief)
+        return part(2,collagen)
+      }
+      tube(x-.123*h*Math.sin(1.82*x+.85*z),z+.059*y,.512)
+      const r=radius-.83*Math.max(0,h-.93)+.71*Math.max(0,-.68-h)
+      if(r<.145)return clear
+      if(h>1.034)return part(1,lining)
+      return r<wall?part(3,b<-.18?gland:mucus):part(2,collagen)
+    },
+    'GI-11':(x,y,z,a,b)=>{
+      const h=z+.18*Math.cos(x*1.72)+.116*y
+      const ganglion=dist(wrap(x*.717)*1.38,h*1.46)
+      if(ganglion<.27||Math.abs(h)<.065+.07*b)return part(4,ganglion<.16?chief:nerve)
+      lob.sample((h>0?x:y)*2.3,h*2.83)
+      if(lob.edge<.083)return part(3,collagen)
+      return lob.r<.26?part(2,muscle):part(1,parietal)
+    },
+    'GI-12':(x,y,z)=>{
+      const h=z-.29*Math.sin(1.58*x+.68*y)+.16*sq(y)
+      if(h< -1.22||h>1.06)return clear
+      if(Math.abs(h+.08)>1.04)return part(4,lining)
+      const v=dist(h-.23*Math.cos(1.55*x),Math.abs(y+.2*x)-.27)
+      if(v<.145)return part(3,v<.114?red:muscle)
+      sacs.sample(x*1.77,y*1.62,z*1.58)
+      return sacs.edge<.079||Math.abs(h)<.073?part(2,collagen):part(1,fat)
+    },
+    'HPB-01':(x,y,z,a,b,n)=>{
+      const u=x+.14*y,v=z+.19*Math.sin(y*1.5),r=dist(u,v)
+      if(r<.309)return part(1,r>.266?capsule:b>.27?red:clear)
+      const portal=dist(Math.abs(u)-1.53,Math.abs(v)-.93)
+      if(portal<.372){
+        const duct=dist(Math.abs(u)-1.31,Math.abs(v)-.88)
+        const arteriole=dist(Math.abs(u)-1.61,Math.abs(v)-1.159)
+        return part(4,duct<.041?clear:duct<.104?gland:arteriole<.092?red:portal<.159?clear:collagen)
+      }
+      const theta=Math.atan2(v,u)
+      const branch=Math.sin(theta*15+2*r+b+2.8*a)+.89*Math.sin(theta*31-r*2+a*5)+2.12*b+.63*n
+      if(Math.abs(branch)<.174+.12*r)return part(3,n>.192?red:plasma)
+      if(altered&&dist(wrap(u*5.25),wrap(v*5.25))<.33+a*.41)return part(2,clear)
+      return part(2,hep)
+    },
+    'HPB-02':(x,y,z,a,b)=>{
+      // An acinar field between two terminal venules with a branching
+      // portal tract running transversely down its long axis.
+      const u=x-.19*y,v=z-.16*Math.sin(x*2+y)
+      const vein=dist(Math.abs(u)-1.55,v+.2)
+      if(vein<.276)return part(1,vein<.223?clear:capsule)
+      const branch=dist(Math.abs(u)-.56*Math.max(0,v+.41),y+.25*Math.sin(z*3))
+      if(branch<.365)return part(4,branch<.121?clear:branch<.182?capsule:u<0?gland:collagen)
+      const sinus=Math.sin(17*v+4.3*a+Math.sin(5*x)+2*y+1.146*Math.cos(z*9+x*3))+.58*Math.sin(14*y+u*4)+.8*b
+      if(Math.abs(sinus)<.274)return part(3,b>.125?red:plasma)
+      sacs.sample(u*4.83,y*5.4,v*5.6)
+      return part(2,altered&&sacs.r<.37?clear:hep)
+    },
+    'HPB-03':(x,y,z,a,b)=>{
+      sacs.sample((x+.24*y)*.57,y*.69,(z+.21*x)*.69)
+      if(sacs.edge<(altered?.22:.064)+b*.053)return part(4,collagen)
+      const vessel=dist(wrap((x+.19*y)*.57+.21),wrap(z*.69))
+      if(vessel<.096)return part(1,vessel<.063?clear:red)
+      return Math.abs(Math.sin(sacs.r*32+y*2)+.51*b)<.18?part(3,plasma):part(2,hep)
+    },
+    'HPB-04':(x,y,z,a,b)=>{
+      // Reticulated folds meet at branching ridges.
+      const h=y+.24*Math.cos(x*1.5)-.146*a
+      if(h<-.91)return part(4,b>.315?collagen:muscle)
+      lob.sample((x+.15*h)*.88,(z+.27*Math.sin(x*2+y))*.66)
+      const depth=.255+.562*lob.seed+.123*b-h*.17-lob.edge*2.53
+      if(h>1.12+.48*a||h>-.637&&depth<0)return clear
+      if(depth<.213||h>1.007+.48*a)return part(2,lining)
+      return h>-.04?part(1,collagen):part(3,b>.26?red:pale)
+    },
+    'HPB-05':(x,y,z)=>{
+      const axis=.697*Math.max(0,y+.18),u=Math.abs(x+.152*y)
+      const r=dist(u-axis,z-.24*Math.cos(y*2+x)),d=r+.177*axis
+      if(d<.482)return part(1,clear)
+      if(d<.627)return part(2,lining)
+      if(d>1.213)return clear
+      sacs.sample(x*3.56,y*4,z*3.56)
+      return d>.783&&sacs.r<.42?part(4,sacs.r<.138?clear:mucus):part(3,collagen)
+    },
+    'HPB-06':(x,y,z)=>{
+      const v=z-.21*Math.sin(y*2)
+      if(sq(x-.51)+sq(z+.316)+sq(y*.87)<.162)return part(4,pale)
+      const duct=dist(x+.81-.38*Math.max(0,y),v-.43)
+      if(duct<.267)return part(2,duct<.165?clear:lining)
+      sacs.sample(x*2.97,y*2.43,z*2.97)
+      const d=sacs.r+.1*(sacs.seed-.5)
+      if(d>.469||sacs.edge<.02||Math.abs(wrap((v+x*.2)*.64))<.032)return part(3,collagen)
+      return part(1,d<.094?clear:d<.286?parietal:chief)
+    },
+    'HPB-07':(x,y,z,a)=>{
+      const core=sq((x-.28)*.87)+sq(z+.21)+sq(y*.87)
+      const duct=dist(x+1.18+.12*y,z-.49)
+      if(duct<.229)return part(2,duct<.116?clear:gland)
+      if(core<1.024+.26*a){
+        const cap=dist(wrap((x+.19*Math.sin(4*y+z))*2.23),wrap((z+.13*Math.cos(7*x-y))*2.02))
+        if(cap<.134||Math.abs(y+.42*z)<.065&&Math.abs(x)<.11)return part(3,red)
+        return part(4,core>.764?gland:pale)
+      }
+      sacs.sample(x*2.44,y*2.25,z*2.41)
+      return part(1,sacs.edge<.09?collagen:sacs.r<.23?parietal:chief)
+    },
+    'CV-01':(x,y,z,a,b,n,wave)=>{
+      const r=dist(x,z),phi=Math.atan2(z,x)
+      const v=r+.031*Math.sin(17*phi+2*y)
+      const intima=altered?.28+.209*Math.cos(phi):.064
+      if(v<1-intima)return part(1,clear)
+      if(v<1)return part(2,capsule)
+      if(v<1.546)return part(3,Math.cos(v*61+wave*3)>.57?chief:muscle)
+      return v<1.75?part(4,b>.24?red:collagen):clear
+    },
+    'CV-02':(x,y,z)=>{
+      const u=x+.23*Math.sin(y*1.75)
+      const r=dist(u*.73,z*1.22)-.147*Math.cos(y*2.35)
+      const leaflet=Math.abs(Math.abs(z)-(.34-.388*y-.14*sq(u)))
+      const thickness=altered?.24:.098
+      if(r<.94&&!(leaflet<.044&&y>-.97&&y<.617))return part(1,clear)
+      if(r<1.01)return part(2,capsule)
+      if(r<1.01+thickness)return part(3,muscle)
+      return r<1.296+thickness?part(4,collagen):clear
+    },
+    'CV-03':(x,y,z)=>{
+      // Y-shaped muscle cells with offset intercalated discs.
+      const u=x-.32*y+.12*Math.sin(3*y+z)
+      const v=z+.25*Math.sin(1.83*y+x)
+      if(dist(wrap((u+y*.36)*.87),wrap(v*.825))<.071)return part(4,red)
+      tube(u,v,.543)
+      const r=Math.min(radius,dist(wrap((u+.28*Math.sin(y*3+z))/.543),wrap((v+.154)/.543))+.22)
+      if(r>.324)return part(3,collagen)
+      return Math.abs(wrap(.82*y+.59*randomness+x*.17))<.042?part(1,chief):part(r<.264?2:1,r<.264?parietal:muscle)
+    },
+    'CV-04':(x,y,z,a)=>{
+      // Curved valve cusp tapering from the annulus to a free edge.
+      const t=clamp((x+2.24)/4.42)
+      const h=y+.61*Math.cos(3.86*t)-.22*z+.183*sq(z)-.129*a
+      const d=h/(.711-.566*t+.176*Math.exp(-sq((t-.936)*15)))
+      if(Math.abs(d)>1||x>2.179-.19*sq(z)||Math.abs(z)>1.737)return clear
+      return Math.abs(d)>.858?part(1,lining):d>.116?part(2,collagen):d>-.486?part(3,cartilage):part(4,parietal)
+    },
+    'CV-05':(x,y,z,a,b,n,wave)=>{
+      const h=y+.153*sq(x)+.21*z+.16*wave
+      if(h>1.072||h< -1.07-.45*a)return clear
+      if(h>.98)return part(1,lining)
+      if(h>.63)return part(2,collagen)
+      if(h>.23)return part(3,Math.sin(h*41+z*.71)>0?capsule:collagen)
+      if(dist(x+.35*Math.sin(2*z),h+.237)<.238)return part(4,red)
+      sacs.sample(x*1.72,y*1.9,z*1.73)
+      return part(4,sacs.edge<.056?collagen:fat)
+    },
+    'HEM-01':(x,y,z,a,b)=>{
+      const u=x*.81,v=z+.39*sq(x*.72)-.33,r=Math.sqrt(sq(u)+sq(v)+sq(y*1.13))
+      if(r>1.671)return clear
+      if(r>1.568)return part(4,capsule)
+      if(r>1.493)return part(3,plasma)
+      const ring=dist(r-1.075-.42*a,wrap(Math.atan2(v,u)*1.58+.09*y+.134*a)*.74)+.57*sq(wrap(y*1.16))
+      if(ring<.177)return part(2,pale)
+      if(ring<.36)return part(1,lymph)
+      if(r<.787){
+        lob.sample(3.14*u+.38*y,2.72*v)
+        return part(3,lob.edge<.118?plasma:lob.r>.39?lymph:chief)
+      }
+      return part(3,chief)
+    },
+    'HEM-03':(x,y,z,a,b)=>{
+      const strut=Math.sin(x*3.18+y)*Math.cos(y*4)+Math.sin(4*y)*Math.cos(z*3.21)+Math.sin(z*3.21)*Math.cos(x*3.18)
+      if(strut>1.063+.24*b)return part(3,bone)
+      sacs.sample(x*1.83,y*1.81,z*1.83)
+      if(sacs.seed>.62&&sacs.r<.46)return part(2,fat)
+      if(sacs.seed<.09&&sacs.r<.296)return part(4,sacs.r<.178?chief:parietal)
+      return part(1,b>.29?red:lymph)
+    },
+    'HEM-04':(x,y,z,a,b)=>{
+      const h=z+.19*sq(x)+.094*y
+      if(h< -1.24)return clear
+      if(h< -1.109||Math.abs(wrap(x*.53+.14*y))<.038&&h<-.24)return part(4,capsule)
+      const u=x+.18*Math.sin(3*y+z)
+      tube(u,h,.981)
+      if(dist(wrap(u/1.54+.12),wrap((z+.18*y)/1.42))<.069)return part(2,red)
+      if(dist(wrap(u/1.54),wrap((z+.22*y)/1.42))<.237+.074*a+.063*Math.cos(3*y))return part(1,lymph)
+      return part(3,radius<.11?plasma:b>.184?chief:red)
+    },
+    'HEM-05':(x,y,z,a,b)=>{
+      const h=z+.12*sq(x)+.124*y
+      if(h< -1.39)return clear
+      if(h< -1.25)return part(4,capsule)
+      lob.sample(x*.81+.23*y,(h+.19*Math.cos(4*y))*.643)
+      if(lob.edge<.078&&h<1.04)return part(3,collagen)
+      const medulla=lob.r+.125*b
+      if(medulla<.258||h>1.229){
+        const ring=dist(medulla,y*.68)
+        return part(2,ring<.143?Math.cos(ring*97)>0?bone:parietal:pale)
+      }
+      return part(1,lymph)
+    },
+    'HEM-06':(x,y,z,a,b)=>{
+      const h=z+.314*Math.cos(x*3.67+y*1.46)
+      if(h< -1.19||h>1.04)return clear
+      if(h<-.984)return part(4,b>.16?mucus:lining)
+      const r=dist(wrap(x*.62+.13*y)*1.69,h+.21)+.88*sq(wrap(y*.67))
+      if(r<.321)return part(2,pale)
+      return r<.633?part(1,lymph):part(3,h<.62?chief:collagen)
+    },
+    'TH-01':(x,y,z,a,b)=>{
+      const r=dist(x*.917,z)
+      if(r<.928+.052*Math.sin(14*Math.atan2(z,x)+y))return part(1,clear)
+      if(r<1.114)return part(2,b>.26?mucus:lining)
+      const band=dist((r-1.462)*2.92,wrap((y+.145*x)*1.17)*1.79)
+      if(band<.734&&z> -1.146)return part(4,cartilage)
+      if(r>1.586)return clear
+      return part(3,r<1.28||z< -1.1?muscle:collagen)
+    },
+    'TH-02':(x,y,z)=>{
+      const d=Math.max(0,y+.536)
+      const u=Math.abs(x-.146*y)-.612*d,v=z-.16*Math.sin(2*y+x)
+      const r=dist(u,v)+Math.min(.215,.148*d)
+      if(r<.538+.08*Math.cos(7*Math.atan2(v,u)+y))return part(1,clear)
+      if(r<.693)return part(2,lining)
+      if(r<.817)return part(3,muscle)
+      sacs.sample(x*1.39,y*1.22,z*1.28)
+      return part(4,sacs.edge<.084?collagen:clear)
+    },
+    'TH-03':(x,y,z,a,b,n)=>{
+      const size=altered?1.37:.769
+      sacs.sample((x+.086*a)/size,y/(size*.94),(z+.07*b)/size)
+      if(sacs.edge<.069+.061*b+.033*n+.037*a&&a+.55*b<.384){
+        if(b>.06&&sacs.edge<.041)return part(3,red)
+        return part(2,n>.1?chief:collagen)
+      }
+      return sacs.r<.083+.061*b&&sacs.seed>.67?part(4,chief):part(1,clear)
+    },
+    'TH-04':(x,y,z,a,b)=>{
+      const focus=sq(x+.23*y-.36)+sq(z+.14)+sq(y*.85)
+      sacs.sample(x*1.42,y*1.28,z*1.51)
+      const margin=altered?.205:.074
+      if(sacs.edge<margin+.047*b){
+        if(b>.142&&sacs.edge<.044)return part(3,red)
+        return part(2,collagen)
+      }
+      if(focus<1.578+a*1.12&&sacs.edge<margin+.368+.23*b)return part(4,sacs.r<.39?chief:lymph)
+      return part(1,clear)
+    },
+    'TH-05':(x,y,z,a,b)=>{
+      const h=y+.167*sq(x)+.263*z-.107*a
+      if(h>1.176)return clear
+      if(h>1.087)return part(1,lining)
+      if(h>.86)return part(2,dist(h-.98,z+.29*Math.cos(2*x))<.088?red:collagen)
+      if(h>.736)return part(3,capsule)
+      sacs.sample(x*1.26,y*1.37,z*1.31)
+      return part(4,sacs.edge<.09?b>.22?red:collagen:clear)
+    },
+    'TH-06':(x,y,z,a)=>{
+      // Paired thymic lobes with lobules draining to a common medulla.
+      const u=Math.abs(x+.28*y)-.981-.193*z
+      const r=sq(u)+sq(z*.617)+sq(y*.74)
+      if(r>1.024)return clear
+      if(r>.859)return part(4,capsule)
+      const septum=Math.abs(wrap(1.27*z+.243*y+u*.386))
+      if(septum<.068&&Math.abs(u)>.197)return part(3,collagen)
+      return Math.abs(u)<.157+.24*septum&&r<.712?part(2,pale):part(1,lymph)
+    },
+    'ENT-01':(x,y,z,a)=>{
+      tube(x-.24*y,z+.07*y,.591)
+      const mushroom=randomness>.808
+      const h=y-.49+.086*sq(x)-.24*a
+      const d=mushroom?dist(radius,h-.602)-.445:
+        radius+.38*h-.412+.17*sq(Math.max(0,h-.473)*3)
+      if(h>0&&d>0&&!(mushroom&&radius<.27&&h<.46))return clear
+      if(d>-.145&&h>-.247||h>-.162&&radius>.29)return part(1,h>.48&&!mushroom?bone:lining)
+      if(h>-.507)return part(2,collagen)
+      if(Math.abs(h+.797)<.338&&Math.abs(wrap(x*.52))<.31){
+        sacs.sample(x*3.82,y*3.4,z*3.7)
+        if(sacs.r<.474)return part(3,sacs.r<.119?clear:mucus)
+      }
+      lob.sample((h< -1.35?z:x)*2.57,y*2.67)
+      return lob.edge<.093?part(2,collagen):part(4,muscle)
+    },
+    'ENT-02':(x,y,z,a,b)=>{
+      const r=dist(x*.891,z)+.064*Math.cos(5*Math.atan2(z,x))
+      const crown=clamp(y+.75)
+      if(r<.284+.224*crown&&y<.881-.24*Math.cos(5*x))return part(1,b>.17?red:pale)
+      if(r<.891+.32*crown&&y<1.19-.16*Math.cos(4*x))return part(2,bone)
+      if((y>-.273||r<1.298)&&r<1.472&&y<1.414-.206*Math.cos(4*x)*Math.cos(4*z))return part(3,capsule)
+      return y<.22&&r<1.541?part(4,collagen):clear
+    },
+    'ENT-03':(x,y,z)=>{
+      const u=x+.263*y
+      const duct=dist(Math.abs(u)-.764*clamp(y+.69),z+.18*Math.sin(3*x))
+      if(duct<.25)return part(2,duct<.121?clear:parietal)
+      lob.sample(x*.66,z*.71)
+      if(lob.edge<.078)return part(3,collagen)
+      sacs.sample(x*2.23,(y+.42*x)*1.57,z*2.34)
+      if(sacs.edge<.035)return part(3,collagen)
+      if(lob.seed>.519&&sacs.r<.447)return part(4,sacs.r<.112?clear:mucus)
+      return part(1,sacs.r<.084?clear:chief)
+    },
+    'ENT-04':(x,y,z,a,b)=>{
+      const u=x+.198*Math.sin(z*3+y)
+      const branch=Math.min(dist(u,z*.23),dist(Math.abs(u)-.89*z,z*.29))
+      const h=Math.min(z+1.212+.224*Math.cos(3*x),branch-.32)
+      if(h<0)return clear
+      if(h<.181)return part(4,lining)
+      sacs.sample((x+.217*y)*.81,y*.88,(z+.24)*.925)
+      const d=sacs.r+.17*b
+      return d<.248?part(2,pale):d<.473?part(1,lymph):part(3,chief)
+    },
+    'ENT-05':(x,y,z,a,b)=>{
+      const u=x+.25*z
+      const r=dist((u+.24*Math.sin(2*y))*.513,(y-.24*u)*.793)
+      if(r>1.04||x>1.78&&y>0)return clear
+      if(r>.931)return part(1,b>.22?mucus:lining)
+      if(r<.353)return part(4,b>.31?collagen:bone)
+      tube(u+.26*z,y,.533)
+      if(radius<.251&&r<.707)return part(2,red)
+      sacs.sample(x*3.23,y*3.14,z*2.76)
+      return sacs.r<.397&&r>.66?part(3,mucus):part(2,collagen)
+    },
+    'ENT-06':(x,y,z)=>{
+      const edge=1.89-.148*sq(z)-x
+      const d=Math.abs(y+.167*Math.cos(2*z)+.163*x)
+      const profile=.31+.307*edge-.96*sq(Math.max(0,.47-edge))
+      if(d>profile||edge<0)return clear
+      if(profile-d<.139||edge<.152)return part(1,lining)
+      if(d<.246&&edge<2.97)return part(2,Math.sin(y*48+x*7)>.26?capsule:collagen)
+      sacs.sample(x*3.27,y*3.69,z*3.96)
+      return edge>2.27&&y>.49&&sacs.r<.437?part(3,mucus):part(4,muscle)
+    },
+    'ENT-07':(x,y,z)=>{
+      const u=x+.48*Math.sin(1.39*y),v=z-.24*y
+      const r=dist(u*.72,v*1.18)
+      if(r<.903)return part(1,clear)
+      if(r<1.007)return part(2,lining)
+      if(r>1.451)return clear
+      const phi=Math.atan2(v,u)
+      const coil=dist(wrap(phi*1.93+.22*y),wrap(y*.96))
+      return coil<.316&&Math.abs(r-1.227)<.167?
+        part(4,Math.sin(coil*46+13*r)>0?gland:chief):part(3,collagen)
+    },
+    'GU-01':(x,y,z,a,b)=>{
+      const glom=Math.sqrt(sq(x+.23)+sq(z)+sq(y*.91))
+      const limit=.818+.055*a+.024*b
+      if(glom<limit){
+        if(glom>limit*.967)return part(2,capsule)
+        if(glom>limit*(.858+a*.17+b*.108)&&x<.36)return part(2,clear)
+        if(altered)return part(1,b>.13?capsule:collagen)
+        const u=(x+.058*Math.sin(8*y+2*z))*14,v=(y+.066*Math.sin(7*z+x))*13,w=(z+.052*Math.sin(9*x-y))*15
+        const tuft=Math.sin(u)*Math.cos(v)+Math.sin(v)*Math.cos(w)+Math.sin(w)*Math.cos(u)
+        return part(1,tuft>.75?b>-.08?red:clear:tuft>.11?chief:tuft>-.69?gland:clear)
+      }
+      tube(x+.14*Math.sin(y*2.8+z),z+Math.sin(x*2-y*2)*.13,.492)
+      const distal=randomness>.64
+      return part(distal?4:3,radius>wall+.04?collagen:radius>wall?capsule:
+        radius<(distal?.206:.118+.14*b)?clear:distal?gland:parietal)
+    },
+    'GU-02':(x,y,z,a,b,n)=>{
+      const r=Math.sqrt(sq(x+1.487)+sq(y-.155)+sq(z+.518))
+      if(r<.613)return r<.499?part(1,b>.077?red:chief):part(2,r<.567?clear:capsule)
+      // Convoluted tubular profiles enter a bundle of straight limbs.
+      const u=x-.23*Math.sin(y*3.3+2*z)
+      const v=z+.29*Math.sin(y*3+x*2)
+      tube(u,v,.723)
+      const distal=randomness>.611
+      const d=radius+(.18-randomness*.25)*b
+      if(d>wall)return part(distal?4:3,d<wall+.038?capsule:collagen)
+      return part(distal?4:3,d<(altered?.307:distal?.212:.093+.09*n)?clear:distal?gland:d<.17?chief:parietal)
+    },
+    'GU-03':(x,y,z,a)=>{
+      const edge=sq((x+.274)*.716)+sq(z*.81)+sq(y*.68)-.47*a
+      if(edge>(altered?1.642:.928)){
+        tube(x+.21*y,z+.164*Math.sin(3*y),.46)
+        return part(3,radius<.096?clear:radius<wall?gland:collagen)
+      }
+      sacs.sample(x*1.24,y*.97,z*1.34)
+      if(sacs.edge<.043)return part(4,red)
+      return sacs.edge<.114?part(2,capsule):part(1,sacs.r<.29?pale:mucus)
+    },
+    'GU-04':(x,y,z,a)=>{
+      const r=dist(x+.177*y,z)
+      const fold=.581+.449*Math.sin(Math.atan2(z,x+.177*y)*5+.71*y)+.091*a
+      if(r<fold)return part(1,clear)
+      if(r<fold+.171)return part(2,lining)
+      if(r<1.543)return part(3,r<1.16?collagen:muscle)
+      return r<1.801?part(4,collagen):clear
+    },
+    'GU-05':(x,y,z,a)=>{
+      const crest=.435*Math.sin(4.115*x+1.48*z+.435*Math.sin(z*3))+.147*Math.cos(3*z-x)
+      const h=y-crest-.138*a+.143*Math.cos(2*x+z*1.76)
+      if(h>1.023)return clear
+      if(h>.697)return part(1,h>.923?pale:chief)
+      if(y>-.473+.47*crest){
+        const v=dist(wrap(x*.854+.314*z),h*.731-.115)
+        return v<.134?part(3,v<.09?red:capsule):part(2,collagen)
+      }
+      lob.sample((y< -1.042?x:z)*1.49,y*2.13)
+      return part(4,lob.edge<.123?collagen:muscle)
+    },
+    'GU-06':(x,y,z)=>{
+      const u=x-.27*y
+      const r=dist(u*.823,z*1.33)
+      const slit=dist(u*.592,(z-.163*Math.sin(3*u))*2.274)
+      if(slit<.638)return part(1,clear)
+      if(slit<.849)return part(2,lining)
+      if(r>1.482)return clear
+      sacs.sample(u*2.58,y*2.31,z*2.72)
+      if(sacs.r<.46&&r<1.173)return part(4,sacs.r<.149?clear:mucus)
+      return part(3,r>1.189?muscle:collagen)
+    },
+    'AND-01':(x,y,z,a,b)=>{
+      const duct=dist(x+.33*y,z-.13*Math.sin(3*y))
+      if(duct<.253)return part(2,duct<.161?clear:gland)
+      lob.sample((x+.22*Math.cos(2*y+z))*.892,(z+.2*Math.sin(2*y+x))*1.13)
+      const fold=lob.edge+.065*Math.cos(18*x+6*z)+.074*b
+      if(fold<.113)return part(3,b<-.14?collagen:muscle)
+      if(fold<.293)return part(1,fold<.17?chief:gland)
+      const body=dist(lob.r,wrap(y*.81+lob.seed))
+      if(body<.129)return part(4,Math.cos(body*83)>0?bone:parietal)
+      return part(1,clear)
+    },
+    'AND-02':(x,y,z,a)=>{
+      const h=y+.265*Math.sin(x*2+z*1.62)
+      if(h<-.861)return part(4,muscle)
+      lob.sample(x*.748+.194*y,z*.813+.167*Math.sin(3*y))
+      const primary=lob.edge*2.26+h*.13
+      lob.sample(1.664*x-.273*y,1.39*z+.22*y)
+      const fold=Math.min(primary,lob.edge*1.56+h*.252+.168)
+      if(h>1.17+.298*a||fold>.49&&h>-.684)return clear
+      if(fold>.31||h>1.035+.298*a)return part(2,lining)
+      return h>-.212?part(1,collagen):part(3,pale)
+    },
+    'AND-03':(x,y,z,a,b)=>{
+      tube(x+.146*Math.sin(2*y+z),z+.114*Math.cos(2*y+x),1.438)
+      if(radius<.141+.07*b)return part(1,clear)
+      if(radius<wall)return part(2,radius<.21?chief:radius<.335?gland:lymph)
+      return radius<wall+.029?part(3,capsule):part(4,a>.184?parietal:collagen)
+    },
+    'AND-04':(x,y,z,a,b,n)=>{
+      // Oblique, coiled epididymal duct and a stereociliary border.
+      const coil=.427*Math.sin(y*2.843+x*1.12)
+      tube(x+.266*Math.cos(y*2.843+z),z+coil,.971)
+      if(radius<.246+.07*n)return part(1,b>.284?chief:clear)
+      if(radius<.363)return part(2,radius<.292?gland:lining)
+      return radius<.443?part(3,muscle):part(4,collagen)
+    },
+    'AND-05':(x,y,z,a,b)=>{
+      lob.sample((x+.17*y+.086*a)/.536,(z-.21*y+.07*b)/.536)
+      return lob.edge<.065?part(2,capsule):lob.edge<.15?part(3,muscle):
+        lob.edge<.213?part(4,collagen):part(1,a>.1?red:clear)
+    },
+    'GYN-01':(x,y,z,a,b)=>{
+      const h=y+.32*Math.tanh(x*2)+.134*Math.cos(2*z)
+      if(h>1.069)return clear
+      if(h< -1.05)return part(4,b>.23?muscle:collagen)
+      if(x<-.32+.22*z){
+        if(h>.439+.114*Math.sin(9*x+z))return part(1,h>.596?lining:chief)
+        return part(2,collagen)
+      }
+      tube(x+.138*Math.sin(y*3),z+.156*Math.cos(y*4+x),.76)
+      const r=radius+.138*h-.093*Math.sin(5*y+x)
+      if(r<.203)return part(3,clear)
+      return r<.362||h>.918?part(3,mucus):part(2,collagen)
+    },
+    'GYN-02':(x,y,z,a,b)=>{
+      const h=y-.176*Math.sin(2*x+z)
+      if(h>1.323)return clear
+      const phase=y*(altered?7.94:4.32)
+      const bend=altered?.263:.127
+      if(dist(wrap((x-.127*Math.sin(y*7))*.867+.36),wrap((z+.163*Math.cos(y*7))*.86+.105))<.064)return part(4,red)
+      tube(x+bend*Math.sin(phase+z),z+bend*Math.cos(phase+x),.913)
+      const r=radius+.089*b+.122*Math.max(0,-h-1.05)
+      if(r<.138+.059*Math.sin(phase+x*3))return part(2,clear)
+      return r<.292||h>1.21?part(1,gland):part(3,b>.18?chief:collagen)
+    },
+    'GYN-03':(x,y,z)=>{
+      const u=x+.29*y,v=z-.21*y
+      const whirl=Math.min(dist((u+.68)*.789,v-.48),dist(u-1.086,(v+.428)*.816)+.308)
+      if(dist(u-.56,v+.24)<.171)return part(4,red)
+      const band=wrap(whirl*1.383+.216*Math.sin(u*2+v*2)+.16*Math.sin(2*y+3*x-2*v))
+      if(Math.abs(band)>.429)return part(3,collagen)
+      return Math.abs(wrap(band*4+.31*y))>.24?part(2,muscle):part(1,parietal)
+    },
+    'GYN-04':(x,y,z,a,b)=>{
+      const h=y+.21*Math.cos(z*1.75+x)
+      if(h< -1.129)return part(4,muscle)
+      const u=wrap((x+.164*Math.sin(2.79*y+z)+.16*z)*.856)*1.169
+      const stem=Math.abs(u)
+      const fork=Math.abs(stem-.316*Math.max(0,h+.734))
+      const twig=Math.abs(stem-.49+.22*Math.sin(4*h+z))
+      const d=Math.min(stem,fork+.036,h>.01&&h<.98?twig+.066:1)+.042*h
+      if(h>1.249+.42*a||d>.15&&h>-.96)return clear
+      if(d>.071||h>1.157+.42*a)return part(2,b>.2?chief:lining)
+      return h>-.35?part(1,pale):part(3,collagen)
+    },
+    'GYN-05':(x,y,z,a,b)=>{
+      const large=Math.sqrt(sq((x+.537)*.93)+sq(y)+sq(z-.126))
+      const small=Math.sqrt(sq(x-1.277)+sq(y-.178)+sq(z+.691))
+      const r=Math.min(large,small*1.847)
+      if(r<.821){
+        const cumulus=Math.sqrt(sq(x-.085)+sq(y)+sq(z+.157))
+        if(cumulus<.305)return part(2,cumulus<.168?parietal:chief)
+        return part(1,clear)
+      }
+      if(r<1.057)return part(2,lymph)
+      if(r<1.163)return part(3,capsule)
+      return part(4,b>.32?red:collagen)
+    },
+    'GYN-06':(x,y,z,a,b)=>{
+      const h=y+.31*Math.cos(2.23*x+.76*z)-.164*a
+      if(h>1.167)return clear
+      const d=dist(Math.abs(x-.316*y)-1.04,z+.218*Math.sin(y*3))
+      if(d<.158||d<.453&&Math.abs(y)<.32&&b<.124)return part(3,d<.073?pigment:d<.158?lining:fat)
+      if(h>.717+.114*Math.sin(9*x))return part(1,h>1.07?bone:lining)
+      if(h<-.56)return part(4,adipose(x+.41*y,z))
+      return part(2,collagen)
+    },
+    'GYN-07':(x,y,z)=>{
+      const u=x+.122*Math.sin(3*y+z*4),v=z+.143*Math.cos(3.2*y+x*4)
+      tube(u,v,.918)
+      const stem=radius-.037*Math.sin(6*y+z*3)
+      sacs.sample(u*1.66,y*1.74,v*1.71)
+      const branch=sacs.r+.082*(sacs.seed-.5)
+      const d=Math.min(stem,branch*.79)
+      return d<.098?part(3,red):d<.246?part(1,pale):d<.318?part(2,lining):part(4,red)
+    },
+    'GYN-08':(x,y,z)=>{
+      const cs=Math.cos(.41*y),sn=Math.sin(.41*y)
+      const u=x*cs-z*sn,v=z*cs+x*sn
+      if(dist(u*.96,v)>1.648)return clear
+      const vein=dist(u+.641,v+.09),artery=dist(u-.584,Math.abs(v)-.616)
+      return vein<.532?part(1,clear):artery<.224?part(2,red):vein<.664||artery<.501?part(3,muscle):part(4,pale)
+    },
+    'BR-01':(x,y,z,a,b)=>{
+      const u=x+y*.1,v=z+y*.19
+      const lobule=dist(u+.658,v-.129)
+      const duct=dist(u-.86,v+.19)+.038*b
+      if(duct<.386){
+        if(duct<.26&&(!altered||a>.214))return part(2,clear)
+        return part(2,duct>.334?chief:gland)
+      }
+      if(lobule<.932+.38*a){
+        // Acini clustered along a narrow intralobular duct.
+        const branch=dist(u+.65+.087*Math.sin(4*y),v-.14+.104*Math.cos(4*y))
+        sacs.sample((u+.658)*2.32,y*2.57,(v-.129)*2.34)
+        if(branch<.109)return part(1,branch<.047?clear:gland)
+        const r=sacs.r-.098*(sacs.seed-.5)
+        if(r<.47 && lobule<.876)return part(1,r<.161?clear:r>.388?chief:gland)
+        return part(3,pale)
+      }
+      if(lobule<1.11||duct<.56||Math.abs(v)<.506+a)return part(3,collagen)
+      sacs.sample(x*1.51,y*1.35,z*1.53)
+      return part(4,sacs.edge<.049?collagen:fat)
+    },
+    'BR-02':(x,y,z,a,b)=>{
+      const s=clamp((y+.846)*.66)
+      const branch=dist(Math.abs(x-.17*y)-1.117*s,z-.145*Math.cos(y*3))
+      const d=branch+.176*s
+      if(d<.506)return part(2,d<.348&&(!altered||b>.176)?clear:d>.439?chief:lining)
+      if(y>-.29&&branch<.986&&z<.18+.106*y){
+        sacs.sample(x*2.39,y*2.21,z*2.47)
+        if(sacs.r<.43)return part(1,sacs.r<.137?clear:gland)
+      }
+      if(branch<1.048||Math.abs(z)<.72)return part(3,collagen)
+      sacs.sample(x*1.37,y*1.51,z*1.47)
+      return part(4,sacs.edge<.061?collagen:fat)
+    },
+    'BR-03':(x,y,z)=>{
+      const u=x+.15*y,v=z+.273*Math.sin(x*2.71+y*2)
+      const margin=sq(u*.501)+sq(v*.676)+sq(y*.449)
+      if(margin>1.172){
+        sacs.sample(x*1.42,y*1.43,z*1.57)
+        return part(4,sacs.edge<.053?collagen:fat)
+      }
+      const slit=dist(u*.143,wrap(v+.219*Math.sin(2*y))*(altered?2.61:1.67))
+      if(slit<.26)return part(2,slit<.177?clear:chief)
+      if(margin>.682){
+        sacs.sample(x*2.96,y*3.15,z*3.16)
+        if(sacs.r<.321)return part(1,sacs.r<.091?clear:gland)
+      }
+      return part(3,margin>1.054?capsule:collagen)
+    },
+    'EN-01':(x,y,z)=>{
+      // Stagger adjacent layers of closed follicles. The nearest wall
+      // bounds the acellular colloid, even where two follicles touch.
+      const u=x/1.226,v=y/1.079,w=z/1.104
+      let edge=Infinity,second=Infinity
+      for(let j=Math.floor(v);j<=Math.floor(v)+1;j++){
+        const row=w-.39*(j&1)
+        for(let k=Math.floor(row);k<=Math.floor(row)+1;k++){
+          const col=u-.51*((k+j)&1),i=Math.round(col),key=i+31*j+569*k
+          const d=Math.sqrt(sq(col-i+.19*(hash(key+92)-.5))+sq(v-j+.31*(hash(key+7)-.5))+
+            sq(row-k+.2*(hash(key+31)-.5)))-.407-.151*hash(key+274)
+          if(d<edge){second=edge;edge=d}else if(d<second)second=d
+        }
+      }
+      const rim=Math.max(edge,(edge-second)*.5+.014)
+      if(rim<-.083)return part(1,colloid)
+      if(rim<-.018)return part(2,lining)
+      if(rim<.005)return part(3,capsule)
+      return part(4,collagen)
+    },
+    'EN-02':(x,y,z,a,b)=>{
+      const u=x+.32*Math.cos(2*y),v=z-.247*x
+      lob.sample(u*.827,v*.761)
+      if(lob.edge<.096)return part(3,collagen)
+      sacs.sample(x*1.76,y*1.84,z*1.83)
+      if(sacs.r<.443&&sacs.seed>.662)return part(4,fat)
+      const cord=Math.sin(u*12+v*6)+Math.cos(y*7-v*9)+.723*b
+      return Math.abs(cord)<.174?part(2,red):part(1,a>.197?parietal:chief)
+    },
+    'EN-03':(x,y,z,a)=>{
+      const fissure=x-.497+.296*Math.cos(y*2)-.19*sq(z)
+      if(fissure>.216)return part(4,a>.208?nerve:pale)
+      if(fissure>0)return part(3,Math.cos(z*8)>-.27?colloid:chief)
+      lob.sample((x+.31*y)*2.35,(z+.22*Math.sin(2*x+y))*1.42)
+      if(lob.edge<.086)return part(2,red)
+      if(lob.edge<.144)return part(3,capsule)
+      return part(1,lob.seed>.55?parietal:gland)
+    },
+    'EN-04':(x,y,z,a,b)=>{
+      const h=y+.102*sq(x)+.214*z-.173*a
+      if(h>1.449)return clear
+      if(h>.95){
+        sacs.sample(x*2.98,y*3.1,z*3.27)
+        return part(1,sacs.edge<.079?collagen:chief)
+      }
+      tube(x+.113*x*y,z+.094*z*y,.32)
+      if(h>-.218)return part(2,radius<.417?pale:red)
+      if(h>-.796)return part(3,Math.sin(x*11+y*14+z)+b>.774?red:parietal)
+      return part(4,dist(x+.38,z-.12)<.306?red:gland)
+    },
+    'EN-05':(x,y,z,a,b)=>{
+      sacs.sample((x-.245*y)*1.26,y*1.52,(z+.19*y)*1.33)
+      const rim=sacs.r+.17*(sacs.seed-.52)
+      if(rim<.369)return part(1,b>.184?parietal:chief)
+      if(rim<.433)return part(3,pale)
+      if(sacs.edge<.068)return part(2,red)
+      return part(4,collagen)
+    },
+    'SK-01':(x,y,z,a,b,n,wave)=>{
+      const ridge=.127*Math.sin(7*x+.87*z+.62*Math.sin(z*2))
+      const h=y-ridge-.35*wave
+      if(h>1.294)return clear
+      if(h>.88+ridge*.87)return part(1,h>1.176?bone:h>.999?lining:chief)
+      if(h>.484)return part(2,b>.283?red:pale)
+      if(y>-.754+wave)return part(3,collagen)
+      sacs.sample(x*1.84,y*1.52,z*1.76)
+      return part(4,sacs.edge<.069?collagen:fat)
+    },
+    'SK-02':(x,y,z,a,b,n,wave)=>{
+      const root=dist(x-.326*y+.473,z+.168*y)
+      const bulb=sq((y+.922)*1.38)+sq(root)
+      const h=y-.327*wave
+      if(bulb<.124)return part(3,bulb<.027?collagen:chief)
+      if(root<.214&&y>-.926&&h<1.166||root<.074&&y>-.931)return part(3,root<.076?pigment:root<.12?bone:lining)
+      if(h>1.071)return clear
+      if(root<.572&&dist(root-.344,y-.463)<.286){
+        sacs.sample(x*3.27,y*3.73,z*3.36)
+        if(sacs.r<.508)return part(4,fat)
+      }
+      const sweat=dist(x-.847+.11*Math.cos(9*y),z+.127*Math.sin(9*y))
+      if(sweat<.093&&y>-.629)return part(4,sweat<.043?clear:gland)
+      if(dist(sweat,y+.765)<.669){
+        const coil=dist(wrap((sweat+.082*Math.sin(z*14))*3.83),wrap((y+.093*x)*3.76))
+        if(coil<.356)return part(4,coil<.13?clear:chief)
+      }
+      return h>.747+.144*b?part(1,lining):part(2,collagen)
+    },
+    'SK-03':(x,y,z,a,b,n,wave)=>{
+      const dome=Math.max(0,1-sq(x*.813)-sq(z*1.04))
+      const h=y-.21*wave
+      if(h>1.01+.419*dome)return clear
+      if(h>.541-.168*dome+.196*b){
+        if(altered&&h>.79-.16*dome&&h<.715+.538*dome)return part(1,clear)
+        return part(1,h>.839+.39*dome?bone:lining)
+      }
+      const vessel=dist(wrap((x+.173*Math.sin(z*3))*.794),y+.221*Math.cos(x*2-z))
+      if(vessel<.218+.153*b)return part(3,vessel<.081?red:lymph)
+      return h<-.861?part(4,adipose(x+y*.53,z)):part(2,collagen)
+    },
+    'SK-04':(x,y,z,a,b)=>{
+      const h=y-.427*Math.exp(-x*x-z*z)-.124*a
+      if(h>1.042)return clear
+      if(h>.721)return part(1,h>.938?bone:lining)
+      tube(x+.191*Math.sin(3*y+z),z+.168*y,.928)
+      const depth=(altered?1.537:.792)*(.57+.65*randomness)
+      const edge=radius+sq((h-.724)/depth)*.366-.067*b
+      if(edge<.384)return part(3,edge<.294?chief:lymph)
+      if(h>-.869)return part(2,collagen)
+      sacs.sample(x*1.77,y*1.71,z*1.65)
+      return part(4,sacs.edge<.068?collagen:fat)
+    },
+    'MSK-01':(x,y,z,a,b,n)=>{
+      const strut=Math.cos(2.89*x)+Math.cos(3.36*z+.44*y)+.773*Math.cos(4.36*y+x)+1.22*a+.53*b
+      if(Math.abs(strut)<.473)return n>.224?part(2,pigment):part(1,bone)
+      return a>.079?part(3,adipose(x+.27*y,z)):part(4,lymph)
+    },
+    'MSK-02':(x,y,z,a,b)=>{
+      const h=y+.092*sq(x)+.11*z-.063*b
+      if(h>1.39)return clear
+      if(h>1.106)return part(3,capsule)
+      if(h<-.844+.186*a)return part(4,bone)
+      tube(x+.084*y,z,.326)
+      return radius<.242&&Math.abs(wrap(y*3.94+randomness))<.336?part(2,chief):part(1,cartilage)
+    },
+    'MSK-03':(x,y,z)=>{
+      const u=x+.25*Math.cos(2*y-z),v=z+.17*x
+      if(dist(u-.362*y,v-.23)<.189||dist(u-.55,v+.476*y)<.089)return part(3,red)
+      lob.sample(u*.526,v*.474)
+      if(lob.edge<.073)return part(4,capsule)
+      sacs.sample(x*1.53+y*.21,y*1.48,z*1.53)
+      return sacs.edge<.064?part(2,collagen):part(1,fat)
+    },
+    'MSK-04':(x,y,z)=>{
+      const u=x+.422*y+.346*Math.sin(z*2.36+y)
+      if(dist(u-.51,z+.13*y)<.122)return part(4,red)
+      const d=Math.abs(wrap((z+.23*u)*1.38))
+      if(d>.416)return part(3,collagen)
+      const spindle=dist(wrap(u*4.91),wrap(y*.81+u))
+      return spindle<.37?part(2,muscle):part(1,parietal)
+    },
+    'NM-01':(x,y,z,a,b)=>{
+      const u=x+.174*Math.sin(2.82*y),v=z-.178*y
+      if(dist(u*.84,v)>1.814)return clear
+      lob.sample(u*.951,v*1.15)
+      if(lob.edge<.135)return part(4,b>.29?red:collagen)
+      if(lob.edge<.206)return part(3,capsule)
+      tube(u,v,.157)
+      return radius>.161&&radius<.393?part(2,nerve):part(1,pale)
+    },
+    'NM-02':(x,y,z)=>{
+      const u=x+.117*y,v=z-.099*Math.sin(2*y+x)
+      if(dist(wrap(u*.67),wrap(v*.73))<.062)return part(4,red)
+      lob.sample(u*.649,v*.707)
+      if(lob.edge<.063)return part(3,collagen)
+      lob.sample(u*2.467,v*2.51)
+      if(lob.edge<.054)return part(3,capsule)
+      return lob.edge<.161?part(1,muscle):part(2,Math.sin(y*56+lob.seed*6)>.361?muscle:parietal)
+    },
+    'CNS-01':(x,y,z,a,b)=>{
+      const u=x+.264*Math.sin(1.68*z)+.249*a+.173*y+.207
+      const fissure=.665*Math.exp(-sq(3.38*u))
+      const h=y+.69*sq(Math.abs(u)-1.076)+fissure+.15*z+.136*x+.117*a
+      if(h>1.312)return clear
+      if(h>.875)return part(1,pale)
+      if(h>.381)return part(2,b>.197?chief:gland)
+      return h>-.358+.26*fissure?part(3,cartilage):part(4,nerve)
+    },
+    'CNS-02':(x,y,z)=>{
+      // Follow individual folia to their branching white-matter cores.
+      const u=x+.142*z+.13*Math.sin(2*z+y)-.181*x*y+.121*Math.sin(2*x+y)
+      const h=y+.157*sq(x)+.16*z
+      const finger=dist(wrap(u*.948)*1.05,Math.max(0,h-.818-.322*Math.cos(x*3)))
+      const branch=dist((Math.abs(u)-.619+.353*h)*.874,Math.max(0,h+.437))
+      const envelope=Math.min(finger,.496+.387*h,branch+.036)
+      if(envelope>.479)return clear
+      if(envelope>.308)return part(1,pale)
+      if(envelope>.246)return part(2,hep)
+      return envelope>.111?part(3,lymph):part(4,nerve)
+    },
+    'CNS-03':(x,y,z)=>{
+      const r=dist(x*.882,z)
+      if(r>1.774||z>.997&&Math.abs(x)<.091*z)return clear
+      if(r<.085)return part(2,clear)
+      const horn=Math.abs(x)-.372-.431*Math.abs(z)
+      const grey=dist(horn,Math.max(0,Math.abs(z)-.796))<(z>0?.346:.193)||Math.abs(z)<.193&&Math.abs(x)<.496
+      return grey?z>.451?part(1,gland):part(3,chief):part(4,nerve)
+    },
+    'CNS-04':(x,y,z)=>{
+      const sulcus=.857*Math.exp(-sq(2.83*x+.73*Math.sin(2*z)))
+      const h=y+.143*Math.cos(2*x)+.107*z
+      if(h>1.16||h< -sulcus-.563)return clear
+      if(h>.779)return part(4,collagen)
+      if(h>.611)return part(2,capsule)
+      if(h<-.421-sulcus)return part(1,lining)
+      if(dist(x-.59,h+.219)<.155)return part(1,red)
+      tube(x+.242*y+.11*z,z-.277*y,.493)
+      return radius<.119?part(3,collagen):clear
+    },
+    'CNS-05':(x,y,z,a,b)=>{
+      const h=y+.117*sq(x)+.216*z
+      if(h>1.312)return clear
+      const focus=sq((x+.236)*.92)+sq(y-.089)+sq(z*.93)+.5*a+.39*b
+      if(focus<(altered?1.351:.521))return part(2,b>.257?red:lymph)
+      if(h<-.686)return part(4,nerve)
+      return focus<1.742+.643*b?part(3,gland):part(1,pale)
+    },
+    'EYE-01':(x,y,z,a)=>{
+      const r=sq(x*.89)+sq(z)
+      const d=(y+.238*r-.743)*1.582
+      if(r>3.488||d>.343||d<-.791-.046*r)return clear
+      if(d>.14)return part(1,lining)
+      if(d>.043)return part(2,capsule)
+      if(d<-.699-.046*r)return part(4,gland)
+      return part(3,Math.cos(d*43+.18*a)>.244?nerve:pale)
+    },
+    'EYE-02':(x,y,z)=>{
+      const u=x/(1+.217*z)
+      const ridge=Math.cos(u*9.681+.29*Math.sin(z*2))
+      const h=y+.18*sq(x)+.198*z
+      const crest=.363+.792*ridge+.217*Math.sin(2*z)
+      if(h>crest+.184)return clear
+      if(h>crest-.047)return part(2,h>crest+.093?pigment:lining)
+      if(h>-.361)return part(1,ridge>.827?red:pale)
+      return h>-.932?part(3,collagen):part(4,muscle)
+    },
+    'EYE-03':(x,y,z,a,b)=>{
+      const h=y-.119*sq(x)-.078*sq(z)+.556*Math.exp(-sq(x*1.323)-z*z)
+      if(h>.947||h< -1.165)return clear
+      if(h>.681)return part(1,b>.13?chief:pale)
+      if(h>-.639)return part(2,h<-.44?nerve:Math.cos(12*h+.713)>.056?lymph:pale)
+      if(h>-.745)return part(3,pigment)
+      tube(x,y,.319)
+      return part(4,radius<.32?red:collagen)
+    },
+    'EYE-04':(x,y,z)=>{
+      const u=x-.23*y,v=z+.09*y,r=dist(u,v)
+      if(r>1.531+.096*y)return clear
+      if(r<.316)return part(4,dist(Math.abs(u)-.132,v)<.104?red:collagen)
+      const septum=Math.abs(wrap(Math.atan2(v,u)*2.8648+.266*y))
+      if(septum<.087||r>1.417+.096*y||Math.abs(wrap(r*2.363))<.079)return part(3,chief)
+      tube(u,v,.126)
+      return radius<.306?part(1,pale):part(2,nerve)
+    },
+    'EYE-05':(x,y,z)=>{
+      const u=wrap((x-.141*y)*.865)*1.156,v=z+.098*sq(x)+.133*Math.sin(2*y)
+      if(Math.abs(v)>.793)return clear
+      const d=dist(u,v)
+      if(d<.163)return part(2,d<.071?clear:gland)
+      const sac=dist(dist(Math.abs(u)-.335,v*.716),wrap(y*1.773+.27*Math.sign(u))*.596)
+      if(sac<.247&&y<1.161)return sac<.165?part(4,fat):part(1,chief)
+      return part(3,collagen)
+    },
+  }
+  const shape=id==='HEM-02'?undefined:anatomy[id]
+  function native(x:number,y:number,z:number):number {
+    if(!shape){
       // One smear layer. Each address has an independent centre and tilt.
       if(Math.abs(y)>.089)return clear
       const v=z/.106,j=Math.round(v),u=x/.109+.48*j,i=Math.round(u)
@@ -99,324 +1036,11 @@ export function field(id:TopicCode,altered:boolean,disease=0){
     const a=noise(x*2+y+seed,z*1.7-y*.72)
     const b=noise(z*6+y*4-seed,x*6+y*3)
     const n=noise(x*19+z*3,y*13+z*21)
-    x+=a*.21+b*.049+n*.015
-    z+=noise(z*2-y*.65,x*2+y+seed)*.238+b*.042+n*.012
-    y+=a*.095+b*.029+n*.014
+    x+=a*.148+b*.034+n*.009
+    z+=noise(z*2-y*.65,x*2+y+seed)*.176+b*.029+n*.009
+    y+=a*.074+b*.021+n*.008
     const wave=.14*Math.sin(x*5+z*2+seed)+.22*a+.13*b
-    switch(type){
-      case 'gastric':
-      case 'crypt': {
-        const gastric=type==='gastric',pyloric=id==='GI-06',uterus=id==='GYN-02'
-        const bend=pyloric?.12:uterus&&altered?.18:.067
-        const level=y-wave*.46
-        const pit=level>(pyloric?.05:.87)+a*.42+b*.19
-        const atrophy=gastric&&altered
-        if(level>1.47)return clear
-        if(level<(atrophy?-.58:-1.42))return part(gastric?4:3,level<-1.48?muscle:collagen)
-        tube(x+bend*Math.sin(y*5+z*4),z+bend*Math.sin(y*4+x),atrophy?.77:gastric?.485:.64)
-        const r=radius+.043*b+.018*n+Math.max(0,-level-1.21)*.85
-        const lumen=(pit&&gastric?.157:gastric?.06:.107)+randomness*.046+Math.max(0,level-1.24)*.74
-        if(!gastric){
-          if(id==='GI-03'&&altered&&r<.28&&randomness>.42)return part(4,lymph)
-          if(r<lumen)return part(2,clear)
-          if(r<wall)return part(1,b>.16?mucus:lining)
-          return part(b>.15?4:3,b>.15?uterus?red:lymph:collagen)
-        }
-        if(r<lumen)return pit?part(1,clear):clear
-        if(r>wall&&level<1.36)return part(4,collagen)
-        if(pit)return part(1,mucus)
-        if(level<-.42+a*.61+b*.34+.086*Math.sin(x*5))return part(3,pyloric?gland:chief)
-        return part(2,pyloric?mucus:b<-.24?gland:parietal)
-      }
-      case 'villi': case 'fold': {
-        const fold=type==='fold',level=y-wave*.46
-        const height=(altered?.56:1.72)+.23*Math.sin(3*x+z+seed)+.16*a+.12*b
-        if(level<-.98){
-          if(fold)return part(4,muscle)
-          const duodenum=id==='GI-07'
-          if(duodenum){tube(x,z,.32);return part(4,radius<.39?mucus:collagen)}
-          return part(4,sq(wrap(x/1.23)*2.3)+sq((level+1.49)*2)<1?lymph:collagen)
-        }
-        if(level<-.42){
-          tube(x+.025*Math.sin(7*y),z,.38)
-          return part(3,fold?collagen:radius<.101?clear:radius<wall?gland:collagen)
-        }
-        const tip=(level+.42)/height
-        tube(x+Math.sin(y*3+z)*.09,z+.039*Math.sin(y*4),.762)
-        const r=fold?Math.abs(wrap((x+.16*Math.sin(y*3+x+seed)+.1*z)/.81)):radius
-        const boundary=(fold?.306:.392)-.073*tip+.12*a-.33*sq(Math.max(0,tip-.78)*4.55)
-        if(r>boundary && level>-.34)return clear
-        if(r>boundary-.131)return part(fold?2:1,b>.205?mucus:lining)
-        return part(fold?(tip>.48?1:3):2,n>.29?red:collagen)
-      }
-      case 'liver': {
-        const nodules=id==='HPB-03'&&altered
-        const u=x+.14*y, v=z+.19*Math.sin(y*1.5)
-        const r=dist(u,v)
-        if(r<.309)return part(1,r>.278?capsule:b>.27?red:clear)
-        if(nodules&&Math.abs(r-1.25)<.093)return part(4,collagen)
-        const portal=dist(Math.abs(u)-1.53,Math.abs(v)-.93)
-        if(portal<.325){
-          const duct=dist(Math.abs(u)-1.36,Math.abs(v)-.88)
-          return part(4,duct<.041?clear:duct<.104?gland:portal<.159?clear:collagen)
-        }
-        const theta=Math.atan2(v,u)
-        const branch=Math.sin(theta*15+2*r+b+2.8*a)+.89*Math.sin(theta*31-r*2+a*5)+2.12*b+.63*n
-        if(Math.abs(branch)<.174+.12*r)return part(3,n>.192?red:plasma)
-        if(altered&&!nodules&&dist(wrap(u*5.25),wrap(v*5.25))<.33+a*.41)return part(2,clear)
-        return part(2,hep)
-      }
-      case 'kidney': {
-        const nests=id==='GU-03'
-        const glom=Math.sqrt(sq(x+(id==='GU-02'?.98:.23))+sq(z)+sq(y*.91))
-        const limit=nests?(altered?1.14:.55):.818+.055*a+.024*b
-        if(glom<limit){
-          if(glom>limit*.985)return part(2,capsule)
-          if(glom>limit*(nests?.94:.858+a*.17+b*.108)&&x<.36)return part(2,clear)
-          if(nests)return part(1,b>.18?red:pale)
-          if(id==='GU-01'&&altered)return part(1,b>.13?capsule:collagen)
-          // Curved, interlocking capillary loops in the renal corpuscle.
-          const u=(x+.058*Math.sin(8*y+2*z))*14,v=(y+.066*Math.sin(7*z+x))*13,w=(z+.052*Math.sin(9*x-y))*15
-          const tuft=Math.sin(u)*Math.cos(v)+Math.sin(v)*Math.cos(w)+Math.sin(w)*Math.cos(u)
-          return part(1,tuft>.75?b>-.08?red:clear:tuft>.11?chief:tuft>-.69?gland:clear)
-        }
-        tube(x+.14*Math.sin(y*2.8+z),z+Math.sin(x*2-y*2)*.13,.492)
-        const distal=randomness>.64
-        const lumen=id==='GU-02'&&altered?.31:distal?.206:.118+.14*b
-        return part(nests?(distal?4:3):distal?4:3,radius>wall+.04?collagen:radius>wall?capsule:
-          radius<lumen?nests&&distal?red:clear:distal?gland:parietal)
-      }
-      case 'lung': case 'spaces': {
-        const size=altered&&id==='TH-03'?1.37:type==='spaces'?.536:.769
-        if(type==='spaces'){
-          lob.sample((x+.17*y+.086*a)/size,(z-.21*y+.07*b)/size)
-          return lob.edge<.065?part(2,capsule):lob.edge<.15?part(3,muscle):
-            lob.edge<.213?part(4,collagen):part(1,a>.1?red:clear)
-        }
-        sacs.sample((x+.086*a)/size,y/(size*.94),(z+.07*b)/size)
-        const width=altered&&id==='TH-04'?.24:.069+.061*b+.033*n+.037*a
-        if(sacs.edge<width && (a+.55*b<.384||width>.18)){
-          if(b>.06&&sacs.edge<.041)return part(3,red)
-          return part(2,n>.1?chief:collagen)
-        }
-        if(sacs.r<(id==='TH-04'?.287:.083+.061*b)&&sacs.seed>.67)return part(4,chief)
-        return part(1,clear)
-      }
-      case 'breast': {
-        const u=x+y*.1,v=z+y*.19
-        const lobule=dist(u+.658,v-.129)
-        const pressure=id==='BR-03'?(altered?3.7:2.4):1
-        const duct=dist(u-.86,(v+.19)*pressure)+.038*b
-        if(duct<(id==='BR-02'?.552:.386)){
-          if(duct<(id==='BR-02'?.387:.26)&&(!altered||pressure>1||a>.214))return part(2,clear)
-          return part(2,duct>.334?chief:gland)
-        }
-        if(lobule<.932+.38*a){
-          // Acini clustered along a narrow intralobular duct.
-          const branch=dist(u+.65+.087*Math.sin(4*y),v-.14+.104*Math.cos(4*y))
-          sacs.sample((u+.658)*2.32,y*2.57,(v-.129)*2.34)
-          if(branch<.109)return part(1,branch<.047?clear:gland)
-          const r=sacs.r-.098*(sacs.seed-.5)
-          if(r<.47 && lobule<.876)return part(1,r<.161?clear:r>.388?chief:gland)
-          return part(3,pale)
-        }
-        if(lobule<1.11||duct<.56||Math.abs(v)<(pressure>1?.33*pressure:.506)+a)return part(3,collagen)
-        sacs.sample(x*1.51,y*1.35,z*1.53)
-        return part(4,sacs.edge<.049?collagen:fat)
-      }
-      case 'skin': case 'lining': {
-        const skin=type==='skin'
-        const surface=y-wave*(id==='ENT-01'?2:.59)
-        const epidermis=skin?.29:id==='ENT-05'?.16:.49
-        const lower=1.41-epidermis+Math.sin(x*13+z*8)*.086+.15*a
-        if(surface>1.45)return clear
-        if(id==='SK-02'){
-          const root=dist(x+.15*y+.36,z)
-          if(root<.216&&y>-.82)return part(3,root<.064?pigment:root<.12?bone:lining)
-          tube(x,z,.225)
-          if(y<-.56&&Math.abs(x-.62)<.54&&radius<.4)return part(4,radius<.154?clear:gland)
-        }
-        if(surface>lower){
-          if(id==='SK-03'&&altered&&sq(x*.94)+sq((surface-1.25)*11)+z*z<1)return part(1,clear)
-          return part(1,surface>1.374&&skin?bone:surface<lower+.091?chief:lining)
-        }
-        if(skin){
-          if(id==='SK-04'&&dist(wrap(x*.68),y*.7-.273)<(altered?.4:.225))return part(3,chief)
-          if(id==='SK-03'&&dist(wrap(x*.7),y-.17)<.15)return part(3,b>0?red:lymph)
-          if(id!=='SK-02'&&y<-.786+wave){
-            sacs.sample(x*1.78,y*1.69,z*1.81)
-            return part(4,sacs.edge<.079?collagen:fat)
-          }
-          return part(id==='SK-01'&&y<.31?3:2,collagen)
-        }
-        if(y<-.67+wave)return part(4,muscle)
-        tube(x+y*.22,z,.493)
-        if(y<.223&&radius<.39)return part(3,radius<.155?id==='GU-05'?red:clear:gland)
-        return part(2,collagen)
-      }
-      case 'acini': {
-        const islet=Math.sqrt(sq(x-.51)+sq(z+.316)+sq(y*.87))
-        if(islet<(id==='HPB-07'?.739:.392)&&id!=='AND-01')return part(4,id==='ENT-03'?mucus:pale)
-        const duct=dist(x+.81,z-.43)
-        if(duct<.267)return part(2,duct<.165?clear:lining)
-        if(id!=='AND-01'){
-          const size=id==='ENT-03'?.383:id==='EYE-05'?.489:.337
-          sacs.sample(x/size,y/(size*1.22),z/size)
-          const d=sacs.r+.1*(sacs.seed-.5)
-          if(d>.469||sacs.edge<.02)return part(3,id==='HPB-07'?red:collagen)
-          return part(1,d<.094?clear:d<.286?parietal:chief)
-        }
-        tube(x+.12*Math.sin(y*2),z,.65)
-        if(radius>wall+.05)return part(3,collagen)
-        if(radius<.152)return part(4,b<.18?parietal:clear)
-        return part(1,radius<.092?clear:radius<.271?parietal:chief)
-      }
-      case 'duct': case 'vessel': case 'airway': case 'tooth': {
-        const r=dist(x,z)
-        const tilt=Math.atan2(z,x)
-        if(type==='tooth')return r<.45?part(1,pale):r<1.12?part(2,bone):r<1.37?part(3,capsule):part(4,collagen)
-        if(type==='vessel'){
-          const thin=id==='CV-02'
-          const v=dist(x,z*(thin?1.65:1))+.042*Math.sin(17*tilt+2*y)
-          const t=thin?.13:.546
-          const intima=altered?.25+.163*Math.cos(tilt):.049
-          return v<1-intima?part(1,b>.23?red:clear):v<1?part(2,capsule):
-            v<1+t?part(3,Math.cos(v*68+wave*5)>.923?chief:muscle):part(4,collagen)
-        }
-        const lumen=.759+(id==='GU-04'?.336:.095)*Math.sin(tilt*6+y)
-        if(r<lumen)return part(1,clear)
-        if(r<lumen+.163)return part(2,lining)
-        if(r<1.33)return part(3,type==='airway'||id==='GU-04'?muscle:collagen)
-        tube(x,z,.29)
-        if(id==='TH-02'){
-          sacs.sample(x*1.43,y*1.38,z*1.41)
-          return part(4,sacs.edge<.097?collagen:clear)
-        }
-        if(type==='airway')return part(4,r<1.72?cartilage:collagen)
-        return part(4,id==='GU-04'||radius>wall?collagen:radius<.14?clear:gland)
-      }
-      case 'membrane': case 'cortex': case 'retina': case 'brain': {
-        const h=y-wave*(id==='CNS-02'?2:.72)
-        if(type==='cortex')return h>1?part(1,chief):h>-.17?part(2,Math.abs(wrap(5*x+wave))<.445?pale:red):
-          h>-.88?part(3,parietal):part(4,gland)
-        if(type==='retina')return h>.86?part(1,b>.18?chief:pale):h>-.64?part(2,Math.cos(h*9)>.01?lymph:pale):
-          h>-.801?part(3,pigment):part(4,red)
-        if(type==='brain'){
-          if(h<-.853)return part(4,nerve)
-          if(id==='CNS-05'&&dist(x,z)<(altered?1.352:.49))return part(2,lymph)
-          if(h>.522)return part(1,pale)
-          if(h>(id==='CNS-02'?.377:.038))return part(2,id==='CNS-02'?hep:gland)
-          return part(3,id==='CNS-02'?lymph:pale)
-        }
-        return h>1.24?part(1,lining):h>.68?part(2,collagen):h<-.967?
-          part(4,id==='CV-05'?adipose(x,z):id==='EYE-01'?lining:muscle):part(3,id==='CV-04'?pale:collagen)
-      }
-      case 'lymph': {
-        const tonsil=id==='HEM-06'||id==='ENT-04'
-        if(z< -1.447+(tonsil?.45*Math.sin(x*4):.04))return part(4,tonsil?lining:collagen)
-        const thymus=id==='HEM-05'||id==='TH-06'
-        const width=tonsil?1.16:id==='HEM-04'?1.47:id==='GI-09'?1.285:1.62
-        sacs.sample((x+.21*Math.sin(y*1.79+seed))/width,y/(thymus?1.36:width*.83),z/width)
-        const rim=sacs.r+.105*(sacs.seed-.5)
-        if(id==='HEM-04'&&rim<.31&&dist(wrap(x/width+.093*y),wrap(z/width))<.088)return part(2,red)
-        if(id!=='HEM-04'&&rim<(thymus?.267:tonsil?.174:.209))return part(2,pale)
-        if(rim<(thymus?.56:tonsil?.409:.462))return part(1,lymph)
-        return part(3,id==='HEM-04'?red:id==='HEM-01'?chief:collagen)
-      }
-      case 'endocrine': case 'follicle': case 'tubule': case 'nerve': {
-        const thyroid=id==='EN-01',ovary=id==='GYN-05'
-        if(thyroid){
-          // Stagger adjacent layers of closed follicles. The nearest wall
-          // bounds the acellular colloid, even where two follicles touch.
-          const u=x/1.226,v=y/1.079,w=z/1.104
-          let edge=Infinity,second=Infinity
-          for(let j=Math.floor(v);j<=Math.floor(v)+1;j++){
-            const row=w-.39*(j&1)
-            for(let k=Math.floor(row);k<=Math.floor(row)+1;k++){
-              const col=u-.51*((k+j)&1),i=Math.round(col),key=i+31*j+569*k
-              const d=Math.sqrt(sq(col-i+.19*(hash(key+92)-.5))+sq(v-j+.31*(hash(key+7)-.5))+
-                sq(row-k+.2*(hash(key+31)-.5)))-.407-.151*hash(key+274)
-              if(d<edge){second=edge;edge=d}else if(d<second)second=d
-            }
-          }
-          const rim=Math.max(edge,(edge-second)*.5+.014)
-          if(rim<-.083)return part(1,colloid)
-          if(rim<-.018)return part(2,lining)
-          if(rim<.005)return part(3,capsule)
-          return part(4,collagen)
-        }
-        if(ovary){
-          sacs.sample(x/1.89,y/1.51,z/1.74)
-          const r=sacs.r+.18*(sacs.seed-.5)
-          return r<.33?part(1,clear):r<.443?part(2,lining):r<.481?part(3,capsule):part(4,collagen)
-        }
-        tube(x+.115*y,z,type==='endocrine'?.51:1.097)
-        if(type==='nerve'){
-          if(radius>wall)return part(4,id==='EYE-04'&&a>.145?red:collagen)
-          if(radius>wall-.036)return part(3,capsule)
-          return dist(wrap(x*9),wrap(z*9))<.31?part(2,nerve):part(1,pale)
-        }
-        if(type==='endocrine'){
-          const size=id==='EN-05'?.713:id==='EN-03'?.411:.532
-          sacs.sample(x/size,y/(size*(id==='EN-03'?1.81:1.23)),z/size)
-          if((id==='EN-03'&&x>1.125)||sacs.seed>.883)return part(4,id==='EN-02'?adipose(x,z):pale)
-          if(sacs.edge>.088)return part(1,b>.05?chief:gland)
-          return sacs.edge<.036?part(3,collagen):part(2,red)
-        }
-        const lumen=id==='AND-03'?.143:id==='AND-04'?.264:wall-.079
-        if(radius<lumen)return part(1,clear)
-        if(radius<wall)return part(2,id==='AND-03'?lymph:lining)
-        return radius<wall+.038?part(3,capsule):part(4,collagen)
-      }
-      case 'bundle': {
-        const cardiac=id==='CV-03',smooth=id==='GYN-03'||id==='MSK-04'
-        const u=x+(cardiac?.36:smooth?-.21:.11)*y+(cardiac?.21:.084)*Math.sin(3*y+z+seed)
-        if(dist(u-.324,z-.42)<.159)return part(4,id==='GI-11'?nerve:red)
-        const fas=dist(wrap(u*(smooth?1.53:.92)),wrap((z+(cardiac?.29*Math.sin(2*y):0))*(smooth?1.32:.92)))
-        if(fas>.496)return part(3,collagen)
-        return Math.abs(wrap((u+z*.28)*5))<.396?part(2,muscle):part(1,parietal)
-      }
-      case 'fat': {
-        if(y>1.29||z< -1.53)return part(4,id==='GI-12'?lining:collagen)
-        if(dist(x-.29,z-.11)<.17)return part(3,red)
-        sacs.sample(x*1.67+y*.17,y*1.54,z*1.61)
-        return sacs.edge<.062?part(2,collagen):part(1,fat)
-      }
-      case 'placenta': {
-        // Smaller terminal branches curve away from the supporting villus.
-        const u=x+.122*Math.sin(3*y+z*4),v=z+.143*Math.cos(3.2*y+x*4)
-        tube(u,v,.918)
-        const stem=radius-.037*Math.sin(6*y+z*3)
-        sacs.sample(u*1.66,y*1.74,v*1.71)
-        const branch=sacs.r+.082*(sacs.seed-.5)
-        const d=Math.min(stem,branch*.79)
-        return d<.098?part(3,red):d<.246?part(1,pale):d<.318?part(2,lining):part(4,red)
-      }
-      case 'cord': {
-        const vein=dist(x+.78,z+.09),artery=dist(x-.604,Math.abs(z)-.634)
-        return vein<.532?part(1,clear):artery<.224?part(2,red):vein<.664||artery<.501?part(3,muscle):part(4,pale)
-      }
-      case 'cordbrain': {
-        const r=dist(x,z)
-        const grey=Math.abs(x)<.312+.77*Math.abs(z)&&r<1.148
-        return r<.083?part(2,clear):grey?z>.47?part(1,gland):part(3,pale):part(4,nerve)
-      }
-      case 'cartilage': {
-        const h=y-wave
-        if(h>1.124)return part(3,capsule)
-        if(h<-.99)return part(4,bone)
-        tube(x,z+y*.55,.241)
-        return radius<.216?part(2,chief):part(1,cartilage)
-      }
-      case 'bone': case 'marrow': {
-        const isBone=type==='bone'
-        if(Math.abs(a+.41*b)<(isBone?.104:.053))
-          return isBone&&n>.247?part(2,pigment):part(isBone?1:3,bone)
-        if(!isBone&&dist(wrap(x),wrap(z))<.08)return part(4,chief)
-        if(b>.057)return part(isBone?3:2,adipose(x,z))
-        return part(isBone?4:1,lymph)
-      }
-    }
+    return shape(x,y,z,a,b,n,wave)
   }
   // The same coordinates govern the section and the isolated structures.
   const change=altered?changeFor(id):undefined
@@ -493,7 +1117,7 @@ export function field(id:TopicCode,altered:boolean,disease=0){
       }
     }
     // Fine vessels wind through stromal bundles in three dimensions.
-    if(material===collagen){
+    if(material===collagen&&type!=='membrane'&&type!=='cartilage'){
       const u=x+.16*Math.sin(2*y+z*4),v=z+.17*Math.sin(y*3+2*x)
       const d=sq(wrap(u*1.82+.25*noise(z*3,y*2))) + sq(wrap(v*1.82+.25*noise(x*3,y*2)))
       if(d<.011)return part(code>>8,d>.007?capsule:noise(y*22+u*33,v*21)>.023?red:plasma)

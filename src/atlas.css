@@ -54,3 +54,23 @@
 }
 .wide-switch{position:absolute;bottom:12px;right:10px;z-index:2;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--secondary);font-size:12px;padding:7px 10px}
 .wide-switch[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+.atlas-stage .model{background:radial-gradient(ellipse at 48% 43%,#344a5d,#192a3c 58%,#0e1b2a)}
+.atlas-stage .view-tools,.atlas-stage .mode-switch,.atlas-legend,.atlas-stage .region-active{background:#102132ed;color:#c9dbe7;border:1px solid #d2e6f538;box-shadow:0 2px 6px #02112224}
+.atlas-stage .mode-switch button[aria-pressed=true],.atlas-legend[aria-pressed=true]{background:#24495a;color:#a4f6e7}
+.atlas-stage .view-tools button:enabled:hover,.atlas-stage .mode-switch button:hover,.atlas-stage .region-active:hover{background:#345064;color:white}
+.atlas-stage .region-active,.atlas-legend{padding:7px 10px;border-radius:5px}
+.atlas-legend{position:absolute;right:12px;top:10px;display:flex;gap:6px;align-items:center;font-size:12px}
+.atlas-hover{position:absolute;z-index:2;pointer-events:none;color:#fff;background:#0a1b2def;border:1px solid #83e6d898;border-radius:4px;font-size:12px;padding:6px 9px}
+.atlas-zoom{position:absolute;bottom:14px;left:15px;pointer-events:none;color:#ccdfec;font:500 12px/1.4 'Inter Variable',sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #081320}
+.atlas-key,.atlas-key svg{position:absolute;inset:0;pointer-events:none}
+.atlas-key line{stroke:#d0ecea;stroke-width:1;filter:drop-shadow(0 1px 1px #071825)}
+.atlas-key circle{fill:#144a5a;stroke:#b9fff1;stroke-width:2}
+.atlas-key button{position:absolute;transform:translateY(-50%);padding:9px 12px;background:#13293aef;color:#e7f4fa;border:1px solid #638196;border-radius:5px;pointer-events:auto;font-size:clamp(12px,1.18vw,15px);font-weight:560}
+.atlas-key.left button{right:87%}
+.atlas-key.right button{left:87%}
+.atlas-key.active line{stroke:#78f9df;stroke-width:2}
+.atlas-key.active button,.atlas-key.active circle{border-color:#88f8e7;color:#c0fff2;background:#144452;fill:#01b3a9}
+@media(max-width:759px){.atlas-key,.atlas-legend{display:none}}
+.model-guide{margin-inline:auto;padding:0 16px;font-size:13px;color:var(--secondary);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.atlas-sidebar .expanded header>h2{flex-shrink:0}
+@media(max-width:970px){.model-guide{display:none}}

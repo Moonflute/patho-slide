@@ -1,3 +1,4 @@
+import {guidance} from './atlasGuidance'
 import { lazy,Suspense,memo } from 'react'
 import { Box,ChevronDown,Layers,Lightbulb,Maximize,Minimize,Microscope,Shapes } from 'lucide-react'
 import type { Cut,Stain } from './anatomy'
@@ -19,14 +20,6 @@ export const topicInfo=(code:TopicCode)=>items.find(t=>t.id===code)!
 const library=Object.values(descriptions)
 export const sourceKey=(code:TopicCode)=>primary.find(([id])=>id===code)?.[2]??
   library.find(s=>s.topic===code&&s.group==='정상 참고')?.first
-const guidance:Partial<Record<TopicCode,string>>={
-  'GI-05':'표면에서 위오목을 따라 내려가 보세요. 분홍색 벽세포가 많은 중간부와 청자색 주세포가 많은 샘 바닥을 비교하세요.',
-  'GI-08':'융모의 테두리와 그 안의 고유판을 분리해 보세요. 횡단면에서 위치를 바꾸며 융모와 아래쪽 장샘을 구별하세요.',
-  'HPB-01':'중심정맥과 바깥쪽 문맥역 사이를 살펴보세요. 간세포판과 그 사이의 좁은 굴모세혈관을 번갈아 선택하세요.',
-  'GU-01':'사구체를 둘러싼 밝은 보먼주머니공간을 따라가 보세요. 주변에서 내강이 더 뚜렷한 원위세관을 찾아보세요.',
-  'TH-03':'폐포중격을 선택해 공기 공간 사이의 얇은 벽을 분리해 보세요. 폐포를 확장하면 같은 시야에 보이는 벽의 수가 줄어듭니다.',
-  'BR-01':'작은 샘꽈리가 모인 소엽과 큰 말단관을 구분하세요. 주변 지방세포의 밝은 공간과 관의 내강을 비교하세요.',
-}
 export const OrganBar=memo(function OrganBar({active,go,paired,togglePair,deck}:{active:string;deck:boolean;go:(id:string)=>void;paired:boolean;togglePair:()=>void}){
   const hasScan=!deck&&isOrgan(active)&&sourceKey(active)
   const main=organs[Math.max(0,organIndex(active))][0]
@@ -63,13 +56,14 @@ export const AtlasSidebar=memo(function AtlasSidebar({organ,change,cut,onCut,sta
       </div>}
     </section>
     <section className={'dock'+(expanded?' expanded':'')} aria-label="3D 장기 모델">
-      <header className="section-head"><h2><Box/>3D 조직 모델</h2>
+      <header className="section-head"><h2><Box/>{expanded?item.name+' · '+(mask?names[mask-1]:altered?variant:'3D 조직 모델'):'3D 조직 모델'}</h2>
+        {expanded&&<span className="model-guide">{guidance[topic]}</span>}
         <button className="icon-button" onClick={expand} aria-label={expanded?'3D 조직 모델 축소':'3D 조직 모델 전체 화면'}>
           {expanded?<Minimize/>:<Maximize/>}
         </button>
       </header>
       <Suspense fallback={<div className="model-stage"/>}>
-        <Block key={topic+Number(altered)} organ={organ} cut={cut} stain={stain}/>
+        <Block key={topic+Number(altered)} organ={organ} cut={cut} stain={stain} onMask={mask=>change({mask})} expanded={expanded}/>
       </Suspense>
       <div className="parts">
         <div><Shapes/>구조 분리<button onClick={()=>change({mask:0})} disabled={!mask}>전체 보기</button></div>
@@ -79,7 +73,7 @@ export const AtlasSidebar=memo(function AtlasSidebar({organ,change,cut,onCut,sta
       <CutControls stain={stain} organ={organ} cut={cut} onCut={onCut}/>
     </section>
     <section className="tip"><h2><Lightbulb/>관찰 포인트</h2>
-      <p>{guidance[topic]??('절단 위치를 옮기며 '+names[0]+' 영역과 '+names[1]+' 영역을 각각 확인하세요. 구조 이름을 누르면 그 영역만 입체로 볼 수 있습니다.')}</p>
+      <p>{guidance[topic]}</p>
       <small>전체 보기에서는 주변 조직 일부를 걷어냈습니다. 단면을 누르면 절단 설정이 적용됩니다.</small>
     </section>
   </aside>
