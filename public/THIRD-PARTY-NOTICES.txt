@@ -241,3 +241,20 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Whole-slide image in wsi/colon
+--------------------------------
+National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC).
+(2020). The Clinical Proteomic Tumor Analysis Consortium Colon Adenocarcinoma
+Collection (CPTAC-COAD), Version 1. The Cancer Imaging Archive.
+https://doi.org/10.7937/TCIA.YZWQ-ZZ63
+
+DICOM converted Slide Microscopy images for the CPTAC-COAD collection.
+David Clunie, William Clifford, David Pot, Ulrike Wagner, Keyvan Farahani,
+Erika Kim and Andrey Fedorov. https://doi.org/10.5281/zenodo.12666784
+NCI Imaging Data Commons v26, series fb2f66c7-25d0-40f1-af74-749821107ca1.
+The tissue pixel matrix was extracted, resampled and encoded into seven
+levels of lossy WebP tiles. No slide label images or individual metadata
+are distributed. These tiles are licensed under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+See wsi/source.html for full attribution and the DICOM source link.
