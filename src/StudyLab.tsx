@@ -6,6 +6,7 @@ import {choices,studies,type Study,type StudyID} from './foundations'
 
 import {hasVolume} from './practical'
 import {stains} from './gallery'
+const Sculpt=lazy(()=>import('./Sculpt'))
 const VolumeLab=lazy(()=>import('./VolumeLab'))
 const ids=Object.keys(studies) as StudyID[]
 const list=ids.map(id=>topics.find(t=>t.id===id)!)
@@ -65,6 +66,7 @@ export default function StudyLab({value,set,go,back}:{back?:()=>void;value:Study
   const change=(patch:Partial<Study>)=>set({...value,...patch})
   const props={id,zoom,setZoom:(zoom:number)=>change({zoom})}
   const {mode}=value
+  const [linked,setLinked]=useState(false)
   const [blend,wipe]=useState(.5)
   const stainId=value.stainIndex??Math.max(0,stains.findIndex(entry=>entry[4]===id))
   const [key,name,by,description]=stains[stainId]
@@ -92,10 +94,16 @@ export default function StudyLab({value,set,go,back}:{back?:()=>void;value:Study
         {hasVolume(id)&&<button aria-pressed={volume} onClick={()=>change({mode:'volume',zoom:1})}>입체 관찰</button>}
         {id.startsWith('H-')&&<button aria-pressed={photo} onClick={()=>change({mode:'photo',zoom:1,left:stains[stainId][4]===id?stains[stainId][5]:left})}>실제 사진</button>}
         <button aria-label="도식 맞바꾸기" disabled={!pair||volume||photo} onClick={()=>change({left:right,right:left})}><ArrowLeftRight/></button>
-        <label>확대 <input type="range" aria-label="도식 확대" min="1" max="5" step=".05" value={zoom} onChange={e=>change({zoom:+e.target.value})}/>{Math.round(zoom*100)}%</label>
-        <button aria-label="도식 맞춤" onClick={()=>change({zoom:1})}><Scan/></button>
+        {volume&&id==='L-06'&&<div className="anatomy-switch">
+          <button aria-pressed={!linked} onClick={()=>setLinked(false)}>정밀 해부</button>
+          <button aria-pressed={linked} onClick={()=>setLinked(true)}>절편 연동</button>
+        </div>}
+        {(!volume||id!=='L-06'||linked)&&<><label>확대 <input type="range" aria-label="도식 확대" min="1" max="5" step=".05" value={zoom} onChange={e=>change({zoom:+e.target.value})}/>{Math.round(zoom*100)}%</label>
+        <button aria-label="도식 맞춤" onClick={()=>change({zoom:1})}><Scan/></button></>}
       </div>
-      {volume?<Suspense fallback={<p>입체 모형을 여는 중…</p>}><VolumeLab key={id} {...props} index={left} choose={left=>change({left})}/></Suspense>:
+      {volume?<Suspense fallback={<p>입체 모형을 여는 중…</p>}>{
+        id==='L-06'&&!linked?<Sculpt id={'L-06-'+left} choose={left=>change({left})} linked={()=>setLinked(true)}/>:
+        <VolumeLab key={id} {...props} index={left} choose={left=>change({left})}/>}</Suspense>:
       overlay?<div className="work-grid single wipe">
         <div className="plate-choices">
           <label>경계<input type="range" min={0} max={1} step={.01} aria-label="비교 경계" value={blend} onChange={e=>wipe(+e.target.value)}/></label>

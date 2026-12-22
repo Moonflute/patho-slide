@@ -34,6 +34,7 @@ try{
   await page.locator('canvas[aria-label*="호중구 · 모형"][data-quality=fine]').waitFor()
   await capture('simulation')
   await select('volume/L-06')
+  await page.getByRole('button',{name:'절편 연동',exact:true}).click()
   await fine('.practice-volume canvas')
   await capture('neutrophil')
   const model=page.locator('.practice-volume canvas')

@@ -1,5 +1,6 @@
+import {hasSculpt as supported,SculptLink} from './SculptLink'
 import {guidance} from './atlasGuidance'
-import { lazy,Suspense,memo } from 'react'
+import { lazy,Suspense,memo,useState } from 'react'
 import { Box,ChevronDown,Layers,Lightbulb,Maximize,Minimize,Microscope,Shapes } from 'lucide-react'
 import type { Cut,Stain } from './anatomy'
 import { isOrgan,organLabels,primary,regionChange,type TopicCode } from './atlasCatalog'
@@ -10,6 +11,7 @@ import {organs,organIndex} from './caseCatalog'
 import {descriptions} from './scanLibrary'
 import { CutControls } from './Controls'
 
+const Sculpt=lazy(()=>import('./Sculpt'))
 const Block=lazy(()=>import('./AtlasBlock'))
 const items=topics.filter(t=>isOrgan(t.id)||['GI-01','GI-02'].includes(t.id))
 const groups=Array.from(new Set(items.map(t=>t.group)),group=>({group,items:items.filter(t=>t.group===group)}))
@@ -33,6 +35,7 @@ export const OrganBar=memo(function OrganBar({active,go,paired,togglePair,deck}:
         onPointerEnter={()=>warmOrgan(id)} onFocus={()=>warmOrgan(id)} onPointerDown={()=>warmOrgan(id)}
         onClick={()=>go((deck?'cases/':'')+id)}>{name}</button>)}
     </div>
+    <SculptLink/>
     <button className="compare-button case-entry" aria-pressed={deck} onClick={()=>go(deck?main:'cases/'+main)}>{deck?'실습 복귀':'병변 비교'}</button>
     {hasScan?<button className="compare-button pair-open" onClick={togglePair} aria-pressed={paired}
       title="H&E 전장 슬라이드와 나란히 보기"><Microscope/>실제 표본</button>:
@@ -47,6 +50,14 @@ export const AtlasSidebar=memo(function AtlasSidebar({organ,change,cut,onCut,sta
   const {topic,mask,altered}=organ
   const item=topicInfo(topic),variant=regionChange(topic)
   const names=organLabels(topic)
+  const [linked,setLinked]=useState('')
+  const hasSculpt=!altered&&supported(topic)
+  const detail=hasSculpt&&expanded&&linked!==topic&&!mask
+  function precise(){
+    if(mask)change({mask:0})
+    setLinked('')
+    if(!expanded)expand()
+  }
   return <aside className="sidebar atlas-sidebar" aria-label="장기 구조와 절단 설정">
     <section className="atlas-info">
       <div><small>{item.group}</small><h2>{item.name}</h2></div>
@@ -57,20 +68,24 @@ export const AtlasSidebar=memo(function AtlasSidebar({organ,change,cut,onCut,sta
     </section>
     <section className={'dock'+(expanded?' expanded':'')} aria-label="3D 장기 모델">
       <header className="section-head"><h2><Box/>{expanded?item.name+' · '+(mask?names[mask-1]:altered?variant:'3D 조직 모델'):'3D 조직 모델'}</h2>
-        {expanded&&<span className="model-guide">{guidance[topic]}</span>}
+        {expanded&&!detail&&<span className="model-guide">{guidance[topic]}</span>}
+        {hasSculpt&&<div className="anatomy-switch">
+          <button aria-pressed={detail} onClick={precise}>정밀 해부</button>
+          {expanded&&<button aria-pressed={!detail} onClick={()=>setLinked(topic)}>절편 연동</button>}
+        </div>}
         <button className="icon-button" onClick={expand} aria-label={expanded?'3D 조직 모델 축소':'3D 조직 모델 전체 화면'}>
           {expanded?<Minimize/>:<Maximize/>}
         </button>
       </header>
       <Suspense fallback={<div className="model-stage"/>}>
-        <Block key={topic+Number(altered)} organ={organ} cut={cut} stain={stain} onMask={mask=>change({mask})} expanded={expanded}/>
+        {detail?<Sculpt key={topic} id={topic} linked={()=>setLinked(topic)}/>:<Block key={topic+Number(altered)} organ={organ} cut={cut} stain={stain} onMask={mask=>change({mask})} expanded={expanded}/> }
       </Suspense>
-      <div className="parts">
+      {!detail&&<><div className="parts">
         <div><Shapes/>구조 분리<button onClick={()=>change({mask:0})} disabled={!mask}>전체 보기</button></div>
         <div className="part-buttons">{names.map((name,i)=>
           <button key={name} aria-pressed={mask===i+1} onClick={()=>change({mask:mask===i+1?0:i+1})}>{name}</button>)}</div>
       </div>
-      <CutControls stain={stain} organ={organ} cut={cut} onCut={onCut}/>
+      <CutControls stain={stain} organ={organ} cut={cut} onCut={onCut}/></>}
     </section>
     <section className="tip"><h2><Lightbulb/>관찰 포인트</h2>
       <p>{guidance[topic]}</p>
