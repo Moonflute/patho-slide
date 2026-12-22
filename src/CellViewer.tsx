@@ -84,23 +84,33 @@ function epithelium(id:number, specimen:Specimen, pas:boolean, active:boolean) {
   return group
 }
 
-function makeScene(canvas:HTMLCanvasElement, ids:number[], specimen:Specimen, stain:Stain) {
+function makeScene(canvas:HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({canvas,alpha:true,antialias:true})
   renderer.setPixelRatio(Math.min(devicePixelRatio,2))
   const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-4,4,3,-3,.1,60)
   const light = new THREE.DirectionalLight(0xfff6ff,2.12)
   light.position.set(-4,7,3)
   scene.add(light, new THREE.HemisphereLight(0xfffaff,0xffc3d2,1.9))
-  const strip = ids.map((id,i)=>{
-    const cell = epithelium(id,specimen,stain==='PAS',i===0)
-    const col = Math.ceil(i/2) * (i%2 ? 1 : -1)
-    cell.position.set(col*1.03,0,-.13*col**2)
-    cell.rotation.z = col*.047
-    scene.add(cell)
-    return cell
-  })
+  let strip:THREE.Group[] = []
+  function clearStrip() {
+    scene.traverse(o=>{ if(o instanceof THREE.Mesh) {o.geometry.dispose();o.material.dispose()}
+      if(o instanceof THREE.InstancedMesh) o.dispose() })
+    scene.remove(...strip)
+  }
+  function update(ids:number[], specimen:Specimen, stain:Stain) {
+    clearStrip()
+    strip = ids.map((id,i)=>{
+      const cell = epithelium(id,specimen,stain==='PAS',i===0)
+      const col = Math.ceil(i/2) * (i%2 ? 1 : -1)
+      cell.position.set(col*1.03,0,-.13*col**2)
+      cell.rotation.z = col*.047
+      scene.add(cell)
+      return cell
+    })
+  }
   const ray = new THREE.Raycaster()
   return {
+    update,
     draw({yaw,pitch,zoom}:typeof home, motion:number) {
       const w = canvas.clientWidth, h = canvas.clientHeight
       if(!w || !h) return
@@ -117,8 +127,7 @@ function makeScene(canvas:HTMLCanvasElement, ids:number[], specimen:Specimen, st
       return ray.intersectObjects(strip,true)[0]?.object.userData.id
     },
     dispose() {
-      scene.traverse(o=>{ if(o instanceof THREE.Mesh) {o.geometry.dispose();o.material.dispose()}
-        if(o instanceof THREE.InstancedMesh) o.dispose() })
+      clearStrip()
       renderer.dispose()
     }
   }
@@ -134,8 +143,11 @@ export function CellViewer({ids,specimen,stain,moving,pick}:Props) {
   useEffect(()=>{
     const el = ref.current!
     if(!el.getContext('webgl2',{alpha:true,antialias:true})) { setFallback(true); return }
-    engine.current = makeScene(el,ids,specimen,stain)
+    engine.current = makeScene(el)
     return ()=>engine.current?.dispose()
+  },[])
+  useEffect(()=>{
+    engine.current?.update(ids,specimen,stain)
   },[signature,specimen,stain])
   useEffect(()=>{
     const draw = ()=>engine.current?.draw(camera,phase.current)

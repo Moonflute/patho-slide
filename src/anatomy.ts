@@ -4,6 +4,8 @@ export const base = -0.93
 export const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(x, hi))
 export type Cut = { angle: number; position: number }
 export type Stain = 'H&E' | 'PAS'
+export const home = { yaw: .54, pitch: .46, zoom: .94 }
+export type Camera = typeof home
 export type View = { zoom: number; u: number; v: number }
 export const startView: View = { zoom: 200, u: 0, v: 0 }
 
@@ -72,6 +74,7 @@ export function profile(specimen: Specimen, y: number) {
 }
 
 export function lumenRadius(y: number, theta: number, phase: number, folds: number, dilation: number, natural: number) {
+  if (!folds) return clamp(natural + dilation, .11, .79)
   const wave = Math.cos(9 * theta + phase) * .72 + .55 * Math.sin(y * 22 + phase)
   const tooth = 2 * Math.abs(wave / 1.27) ** 1.4 - 1
   return clamp(natural + dilation + folds * (.155 + .235 * tooth), .11, .79)

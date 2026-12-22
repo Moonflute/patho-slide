@@ -1,33 +1,12 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { Maximize, Minimize, Minus, Plus, Scan, X } from 'lucide-react'
+import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
+import { X } from 'lucide-react'
 import { clamp, glandAt, glands, intersection, profile, section, W, type Specimen, type Cut, type Stain, type View } from './anatomy'
-import { createModel, home, type Camera } from './model'
-import { createFallback } from './fallback'
-import { fieldWidth } from './slide'
+import { fieldWidth, sameSection } from './slide'
 import { useSlide } from './useSlide'
-import { Axes } from './Icons'
 import { highlightCell, visibleCells, type CellSite } from './cells'
+import { Mark, Navigator, zoomAt, type Measurement, type Tool } from './Navigation'
 
-export function Panel({ title, icon, expanded, expand, toggle, enabled, onToggle, children }: {
-  title: string; icon: ReactNode; expanded: boolean; expand: () => void
-  toggle: string; enabled: boolean; onToggle: () => void; children: ReactNode
-}) {
-  return <section className={'panel' + (expanded ? ' expanded' : '')} aria-label={title}>
-    <header className="panel-header">
-      <h2>{icon}{title}</h2>
-      <button className="switch" role="switch" aria-checked={enabled} onClick={onToggle}>
-        {toggle}<span/>
-      </button>
-      <i className="divider"/>
-      <button className="icon-button" aria-label={title + (expanded ? ' 축소' : ' 전체 화면')} title={expanded ? '축소' : '전체 화면'} onClick={expand}>
-        {expanded ? <Minimize/> : <Maximize/>}
-      </button>
-    </header>
-    {children}
-  </section>
-}
-
-function dragHandlers(change: (dx: number, dy: number) => void, pick: (x: number,y: number) => void) {
+export function dragHandlers(change: (dx: number, dy: number) => void, pick: (x: number,y: number) => void) {
   return (e: PointerEvent<HTMLCanvasElement>) => {
     if (e.button !== 0 || !e.isPrimary) return
     const el = e.currentTarget
@@ -35,6 +14,7 @@ function dragHandlers(change: (dx: number, dy: number) => void, pick: (x: number
     const rect = el.getBoundingClientRect()
     let dragged = false
     el.onpointermove = event => {
+      if (event.pointerId !== e.pointerId) return
       const dx = (event.clientX - e.clientX) / rect.width, dy = (event.clientY - e.clientY) / rect.width
       if (Math.hypot(dx,dy) * rect.width > 3) dragged = true
       if (dragged) change(dx,dy)
@@ -46,100 +26,123 @@ function dragHandlers(change: (dx: number, dy: number) => void, pick: (x: number
   }
 }
 
-type ViewerProps = { specimen: Specimen; cut: Cut; selected: number | null; select: (id: number | null) => void }
+export type ViewerProps = { specimen: Specimen; cut: Cut; selected: number | null; select: (id: number | null) => void }
 
-export function ModelViewer({ specimen, cut, selected, select, moving, camera, change }: ViewerProps & {
-  moving: boolean; camera: Camera; change: (c:Camera) => void
-}) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const engine = useRef<ReturnType<typeof createModel | typeof createFallback> | null>(null)
-  const motion = useRef(0)
-  const visible = useRef(true)
-  const [size,resize] = useState(0)
-  useEffect(() => {
-    const el = canvas.current!
-    engine.current = el.getContext('webgl2', { alpha: true, antialias: true }) ? createModel(el,specimen) : createFallback(el,specimen)
-    const observer = new ResizeObserver(() => resize(i => i+1))
-    observer.observe(el)
-    const visibility = new IntersectionObserver(([entry]) => { visible.current = entry.isIntersecting })
-    visibility.observe(el)
-    return () => { visibility.disconnect(); observer.disconnect(); engine.current?.dispose() }
-  }, [specimen])
-  useEffect(() => {
-    const draw = () => engine.current?.render({ ...camera, ...cut, selected, motion: Math.sin(motion.current) * .006 })
-    draw()
-    if (!moving) return
-    const timer = window.setInterval(() => {
-      if (!document.hidden && visible.current) { motion.current += .095; draw() }
-    }, 75)
-    return () => clearInterval(timer)
-  }, [camera, cut, moving, selected, size, specimen])
-  const rotate = (x: number, y: number) => change({ ...camera, yaw: camera.yaw - x * 5, pitch: clamp(camera.pitch + y * 4, .05, 1.54) })
-  const zoom = (factor: number) => change({ ...camera, zoom: clamp(camera.zoom * factor, .55, 2.5) })
-  return <div className="viewport model">
-    <canvas ref={canvas} tabIndex={0} aria-label="3D 대장 점막 모형. 드래그하거나 방향키로 회전합니다."
-      onPointerDown={dragHandlers(rotate, (x,y) => {
-        const p = engine.current?.pick(x,y)
-        select(p ? glandAt(p.x,p.z) : null)
-      })}
-      onKeyDown={e => {
-        if (e.key.startsWith('Arrow')) {
-          e.preventDefault()
-          rotate(e.key === 'ArrowRight' ? .05 : e.key === 'ArrowLeft' ? -.05 : 0, e.key === 'ArrowUp' ? -.05 : e.key === 'ArrowDown' ? .05 : 0)
-        }
-      }}/>
-    <Axes {...camera}/>
-    <div className="view-tools">
-      <button onClick={() => zoom(.83)} disabled={camera.zoom <= .55} aria-label="모델 축소" title="축소"><Minus/></button>
-      <button onClick={() => zoom(1.2)} disabled={camera.zoom >= 2.5} aria-label="모델 확대" title="확대"><Plus/></button>
-      <i className="divider"/>
-      <button onClick={() => change(home)} aria-label="시점 복원" title="시점 복원"><Scan/></button>
-    </div>
-  </div>
-}
-
-export function SlideViewer({ specimen, cut, cell, pickCell, onSites, compact=false, selected, select, stain, focus, view, change, labels, pickLabel }: ViewerProps & {
+export function SlideViewer({ specimen, cut, cell, pickCell, onSites, compact=false, selected, select, stain, focus, view, change, labels, pickLabel,
+  tool='pan', showMap=false, mark, measure, coordinates }: ViewerProps & {
+  tool?:Tool; showMap?:boolean; mark?:Measurement | null; measure?:(m:Measurement)=>void; coordinates?:RefObject<HTMLSpanElement | null>
   onSites?: (s:CellSite[])=>void; cell?:number|null; pickCell?:(id:number)=>void; compact?:boolean
   stain: Stain; focus: number; view: View; change: (v: View) => void; labels: boolean; pickLabel: (s: string, id?:number) => void
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const overlay = useRef<HTMLCanvasElement>(null)
-  const { size, tags, frame } = useSlide(canvas, { ...cut, ...view, stain, focus, specimen }, compact)
+  const { size, tags, frame, overview } = useSlide(canvas, { ...cut, ...view, stain, focus, specimen }, compact)
   useEffect(()=>{
-    if (frame && onSites) onSites(visibleCells(frame.cells,frame.image.width,frame.image.height))
+    if (frame?.fine && onSites) onSites(visibleCells(frame.cells,frame.image.width,frame.image.height))
   },[frame,onSites])
   useEffect(()=>{
-    if (frame && overlay.current && cell) highlightCell(overlay.current,frame.cells,frame.image.width,frame.image.height,cell)
+    if (frame?.fine && overlay.current && cell) highlightCell(overlay.current,frame.cells,frame.image.width,frame.image.height,cell)
   },[frame,cell])
   const width = fieldWidth(view.zoom)
-  const height = width * size.h / (size.w || 1)
+  const height = width * (size.h || 1) / (size.w || 1)
   const plane = section(cut)
   const target = selected === null ? null : intersection(selected, cut, specimen)
   const pan = (x:number,y:number) => change({ ...view,
     u: clamp(view.u - x*width, -W, W), v: clamp(view.v - y*width, plane.min, plane.max) })
-  return <div className="viewport slide">
+  function pick(x:number,y:number) {
+    const v = view.v + (y-.5)*height, u = view.u + (x-.5)*width
+    if (v < plane.min || v > plane.max || Math.abs(u)>W) return
+    if (compact) { pickLabel('대장샘'); return }
+    if (frame && pickCell) {
+      const cellID = frame.cells[Math.floor(y*frame.image.height)*frame.image.width + Math.floor(x*frame.image.width)]
+      if (cellID) { pickCell(cellID); return }
+    }
+    const level = plane.y-plane.sin*v
+    const id = glandAt(u-profile(specimen,level).shift, plane.z+plane.cos*v)
+    if (id !== null && level > glands[id].bottom-glands[id].radius) select(id)
+    else if(level > -1.42) pickLabel('고유판')
+    else select(null)
+  }
+  const [draft,start] = useState<Measurement | null>(null)
+  const pinch = useRef<{span:number;view:View;x:number;y:number} | null>(null)
+  function interact(e:PointerEvent<HTMLCanvasElement>) {
+    if (tool==='pan' || !measure) return dragHandlers(pan,pick)(e)
+    if (e.button!==0 || !e.isPrimary) return
+    const el=e.currentTarget, box=el.getBoundingClientRect()
+    const point=(p:{clientX:number;clientY:number})=>({
+      u:clamp(view.u+(p.clientX-box.left-box.width/2)*width/box.width,-W,W),
+      v:clamp(view.v+(p.clientY-box.top-box.height/2)*width/box.width,plane.min,plane.max),
+    })
+    const a=point(e)
+    el.setPointerCapture(e.pointerId)
+    el.onpointermove=p=>start({kind:tool,a,b:point(p)})
+    el.onpointerup=p=>{
+      const b=point(p)
+      if (Math.hypot(b.u-a.u,b.v-a.v)*box.width/width>3 && (tool==='length' || a.u!==b.u && a.v!==b.v)) measure({kind:tool,a,b})
+    }
+    el.onlostpointercapture=()=>{start(null); el.onpointermove=el.onpointerup=null}
+  }
+  useEffect(()=>{
+    const el=canvas.current!
+    let total=0, lastTime=0
+    function wheel(e:WheelEvent) {
+      if (e.ctrlKey || e.metaKey || !e.deltaY) return
+      e.preventDefault()
+      if (e.timeStamp-lastTime>170 || Math.sign(total)!==Math.sign(e.deltaY)) total=0
+      lastTime=e.timeStamp
+      total+=e.deltaY*(e.deltaMode?40:1)
+      if (Math.abs(total)<45) return
+      const zoom=clamp(view.zoom*(total>0?.5:2),100,800)
+      total=0
+      if (zoom===view.zoom) return
+      const box=el.getBoundingClientRect()
+      change(zoomAt(view,cut,zoom,(e.clientX-box.left)/box.width-.5,(e.clientY-box.top-box.height/2)/box.width))
+    }
+    el.addEventListener('wheel',wheel,{passive:false})
+    return ()=>el.removeEventListener('wheel',wheel)
+  },[view,cut,change])
+  const drawing = draft ?? mark
+  const distance = Math.max(1,Math.round(size.w/width))
+  const bar = [5,10,20,25,50,100,200,500].filter(d=>d*distance/100<=Math.min(150,size.w*.27)).pop() ?? 5
+  return <div className="viewport slide" data-tool={tool}>
     <canvas ref={canvas} tabIndex={0} aria-label="교육용 대장 점막 절편. 드래그하거나 방향키로 이동합니다."
-      onPointerDown={dragHandlers(pan, (x,y) => {
-        const v = view.v + (y-.5)*height, u = view.u + (x-.5)*width
-        if (v < plane.min || v > plane.max || Math.abs(u)>W) return
-        if (compact) { pickLabel('대장샘'); return }
-        if (frame && pickCell) {
-          const cellID = frame.cells[Math.floor(y*frame.image.height)*frame.image.width + Math.floor(x*frame.image.width)]
-          if (cellID) { pickCell(cellID); return }
-        }
-        const level = plane.y-plane.sin*v
-        const id = glandAt(u-profile(specimen,level).shift, plane.z+plane.cos*v)
-        if (id !== null && level > glands[id].bottom-glands[id].radius) select(id)
-        else if(level > -1.42) pickLabel('고유판')
-        else select(null)
-      })}
+      onPointerDown={interact}
+      onTouchStart={e=>{
+        if (e.touches.length!==2) return
+        const el=e.currentTarget, box=el.getBoundingClientRect()
+        el.onpointermove=el.onpointerup=null
+        start(null)
+        const a=e.touches[0], b=e.touches[1]
+        pinch.current={span:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),view,
+          x:((a.clientX+b.clientX)/2-box.left)/box.width-.5,
+          y:((a.clientY+b.clientY)/2-box.top-box.height/2)/box.width}
+      }}
+      onTouchMove={e=>{
+        const initial=pinch.current
+        if (!initial?.span || e.touches.length!==2) return
+        const a=e.touches[0], b=e.touches[1]
+        const scale=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/initial.span
+        const zoom=clamp(initial.view.zoom * 2**Math.round(Math.log2(scale)),100,800)
+        if (zoom!==view.zoom) change(zoomAt(initial.view,cut,zoom,initial.x,initial.y))
+      }}
+      onTouchEnd={()=>{pinch.current=null}}
+      onTouchCancel={()=>{pinch.current=null}}
+      onPointerMove={e=>{
+        if (!coordinates?.current) return
+        const box=e.currentTarget.getBoundingClientRect()
+        const x=view.u+(e.clientX-box.left-box.width/2)*width/box.width
+        const y=view.v+(e.clientY-box.top-box.height/2)*width/box.width
+        coordinates.current.textContent=Math.abs(x)<=W && y>=plane.min && y<=plane.max ?
+          'X '+((x+W)*100).toFixed(1)+'   Y '+((y-plane.min)*100).toFixed(1)+' µm' : '절편 밖'
+      }}
+      onPointerLeave={()=>{if(coordinates?.current) coordinates.current.textContent='X —   Y — µm'}}
       onKeyDown={e => {
         if (e.key.startsWith('Arrow')) {
           e.preventDefault()
           pan(e.key === 'ArrowRight' ? -.1 : e.key === 'ArrowLeft' ? .1 : 0, e.key === 'ArrowUp' ? .1 : e.key === 'ArrowDown' ? -.1 : 0)
         }
       }}/>
-    {!!cell && <canvas ref={overlay} className="cell-highlight" aria-hidden="true"/>}
+    {!!cell && frame?.fine && <canvas ref={overlay} className="cell-highlight" aria-hidden="true"/>}
     {target && <div className="highlight" style={{
       left: 50 + 100 * (target.u - view.u) / width + '%', top: 50 + 100 * (target.v - view.v) / height + '%',
       width: (specimen==='normal'?94:108)/width + '%', height: 100 * (target.end - target.start + .1) / height + '%'
@@ -148,16 +151,14 @@ export function SlideViewer({ specimen, cut, cell, pickCell, onSites, compact=fa
       {target ? '대장샘 ' + (selected + 1) : '절편 밖의 대장샘'} <X size={13}/>
     </button>}
     {!!cell && <button className="chosen" onClick={()=>pickCell?.(cell)}>세포 #{cell}</button>}
-    {labels && tags.map(l => <button className="tag" key={l.name}
+    {labels && tool==='pan' && tags.map(l => <button className="tag" key={l.name}
       onClick={() => {
         const id=frame?.cells[Math.round(l.y*frame.image.height)*frame.image.width+Math.round(l.x*frame.image.width)]
         pickLabel(l.name,id)
       }} style={{ left: l.x*100+'%', top: l.y*100+'%' }}>{l.name}</button>)}
-    <span className="scale" style={{width: 10000/view.zoom/width+'%'}}>
-      {10000/view.zoom} μm
-    </span>
-    {!compact && <div className="view-tools">
-      <button onClick={() => change({ ...view, u: 0, v: 0 })} title="가운데로 이동" aria-label="슬라이드 가운데로 이동"><Scan/></button>
-    </div>}
+    {drawing && <Mark mark={drawing} view={view} w={size.w} h={size.h}/>}
+    <span className="scale"><b>{bar} µm</b><i style={{width:bar*size.w/width/100}}/></span>
+    {showMap && overview && sameSection(overview.view,{...overview.view,...cut,stain,specimen}) &&
+      <Navigator image={overview} view={view} cut={cut} height={height} change={change}/>}
   </div>
 }

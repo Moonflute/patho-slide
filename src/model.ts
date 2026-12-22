@@ -1,14 +1,12 @@
 import * as THREE from 'three'
-import { clamp, D, glands, H, section, W, profile, lumenRadius, type Specimen, type Cut } from './anatomy'
-import { topTexture, wallTexture } from './tissue'
+import { clamp, D, glands, H, section, W, profile, lumenRadius, type Specimen, type Cut, type Camera } from './anatomy'
 
-export const home = { yaw: .54, pitch: .46, zoom: .94 }
-export type Camera = typeof home
 export type ModelState = Cut & Camera & { selected: number | null; motion: number }
 const Y = new THREE.Vector3(0, 1, 0)
 
-function texture(canvas: HTMLCanvasElement) {
-  const map = new THREE.CanvasTexture(canvas)
+function texture(image: ImageBitmap) {
+  const map = new THREE.Texture(image)
+  map.needsUpdate = true
   map.colorSpace = THREE.SRGBColorSpace
   map.anisotropy = 4
   return map
@@ -22,7 +20,7 @@ function surfaceHeight(r: number, x: number, z: number) {
 }
 
 function mucosa() {
-  const geo = new THREE.PlaneGeometry(2 * W, 2 * D, 210, 168)
+  const geo = new THREE.PlaneGeometry(2 * W, 2 * D, 115, 92)
   geo.rotateX(-Math.PI / 2)
   const points = geo.attributes.position
   for (let i = 0; i < points.count; i++) {
@@ -35,7 +33,7 @@ function mucosa() {
 }
 
 function wall(width: number, edge: number, specimen: Specimen) {
-  const geo = new THREE.PlaneGeometry(width, H * 2, width * 48, 90)
+  const geo = new THREE.PlaneGeometry(width, H * 2, width * 24, 56)
   const points = geo.attributes.position
   for (let i = 0; i < points.count; i++) {
     const u = points.getX(i) + width / 2, y = points.getY(i)
@@ -60,9 +58,9 @@ function wall(width: number, edge: number, specimen: Specimen) {
   return geo
 }
 
-export function createModel(canvas: HTMLCanvasElement, specimen: Specimen) {
+export function createModel(canvas: OffscreenCanvas, specimen: Specimen, faces: ImageBitmap[], ratio: number) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+  renderer.setPixelRatio(Math.min(1.7, Math.max(1.25, ratio)))
   const scene = new THREE.Scene()
   const camera = new THREE.OrthographicCamera(-4, 4, 3, -3, .1, 64)
   const light = new THREE.DirectionalLight(0xfff1ed, 1.67)
@@ -75,7 +73,7 @@ export function createModel(canvas: HTMLCanvasElement, specimen: Specimen) {
   scene.add(block)
   const plane = new THREE.Vector4()
   // Emphasize the real intersection even where the glass plane is occluded.
-  function face(geo: THREE.BufferGeometry, map: THREE.CanvasTexture) {
+  function face(geo: THREE.BufferGeometry, map: THREE.Texture) {
     const material = new THREE.MeshPhongMaterial({ map, shininess: 34, specular: 0x332227, side: THREE.DoubleSide })
     material.onBeforeCompile = shader => {
       shader.uniforms.cut = { value: plane }
@@ -88,10 +86,10 @@ export function createModel(canvas: HTMLCanvasElement, specimen: Specimen) {
     }
     block.add(new THREE.Mesh(geo, material))
   }
-  face(mucosa(), texture(topTexture(specimen)))
+  face(mucosa(), texture(faces[0]))
   for (let edge = 0; edge < 4; edge++) {
     const width = edge % 2 ? D * 2 : W * 2
-    face(wall(width, edge, specimen), texture(wallTexture(width, edge, specimen)))
+    face(wall(width, edge, specimen), texture(faces[edge+1]))
   }
   const bottom = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, D * 2), new THREE.MeshBasicMaterial({color: 0xb34e77}))
   bottom.rotateX(Math.PI / 2)
@@ -115,8 +113,7 @@ export function createModel(canvas: HTMLCanvasElement, specimen: Specimen) {
   scene.add(indicator)
 
   let width = 0, height = 0
-  function render(state: ModelState) {
-    const w = canvas.clientWidth, h = canvas.clientHeight
+  function render(state: ModelState, w: number, h: number) {
     if (w < 1 || h < 1) return
     if (width !== w || height !== h) {
       renderer.setSize(w, h, false)

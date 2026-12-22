@@ -1,7 +1,7 @@
 import { D, glands, H, random, W, profile, lumenRadius, type Specimen } from './anatomy'
 
 type Paint = CanvasRenderingContext2D
-const scale = 260
+const scale = 168
 const tau = 2 * Math.PI
 
 function surface(w: number, h: number) {

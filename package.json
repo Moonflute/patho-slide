@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "npm run build && node tests/browser.mjs"
+    "test:browser": "npm run build && node tests/browser.mjs",
+    "specimens": "node scripts/specimens.mjs",
+    "bench": "node tests/performance.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

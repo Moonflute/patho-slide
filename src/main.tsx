@@ -1,23 +1,27 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowUpRight, Bookmark, BookOpen, Box, Check, CircleHelp, History, Lightbulb,
-  Link2, Link2Off, Microscope, Moon, RotateCcw, Sun, Trash2, X } from 'lucide-react'
+  Link2, Link2Off, Microscope, Maximize, Minimize, GraduationCap, Pause, Play, Moon, RotateCcw, Sun, Trash2, X } from 'lucide-react'
 import { goblet, intersection, startView, type Specimen, type Cut, type Stain, type View } from './anatomy'
-import { home, type Camera } from './model'
+import { home, type Camera } from './anatomy'
 import { cellLessons, lessons } from './lessons'
 import { Library, Finding } from './Library'
-import { CellViewer } from './CellViewer'
+import { measureText, type Measurement, type Tool } from './Navigation'
 import { cellStrip, type CellSite } from './cells'
 import { cases, sourceFor } from './pathology'
-import { CaseBar, Comparison } from './Cases'
-import { CutControls, SlideControls } from './Controls'
-import { ModelViewer, Panel, SlideViewer } from './Viewers'
+import { CaseBar, Comparison, ComparePresets } from './Cases'
+import { CutControls, FocusControl, Toolbar } from './Controls'
+import { SlideViewer } from './Viewers'
 import '@fontsource-variable/inter'
-import 'pretendard/dist/web/variable/pretendardvariable.css'
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
 import './style.css'
 import './lab.css'
 
+const ModelViewer = lazy(()=>import('./ModelViewer'))
+const CellViewer = lazy(()=>import('./CellViewer').then(m=>({default:m.CellViewer})))
+
 type Experiment = {
+  mark: Measurement | null
   lesson: number; camera: Camera; cut: Cut; frozen: Cut | null; view: View
   specimen: Specimen; compare:boolean; cell:number|null
   selected: number | null; focus: number; stain: Stain; moving: boolean; labels: boolean
@@ -25,11 +29,11 @@ type Experiment = {
 function preset(index: number): Experiment {
   const item = lessons[index]
   return {
-    lesson: index, camera: home, cut: { angle: item.angle, position: 50 }, frozen: null,
+    mark:null, lesson: index, camera: home, cut: { angle: item.angle, position: 50 }, frozen: null,
     view: { ...startView, zoom: item.zoom, u: item.zoom === 400 ? .5 : 0 },
     specimen:'normal', compare:item.id==='GI-02', cell:cellLessons.includes(item.id)?0:null,
     selected: null, focus: 0, stain: item.stain,
-    moving: !window.matchMedia('(prefers-reduced-motion: reduce)').matches, labels: false,
+    moving:false, labels: false,
   }
 }
 type Note = { time: number; memo: string; state: Experiment }
@@ -59,11 +63,11 @@ function Dialog({ title, close, children }: { title: string; close: () => void; 
 
 function tip(state: Experiment) {
   const { lesson, cut, stain, frozen, selected } = state
-  if (frozen) return '슬라이드가 ' + frozen.angle + '°, 위치 ' + frozen.position + '%에 고정되어 있습니다. 가운데 연결 버튼을 누르면 현재 절단면으로 돌아갑니다.'
+  if (frozen) return '슬라이드가 ' + frozen.angle + '°, 위치 ' + frozen.position + '%에 고정되어 있습니다. 3D 모델의 고정 버튼을 누르면 현재 절단면으로 돌아갑니다.'
   if (state.compare) return '네 모형은 같은 위치와 배율을 공유합니다. 샘 기저부와 표면 부근을 번갈아 보며 톱니 모양이 이어지는 깊이를 비교하세요.'
   if (selected !== null && !intersection(selected,cut,state.specimen)) return '선택한 샘이 절편에 포함되지 않았습니다. 절단 위치나 각도를 바꿔 선택한 샘을 찾아보세요.'
   if (state.specimen !== 'normal') return cases[state.specimen].hint
-  if (state.cell!==null && lesson===0) return '청록색으로 표시된 세포가 왼쪽 모형 가운데에 있습니다. 양쪽에서 이웃 세포를 눌러 같은 번호가 선택되는지 확인하세요.'
+  if (state.cell!==null && lesson===0) return '청록색으로 표시된 세포가 3D 세포 모형 가운데에 있습니다. 양쪽에서 이웃 세포를 눌러 같은 번호가 선택되는지 확인하세요.'
   if (lesson !== 0) return lessons[lesson].description
   if (stain === 'PAS') return lessons[2].description
   if (cut.angle === 0 && cut.position < 15) return '점막의 깊은 쪽입니다. 절단 위치를 올려 샘의 막힌 바닥에서 내강이 나타나는 지점을 찾아보세요.'
@@ -74,7 +78,10 @@ function tip(state: Experiment) {
 
 function App() {
   const [state, set] = useState(() => preset(0))
-  const { lesson, camera, cut, frozen, view, selected, focus, stain, moving, labels, specimen, compare, cell } = state
+  const { mark, lesson, camera, cut, frozen, view, selected, focus, stain, moving, labels, specimen, compare, cell } = state
+  const [showMap,toggleMap] = useState(true)
+  const [tool,setTool] = useState<Tool>('pan')
+  const coordinates = useRef<HTMLSpanElement>(null)
   const base = lessons[lesson]
   const item = compare ? lessons[5] : specimen==='normal' ? base : {...cases[specimen], id:'GI-02',url:sourceFor(specimen)}
   const [sites, setSites] = useState<CellSite[]>([])
@@ -92,14 +99,17 @@ function App() {
     inspect(goblet(id,specimen)?'술잔세포':specimen==='adenoma'?'선종 상피세포':'흡수상피세포')
   }
   function choose(kind:Specimen) {
-    patch({specimen:kind,compare:false,lesson:0,cell:null,selected:null,frozen:null,cut:frozen??cut})
+    setTool('pan');expand(null)
+    patch({mark:null,specimen:kind,compare:false,lesson:0,cell:null,selected:null,frozen:null,cut:frozen??cut})
     setLabel('')
   }
   function toggleCompare() {
-    patch({compare:!compare,lesson:0,cell:null,selected:null,cut:frozen??cut,frozen:null})
+    setTool('pan')
+    patch({mark:null,compare:!compare,lesson:0,cell:null,selected:null,cut:frozen??cut,frozen:null})
     setLabel('')
   }
   function reset() {
+    setTool('pan')
     set({...preset(compare ? 5 : lesson),specimen})
     setLabel('')
     notify('실습 설정을 초기화했습니다.')
@@ -118,10 +128,10 @@ function App() {
     return () => clearTimeout(timer)
   }, [toast])
   useEffect(() => {
-    function key(e: KeyboardEvent) { if (!modal && e.key === 'Escape') { if(label) setLabel(''); else expand(null) } }
+    function key(e: KeyboardEvent) { if (!modal && e.key === 'Escape') { if(label) setLabel(''); else if (tool!=='pan') setTool('pan'); else expand(null) } }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [modal,label])
+  }, [modal,label,tool])
   const close = () => { show(null); setError(false) }
   function write(records: Note[]) {
     try {
@@ -143,101 +153,118 @@ function App() {
   }
   const locked = Boolean(frozen)
   const syncTitle = locked ? '절단면 다시 연동' : '슬라이드 고정'
+  function zoomTo(zoom:number) {
+    const site = sites.find(s=>s.id===activeCell)
+    const scale = 820/view.zoom
+    const el = document.querySelector('.slide canvas')
+    const aspect = el ? el.clientHeight/el.clientWidth : 1
+    patch({cell:activeCell??cell,view:site ?
+      {zoom,u:view.u+(site.x-.5)*scale,v:view.v+(site.y-.5)*scale*aspect} : {...view,zoom}})
+  }
+  const modelTitle = cell===null ? '3D 조직 모델' : '3D 세포 모델'
+  const fullModel = modelTitle+(expanded==='model'?' 축소':' 전체 화면')
+  const plane = frozen ?? cut
   return <div className={'app' + (dark ? ' dark' : '')}>
     <header className="topbar">
-      <div className="wrap top-inner">
-        <a href="./" className="brand" onClick={e => {e.preventDefault(); set(preset(0)); setLabel(''); window.scrollTo(0,0)}}>
-          <img src="./mark.svg" alt="" width="36" height="36"/>Patho Slide
-        </a>
-        <nav aria-label="메인">
-          <button aria-current="page" onClick={() => {if(compare) toggleCompare(); window.scrollTo({top:0,behavior:'smooth'})}}><Microscope/>실습실</button>
-          <button onClick={() => show('lessons')}><BookOpen/>학습 목록</button>
-          <button onClick={() => show('history')}><History/>관찰 기록</button>
-        </nav>
-        <div className="utilities">
-          <button className="guide" aria-label="사용 가이드" onClick={() => show('guide')}><CircleHelp/><span>사용 가이드</span></button>
-          <i className="divider"/>
-          <button className="icon-button" aria-label={dark ? '라이트 모드' : '다크 모드'} onClick={() => setDark(!dark)}>
-            {dark ? <Sun/> : <Moon/>}
-          </button>
-        </div>
+      <a href="./" className="brand" onClick={e => {e.preventDefault(); set(preset(0)); setLabel('');setTool('pan');window.scrollTo(0,0)}}>
+        <img src="./mark.svg" alt="" width="29" height="29"/>Patho Slide
+      </a>
+      <div className="title">
+        <span className="code">{item.id}</span><h1>{item.name}</h1><span className="english" lang="en">{item.english}</span>
       </div>
+      <nav aria-label="메인">
+        <button aria-label="학습 목록" title="학습 목록" onClick={()=>show('lessons')}><BookOpen/><span>학습 목록</span></button>
+        <button aria-label="관찰 기록" title="관찰 기록" onClick={()=>show('history')}><History/><span>관찰 기록</span></button>
+        <button aria-label="사용 가이드" title="사용 가이드" onClick={()=>show('guide')}><CircleHelp/></button>
+        <button aria-label={dark?'라이트 모드':'다크 모드'} title={dark?'라이트 모드':'다크 모드'} onClick={()=>setDark(!dark)}>
+          {dark?<Sun/>:<Moon/>}</button>
+        <i className="divider"/>
+        <button aria-label="초기화" title="초기화" onClick={reset}><RotateCcw/></button>
+        <button className="primary" aria-label="관찰 저장" title="관찰 저장" onClick={()=>{setMemo('');show('save')}}><Bookmark/><span>관찰 저장</span></button>
+      </nav>
     </header>
-    <main className="wrap" data-details={!!label && !expanded}>
-      <div className="title-row">
-        <div className="title">
-          <h1>{item.name}</h1>
-          <span className="english" lang="en">{item.english}</span>
-          <span className="code">{item.id}</span>
-        </div>
-        <div className="actions">
-          <button className="button" aria-label="초기화" onClick={reset}>
-            <RotateCcw/><span>초기화</span>
-          </button>
-          <button className="button primary" aria-label="관찰 저장" onClick={() => { setMemo(''); show('save') }}>
-            <Bookmark/><span>관찰 저장</span>
-          </button>
-        </div>
-      </div>
-      <CaseBar active={specimen} compare={compare} choose={choose} toggle={toggleCompare}/>
-      {compare?<Comparison settings={{view,cut,stain,focus}} change={patch} open={choose} info={kind=>inspect('대장샘',kind)}/>:
-      <div className="workspace">
-        <Panel title={cell===null?"3D 조직 모델":"3D 세포 모델"} icon={<Box/>} toggle="미세 움직임" enabled={moving} onToggle={() => patch({moving:!moving})}
-          expanded={expanded === 'model'} expand={() => expand(expanded ? null : 'model')}>
-          <div className="model-stage">
-            <div className="mode-switch" role="group" aria-label="모형 수준">
-              <button aria-pressed={cell===null} onClick={()=>{patch({cell:null});setLabel('')}}>조직</button>
-              <button aria-pressed={cell!==null} onClick={()=>{
-                patch({cell:0,selected:null,view:{...view,zoom:Math.max(400,view.zoom)}})
-                setLabel('')
-              }}>세포</button>
+    <main>
+      <aside className="sidebar" aria-label="슬라이드와 절단 설정">
+        <CaseBar active={specimen} compare={compare} choose={choose} toggle={toggleCompare}/>
+        <section className={'dock'+(expanded==='model'?' expanded':'')} aria-label={compare?'공통 관찰 설정':modelTitle}>
+          {compare ? <>
+            <header className="section-head"><h2><Link2/>공통 관찰 설정</h2></header>
+            <ComparePresets change={patch}/>
+          </> : <>
+            <header className="section-head">
+              <h2><Box/>{modelTitle}</h2>
+              <button className="sync" onClick={()=>{
+                patch({cell:cell===null?null:0,frozen:locked?null:cut,view:locked?{...view,v:0}:view,mark:locked?null:mark})
+                notify(locked?'절단면과 슬라이드를 연동했습니다.':'현재 절편을 고정했습니다.')
+              }} title={syncTitle} aria-label={syncTitle} aria-pressed={!locked}>
+                {locked?<Link2Off/>:<Link2/>}{locked?'고정':'연동'}
+              </button>
+              <button className="icon-button" title={fullModel} aria-label={fullModel} onClick={()=>expand(expanded?null:'model')}>
+                {expanded?<Minimize/>:<Maximize/>}</button>
+            </header>
+            <div className="model-stage">
+              <div className="mode-switch" role="group" aria-label="모형 수준">
+                <button aria-pressed={cell===null} onClick={()=>{patch({cell:null});setLabel('')}}>조직</button>
+                <button aria-pressed={cell!==null} onClick={()=>{
+                  patch({cell:0,selected:null,view:{...view,zoom:Math.max(400,view.zoom)}})
+                  setLabel('')
+                }}>세포</button>
+              </div>
+              <button role="switch" className="motion" title="미세 움직임" aria-label="미세 움직임" aria-checked={moving} onClick={()=>patch({moving:!moving})}>
+                {moving?<Pause/>:<Play/>}
+              </button>
+              <Suspense fallback={<span className="model-loading">모델 불러오는 중…</span>}>
+                {cell===null?<ModelViewer specimen={specimen} cut={cut} selected={selected} select={select} moving={moving} camera={camera} change={camera=>patch({camera})}/> :
+                <CellViewer ids={strip} moving={moving} pick={pickCell} specimen={specimen} stain={stain}/>}
+              </Suspense>
             </div>
-            {cell===null?<ModelViewer specimen={specimen} cut={cut} selected={selected} select={select} moving={moving} camera={camera} change={camera => patch({camera})}/> :
-            <CellViewer ids={strip} moving={moving} pick={pickCell} specimen={specimen} stain={stain}/>}
-          </div>
-          <CutControls cut={cut} onCut={next => {
-            const point = selected !== null && !frozen ? intersection(selected, next,specimen) : null
+          </>}
+          <CutControls cut={cut} onCut={next=>{
+            const point = selected!==null && !frozen ? intersection(selected,next,specimen) : null
             if(!frozen && cell!==null) setLabel('')
-            patch({ cut: next, cell:frozen||cell===null ? cell : 0, view: frozen ? view : { ...view, u:point?.u ?? view.u, v:point?.v ?? 0 } })
+            patch({cut:next,mark:frozen?mark:null,cell:frozen||cell===null?cell:0,
+              view:frozen?view:{...view,u:point?.u??view.u,v:point?.v??0}})
           }}/>
-        </Panel>
-        <button className={'sync' + (locked ? ' locked' : '')} onClick={() => {
-          patch({cell:cell===null?null:0,frozen: locked ? null : cut, view:locked ? { ...view,v:0 } : view})
-          notify(locked ? '절단면과 슬라이드를 연동했습니다.' : '현재 절편을 고정했습니다.')
-        }} title={syncTitle} aria-label={syncTitle} aria-pressed={!locked}>
-          {locked ? <Link2Off/> : <Link2/>}
-        </button>
-        <Panel title="2D 슬라이드" icon={<Microscope/>} toggle="구조 표시" enabled={labels} onToggle={() => patch({labels:!labels})}
-          expanded={expanded === 'slide'} expand={() => expand(expanded ? null : 'slide')}>
-          <SlideViewer specimen={specimen} cell={activeCell} pickCell={pickCell} onSites={setSites} cut={frozen ?? cut} selected={selected} select={select} stain={stain} focus={focus}
-            view={view} change={view => {patch({view,cell:cell===null?null:0});if(cell!==null)setLabel('')}} labels={labels} pickLabel={(s,id)=>{
-              if(id) patch({cell:id,selected:null})
-              inspect(s)
-            }}/>
-          <SlideControls stain={stain} zoom={view.zoom} focus={focus} onStain={stain => patch({stain})}
-            onZoom={zoom => {
-              const site=sites.find(s=>s.id===activeCell)
-              const scale=820/view.zoom
-              const el=document.querySelector('.slide canvas')
-              const aspect=el?el.clientHeight/el.clientWidth:1
-              patch({cell:activeCell??cell,view:site?{zoom,u:view.u+(site.x-.5)*scale,v:view.v+(site.y-.5)*scale*aspect}:{...view,zoom}})
-            }} onFocus={focus => patch({focus})}/>
-        </Panel>
-      </div>}
-      <aside className="tip">
-        <span className="bulb"><Lightbulb/></span>
-        <div><h2>관찰 포인트</h2><p>{tip(state)}</p></div>
-        {compare ? <small className="compare-help">각 소견을 누르면 설명과 원문이 열립니다.</small>
-          : specimen!=='normal'? <button className="case-source" onClick={()=>inspect('대장샘',specimen)}>소견과 원문<ArrowUpRight/></button> :
-        <a href={item.url} target="_blank" rel="noreferrer">{item.url.includes('histologyguide') ? '실제 표본 보기' : '참고 자료 보기'}<ArrowUpRight/></a>}
+        </section>
+        <section className="tip">
+          <h2><Lightbulb/>관찰 포인트</h2>
+          <p>{tip(state)}</p>
+          {compare ? <small>각 소견을 누르면 설명과 원문이 열립니다.</small> :
+          specimen!=='normal' ? <button onClick={()=>inspect('대장샘',specimen)}>소견과 원문<ArrowUpRight/></button> :
+          <a href={item.url} target="_blank" rel="noreferrer">{item.url.includes('histologyguide')?'실제 표본 보기':'참고 자료 보기'}<ArrowUpRight/></a>}
+        </section>
       </aside>
-      <footer>교육용 시뮬레이션 · 실제 조직 표본과 차이가 있으며 진단에 사용할 수 없습니다.</footer>
+      <section className={'viewer'+(expanded==='slide'?' expanded':'')} aria-label="2D 슬라이드">
+        <Toolbar tool={tool} setTool={setTool} clear={()=>{patch({mark:null});setTool('pan')}} hasMark={!!mark}
+          center={()=>patch({view:{...view,u:0,v:0},cell:cell===null?null:0})} compare={compare}
+          stain={stain} zoom={view.zoom} onStain={stain=>patch({stain})} onZoom={zoomTo}
+          labels={labels} toggleLabels={()=>{patch({labels:!labels});setTool('pan')}} showMap={showMap} toggleMap={()=>toggleMap(!showMap)}
+          expanded={expanded==='slide'} expand={()=>expand(expanded?null:'slide')}/>
+        {compare ? <Comparison settings={{view,cut,stain,focus}} change={patch} open={choose} info={kind=>inspect('대장샘',kind)}/> :
+          <SlideViewer specimen={specimen} cell={activeCell} pickCell={pickCell} onSites={cell===null?undefined:setSites}
+            cut={plane} selected={selected} select={select} stain={stain} focus={focus} view={view}
+            tool={tool} mark={mark} measure={mark=>{patch({mark});setTool('pan')}} coordinates={coordinates} showMap={showMap}
+            change={view=>{patch({view,cell:cell===null?null:0});if(cell!==null)setLabel('')}} labels={labels}
+            pickLabel={(s,id)=>{if(id) patch({cell:id,selected:null});inspect(s)}}/>}
+        <div className="statusbar">
+          <span className="magnification"><Microscope/>{view.zoom}×</span>
+          {!compare && <span className="coordinates" ref={coordinates}>X —   Y — µm</span>}
+          <span className="slice-value">{locked&&<Link2Off/>}{plane.angle}° · 위치 {plane.position}%</span>
+          <FocusControl value={focus} change={focus=>patch({focus})}/>
+        </div>
+      </section>
     </main>
+    <footer><span><GraduationCap/>교육용 시뮬레이션 · 실제 표본과 차이가 있으며 진단에 사용할 수 없습니다.</span>
+      <span className="hint">{compare?'드래그로 네 시야 동시 이동':tool==='pan'?'드래그로 이동 · 휠로 확대 및 축소 · 클릭으로 구조 선택':
+        tool==='length'?'두 지점 사이를 드래그해 길이를 측정하세요.':'드래그로 사각형의 면적을 측정하세요.'}</span></footer>
     {label && <Finding label={label} specimen={findingSpecimen} stain={stain} close={()=>setLabel('')}/>}
     {modal==='lessons' ? <Library lesson={compare||specimen!=='normal'?5:lesson} open={index=>{
-      set(preset(index)); setLabel('');close();window.scrollTo(0,0)
+      setTool('pan');set(preset(index)); setLabel('');close();window.scrollTo(0,0)
     }} close={close}/> : modal && <Dialog title={titles[modal]} close={close}>
       {modal === 'guide' && <div className="guide-text">
+        <h3>탐색과 측정</h3>
+        <p>슬라이드를 끌거나 방향키로 움직이고 마우스 휠로 커서 주변을 확대하세요. 터치 화면에서는 두 손가락을 벌리거나 모아 배율을 바꿉니다. 오른쪽 위 지도를 누르면 해당 위치로 이동합니다. 좌표는 절편 왼쪽 위를 기준으로 합니다.</p>
+        <p>자 또는 사각형 도구를 고른 뒤 드래그하면 모형 기준 길이나 면적이 표시됩니다. 마지막 측정 하나를 관찰 기록에 함께 저장할 수 있습니다. 절편을 바꾸면 표시가 지워집니다.</p>
         <h3>세포 단위 관찰</h3>
         <p>세포 모드에서 청록색으로 강조된 세포와 가운데 입체 모형의 번호를 비교하세요. 이웃 세포를 누르면 선택이 바뀝니다. 현재 모의 절편에 걸린 세포를 펼쳐 보여주는 확대 도식입니다.</p>
         <h3>병변 비교</h3>
@@ -245,7 +272,7 @@ function App() {
         <h3>3D 조직 모델</h3>
         <p>드래그하거나 방향키로 모형을 돌려 보세요. 청록색 면이 조직을 자르는 위치입니다. 미세 움직임은 교육용 효과이며 실제 생체 운동을 재현하지 않습니다.</p>
         <h3>2D 슬라이드</h3>
-        <p>절단 방향과 위치를 바꾸면 같은 조직의 단면이 달라집니다. 연결 버튼으로 단면을 고정하고, 드래그로 시야를 이동하세요. 배율과 눈금은 모형 기준입니다.</p>
+        <p>절단 방향과 위치를 바꾸면 같은 조직의 단면이 달라집니다. 연동 버튼으로 단면을 고정하고, 드래그로 시야를 이동하세요. 배율과 눈금은 모형 기준입니다.</p>
         <h3>구조와 염색</h3>
         <p>어느 화면에서든 샘을 선택해 보세요. 구조 표시를 켜고 이름을 누르면 설명이 나옵니다. H&E와 PAS를 번갈아 보며 점액의 색을 비교하세요. 초점은 절단 위치를 유지한 채 깊이별 선명도만 바꿉니다.</p>
         <h3>관찰 기록</h3>
@@ -253,14 +280,14 @@ function App() {
       </div>}
       {modal === 'save' && <>
         <h3>{item.name}</h3>
-        <p>{(frozen ?? cut).angle}° · 위치 {(frozen ?? cut).position}% · {stain} · {view.zoom}× · 초점 {focus}</p>
+        <p>{(frozen ?? cut).angle}° · 위치 {(frozen ?? cut).position}% · {stain} · {view.zoom}× · 초점 {Number((focus*.02).toFixed(2))} µm{mark && ' · '+measureText(mark)}</p>
         <textarea aria-label="관찰 메모" rows={4} placeholder="관찰한 내용을 기록해 보세요 (선택)" maxLength={600} value={memo} onChange={e => setMemo(e.target.value)}/>
         <div className="save-footer"><small>이 브라우저에만 저장됩니다.</small><button className="button primary" onClick={save}>저장</button></div>
       </>}
       {modal === 'history' && <>
-        {!notes.length && <div className="empty"><Bookmark/><h3>아직 저장한 관찰이 없습니다.</h3><p>실습실에서 관찰 저장을 눌러 기록을 남겨 보세요.</p></div>}
+        {!notes.length && <div className="empty"><Bookmark/><h3>아직 저장한 관찰이 없습니다.</h3><p>관찰 저장을 눌러 기록을 남겨 보세요.</p></div>}
         {notes.map(note => <div className="note" key={note.time}>
-          <button onClick={() => {set({...preset(note.state.lesson),...note.state,cell:note.state.cell??null});setLabel('');close()}}>
+          <button onClick={() => {setTool('pan');set({...preset(note.state.lesson),...note.state,cell:note.state.cell??null});setLabel('');close()}}>
             <b>{note.state.compare?'대장 병변 비교':note.state.specimen&&note.state.specimen!=='normal'?cases[note.state.specimen].name:lessons[note.state.lesson].name} · {note.state.stain} · {note.state.view.zoom}×</b>
             {note.memo && <p>{note.memo}</p>}
             <small>{new Date(note.time).toLocaleString('ko-KR')}</small>

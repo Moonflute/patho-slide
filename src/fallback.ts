@@ -1,13 +1,12 @@
-import { D, glands, H, section, W, type Specimen } from './anatomy'
-import { topTexture, wallTexture } from './tissue'
+import { D, glands, H, section, W } from './anatomy'
+import type { Faces } from './faces'
 import type { ModelState } from './model'
 
 type Point = [number,number,number]
 // Orthographic projection for browsers without WebGL. Reuse the same five face textures.
-export function createFallback(canvas: HTMLCanvasElement, specimen: Specimen) {
+export function createFallback(canvas: HTMLCanvasElement, faces: Faces) {
   const c = canvas.getContext('2d')!
-  const top = topTexture(specimen)
-  const walls = [W,D,W,D].map((size,i) => wallTexture(size * 2,i,specimen))
+  const [top,...walls] = faces
   let hit: (x:number,y:number) => {x:number;z:number} | undefined
   function render(state:ModelState) {
     const {yaw,pitch,zoom,motion} = state
@@ -17,7 +16,7 @@ export function createFallback(canvas: HTMLCanvasElement, specimen: Specimen) {
     function project([x,y,z]:Point) {
       return [w/2 + (b*x - a*z)*s, h/2 + ((a*x + b*z)*p - y*q)*s]
     }
-    function paint(t:HTMLCanvasElement, origin:Point, right:Point, bottom:Point, shade = 0) {
+    function paint(t:Faces[number], origin:Point, right:Point, bottom:Point, shade = 0) {
       const [x,y] = project(origin), [u,v] = project(right), [i,j] = project(bottom)
       c.save()
       c.setTransform(u-x, v-y, i-x, j-y, x, y)

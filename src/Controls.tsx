@@ -1,6 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from 'react'
 import { AngleGlyph, PlaneGlyph } from './Icons'
-import { Droplets, Focus, Layers, ScanLine, ZoomIn, type LucideIcon } from 'lucide-react'
+import { Focus, Layers, ScanLine, Plus, Minus, Scan, Hand, Ruler, SquareDashed, Maximize, Minimize, Map, Trash2, Tags, Link2, type LucideIcon } from 'lucide-react'
+import type { Tool } from './Navigation'
 import type { Cut, Stain } from './anatomy'
 
 type RowProps = { label: string; icon: LucideIcon | typeof AngleGlyph; children: ReactNode }
@@ -39,23 +40,53 @@ export function CutControls({ cut, onCut }: { cut: Cut; onCut: (cut: Cut) => voi
   </div>
 }
 
-export function SlideControls({ stain, zoom, focus, onStain, onZoom, onFocus }:
-  { stain: Stain; zoom: number; focus: number; onStain: (s: Stain) => void; onZoom: (z: number) => void; onFocus: (n: number) => void }) {
-  return <div className="controls">
-    <Row label="염색 방법" icon={Droplets}>
-      <div className="options">
-        {(['H&E','PAS'] as const).map(s => <button key={s} aria-pressed={s === stain} onClick={() => onStain(s)}>
-          <span className={'swatch ' + (s === 'PAS' ? 'pas' : 'he')}/>{s}
-        </button>)}
+export function FocusControl({value,change}:{value:number;change:(value:number)=>void}) {
+  return <Row label="미세 초점" icon={Focus}>
+    <Slider label="미세 초점" min={-100} value={value} change={change}/>
+  </Row>
+}
+
+type ToolbarProps = {
+  tool:Tool; setTool:(t:Tool)=>void; clear:()=>void; hasMark:boolean; center:()=>void; compare:boolean
+  stain:Stain; zoom:number; onStain:(s:Stain)=>void; onZoom:(z:number)=>void
+  labels:boolean; toggleLabels:()=>void; showMap:boolean; toggleMap:()=>void; expanded:boolean; expand:()=>void
+}
+
+export function Toolbar({tool,setTool,clear,hasMark,center,compare,stain,zoom,onStain,onZoom,
+  labels,toggleLabels,showMap,toggleMap,expanded,expand}:ToolbarProps) {
+  const full = expanded ? '2D 슬라이드 축소' : '2D 슬라이드 전체 화면'
+  return <div className="toolbar" role="group" aria-label="슬라이드 도구">
+    <div className="tools">
+      {compare ? <span className="linked"><Link2/>동시 이동</span> : <>
+        {([['pan','이동',Hand],['length','길이 측정',Ruler],['area','면적 측정',SquareDashed]] as const).map(([id,name,Icon])=>
+          <button key={id} aria-label={name} title={name} aria-pressed={tool===id} onClick={()=>setTool(id)}><Icon/></button>)}
+        <button aria-label="측정 지우기" title="측정 지우기" disabled={!hasMark} onClick={clear}><Trash2/></button>
+      </>}
+      <i className="divider"/>
+      <button onClick={center} title="가운데로 이동" aria-label="슬라이드 가운데로 이동"><Scan/></button>
+    </div>
+    <div className="optics">
+      <div className="zoom-tools">
+        <button onClick={()=>onZoom(zoom/2)} disabled={zoom<=100} aria-label="슬라이드 축소" title="슬라이드 축소"><Minus/></button>
+        <div className="options" role="group" aria-label="배율">
+          {[100,200,400,800].map(z=><button key={z} aria-pressed={zoom===z} onClick={()=>onZoom(z)}>{z}×</button>)}
+        </div>
+        <button onClick={()=>onZoom(zoom*2)} disabled={zoom>=800} aria-label="슬라이드 확대" title="슬라이드 확대"><Plus/></button>
       </div>
-    </Row>
-    <Row label="배율" icon={ZoomIn}>
-      <div className="options">
-        {[100,200,400,800].map(z => <button key={z} aria-pressed={zoom === z} onClick={() => onZoom(z)}>{z}×</button>)}
+      <i className="divider"/>
+      <div className="options stains" role="group" aria-label="염색 방법">
+        {(['H&E','PAS'] as const).map(s=><button key={s} aria-pressed={s===stain} onClick={()=>onStain(s)}>
+          <span className={'swatch '+(s==='PAS'?'pas':'he')}/>{s}</button>)}
       </div>
-    </Row>
-    <Row label="미세 초점" icon={Focus}>
-      <Slider label="미세 초점" min={-100} value={focus} change={onFocus}/>
-    </Row>
+    </div>
+    <div className="display-tools">
+      {!compare && <>
+        <button role="switch" aria-label="구조 표시" title="구조 표시" aria-checked={labels} onClick={toggleLabels}>
+          <Tags/><span>구조 표시</span></button>
+        <button title="전체 절편 지도" aria-label="전체 절편 지도" aria-pressed={showMap} onClick={toggleMap}><Map/></button>
+        <i className="divider"/>
+      </>}
+      <button aria-label={full} title={full} onClick={expand}>{expanded?<Minimize/>:<Maximize/>}</button>
+    </div>
   </div>
 }

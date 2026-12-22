@@ -103,3 +103,23 @@ test('serration depth, basal shape and nuclear pattern differentiate the cases',
   const images=specimens.map(specimen=>renderSlide({...start,w:140,h:98,specimen}).image.data)
   for (let i=0;i<4;i++) for(let j=i+1;j<4;j++) assert.notDeepEqual(images[i],images[j])
 })
+
+import { prepareLayer, finishLayer, fieldWidth } from '../src/slide.ts'
+
+test('reused strips preserve the pixels, labels and cell IDs of a fresh section',()=>{
+  const original = {...start,w:240,h:130,zoom:400,angle:37,specimen:'ssl'}
+  const step = fieldWidth(original.zoom)/original.w
+  let previous
+  for (const [x,y,change] of [[0,0,{}],[0,0,{stain:'PAS',focus:43}],[23,-14,{}],
+    [-30,8,{focus:83}],[218,115,{stain:'PAS'}],[0,0,{angle:90}],[0,0,{specimen:'hp'}]]) {
+    const view = {...original,u:x*step,v:y*step,...change}
+    const job = prepareLayer(view,previous)
+    for (let j=0;j<view.h;j+=12) job.rows(j,Math.min(view.h,j+12))
+    if (change.focus===43) assert.equal(job.layer.data,previous.data)
+    const cached = finishLayer(job.layer,view.focus), fresh = renderSlide(view)
+    assert.deepEqual(cached.cells,fresh.cells)
+    assert.deepEqual(cached.labels,fresh.labels)
+    assert.ok(cached.image.data.every((v,i)=>v===fresh.image.data[i]))
+    previous = job.layer
+  }
+})

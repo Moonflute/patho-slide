@@ -1,0 +1,26 @@
+import { chromium } from 'playwright'
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { extname, resolve } from 'node:path'
+
+export async function localSite(root='dist') {
+  const types = { '.webp':'image/webp', '.js':'text/javascript', '.css':'text/css', '.html':'text/html', '.woff2':'font/woff2', '.svg':'image/svg+xml' }
+  const server = createServer(async (req,res) => {
+    const match = /^\/patho-slide\/((?:(?:assets|specimens)\/)?[A-Za-z0-9_.-]*)$/.exec(req.url)
+    const file = match?.[1] || 'index.html'
+    try {
+      if (!match || !types[extname(file)]) throw new Error()
+      const data = await readFile(resolve(root,file))
+      res.writeHead(200, {'Content-Type':types[extname(file)]}).end(data)
+    } catch { res.writeHead(404).end() }
+  })
+  await new Promise(resolve => server.listen(0,'127.0.0.1',resolve))
+  const browser = await chromium.launch({
+    executablePath:process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+    args:['--enable-unsafe-swiftshader'],
+  })
+  const page = await browser.newPage({reducedMotion:'reduce', viewport:{width:1440,height:900}})
+  const url = 'http://127.0.0.1:' + server.address().port + '/patho-slide/'
+  return {page,url, async close(){ await browser.close(); server.close() }}
+}
