@@ -84,7 +84,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     return source
   }
   function previewPlane(current:number) {
-    if (view.zoom>400 || view.position!==50 || ![0,45,90].includes(view.angle) || view.stain!=='H&E' || view.focus!==0) return
+    if (view.azimuth || view.zoom>400 || view.position!==50 || ![0,45,90].includes(view.angle) || view.stain!=='H&E' || view.focus!==0) return
     const source = loadPlane(view.angle)
     const show = () => {
       if (current!==id || el.dataset.quality==='fine') return
@@ -193,9 +193,9 @@ export function useSlide(canvas: RefObject<HTMLCanvasElement | null>, job: Param
     instance.current = renderer(el,setFrame,setOverview,compact)
     return () => { observer.disconnect(); instance.current?.dispose() }
   },[compact])
-  const { angle,position,u,v,zoom,stain,focus,specimen } = job
+  const { angle,position,azimuth,u,v,zoom,stain,focus,specimen } = job
   useLayoutEffect(() => {
-    if (size.w && size.h) instance.current?.request({ angle,position,u,v,zoom,stain,focus,specimen },size.w,size.h)
-  },[size,angle,position,u,v,zoom,stain,focus,specimen,compact])
+    if (size.w && size.h) instance.current?.request({ angle,position,azimuth,u,v,zoom,stain,focus,specimen },size.w,size.h)
+  },[size,angle,position,azimuth,u,v,zoom,stain,focus,specimen,compact])
   return { tags:frame?.labels ?? [], size, frame, overview }
 }

@@ -10,17 +10,24 @@ import { measureText, type Measurement, type Tool } from './Navigation'
 import { cellStrip, type CellSite } from './cells'
 import { cases, sourceFor } from './pathology'
 import { CaseBar, Comparison, ComparePresets } from './Cases'
-import { CutControls, FocusControl, Toolbar } from './Controls'
+import { initialLayers, type Layers } from './layers'
+import { LayersPanel, CutControls, FocusControl, Toolbar } from './Controls'
 import { SlideViewer } from './Viewers'
 import '@fontsource-variable/inter'
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
 import './style.css'
 import './lab.css'
+import './study.css'
+import { followModel, followScan, landmark, type Reference } from './wsi'
+
+const ReferenceSlide=lazy(()=>import('./ReferenceSlide'))
 
 const ModelViewer = lazy(()=>import('./ModelViewer'))
 const CellViewer = lazy(()=>import('./CellViewer').then(m=>({default:m.CellViewer})))
 
 type Experiment = {
+  reference?: Reference | null
+  layers?:Layers|null
   mark: Measurement | null
   lesson: number; camera: Camera; cut: Cut; frozen: Cut | null; view: View
   specimen: Specimen; compare:boolean; cell:number|null
@@ -78,7 +85,7 @@ function tip(state: Experiment) {
 
 function App() {
   const [state, set] = useState(() => preset(0))
-  const { mark, lesson, camera, cut, frozen, view, selected, focus, stain, moving, labels, specimen, compare, cell } = state
+  const { reference, layers, mark, lesson, camera, cut, frozen, view, selected, focus, stain, moving, labels, specimen, compare, cell } = state
   const [showMap,toggleMap] = useState(true)
   const [tool,setTool] = useState<Tool>('pan')
   const coordinates = useRef<HTMLSpanElement>(null)
@@ -88,7 +95,12 @@ function App() {
   const strip = useMemo(()=>cell===null?[]:cellStrip(sites,cell,specimen,
     base.id==='L-01'?false:['L-02','C-03'].includes(base.id)?true:undefined),[cell,sites,specimen,base])
   const activeCell = strip[0] ?? null
-  const patch = (change: Partial<Experiment>) => set(prev => ({ ...prev, ...change }))
+  const patch = (change: Partial<Experiment>) => set(prev => {
+    const next={...prev,...change}
+    if (change.view && prev.reference?.linked && change.reference===undefined)
+      next.reference=followModel(prev.reference,prev.view,change.view)
+    return next
+  })
   const [expanded, expand] = useState<'model' | 'slide' | null>(null)
   const [modal, show] = useState<Modal | null>(null)
   const [label, setLabel] = useState('')
@@ -105,8 +117,22 @@ function App() {
   }
   function toggleCompare() {
     setTool('pan')
-    patch({mark:null,compare:!compare,lesson:0,cell:null,selected:null,cut:frozen??cut,frozen:null})
+    patch({reference:null,mark:null,compare:!compare,lesson:0,cell:null,selected:null,cut:frozen??cut,frozen:null})
     setLabel('')
+  }
+  function togglePair() {
+    setLabel('');setTool('pan')
+    patch({compare:false,reference:reference?null:landmark((frozen??cut).angle>=60,view.zoom)})
+  }
+  function moveScan(next:Reference) {
+    if(reference?.linked && next.linked){
+      patch({reference:next,view:followScan(view,reference,next,frozen??cut),cell:cell===null?null:0})
+    } else patch({reference:next})
+  }
+  function jump(long:boolean) {
+    patch({reference:landmark(long),cut:{angle:long?90:0,position:50},frozen:null,view:startView,
+      mark:null,selected:null,cell:null,stain:'H&E',focus:0})
+    setLabel(''); setTool('pan')
   }
   function reset() {
     setTool('pan')
@@ -164,6 +190,12 @@ function App() {
   const modelTitle = cell===null ? '3D 조직 모델' : '3D 세포 모델'
   const fullModel = modelTitle+(expanded==='model'?' 축소':' 전체 화면')
   const plane = frozen ?? cut
+  const slide=
+          <SlideViewer specimen={specimen} cell={activeCell} pickCell={pickCell} onSites={cell===null?undefined:setSites}
+            cut={plane} selected={selected} select={select} stain={stain} focus={focus} view={view}
+            tool={tool} mark={mark} measure={mark=>{patch({mark});setTool('pan')}} coordinates={coordinates} showMap={showMap}
+            change={view=>{patch({view,cell:cell===null?null:0});if(cell!==null)setLabel('')}} labels={labels}
+            pickLabel={(s,id)=>{if(id) patch({cell:id,selected:null});inspect(s)}}/>
   return <div className={'app' + (dark ? ' dark' : '')}>
     <header className="topbar">
       <a href="./" className="brand" onClick={e => {e.preventDefault(); set(preset(0)); setLabel('');setTool('pan');window.scrollTo(0,0)}}>
@@ -185,7 +217,7 @@ function App() {
     </header>
     <main>
       <aside className="sidebar" aria-label="슬라이드와 절단 설정">
-        <CaseBar active={specimen} compare={compare} choose={choose} toggle={toggleCompare}/>
+        <CaseBar active={specimen} compare={compare} choose={choose} toggle={toggleCompare} paired={!!reference} togglePair={togglePair}/>
         <section className={'dock'+(expanded==='model'?' expanded':'')} aria-label={compare?'공통 관찰 설정':modelTitle}>
           {compare ? <>
             <header className="section-head"><h2><Link2/>공통 관찰 설정</h2></header>
@@ -204,7 +236,8 @@ function App() {
             </header>
             <div className="model-stage">
               <div className="mode-switch" role="group" aria-label="모형 수준">
-                <button aria-pressed={cell===null} onClick={()=>{patch({cell:null});setLabel('')}}>조직</button>
+                <button aria-pressed={cell===null&&!layers} onClick={()=>{patch({cell:null,layers:null});setLabel('')}}>조직</button>
+                <button aria-pressed={cell===null&&!!layers} onClick={()=>{patch({cell:null,layers:layers??initialLayers});setLabel('')}}>내부</button>
                 <button aria-pressed={cell!==null} onClick={()=>{
                   patch({cell:0,selected:null,view:{...view,zoom:Math.max(400,view.zoom)}})
                   setLabel('')
@@ -214,11 +247,12 @@ function App() {
                 {moving?<Pause/>:<Play/>}
               </button>
               <Suspense fallback={<span className="model-loading">모델 불러오는 중…</span>}>
-                {cell===null?<ModelViewer specimen={specimen} cut={cut} selected={selected} select={select} moving={moving} camera={camera} change={camera=>patch({camera})}/> :
+                {cell===null?<ModelViewer layers={layers??null} stain={stain} specimen={specimen} cut={cut} selected={selected} select={select} moving={moving} camera={camera} change={camera=>patch({camera})}/> :
                 <CellViewer ids={strip} moving={moving} pick={pickCell} specimen={specimen} stain={stain}/>}
               </Suspense>
             </div>
           </>}
+          {layers && cell===null && !compare && <LayersPanel state={layers} set={layers=>patch({layers})}/>}
           <CutControls cut={cut} onCut={next=>{
             const point = selected!==null && !frozen ? intersection(selected,next,specimen) : null
             if(!frozen && cell!==null) setLabel('')
@@ -241,15 +275,21 @@ function App() {
           labels={labels} toggleLabels={()=>{patch({labels:!labels});setTool('pan')}} showMap={showMap} toggleMap={()=>toggleMap(!showMap)}
           expanded={expanded==='slide'} expand={()=>expand(expanded?null:'slide')}/>
         {compare ? <Comparison settings={{view,cut,stain,focus}} change={patch} open={choose} info={kind=>inspect('대장샘',kind)}/> :
-          <SlideViewer specimen={specimen} cell={activeCell} pickCell={pickCell} onSites={cell===null?undefined:setSites}
-            cut={plane} selected={selected} select={select} stain={stain} focus={focus} view={view}
-            tool={tool} mark={mark} measure={mark=>{patch({mark});setTool('pan')}} coordinates={coordinates} showMap={showMap}
-            change={view=>{patch({view,cell:cell===null?null:0});if(cell!==null)setLabel('')}} labels={labels}
-            pickLabel={(s,id)=>{if(id) patch({cell:id,selected:null});inspect(s)}}/>}
+          reference ? <div className="paired">
+            <div className="simulated">
+              <header className="pair-head"><strong>모의 절편</strong><span>{cases[specimen].short} · {stain}</span>
+                <small>{reference.linked?'시야 폭 연동':'독립 이동'}</small></header>
+              {slide}
+              <div className="scan-info">서로 다른 조직입니다. 연동하면 시야 폭과 이동 거리를 맞춥니다.</div>
+            </div>
+            <Suspense fallback={<div className="scan-info">실제 표본 여는 중…</div>}>
+              <ReferenceSlide value={reference} update={moveScan} modelZoom={view.zoom} jump={jump} close={togglePair}/>
+            </Suspense>
+          </div> : slide}
         <div className="statusbar">
           <span className="magnification"><Microscope/>{view.zoom}×</span>
           {!compare && <span className="coordinates" ref={coordinates}>X —   Y — µm</span>}
-          <span className="slice-value">{locked&&<Link2Off/>}{plane.angle}° · 위치 {plane.position}%</span>
+          <span className="slice-value">{locked&&<Link2Off/>}{plane.angle}°{plane.azimuth ? ' · 방위 '+plane.azimuth+'°':''} · 위치 {plane.position}%</span>
           <FocusControl value={focus} change={focus=>patch({focus})}/>
         </div>
       </section>
@@ -267,9 +307,14 @@ function App() {
         <p>자 또는 사각형 도구를 고른 뒤 드래그하면 모형 기준 길이나 면적이 표시됩니다. 마지막 측정 하나를 관찰 기록에 함께 저장할 수 있습니다. 절편을 바꾸면 표시가 지워집니다.</p>
         <h3>세포 단위 관찰</h3>
         <p>세포 모드에서 청록색으로 강조된 세포와 가운데 입체 모형의 번호를 비교하세요. 이웃 세포를 누르면 선택이 바뀝니다. 현재 모의 절편에 걸린 세포를 펼쳐 보여주는 확대 도식입니다.</p>
+        <h3>실제 표본과 비교</h3>
+        <p>실제 표본을 누르면 CPTAC-COAD 정상 대장 H&amp;E 전장 스캔과 모의 절편을 함께 볼 수 있습니다. 연동은 물리적인 시야 폭과 이동 거리를 맞춥니다. 서로 다른 조직에서 같은 세포가 대응하지는 않습니다. 전장 보기와 지도 이동은 연동을 해제합니다. 가로 샘과 세로 샘을 누르면 비교할 시야로 돌아옵니다.</p>
+        <p>염색, 초점, 절단, 측정은 모의 절편에 적용됩니다. 실제 표본의 눈금은 스캔 픽셀 간격을 기준으로 계산합니다.</p>
         <h3>병변 비교</h3>
         <p>4종 비교에서 한 화면을 드래그하면 같은 위치가 함께 이동합니다. 샘 기저부, 표면 부근, 핵 배열을 차례로 확인하세요. 모든 병변은 교육용 모형이며 진단에 사용할 수 없습니다.</p>
-        <h3>3D 조직 모델</h3>
+        <h3>3D 조직 모델과 단면</h3>
+        <p>절단 각도는 기울기를, 절단 방위는 회전 방향을 조절합니다. 내부 보기에서 층 이름을 고른 뒤 불투명도를 바꾸거나 눈 아이콘으로 숨기세요. 층 분리는 공간 관계를 보기 위한 교육용 표현입니다.</p>
+        <p>절단면 열기는 시선 가까이의 조직을 걷어냅니다. 모든 내부 층이 켜져 있고 분리 값이 0이면 모의 염색 단면이 표시됩니다. 분리하거나 절단면을 열면 외벽은 자동으로 숨겨집니다. 내부 보기는 WebGL 2가 필요합니다.</p>
         <p>드래그하거나 방향키로 모형을 돌려 보세요. 청록색 면이 조직을 자르는 위치입니다. 미세 움직임은 교육용 효과이며 실제 생체 운동을 재현하지 않습니다.</p>
         <h3>2D 슬라이드</h3>
         <p>절단 방향과 위치를 바꾸면 같은 조직의 단면이 달라집니다. 연동 버튼으로 단면을 고정하고, 드래그로 시야를 이동하세요. 배율과 눈금은 모형 기준입니다.</p>
@@ -280,7 +325,7 @@ function App() {
       </div>}
       {modal === 'save' && <>
         <h3>{item.name}</h3>
-        <p>{(frozen ?? cut).angle}° · 위치 {(frozen ?? cut).position}% · {stain} · {view.zoom}× · 초점 {Number((focus*.02).toFixed(2))} µm{mark && ' · '+measureText(mark)}</p>
+        <p>{(frozen ?? cut).angle}° · 방위 {(frozen ?? cut).azimuth??0}° · 위치 {(frozen ?? cut).position}%{reference?' · 실제 표본 비교':''} · {stain} · {view.zoom}× · 초점 {Number((focus*.02).toFixed(2))} µm{mark && ' · '+measureText(mark)}</p>
         <textarea aria-label="관찰 메모" rows={4} placeholder="관찰한 내용을 기록해 보세요 (선택)" maxLength={600} value={memo} onChange={e => setMemo(e.target.value)}/>
         <div className="save-footer"><small>이 브라우저에만 저장됩니다.</small><button className="button primary" onClick={save}>저장</button></div>
       </>}

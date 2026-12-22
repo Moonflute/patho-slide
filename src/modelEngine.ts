@@ -12,6 +12,8 @@ export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:(
     ? new Worker(new URL('./modelWorker.ts',import.meta.url),{type:'module'}) : null
   let disposed = false, busy = true, dirty = false
   let last:ModelState | undefined
+  let preview:ReturnType<typeof createFallback>|undefined
+  let timer:number|undefined
   let projection:ReturnType<typeof createFallback> | undefined
   let select:((id:number|null)=>void) | undefined
   const faces = loadFaces(specimen)
@@ -30,19 +32,38 @@ export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:(
     if (canvas.height!==bitmap.height) canvas.height=bitmap.height
     ctx.clearRect(0,0,canvas.width,canvas.height)
     ctx.drawImage(bitmap,0,0)
+    canvas.dataset.pose=requestedCut
+    canvas.dataset.quality="fine"
+  }
+  function project(state:ModelState) {
+    if(!preview || !canvas.clientWidth || !canvas.clientHeight)return
+    preview.render(state)
+    canvas.dataset.quality='preview'
+    ready()
   }
   function render(state:ModelState) {
     last = state
-    if (busy) { dirty=true; return }
+    if (busy) {
+      dirty=true
+      if(state.layers && preview) project(state)
+      return
+    }
     if (projection) { projection.render(state); return }
     const width=canvas.clientWidth,height=canvas.clientHeight
     if (!width || !height) return
     dirty = false
-    const camera = [state.yaw,state.pitch,state.zoom,state.motion,width,height].join(',')
+    const camera = JSON.stringify([state.yaw,state.pitch,state.zoom,state.motion,width,height,state.layers,state.layers?state.stain:null,state.layers?.opened?[state.azimuth,state.angle,state.position]:null])
     if (camera!==pose) { clearCuts(); pose=camera }
-    requestedCut=[state.angle,state.position,state.selected].join(',')
+    requestedCut=[state.angle,state.azimuth??0,state.position,state.selected].join(',')
     const cached=cuts.get(requestedCut)
-    if (cached) { paint(cached); return }
+    if (cached) { clearTimeout(timer);timer=undefined;paint(cached);return }
+    // Show a new layer arrangement before starting the expensive GL pass.
+    // Unchanged small poses above go straight to the bitmap cache.
+    if (state.layers) project(state)
+    else timer=window.setTimeout(()=>{
+      timer=undefined
+      if(last&&busy&&!disposed)project(last)
+    },45)
     busy = true
     post({state,width,height})
   }
@@ -50,6 +71,7 @@ export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:(
     worker?.terminate()
     const textures = await faces
     if (disposed || projection) return
+    canvas.dataset.backend="fallback"
     projection = createFallback(canvas,textures,specimen)
     busy = false
     if (last) render(last)
@@ -65,7 +87,10 @@ export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:(
         return
       }
       const {bitmap} = data
-      paint(bitmap)
+      canvas.dataset.backend="webgl"
+      clearTimeout(timer)
+      timer=undefined
+      if (!dirty || last?.motion) paint(bitmap)
       if (bitmap.width*bitmap.height<=450000) {
         if (cuts.size>=4) {
           const [key,old]=cuts.entries().next().value!
@@ -80,6 +105,7 @@ export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:(
     }
     faces.then(async textures=>{
       if (disposed || projection) return
+      preview=createFallback(canvas,textures,specimen)
       const images = await Promise.all(textures.map(t=>createImageBitmap(t,{imageOrientation:'flipY'})))
       if (disposed || projection) { images.forEach(i=>i.close()); return }
       post({faces:images,specimen,ratio:devicePixelRatio},images)
@@ -90,8 +116,9 @@ export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:(
   return {
     render,
     pick(x:number,y:number,callback:(id:number|null)=>void) {
-      if (projection) {
-        const point = projection.pick(x,y)
+      const displayed=projection??(canvas.dataset.quality==='preview'?preview:undefined)
+      if (displayed) {
+        const point = displayed.pick(x,y)
         callback(point ? glandAt(point.x,point.z,point.y,specimen) : null)
       } else {
         select = callback
@@ -100,6 +127,7 @@ export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:(
     },
     dispose() {
       disposed = true
+      clearTimeout(timer)
       clearCuts()
       worker?.terminate()
       projection?.dispose()

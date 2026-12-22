@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Minus, Plus, Scan } from 'lucide-react'
 import { home, clamp, type Camera, type Specimen } from './anatomy'
+import type { Layers } from './layers'
+import type { Stain } from './anatomy'
 import { modelEngine } from './modelEngine'
 import { Axes } from './Icons'
 import { dragHandlers, type ViewerProps } from './Viewers'
 
-export default function ModelViewer({ specimen, cut, selected, select, moving, camera, change }: ViewerProps & {
-  moving: boolean; camera: Camera; change: (c:Camera) => void
+export default function ModelViewer({ specimen, cut, selected, select, moving, camera, change, layers, stain }: ViewerProps & {
+  layers: Layers|null; stain:Stain; moving: boolean; camera: Camera; change: (c:Camera) => void
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<ReturnType<typeof modelEngine> | null>(null)
@@ -14,7 +16,7 @@ export default function ModelViewer({ specimen, cut, selected, select, moving, c
   const visible = useRef(true)
   const [size,resize] = useState(0)
   const [ready, loaded] = useState<Specimen | null>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = canvas.current!
     engine.current = modelEngine(el,specimen,()=>loaded(specimen))
     const observer = new ResizeObserver(() => resize(i => i+1))
@@ -28,14 +30,15 @@ export default function ModelViewer({ specimen, cut, selected, select, moving, c
       engine.current = null
     }
   }, [specimen])
-  useEffect(() => {
-    const draw = () => engine.current?.render({ ...camera, ...cut, selected, motion: Math.sin(motion.current) * .006 })
-    const frame = requestAnimationFrame(draw)
+  useLayoutEffect(() => {
+    const draw = () => engine.current?.render({ ...camera, ...cut, selected, layers, stain, motion: Math.sin(motion.current) * .006 })
+    const frame = layers ? 0 : requestAnimationFrame(draw)
+    if(layers) draw()
     const timer = moving && window.setInterval(() => {
       if (!document.hidden && visible.current) { motion.current += .095; draw() }
     }, 75)
     return () => { cancelAnimationFrame(frame); if (timer) clearInterval(timer) }
-  }, [camera, cut, moving, selected, size, specimen])
+  }, [camera, cut, moving, selected, size, specimen,layers,stain])
   const rotate = (x: number, y: number) => change({ ...camera, yaw: camera.yaw - x * 5, pitch: clamp(camera.pitch + y * 4, .05, 1.54) })
   const zoom = (factor: number) => change({ ...camera, zoom: clamp(camera.zoom * factor, .55, 2.5) })
   return <div className="viewport model">
@@ -50,6 +53,8 @@ export default function ModelViewer({ specimen, cut, selected, select, moving, c
           rotate(e.key === 'ArrowRight' ? .05 : e.key === 'ArrowLeft' ? -.05 : 0, e.key === 'ArrowUp' ? -.05 : e.key === 'ArrowDown' ? .05 : 0)
         }
       }}/>
+    {layers && ready===specimen && canvas.current?.dataset.backend==='fallback' && <span className="internal-note">조직 내부 보기에는 WebGL 2가 필요합니다.</span>}
+    <span className="projection-status" aria-hidden="true">미리보기</span>
     <Axes {...camera}/>
     <div className="view-tools">
       <button onClick={() => zoom(.83)} disabled={camera.zoom <= .55} aria-label="모델 축소" title="축소"><Minus/></button>

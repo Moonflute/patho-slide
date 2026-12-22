@@ -2,21 +2,35 @@
 export const W = 2.5, D = 2, H = 1.65
 export const base = -0.93
 export const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(x, hi))
-export type Cut = { angle: number; position: number }
+export type Cut = { angle: number; position: number; azimuth?: number }
 export type Stain = 'H&E' | 'PAS'
 export const home = { yaw: .54, pitch: .46, zoom: .94 }
 export type Camera = typeof home
 export type View = { zoom: number; u: number; v: number }
 export const startView: View = { zoom: 200, u: 0, v: 0 }
 
-export function section({ angle, position }: Cut) {
-  const a = angle * Math.PI / 180
-  const sin = Math.sin(a), cos = Math.cos(a)
-  const offset = (position / 50 - 1) * Math.min((H - .04) / cos, (D - .02) / sin)
-  const y = offset * cos, z = offset * sin
-  const min = Math.max((y - H) / sin, (-D - z) / cos)
-  const max = Math.min((y + H) / sin, (D - z) / cos)
-  return { sin, cos, y, z, min, max, offset }
+// U runs across the glass, V runs down it. Rotate that entire coordinate
+// system about the vertical axis before mapping back into the tissue block.
+export function section({ angle, position, azimuth=0 }: Cut) {
+  const a=angle*Math.PI/180, heading=azimuth*Math.PI/180
+  const sin=Math.sin(a), cos=Math.cos(a)
+  const ca=Math.cos(heading), sa=Math.sin(heading)
+  const extent=W*Math.abs(sa)+D*Math.abs(ca)
+  const halfWidth=W*Math.abs(ca)+D*Math.abs(sa)
+  const offset=(position/50-1)*Math.min((H-.04)/cos,(D-.02)/Math.abs(sin*ca),(W-.02)/Math.abs(sin*sa))
+  const y=offset*cos, z=offset*sin
+  const min=Math.max((y-H)/sin,(-extent-z)/cos)
+  const max=Math.min((y+H)/sin,(extent-z)/cos)
+  return {sin,cos,y,z,min,max,offset,ca,sa,heading,halfWidth}
+}
+
+export function worldPoint(p:ReturnType<typeof section>,u:number,v:number) {
+  const w=p.z+v*p.cos
+  return {x:p.ca*u+p.sa*w,y:p.y-v*p.sin,z:p.ca*w-p.sa*u}
+}
+
+export function inBlock({x,y,z}:{x:number;y:number;z:number}) {
+  return Math.abs(x)<=W && Math.abs(z)<=D && Math.abs(y)<=H
 }
 
 export function random(seed: number) {
@@ -94,16 +108,21 @@ export function glandAt(x:number,z:number,y=H,specimen:Specimen='normal') {
 }
 
 export function intersection(id: number, cut: Cut, specimen: Specimen = 'normal') {
-  const { sin, cos, y, z, min, max } = section(cut)
+  const { sin, cos, y, z, min, max, ca, sa } = section(cut)
   const g = glands[id]
   let start = Infinity, end = -Infinity, left=Infinity, right=-Infinity
   for (let v = min; v <= max; v += .006) {
     const level = y-v*sin
     const axis = cryptAxis(g,level,specimen)
-    const dz=(z+v*cos-axis.z)/axis.rz, dy=Math.max(0,g.bottom-level)/axis.ry
-    const radial=1-dz*dz-dy*dy
+    // Solve the ray/ellipse intersection in the rotated coordinates.
+    const w=z+v*cos, dy=Math.max(0,g.bottom-level)/axis.ry
+    const dz=(ca*w-axis.z)/axis.rz, dzdu=-sa/axis.rz
+    const dx=(sa*w-axis.x)/axis.rx+axis.shear*dz, dxdu=ca/axis.rx+axis.shear*dzdu
+    const norm=dxdu*dxdu+dzdu*dzdu
+    const x=-(dx*dxdu+dz*dzdu)/norm
+    const radial=1-dy*dy-(dx+dxdu*x)**2-(dz+dzdu*x)**2
     if (radial<=0) continue
-    const half=axis.rx*Math.sqrt(radial), x=axis.x-axis.shear*dz*axis.rx
+    const half=Math.sqrt(radial/norm)
     start=Math.min(start,v); end=v
     left=Math.min(left,x-half);right=Math.max(right,x+half)
   }
@@ -121,6 +140,7 @@ export function lumenRadius(y:number,theta:number,phase:number,folds:number,dila
 
 // Each epithelial cell has a unique row/sector address in one crypt. Zero is
 // reserved for non-epithelial pixels. The ID fits in the worker's Uint16 buffer.
+export const cellsPerUnit=12.8
 export function sectorCount(specimen:Specimen) {
   return specimen==='adenoma' ? 40 : 29
 }

@@ -1,0 +1,211 @@
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import { ArrowUpRight, Link2, Link2Off, Maximize, Minimize, Minus, Plus, Scan, X, RotateCw } from 'lucide-react'
+import { clamp } from './anatomy'
+import { bounded, nativeWidth, scan, tilePlan, type Reference } from './wsi'
+
+const preview='./wsi/colon/0/0/0.webp'
+function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void) {
+  const ctx=canvas.getContext('2d',{alpha:false})!
+  const cache=new Map<string,HTMLImageElement>()
+  const pending=new Map<string,HTMLImageElement>()
+  const errors=new Set<string>()
+  const base=new Image()
+  let raf=0,disposed=false
+  let view:Reference
+  function schedule(){
+    if(!raf && !disposed) raf=requestAnimationFrame(paint)
+  }
+  function request(key:string){
+    const image=new Image()
+    image.decoding='async'
+    pending.set(key,image)
+    image.onload=()=>{
+      pending.delete(key)
+      cache.set(key,image)
+      while(cache.size>64) cache.delete(cache.keys().next().value!)
+      schedule()
+    }
+    image.onerror=()=>{pending.delete(key);errors.add(key);schedule()}
+    image.src='./wsi/colon/'+key+'.webp'
+  }
+  function paint(){
+    raf=0
+    if(!view || !canvas.clientWidth || !canvas.clientHeight) return
+    const ratio=Math.min(devicePixelRatio,1.7,1600/canvas.clientWidth,1480/canvas.clientHeight)
+    const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
+    if(canvas.width!==w) canvas.width=w
+    if(canvas.height!==h) canvas.height=h
+    const {left,top,scale,stride,tiles}=tilePlan(view,w,h)
+    ctx.fillStyle='#e7e9e9'
+    ctx.fillRect(0,0,w,h)
+    const px=(x:number)=>Math.round((x-left)*scale)
+    const py=(y:number)=>Math.round((y-top)*scale)
+    if(base.naturalWidth) ctx.drawImage(base,px(0),py(0),px(scan.width)-px(0),py(scan.height)-py(0))
+    let missing=0,broken=false
+    // Keep the overview visible during a fling. Only the newest viewport
+    // supplies work to the bounded download queue, with the centre first.
+    for(const {x,y,key} of tiles){
+      const image=cache.get(key)
+      if(!image){
+        missing++
+        if(errors.has(key)) broken=true
+        else if(!pending.has(key) && pending.size<5) request(key)
+        continue
+      }
+      cache.delete(key)
+      cache.set(key,image)
+      ctx.drawImage(image,px(x),py(y),px(Math.min(x+stride,scan.width))-px(x),py(Math.min(y+stride,scan.height))-py(y))
+    }
+    canvas.dataset.quality=broken?'error':missing?'preview':'fine'
+    canvas.dataset.tiles=String(tiles.length)
+    failed(broken)
+  }
+  base.onload=schedule
+  base.src=preview
+  const observer=new ResizeObserver(schedule)
+  observer.observe(canvas)
+  return {
+    set(r:Reference){view=r;schedule()},
+    retry(){errors.clear();schedule()},
+    dispose(){
+      disposed=true
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+      for(const img of pending.values()){img.onload=img.onerror=null;img.removeAttribute('src')}
+      cache.clear()
+    },
+  }
+}
+
+type Props={
+  value:Reference; update:(r:Reference)=>void; modelZoom:number
+  jump:(long:boolean)=>void; close:()=>void
+}
+export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props) {
+  const canvas=useRef<HTMLCanvasElement>(null)
+  const engine=useRef<ReturnType<typeof tileViewer> | null>(null)
+  const [failed,setFailed]=useState(false)
+  const [full,expand]=useState(false)
+  const [size,resize]=useState({w:1,h:1})
+  const pointers=useRef(new Map<number,{x:number;y:number}>())
+  const span=value.zoom ? nativeWidth(value.zoom) : Math.max(scan.width,scan.height*size.w/size.h)
+  const high=span*size.h/size.w
+  const microns=span*scan.mpp
+  const bar=[5000,2000,1000,500,200,100,50,25,20,10,5].find(n=>n*size.w/microns<=Math.min(150,size.w*.27))??5
+  useLayoutEffect(()=>{
+    const el=canvas.current!
+    engine.current=tileViewer(el,setFailed)
+    const check=()=>resize({w:Math.max(1,el.clientWidth),h:Math.max(1,el.clientHeight)})
+    const observer=new ResizeObserver(check)
+    observer.observe(el)
+    check()
+    return ()=>{observer.disconnect();engine.current?.dispose()}
+  },[])
+  useLayoutEffect(()=>engine.current?.set(value),[value])
+  useEffect(()=>{
+    if(!full)return
+    const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.stopPropagation();expand(false)}}
+    window.addEventListener('keydown',key,true)
+    return ()=>window.removeEventListener('keydown',key,true)
+  },[full])
+  function fit(){
+    update({x:scan.width/2,y:scan.height/2,zoom:0,linked:false})
+  }
+  function zoom(factor:number,x=0,y=0) {
+    const n=clamp((value.zoom||12.5)*factor,12.5,800)
+    if(n===value.zoom && factor<1 && n===12.5) return fit()
+    const distance=span-nativeWidth(n)
+    update(bounded({...value,x:value.x+x*distance,y:value.y+y*distance,zoom:n,linked:value.linked&&n>=100}))
+  }
+  function pan(dx:number,dy:number){
+    if(!value.zoom)return
+    update(bounded({...value,x:value.x+dx*span,y:value.y+dy*span}))
+  }
+  const zoomRef=useRef(zoom)
+  zoomRef.current=zoom
+  useEffect(()=>{
+    const el=canvas.current!
+    let total=0,last=0
+    const wheel=(e:WheelEvent)=>{
+      if(e.ctrlKey||e.metaKey)return
+      e.preventDefault()
+      if(e.timeStamp-last>160 || Math.sign(total)!==Math.sign(e.deltaY)) total=0
+      last=e.timeStamp
+      total+=e.deltaY*(e.deltaMode?40:1)
+      if(Math.abs(total)<45)return
+      const rect=el.getBoundingClientRect()
+      zoomRef.current(total>0?.5:2,(e.clientX-rect.left)/rect.width-.5,(e.clientY-rect.top-rect.height/2)/rect.width)
+      total=0
+    }
+    el.addEventListener('wheel',wheel,{passive:false})
+    return ()=>el.removeEventListener('wheel',wheel)
+  },[])
+  function navigate(e:PointerEvent<HTMLImageElement>){
+    const el=e.currentTarget
+    const rect=el.getBoundingClientRect()
+    el.setPointerCapture(e.pointerId)
+    const move=(p:{clientX:number;clientY:number})=>update(bounded({...value,linked:false,
+      zoom:value.zoom||100,x:(p.clientX-rect.left)/rect.width*scan.width,y:(p.clientY-rect.top)/rect.height*scan.height}))
+    move(e)
+    el.onpointermove=move
+    el.onlostpointercapture=()=>{el.onpointermove=null}
+  }
+  const toggle=()=>update({...value,zoom:value.linked?value.zoom:modelZoom,linked:!value.linked})
+  const point=(e:PointerEvent<HTMLCanvasElement>)=>({x:e.clientX,y:e.clientY})
+  return <section className={'reference'+(full?' reference-full':'')} aria-label="실제 정상 대장 전장 슬라이드">
+    <header className="pair-head"><strong>실제 표본</strong><span>정상 대장 · H&amp;E</span>
+      <button title="시야 폭과 이동 거리 연동" aria-label="실제 표본 연동" aria-pressed={value.linked} onClick={toggle}>
+        {value.linked?<Link2/>:<Link2Off/>}{value.linked?'연동':'독립'}</button>
+      <button aria-label={full?'실제 표본 축소':'실제 표본 전체 화면'} onClick={()=>expand(!full)}>{full?<Minimize/>:<Maximize/>}</button>
+      <button aria-label="실제 표본 닫기" onClick={close}><X/></button>
+    </header>
+    <div className="viewport">
+      <canvas ref={canvas} tabIndex={0} aria-label="정상 대장 H&E 원본 영상. 방향키로 이동하고 더하기와 빼기로 확대하거나 축소합니다."
+        onKeyDown={e=>{
+          if(e.key.startsWith('Arrow')){
+            e.preventDefault()
+            pan(e.key==='ArrowRight'?.1:e.key==='ArrowLeft'?-.1:0,e.key==='ArrowDown'?.1:e.key==='ArrowUp'?-.1:0)
+          }
+          if(['+','='].includes(e.key))zoom(2)
+          if(e.key==='-')zoom(.5)
+          if(e.key==='Home')fit()
+        }}
+        onPointerDown={e=>{
+          if(e.button!==0)return
+          e.currentTarget.setPointerCapture(e.pointerId)
+          pointers.current.set(e.pointerId,point(e))
+        }}
+        onPointerMove={e=>{
+          const touches=pointers.current,old=touches.get(e.pointerId)
+          if(!old)return
+          const p=point(e)
+          if(touches.size===2){
+            const second=[...touches.values()].find(q=>q!==old)!
+            const ratio=Math.hypot(p.x-second.x,p.y-second.y)/Math.hypot(old.x-second.x,old.y-second.y)
+            if(ratio<1.32 && ratio>.76)return
+            const rect=e.currentTarget.getBoundingClientRect()
+            zoom(ratio>1?2:.5,((p.x+second.x)/2-rect.left)/rect.width-.5,((p.y+second.y)/2-rect.top-rect.height/2)/rect.width)
+          } else pan((old.x-p.x)/size.w,(old.y-p.y)/size.w)
+          touches.set(e.pointerId,p)
+        }}
+        onLostPointerCapture={e=>pointers.current.delete(e.pointerId)}
+        onDoubleClick={e=>{const b=e.currentTarget.getBoundingClientRect();zoom(2,(e.clientX-b.left)/b.width-.5,(e.clientY-b.top-b.height/2)/b.width)}}/>
+      <div className="navigator scan-map">
+        <img alt="실제 표본 전체 지도" src={preview} draggable={false} onPointerDown={navigate}/>
+        <i style={{left:(value.x-span/2)*100/scan.width+'%',top:(value.y-high/2)*100/scan.height+'%',
+          width:span*100/scan.width+'%',height:high*100/scan.height+'%'}}/>
+      </div>
+      <span className="scale"><b>{bar} µm</b><i style={{width:bar*size.w/microns}}/></span>
+      <div className="view-tools">
+        <button onClick={fit} aria-label="실제 표본 전체 보기" title="전장 보기"><Scan/></button>
+        <button onClick={()=>zoom(.5)} disabled={!value.zoom} aria-label="표본 배율 낮추기"><Minus/></button>
+        <button onClick={()=>zoom(2)} disabled={value.zoom===800} aria-label="표본 배율 높이기"><Plus/></button>
+      </div>
+      {failed&&<button className="retry" onClick={()=>engine.current?.retry()}><RotateCw/>타일 다시 불러오기</button>}
+    </div>
+    <div className="scan-info">
+      <button onClick={()=>jump(false)}>가로 샘</button><button onClick={()=>jump(true)}>세로 샘</button>
+      <a href="./wsi/source.html" target="_blank" rel="noreferrer" title="표본 출처 및 라이선스">CPTAC · CC BY 4.0<ArrowUpRight/></a>
+    </div>
+  </section>
+}

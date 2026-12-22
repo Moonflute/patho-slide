@@ -3,12 +3,13 @@ import { specimens, type Specimen, type View, type Cut, type Stain } from './ana
 import { cases } from './pathology'
 import { SlideViewer } from './Viewers'
 
-export function CaseBar({active,compare,choose,toggle}:{
-  active:Specimen;compare:boolean;choose:(key:Specimen)=>void;toggle:()=>void
+export function CaseBar({active,compare,choose,toggle,paired,togglePair}:{
+  active:Specimen;compare:boolean;paired:boolean;togglePair:()=>void;choose:(key:Specimen)=>void;toggle:()=>void
 }) {
   return <section className="case-bar" aria-label="조직 선택">
     <header className="section-head">
       <h2><Layers/>슬라이드 <small>4</small></h2>
+      <button className="compare-button pair-open" onClick={togglePair} aria-pressed={paired} title="실제 표본과 모형 나란히 보기"><Microscope/>실제 표본</button>
       <button className="compare-button" onClick={toggle} aria-pressed={compare}>
         {compare?<Microscope/>:<Grid2X2/>}{compare?'단일 보기':'4종 비교'}</button>
     </header>

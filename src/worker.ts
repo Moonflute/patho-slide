@@ -1,4 +1,4 @@
-import { W, section } from './anatomy'
+import { section } from './anatomy'
 import { fieldWidth, finishLayer, prepareLayer, type renderSlide, sameSection, type Drawing, type Layer } from './slide'
 
 export type Request = { id: number; view: Drawing; fine: boolean }
@@ -36,7 +36,7 @@ function* draw(request: Request) {
   self.postMessage({ ...result, ...request }, { transfer: [result.image.data.buffer, result.cells.buffer] })
   if (!lastMap || !sameSection(view,lastMap.view)) {
     yield
-    const {min,max} = section(view)
+    const {min,max,halfWidth:W} = section(view)
     const w = 220, h = Math.max(1,Math.round(w*(max-min)/(2*W)))
     const map = {...view, u:0,v:(min+max)/2,zoom:820/(2*W),focus:0,w,h}
     const miniature = prepareLayer(map,lastMap)

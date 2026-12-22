@@ -2,7 +2,25 @@
 
 [**Patho Slide 실습실 열기**](https://moonflute.github.io/patho-slide/)
 
-대장 점막의 입체 구조와 모의 절편을 함께 살펴보는 병리학 학습용 웹 앱입니다. 기초 세포부터 장기별 병변까지 [기획서](PLAN.md)의 186개 주제를 탐색할 수 있습니다. 대장 모형을 활용하는 13개 주제는 실습 화면으로 연결되며, 나머지 173개는 관찰할 구조와 학습 과제를 제공합니다.
+대장 점막의 전장 스캔, 입체 구조와 모의 절편을 함께 살펴보는 병리학 학습용 웹 앱입니다. 기초 세포부터 장기별 병변까지 [기획서](PLAN.md)의 186개 주제를 탐색할 수 있습니다. 대장 모형을 활용하는 13개 주제는 실습 화면으로 연결되며, 나머지 173개는 관찰할 구조와 학습 과제를 제공합니다.
+
+## 실제 표본과 비교하기
+
+**실제 표본**을 누르면 모의 절편 옆에 정상 대장의 H&E 전장 슬라이드(WSI)가 열립니다. 실제 표본은 [CPTAC-COAD](https://doi.org/10.7937/TCIA.YZWQ-ZZ63)에서 정상 조직으로 분류한 스캔 한 장입니다. 실제 표본의 **가로 샘**과 **세로 샘**을 누르면 미리 찾은 위치를 열고 모형의 절단 방향을 맞춥니다.
+
+- 양쪽 시야는 물리적인 폭과 이동 거리를 공유합니다. 실제 조직과 모형은 각각 독립된 조직입니다. 한쪽에서 선택한 세포가 다른 쪽의 특정 세포와 일치하지 않습니다.
+- **연동** 버튼으로 독립 탐색을 켜거나 끕니다. 실제 표본 전체 보기 또는 지도에서 이동해도 독립 탐색이 켜집니다. 드래그, 휠, 방향키, 두 손가락 확대와 전체 화면을 지원합니다.
+- 염색·초점·절단·측정은 모형에 적용됩니다. 실제 표본은 고정된 H&E 스캔이며 0.2501 µm/픽셀을 기준으로 눈금을 계산합니다.
+- 스캔은 24,960 × 27,886픽셀입니다. 비교 모드를 열 때만 7단계 해상도 중 필요한 WebP 타일을 불러옵니다. 한 번에 최대 5장을 요청하고 64장까지 재사용합니다.
+- [DICOM 변환 자료](https://doi.org/10.5281/zenodo.12666784)와 배포용 타일은 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)입니다. [출처, 저자와 변환 내역](https://moonflute.github.io/patho-slide/wsi/source.html)을 확인하세요.
+
+## 조직 내부와 자유 절단
+
+**3D 조직 모델 → 내부**에서 조직 외벽, 샘 상피, 결합조직, 혈관, 염증세포와 점막근판을 살펴봅니다. 층 이름을 누르고 불투명도를 조절하거나 눈 아이콘으로 각 층을 숨깁니다. **층 분리**는 위치 관계를 설명하기 위한 확대 표현입니다.
+
+절단 각도(0~90°), 방위(0~359°)와 위치를 조정할 수 있습니다. **절단면 열기**로 관찰자 쪽 조직을 걷어내면 안쪽을 볼 수 있습니다. 모든 내부 층이 켜져 있고 분리 값이 0일 때 현재 절단면에 모의 염색상을 표시합니다. 외벽은 절단면을 열거나 층을 분리할 때 자동으로 숨겨집니다.
+
+내부의 세포 형상은 계산한 샘 벽에 세포별 핵 위치와 점액 특성을 반영합니다. 미세혈관·염증세포 등은 구조를 이해하기 위한 도식입니다. 3D는 실제 스캔에서 복원한 환자별 조직이 아닙니다. 정밀 화면은 WebGL 2를 사용하며 렌더링 중에는 간략한 투영 미리보기가 표시될 수 있습니다.
 
 ## 슬라이드 탐색
 
@@ -25,9 +43,9 @@
 
 ![정상 대장 점막 모형 개선 전후. 위부터 3D 조직, 가로 절편과 세로 절편입니다.](docs/slide-comparison.webp)
 
-## 실제 표본과 비교하기
+## 참고 현미경 사진
 
-구조 표시를 켜고 이름을 누르면 설명 패널의 **실제 표본과 비교**에서 해당 조직의 현미경 사진을 열 수 있습니다. 아래 사진을 보면서 샘의 윤곽, 핵의 분포, 점액의 모양과 염색 차이를 조정했습니다. 앱에 포함한 조직 이미지는 모두 자체 생성한 모의 절편입니다.
+구조 표시를 켜고 이름을 누르면 설명 패널의 **실제 표본과 비교**에서 해당 조직의 현미경 사진을 열 수 있습니다. 아래 사진을 보면서 샘의 윤곽, 핵의 분포, 점액의 모양과 염색 차이를 조정했습니다. 왼쪽의 네 표본과 4종 비교 화면은 모두 코드로 생성한 모의 절편입니다.
 
 | 비교한 사진 | 확인할 특징 | 추천 설정 |
 | --- | --- | --- |
@@ -42,7 +60,7 @@
 - `src/anatomy.ts`는 샘, 절단면, 상피세포 주소와 병변별 형태를 정의합니다. `src/slide.ts`는 염색 농도와 깊이에 따른 흐림을 계산합니다. 초점 범위는 가상 4 µm 절편을 기준으로 합니다.
 - 조직 모드에서 3D 표면의 샘 입구, 조직 옆면 네 곳, 2D 절편은 같은 샘의 중심선과 단면을 사용합니다. 입체 조직의 색과 굴곡은 구조를 알아보기 쉽게 표현했습니다. 세포 모드는 현재 모의 절편에 걸린 상피세포의 주소, 세포 유형과 핵 위치를 공유해 선택한 세포와 인근 세포를 펼쳐 보여줍니다. 세포 간 거리와 3D 내부 과립은 설명용 도식입니다. WebGL 2를 쓸 수 없으면 간소화된 도식을 표시합니다.
 - 병변은 대표적인 차이를 강조한 합성 예시입니다. 실제 표본의 다양성과 진단 기준 전체를 담지 않습니다. 수치, 염색, 미세 움직임 및 광학 효과는 교육용 근사치이며 전문가의 병리 검토 전입니다. 진단에 사용할 수 없습니다.
-- 조직 그림과 모형은 코드로 생성합니다. 외부 원문과 표본은 새 탭으로 연결합니다. [Human Protein Atlas](https://www.proteinatlas.org/learn/dictionary/normal/colon), [Histology Guide](https://www.histologyguide.com/slideview/MH-123-colon/14-slide-1.html), [대장 점액 염색 비교 논문](https://www.mdpi.com/1422-0067/20/18/4580), [Serrated lesions](https://www.pathologyoutlines.com/topic/colonserratedlesions.html), [Adenoma overview](https://www.pathologyoutlines.com/topic/colontumoradenoma.html) · courtesy of PathologyOutlines.com. [글꼴과 라이브러리 이용 조건](public/THIRD-PARTY-NOTICES.txt)
+- 참고 문헌과 추가 현미경 사진은 새 탭으로 연결합니다. [Human Protein Atlas](https://www.proteinatlas.org/learn/dictionary/normal/colon), [Histology Guide](https://www.histologyguide.com/slideview/MH-123-colon/14-slide-1.html), [대장 점액 염색 비교 논문](https://www.mdpi.com/1422-0067/20/18/4580), [Serrated lesions](https://www.pathologyoutlines.com/topic/colonserratedlesions.html), [Adenoma overview](https://www.pathologyoutlines.com/topic/colontumoradenoma.html) · courtesy of PathologyOutlines.com. [글꼴과 라이브러리 이용 조건](public/THIRD-PARTY-NOTICES.txt)
 
 ## 실행과 검증
 
@@ -53,6 +71,7 @@ npm ci
 npm run dev
 npm test
 npm run test:browser
+npm run test:study
 ```
 
 브라우저 테스트는 실제 빌드를 임시 HTTP 서버의 `/patho-slide/` 경로에서 실행합니다. 시스템 Chromium이 없으면 `npx playwright install chromium`으로 설치하거나 `CHROMIUM_PATH`로 경로를 지정합니다. 별도 서버 없이 빌드만 하려면 `npm run build`를 사용합니다.

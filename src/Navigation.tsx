@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type PointerEvent } from 'react'
-import { clamp, section, W, type Cut, type View } from './anatomy'
+import { clamp, section, type Cut, type View } from './anatomy'
 import { fieldWidth } from './slide'
 import type { Overview } from './worker'
 
@@ -31,7 +31,7 @@ export function Navigator({image,view,cut,height,change}:{
   image:Overview;view:View;cut:Cut;height:number;change:(v:View)=>void
 }) {
   const map = useRef<HTMLCanvasElement>(null)
-  const {min,max} = section(cut)
+  const {min,max,halfWidth:W} = section(cut)
   const range = max-min
   const width = fieldWidth(view.zoom)
   useLayoutEffect(()=>{
@@ -57,5 +57,5 @@ export function Navigator({image,view,cut,height,change}:{
 export function zoomAt(view:View,cut:Cut,zoom:number,x:number,y:number): View {
   const shift = fieldWidth(view.zoom)-fieldWidth(zoom)
   const plane = section(cut)
-  return {zoom, u:clamp(view.u+x*shift,-W,W),v:clamp(view.v+y*shift,plane.min,plane.max)}
+  return {zoom, u:clamp(view.u+x*shift,-plane.halfWidth,plane.halfWidth),v:clamp(view.v+y*shift,plane.min,plane.max)}
 }

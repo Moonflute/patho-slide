@@ -1,8 +1,11 @@
 import * as THREE from 'three'
 import { clamp, D, glands, H, section, W, cryptAxis, type Specimen, type Cut, type Camera } from './anatomy'
+import { createInterior } from './interior'
+import type { Layers } from './layers'
+import type { Stain } from './anatomy'
 import { surfaceLayer } from './surface'
 
-export type ModelState = Cut & Camera & { selected: number | null; motion: number }
+export type ModelState = Cut & Camera & { selected: number | null; motion: number; layers:Layers|null; stain:Stain }
 const Y = new THREE.Vector3(0, 1, 0)
 
 function texture(image: ImageBitmap) {
@@ -51,7 +54,8 @@ function wall(width: number, edge: number, specimen: Specimen) {
 
 export function createModel(canvas: OffscreenCanvas, specimen: Specimen, faces: ImageBitmap[], ratio: number) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
-  renderer.setPixelRatio(Math.min(1.7, Math.max(1.25, ratio)))
+  const dpr=Math.min(1.7,Math.max(1.25,ratio))
+  renderer.setPixelRatio(dpr)
   const scene = new THREE.Scene()
   const camera = new THREE.OrthographicCamera(-4, 4, 3, -3, .1, 64)
   const light = new THREE.DirectionalLight(0xfff1ed, 1.67)
@@ -120,14 +124,20 @@ export function createModel(canvas: OffscreenCanvas, specimen: Specimen, faces: 
   indicator.renderOrder = 10
   scene.add(indicator)
 
+  let interior:ReturnType<typeof createInterior>|undefined
+  let layers:Layers|null=null
   let width = 0, height = 0
   function render(state: ModelState, w: number, h: number) {
     if (w < 1 || h < 1) return
+    const target=state.layers ? Math.min(dpr,Math.max(1,1050/w)) : dpr
+    if(renderer.getPixelRatio()!==target)renderer.setPixelRatio(target)
     if (width !== w || height !== h) {
       renderer.setSize(w, h, false)
       width = w; height = h
     }
-    const size = Math.max(3.25, 4.35 * h / w) / state.zoom
+    layers = state.layers
+    const spread=(layers?.separation??0)/100
+    const size = (Math.max(3.25, 4.35 * h / w)+spread*.84) / state.zoom
     camera.top = size; camera.bottom = -size
     camera.right = size * w / h; camera.left = -camera.right
     camera.updateProjectionMatrix()
@@ -135,12 +145,13 @@ export function createModel(canvas: OffscreenCanvas, specimen: Specimen, faces: 
     camera.lookAt(0, 0, 0)
     light.position.copy(camera.position).applyAxisAngle(Y,-.66)
     light.position.y += 9
-    const { sin, cos, offset, y, z, min, max } = section(state)
+    const { sin, cos, offset, y, z, min, max, ca, sa, heading, halfWidth } = section(state)
     const center = (min + max) / 2
     const half = Math.max(1.96, (max - min) / 2 + .43)
-    const wide = W + .48
-    glass.position.set(0,y - center * sin,z + center * cos)
-    glass.rotation.x = state.angle * Math.PI / 180
+    const wide = halfWidth + .48
+    const cross=z+center*cos
+    glass.position.set(sa*cross,y-center*sin,ca*cross)
+    glass.rotation.set(state.angle*Math.PI/180,heading,0,'YXZ')
     sheet.scale.set(2 * wide, 2 * half, 1)
     const corners = [-wide, wide, wide, -wide].map((x, i) => new THREE.Vector3(x, 0, i < 2 ? -half : half))
     corners.forEach((v,i) => {
@@ -150,12 +161,27 @@ export function createModel(canvas: OffscreenCanvas, specimen: Specimen, faces: 
       bars[i].quaternion.setFromUnitVectors(Y, next.clone().sub(v).normalize())
       points[i].position.copy(v)
     })
+    if(layers && !interior) {
+      renderer.localClippingEnabled=true
+      interior=createInterior(scene,specimen)
+    }
+    const opacity=layers ? (layers.opened || spread ? 0 : layers.opacity.shell/100) : 1
+    block.visible=opacity>0
+    for(const mesh of block.children) if(mesh instanceof THREE.Mesh) {
+      mesh.material.opacity=opacity
+      if(mesh.material.transparent!==(opacity<1)) mesh.material.needsUpdate=true
+      mesh.material.transparent=opacity<1
+      mesh.material.forceSinglePass=true
+      mesh.material.depthWrite=opacity===1
+    }
+    sheet.material.opacity=layers?.opened ? .045 : layers ? .13 : .24
+    interior?.render(state,layers,camera,state.stain)
     block.scale.y = 1 + state.motion
-    plane.set(0, cos * block.scale.y, sin, -offset)
+    plane.set(sa*sin, cos*block.scale.y, ca*sin, -offset)
     indicator.visible = state.selected !== null
     if (state.selected !== null) {
       const g = cryptAxis(glands[state.selected],H,specimen)
-      indicator.position.set(g.x, (H + .065) * block.scale.y, g.z)
+      indicator.position.set(g.x, (H + .065 + spread*.95) * block.scale.y, g.z)
     }
     const small=h/(2*size)<54
     for (const {geo,full,simple} of surfaces) geo.setDrawRange(small?full:0,small?simple:full)
@@ -166,6 +192,7 @@ export function createModel(canvas: OffscreenCanvas, specimen: Specimen, faces: 
     render,
     pick(x: number, y: number) {
       ray.setFromCamera(new THREE.Vector2(x * 2 - 1, 1 - y * 2), camera)
+      if (layers && interior) return interior.pick(ray)
       return ray.intersectObject(block)[0]?.point
     },
     dispose() {

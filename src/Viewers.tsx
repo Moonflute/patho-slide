@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import { X } from 'lucide-react'
-import { clamp, glandAt, intersection, section, W, type Specimen, type Cut, type Stain, type View } from './anatomy'
+import { clamp, glandAt, intersection, section, inBlock, worldPoint, type Specimen, type Cut, type Stain, type View } from './anatomy'
 import { fieldWidth, sameSection } from './slide'
 import { useSlide } from './useSlide'
 import { highlightCell, visibleCells, type CellSite } from './cells'
@@ -46,19 +46,21 @@ export function SlideViewer({ specimen, cut, cell, pickCell, onSites, compact=fa
   const width = fieldWidth(view.zoom)
   const height = width * (size.h || 1) / (size.w || 1)
   const plane = section(cut)
+  const W = plane.halfWidth
   const target = selected === null ? null : intersection(selected, cut, specimen)
   const pan = (x:number,y:number) => change({ ...view,
     u: clamp(view.u - x*width, -W, W), v: clamp(view.v - y*width, plane.min, plane.max) })
   function pick(x:number,y:number) {
     const v = view.v + (y-.5)*height, u = view.u + (x-.5)*width
-    if (v < plane.min || v > plane.max || Math.abs(u)>W) return
+    const point=worldPoint(plane,u,v)
+    if (!inBlock(point)) return
     if (compact) { pickLabel('대장샘'); return }
     if (frame && pickCell) {
       const cellID = frame.cells[Math.floor(y*frame.image.height)*frame.image.width + Math.floor(x*frame.image.width)]
       if (cellID) { pickCell(cellID); return }
     }
-    const level = plane.y-plane.sin*v
-    const id = glandAt(u,plane.z+plane.cos*v,level,specimen)
+    const level = point.y
+    const id = glandAt(point.x,point.z,level,specimen)
     if (id !== null) select(id)
     else if(level > -1.42) pickLabel('고유판')
     else select(null)
@@ -132,7 +134,7 @@ export function SlideViewer({ specimen, cut, cell, pickCell, onSites, compact=fa
         const box=e.currentTarget.getBoundingClientRect()
         const x=view.u+(e.clientX-box.left-box.width/2)*width/box.width
         const y=view.v+(e.clientY-box.top-box.height/2)*width/box.width
-        coordinates.current.textContent=Math.abs(x)<=W && y>=plane.min && y<=plane.max ?
+        coordinates.current.textContent=inBlock(worldPoint(plane,x,y)) ?
           'X '+((x+W)*100).toFixed(1)+'   Y '+((y-plane.min)*100).toFixed(1)+' µm' : '절편 밖'
       }}
       onPointerLeave={()=>{if(coordinates?.current) coordinates.current.textContent='X —   Y — µm'}}

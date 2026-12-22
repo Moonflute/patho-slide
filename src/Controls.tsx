@@ -1,9 +1,10 @@
-import { useId, type CSSProperties, type ReactNode } from 'react'
+import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { AngleGlyph, PlaneGlyph } from './Icons'
-import { Focus, Layers, ScanLine, Plus, Minus, Scan, Hand, Ruler, SquareDashed, Maximize, Minimize, Map, Trash2, Tags, Link2, type LucideIcon } from 'lucide-react'
+import { Compass, Eye, EyeOff, Focus, Layers, ScanLine, Plus, Minus, Scan, Hand, Ruler, SquareDashed, Maximize, Minimize, Map, Trash2, Tags, Link2, type LucideIcon } from 'lucide-react'
 import type { Tool } from './Navigation'
 import type { Cut, Stain } from './anatomy'
 
+import {initialLayers,layerNames,type Part,type Layers as LayerState} from './layers'
 type RowProps = { label: string; icon: LucideIcon | typeof AngleGlyph; children: ReactNode }
 function Row({ label, icon: Icon, children }: RowProps) {
   return <div className="control-row" role="group" aria-label={label}>
@@ -33,6 +34,9 @@ export function CutControls({ cut, onCut }: { cut: Cut; onCut: (cut: Cut) => voi
     </Row>
     <Row label="절단 각도" icon={AngleGlyph}>
       <Slider label="절단 각도" max={90} value={cut.angle} unit="°" change={angle => onCut({ ...cut, angle })}/>
+    </Row>
+    <Row label="절단 방위" icon={Compass}>
+      <Slider label="절단 방위" max={359} value={cut.azimuth??0} unit="°" change={azimuth=>onCut({...cut,azimuth})}/>
     </Row>
     <Row label="절단 위치" icon={ScanLine}>
       <Slider label="절단 위치" value={cut.position} unit="%" change={position => onCut({ ...cut, position })}/>
@@ -88,5 +92,35 @@ export function Toolbar({tool,setTool,clear,hasMark,center,compare,stain,zoom,on
       </>}
       <button aria-label={full} title={full} onClick={expand}>{expanded?<Minimize/>:<Maximize/>}</button>
     </div>
+  </div>
+}
+
+export function LayersPanel({state,set}:{state:LayerState;set:(v:LayerState)=>void}){
+  const [part,select]=useState<Part>('epithelium')
+  const hideShell=!!state.separation || state.opened
+  const active=part==='shell'&& hideShell?'epithelium':part
+  const opacity=(key:Part,value:number)=>set({...state,opacity:{...state.opacity,[key]:value}})
+  return <div className="layers-panel">
+    <div className="layer-actions">
+      <button onClick={()=>set({...state,opened:!state.opened})} aria-pressed={state.opened}>절단면 열기</button>
+      <button onClick={()=>{set(initialLayers);select('epithelium')}}>층 초기화</button>
+    </div>
+    <div className="layer-list">
+      {(Object.keys(layerNames) as Part[]).map(key=>{
+        const hidden=key==='shell'&&hideShell,visible=state.opacity[key]>0&&!hidden
+        return <div key={key} data-part={key} className={active===key?'active':''}>
+          <button disabled={hidden} title="투명도 조절 대상" aria-pressed={active===key} onClick={()=>select(key)}>
+            <i/>{layerNames[key]}</button>
+          <button disabled={hidden} aria-label={layerNames[key]+' 표시'} aria-pressed={visible} onClick={()=>opacity(key,visible?0:100)}>
+            {visible?<Eye/>:<EyeOff/>}</button>
+        </div>
+      })}
+    </div>
+    <Row label="불투명도" icon={Layers}>
+      <Slider label={layerNames[active]+' 불투명도'} value={state.opacity[active]} unit="%" change={n=>opacity(active,n)}/>
+    </Row>
+    <Row label="층 분리" icon={ScanLine}>
+      <Slider label="층 분리" value={state.separation} unit="%" change={n=>set({...state,separation:n})}/>
+    </Row>
   </div>
 }

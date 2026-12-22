@@ -1,4 +1,4 @@
-import { cellID, sectorCount, cryptAxis, type Axis, goblet, nuclearLevel, profile, lumenRadius, trait, type Specimen, clamp, D, glands, H, random, section, W, type Cut, type Stain, type View } from './anatomy.ts'
+import { cellID, cellsPerUnit, sectorCount, cryptAxis, type Axis, goblet, nuclearLevel, profile, lumenRadius, trait, type Specimen, clamp, D, glands, H, random, section, W, type Cut, type Stain, type View } from './anatomy.ts'
 
 export type Drawing = Cut & View & { face?: Face; specimen?: Specimen; w: number; h: number; stain: Stain; focus: number }
 export const fieldWidth = (zoom: number) => 820 / zoom
@@ -22,7 +22,7 @@ export type Layer = {
 }
 
 function sameTissue(a: Drawing, b: Drawing) {
-  return a.face===b.face && a.angle === b.angle && a.position === b.position && a.specimen === b.specimen
+  return (a.azimuth??0)===(b.azimuth??0) && a.face===b.face && a.angle === b.angle && a.position === b.position && a.specimen === b.specimen
 }
 
 export function sameSection(a: Drawing, b: Drawing) {
@@ -36,8 +36,8 @@ type Profile = Axis & { g:typeof glands[number]; invX:number; invZ:number }
 
 // Compile the crypts touching each scanline into a small spatial index. Even
 // for a very oblique cut most pixels need only one or two ellipse tests.
-function rowIndex() {
-  const bins = new Uint32Array(24)
+function rowIndex(ca:number,sa:number) {
+  const bins = new Uint32Array(32)
   const axes:Profile[] = []
   let lastY=Infinity, lastZ=Infinity
   function build(y:number,z:number,specimen:Specimen,side:boolean) {
@@ -46,15 +46,15 @@ function rowIndex() {
     bins.fill(0)
     const shape = profile(specimen,y)
     for (const g of glands) {
-      if (Math.abs(z-(side?g.x:g.z))>1.45 || y<g.bottom-.79) continue
+      if (Math.abs(z-(side?g.x:sa*g.x+ca*g.z))>1.45 || y<g.bottom-.79) continue
       const axis = cryptAxis(g,y,specimen,shape)
-      const normal = side?axis.x:axis.z
-      if (Math.abs(z-normal)>(side?axis.rx:axis.rz)*1.32+.09) continue
-      const along = side?axis.z:axis.x
+      const normal = side?axis.x:sa*axis.x+ca*axis.z
+      if (Math.abs(z-normal)>Math.max(axis.rx,axis.rz)*1.32+.09) continue
+      const along = side?axis.z:ca*axis.x-sa*axis.z
       axes[g.id]={...axis,g,invX:1/axis.rx,invZ:1/axis.rz}
-      const reach = (side?axis.rz:axis.rx)*1.34+.08
-      const high=Math.min(23,Math.floor((along+reach+3)*4))
-      for(let i=Math.max(0,Math.floor((along-reach+3)*4));i<=high;i++) bins[i]|=1<<g.id
+      const reach = Math.max(axis.rx,axis.rz)*1.34+.08
+      const high=Math.min(31,Math.floor((along+reach+4)*4))
+      for(let i=Math.max(0,Math.floor((along-reach+4)*4));i<=high;i++) bins[i]|=1<<g.id
     }
   }
   return {bins,axes,build}
@@ -86,8 +86,9 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
   const face=view.face
   const side=face===1 || face===3
   const direction=face===1 || face===2 ? -1 : 1
-  const plane=face===undefined ? section(view) : {sin:1,cos:0,y:0,z:0}
-  const index=rowIndex()
+  const plane=face===undefined ? section(view) : {sin:1,cos:0,y:0,z:0,ca:1,sa:0}
+  const {ca,sa}=plane
+  const index=rowIndex(ca,sa)
   // Separate calls let the worker preempt a large render between strips.
   function rows(from: number, to: number) {
     if (unchanged) return
@@ -104,12 +105,12 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
       const v = view.v + (j-h/2)*step
       const y = face===undefined ? plane.y-v*plane.sin : -v
       const z = face===undefined ? plane.z+v*plane.cos : face===0 ? D : face===1 ? W : face===2 ? -D : -W
-      if (Math.abs(z)>(side?W:D) || Math.abs(y)>H) continue
+      if ((!sa && Math.abs(z)>(side?W:D)) || Math.abs(y)>H) continue
       index.build(y,z,specimen,side)
       for (let i=0; i<w; i++) {
         if (shared && i===start) { i=end-1; continue }
         const x = direction*(view.u+(i-w/2)*step)
-        if (Math.abs(x)>(side?D:W)) continue
+        if (sa ? Math.abs(ca*x+sa*z)>W || Math.abs(ca*z-sa*x)>D : Math.abs(x)>(side?D:W)) continue
         const k = j*w+i
         // All spatial frequencies are tied to section coordinates, not pixels.
         const a=noise(x*9,v*9), b=noise(x*34,v*34), c=noise(x*84,v*84)
@@ -119,14 +120,16 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
         const dv=.058*noise(v*3.8,x*4.3)+.03*noise(x*12,v*11)-.01*b+.003*c
         const px=x+dx, pv=v+dv
         const level=y-dv*plane.sin, across=z+dv*plane.cos
-        let candidates = index.bins[((px+3)*4)|0]
+        const tissueX=side?across:ca*px+sa*across
+        const tissueZ=side?px:ca*across-sa*px
+        let candidates = index.bins[((px+4)*4)|0]
         let first=1.63, second=2, best=-1, radialX=0, radialZ=0
         while(candidates) {
           const id=31-Math.clz32(candidates)
           candidates^=1<<id
           const basis=index.axes[id]
-          const dz=((side?px:across)-basis.z)*basis.invZ
-          const du=((side?across:px)-basis.x)*basis.invX + basis.shear*dz
+          const dz=(tissueZ-basis.z)*basis.invZ
+          const du=(tissueX-basis.x)*basis.invX + basis.shear*dz
           const cap=Math.max(0,basis.g.bottom-level)/basis.ry
           const d=du*du+dz*dz+cap*cap
           if(d<first) {second=first; first=d; best=id; radialX=du; radialZ=dz}
@@ -151,7 +154,7 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
             // Continue the cell rows around the blind, rounded end of the crypt.
             const axialY=level>=g.bottom ? level : g.bottom-axis.ry*.8*
               Math.atan2(g.bottom-level,axis.ry*Math.sqrt(radialX**2+radialZ**2))
-            const axial=axialY*12.8+.13+.56*seed(sector+g.id*731)+a*.28
+            const axial=axialY*cellsPerUnit+.13+.56*seed(sector+g.id*731)+a*.28
             const cell=cellID(g.id,Math.floor(axial),sector)
             cells[k]=cell
             const lateral=s-sector-.5, axialD=axial-Math.floor(axial)-.5
