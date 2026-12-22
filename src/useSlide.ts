@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { defaultAngle } from './atlasCatalog'
 import { W } from './anatomy'
 import { fieldWidth, sameSection, type Drawing } from './slide'
 import type { Frame, Overview, Request } from './worker'
@@ -32,7 +33,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
   const frames = new Map<string,Frame>()
   const maps: Overview[] = []
   const planes = new Map<number,HTMLImageElement>()
-  let planeSpecimen: Drawing['specimen']
+  let planeSpecimen: string|undefined
   let pixels = 0
   let key = ''
 
@@ -71,19 +72,21 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     ctx.drawImage(source, (el.width-w)/2 + (old.u-view.u)*scale, (el.height-h)/2 + (old.v-view.v)*scale,w,h)
   }
   function loadPlane(angle:number) {
-    if (planeSpecimen!==view.specimen) {
+    const name=view.topic?view.topic+(view.altered?'-alt':''):view.specimen
+    if (planeSpecimen!==name) {
       planes.clear()
-      planeSpecimen=view.specimen
+      planeSpecimen=name
     }
     const existing=planes.get(angle)
     if (existing) return existing
     const source=new Image()
-    source.fetchPriority='low'
-    source.src='./specimens/'+view.specimen+'-cut'+angle+'.webp'
+    source.fetchPriority=view.topic?'high':'low'
+    source.src='./specimens/'+name+(view.topic?'':'-cut'+angle)+'.webp'
     planes.set(angle,source)
     return source
   }
   function previewPlane(current:number) {
+    if (view.topic&&(view.mask||view.angle!==defaultAngle(view.topic)))return
     if (view.azimuth || view.zoom>400 || view.position!==50 || ![0,45,90].includes(view.angle) || view.stain!=='H&E' || view.focus!==0) return
     const source = loadPlane(view.angle)
     const show = () => {
@@ -110,7 +113,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       // A continuous slider drag can outpace preview generation. Show the
       // intermediate section while scrubbing, without enabling stale hit tests.
       const old = data.view
-      const sameView = old.specimen===view.specimen && old.stain===view.stain && old.zoom===view.zoom &&
+      const sameView = old.topic===view.topic && old.altered===view.altered && old.mask===view.mask && old.specimen===view.specimen && old.stain===view.stain && old.zoom===view.zoom &&
         Math.abs(old.u-view.u)<.01 && Math.abs(old.v-view.v)<.01
       if (!data.fine && sameView && performance.now()-lastInput<55 && el.dataset.quality==='pending') {
         el.width = old.w
@@ -124,17 +127,20 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       // Fetch only the other two standard cuts of the active specimen, once
       // its detailed section is on screen. Skip small screens and data saver.
       const connection=(navigator as Navigator & {connection?:{saveData:boolean}}).connection
-      if (!compact && el.clientWidth>=800 && !connection?.saveData &&
+      if (!view.topic && !compact && el.clientWidth>=800 && !connection?.saveData &&
           view.position===50 && view.stain==='H&E') {
         for (const angle of [0,45,90]) loadPlane(angle)
       }
     }
     if (data.fine || !shownPlane) display(data)
+    // A baked preview has no region IDs. Use the matching worker result
+    // for hit-testing while the high-resolution layer is still in progress.
+    else if (view.topic) update(data)
   }
   return {
     request(job: Parameters,width: number,height: number) {
       const ratio = Math.min(Math.max(1.16, devicePixelRatio), (compact?830:1770)/width,
-        (compact?620:1320)/height, Math.sqrt((compact?350000:1450000)/(width*height)))
+        (compact?620:1320)/height, Math.sqrt((compact?350000:job.topic?1140000:1450000)/(width*height)))
       view = {...job, w: Math.round(width*ratio), h: Math.round(height*ratio)}
       lastInput = performance.now()
       const current = ++id
@@ -163,8 +169,8 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       } else previewPlane(current)
       update(null)
       const submit = (view:Drawing,fine:boolean) => worker.postMessage({view,fine,id:current} satisfies Request)
-      if (!shownPlane && (!reuse || last?.view.zoom !== view.zoom || !known || compact)) {
-        const scale = Math.min(1,(compact?220:306)/width,300/height)
+      if ((!shownPlane || view.topic) && (!reuse || last?.view.zoom !== view.zoom || !known || compact)) {
+        const scale = Math.min(1,(compact?220:job.topic?236:306)/width,(job.topic?230:300)/height)
         submit({...job,w: Math.round(width*scale),h: Math.round(height*scale)},false)
       } else {
         worker.postMessage(null)
@@ -193,9 +199,9 @@ export function useSlide(canvas: RefObject<HTMLCanvasElement | null>, job: Param
     instance.current = renderer(el,setFrame,setOverview,compact)
     return () => { observer.disconnect(); instance.current?.dispose() }
   },[compact])
-  const { angle,position,azimuth,u,v,zoom,stain,focus,specimen } = job
+  const { angle,position,azimuth,u,v,zoom,stain,focus,specimen,topic,altered,mask } = job
   useLayoutEffect(() => {
-    if (size.w && size.h) instance.current?.request({ angle,position,azimuth,u,v,zoom,stain,focus,specimen },size.w,size.h)
-  },[size,angle,position,azimuth,u,v,zoom,stain,focus,specimen,compact])
+    if (size.w && size.h) instance.current?.request({ angle,position,azimuth,u,v,zoom,stain,focus,specimen,topic,altered,mask },size.w,size.h)
+  },[size,angle,position,azimuth,u,v,zoom,stain,focus,specimen,topic,altered,mask,compact])
   return { tags:frame?.labels ?? [], size, frame, overview }
 }

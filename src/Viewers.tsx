@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import { X } from 'lucide-react'
 import { clamp, glandAt, intersection, section, inBlock, worldPoint, type Specimen, type Cut, type Stain, type View } from './anatomy'
-import { fieldWidth, sameSection } from './slide'
+import type { Overview } from './worker'
+import { fieldWidth, sameSection, type OrganView } from './slide'
 import { useSlide } from './useSlide'
 import { highlightCell, visibleCells, type CellSite } from './cells'
 import { Mark, Navigator, zoomAt, type Measurement, type Tool } from './Navigation'
@@ -28,15 +29,17 @@ export function dragHandlers(change: (dx: number, dy: number) => void, pick: (x:
 
 export type ViewerProps = { specimen: Specimen; cut: Cut; selected: number | null; select: (id: number | null) => void }
 
-export function SlideViewer({ specimen, cut, cell, pickCell, onSites, compact=false, selected, select, stain, focus, view, change, labels, pickLabel,
+export function SlideViewer({ organ,onMap,specimen, cut, cell, pickCell, onSites, compact=false, selected, select, stain, focus, view, change, labels, pickLabel,
   tool='pan', showMap=false, mark, measure, coordinates }: ViewerProps & {
+  organ?:OrganView; onMap?:(map:Overview)=>void
   tool?:Tool; showMap?:boolean; mark?:Measurement | null; measure?:(m:Measurement)=>void; coordinates?:RefObject<HTMLSpanElement | null>
   onSites?: (s:CellSite[])=>void; cell?:number|null; pickCell?:(id:number)=>void; compact?:boolean
   stain: Stain; focus: number; view: View; change: (v: View) => void; labels: boolean; pickLabel: (s: string, id?:number) => void
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const overlay = useRef<HTMLCanvasElement>(null)
-  const { size, tags, frame, overview } = useSlide(canvas, { ...cut, ...view, stain, focus, specimen }, compact)
+  const { size, tags, frame, overview } = useSlide(canvas, { ...cut, ...view, stain, focus, specimen,...organ }, compact)
+  useEffect(()=>{if(overview)onMap?.(overview)},[overview,onMap])
   useEffect(()=>{
     if (frame?.fine && onSites) onSites(visibleCells(frame.cells,frame.image.width,frame.image.height))
   },[frame,onSites])
@@ -59,6 +62,7 @@ export function SlideViewer({ specimen, cut, cell, pickCell, onSites, compact=fa
       const cellID = frame.cells[Math.floor(y*frame.image.height)*frame.image.width + Math.floor(x*frame.image.width)]
       if (cellID) { pickCell(cellID); return }
     }
+    if(organ) { select(null); return }
     const level = point.y
     const id = glandAt(point.x,point.z,level,specimen)
     if (id !== null) select(id)
@@ -107,7 +111,7 @@ export function SlideViewer({ specimen, cut, cell, pickCell, onSites, compact=fa
   const distance = Math.max(1,Math.round(size.w/width))
   const bar = [5,10,20,25,50,100,200,500].filter(d=>d*distance/100<=Math.min(150,size.w*.27)).pop() ?? 5
   return <div className="viewport slide" data-tool={tool}>
-    <canvas ref={canvas} tabIndex={0} aria-label="교육용 대장 점막 절편. 드래그하거나 방향키로 이동합니다."
+    <canvas ref={canvas} tabIndex={0} aria-label={(organ?'장기 모형':'교육용 대장 점막')+' 절편. 드래그하거나 방향키로 이동합니다.'}
       onPointerDown={interact}
       onTouchStart={e=>{
         if (e.touches.length!==2) return
@@ -160,7 +164,7 @@ export function SlideViewer({ specimen, cut, cell, pickCell, onSites, compact=fa
       }} style={{ left: l.x*100+'%', top: l.y*100+'%' }}>{l.name}</button>)}
     {drawing && <Mark mark={drawing} view={view} w={size.w} h={size.h}/>}
     <span className="scale"><b>{bar} µm</b><i style={{width:bar*size.w/width/100}}/></span>
-    {showMap && overview && sameSection(overview.view,{...overview.view,...cut,stain,specimen}) &&
+    {showMap && overview && sameSection(overview.view,{...overview.view,...cut,stain,specimen,...organ}) &&
       <Navigator image={overview} view={view} cut={cut} height={height} change={change}/>}
   </div>
 }

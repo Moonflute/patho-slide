@@ -9,8 +9,11 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "npm run build && node tests/browser.mjs",
+    "test:atlas": "node tests/atlas-browser.mjs",
+    "atlas": "node scripts/atlas.mjs",
     "test:study": "node tests/study-browser.mjs",
     "specimens": "node scripts/specimens.mjs",
+    "bench:atlas": "node tests/atlas-performance.mjs",
     "bench": "node tests/performance.mjs"
   },
   "dependencies": {

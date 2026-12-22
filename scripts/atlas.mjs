@@ -1,0 +1,37 @@
+// Regenerate one small first-view image per organ and variant. Full-size
+// sections and off-axis cuts are always sampled from the volume at runtime.
+import { chromium } from 'playwright'
+import { existsSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
+import { createServer } from 'vite'
+import { patterns,regionChange } from '../src/atlasCatalog.ts'
+
+const server=await createServer({server:{host:'127.0.0.1',port:5176},logLevel:'error'})
+await server.listen()
+const browser=await chromium.launch({
+  executablePath:process.env.CHROMIUM_PATH||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
+})
+try {
+  const page=await browser.newPage()
+  await page.route('**/bake.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}))
+  await page.goto(server.resolvedUrls.local[0]+'bake.html')
+  for(const topic of Object.keys(patterns)){
+    for(const altered of regionChange(topic)?[false,true]:[false]){
+      const preview=await page.evaluate(async({topic,altered})=>{
+        const {prepareOrgan}=await import('/src/microanatomy.ts')
+        const {finishLayer}=await import('/src/slide.ts')
+        const {defaultAngle}=await import('/src/atlasCatalog.ts')
+        const {section,W}=await import('/src/anatomy.ts')
+        const cut={angle:defaultAngle(topic),position:50}
+        const {min,max}=section(cut)
+        const el=document.createElement('canvas')
+        const w=el.width=440,h=el.height=Math.round(w*(max-min)/(2*W))
+        const job=prepareOrgan({...cut,w,h,topic,altered,mask:0,zoom:820/(2*W),u:0,v:0,focus:0,stain:'H&E'})
+        job.rows(0,h)
+        el.getContext('2d').putImageData(finishLayer(job.layer,0).image,0,0)
+        return el.toDataURL('image/webp',.76).split(',')[1]
+      },{topic,altered})
+      await writeFile('public/specimens/'+topic+(altered?'-alt':'')+'.webp',Buffer.from(preview,'base64'))
+    }
+  }
+}finally{await browser.close();await server.close()}

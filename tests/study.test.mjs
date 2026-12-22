@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {cellGland, goblet, nuclearLevel, section, startView, worldPoint, inBlock} from '../src/anatomy.ts'
 import {sameSection, renderSlide} from '../src/slide.ts'
 import {epithelialMesh} from '../src/layers.ts'
-import {scan,landmark,nativeWidth,followModel,followScan,tilePlan} from '../src/wsi.ts'
+import {scan,scans,scanFor,landmark,nativeWidth,followModel,followScan,tilePlan} from '../src/wsi.ts'
 
 globalThis.ImageData=class {
   constructor(width,height){this.width=width;this.height=height;this.data=new Uint8ClampedArray(width*height*4)}
@@ -56,18 +56,21 @@ test('scan and simulation use the same physical field and reversible displacemen
 })
 test('every scan tile is present and has the correct size, with no EXIF, XMP or DICOM headers',()=>{
   let total=0
-  for(let z=0;z<=scan.maxLevel;z++){
-    const factor=2**(scan.maxLevel-z)
-    const w=Math.ceil(scan.width/factor),h=Math.ceil(scan.height/factor)
-    for(let y=0;y<h;y+=scan.side)for(let x=0;x<w;x+=scan.side){
-      const path='../public/wsi/colon/'+z+'/'+(y/scan.side)+'/'+(x/scan.side)+'.webp'
-      const b=readFileSync(new URL(path,import.meta.url))
-      assert.equal(b.toString('ascii',8,16),'WEBPVP8 ')
-      assert.equal(b.readUInt32LE(16)+20+(b.readUInt32LE(16)%2),b.length)
-      assert.equal(b.readUInt16LE(26)&16383,Math.min(scan.side,w-x))
-      assert.equal(b.readUInt16LE(28)&16383,Math.min(scan.side,h-y))
-      total++
+  for(const key of Object.keys(scans)){
+    const scan=scanFor(key)
+    for(let z=0;z<=scan.maxLevel;z++){
+      const factor=2**(scan.maxLevel-z)
+      const w=Math.ceil(scan.width/factor),h=Math.ceil(scan.height/factor)
+      for(let y=0;y<h;y+=scan.side)for(let x=0;x<w;x+=scan.side){
+        const path='../public/wsi/'+key+'/'+z+'/'+(y/scan.side)+'/'+(x/scan.side)+'.webp'
+        const b=readFileSync(new URL(path,import.meta.url))
+        assert.equal(b.toString('ascii',8,16),'WEBPVP8 ')
+        assert.equal(b.readUInt32LE(16)+20+(b.readUInt32LE(16)%2),b.length)
+        assert.equal(b.readUInt16LE(26)&16383,Math.min(scan.side,w-x))
+        assert.equal(b.readUInt16LE(28)&16383,Math.min(scan.side,h-y))
+        total++
+      }
     }
   }
-  assert.equal(total,3647)
+  assert.equal(total,4945)
 })

@@ -1,13 +1,15 @@
 import { cellID, cellsPerUnit, sectorCount, cryptAxis, type Axis, goblet, nuclearLevel, profile, lumenRadius, trait, type Specimen, clamp, D, glands, H, random, section, W, type Cut, type Stain, type View } from './anatomy.ts'
 
-export type Drawing = Cut & View & { face?: Face; specimen?: Specimen; w: number; h: number; stain: Stain; focus: number }
+import type { TopicCode } from './atlasCatalog.ts'
+export type OrganView = { topic:TopicCode; altered:boolean; mask:number }
+export type Drawing = Cut & View & Partial<OrganView> & { face?: Face; specimen?: Specimen; w: number; h: number; stain: Stain; focus: number }
 export const fieldWidth = (zoom: number) => 820 / zoom
 
 // Value noise in specimen coordinates keeps fine detail fixed when panning or zooming.
 const rand = random(471)
 const table = Float32Array.from({ length: 65536 }, rand)
 const seed = (i: number) => table[i & 65535]
-function noise(x: number, y: number) {
+export function noise(x: number, y: number) {
   const i = Math.floor(x), j = Math.floor(y)
   const a = x - i, b = y - j, k = i + j * 257
   return ((1 - a) * seed(k) + a * seed(k + 1)) * (1 - b)
@@ -18,15 +20,15 @@ function noise(x: number, y: number) {
 // Keep the unblurred section separate from the optical pass. Both buffers
 // have the same world-to-pixel transform, including when a drag reuses rows.
 export type Layer = {
-  view: Drawing; data: Uint8ClampedArray; pas: Uint8ClampedArray; cells: Uint16Array; depths: Float32Array; kinds: Uint8Array
+  names?:readonly string[]; view: Drawing; data: Uint8ClampedArray; pas: Uint8ClampedArray; cells: Uint16Array; depths: Float32Array; kinds: Uint8Array
 }
 
 function sameTissue(a: Drawing, b: Drawing) {
-  return (a.azimuth??0)===(b.azimuth??0) && a.face===b.face && a.angle === b.angle && a.position === b.position && a.specimen === b.specimen
+  return a.topic===b.topic && a.altered===b.altered && (a.azimuth??0)===(b.azimuth??0) && a.face===b.face && a.angle === b.angle && a.position === b.position && a.specimen === b.specimen
 }
 
 export function sameSection(a: Drawing, b: Drawing) {
-  return sameTissue(a,b) && a.stain === b.stain
+  return sameTissue(a,b) && a.mask===b.mask && a.stain === b.stain
 }
 
 // A side of the 3D block is a longitudinal section at the exact boundary.
@@ -65,7 +67,7 @@ function rowIndex(ca:number,sa:number) {
 const transmission = Float32Array.from({length:4096},(_,i)=>255*Math.exp(-i/640))
 const light = (d:number) => transmission[Math.min(4095,Math.max(0,(d*640)|0))]
 
-export function prepareLayer(view: Drawing, previous?: Layer) {
+export function allocateLayer(view: Drawing, previous?: Layer) {
   const { w, h, zoom } = view
   const step = fieldWidth(zoom) / w
   const old = previous?.view
@@ -78,6 +80,11 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
     view, data: new Uint8ClampedArray(w*h*4), pas: new Uint8ClampedArray(w*h*4), cells: new Uint16Array(w*h),
     depths: new Float32Array(w*h), kinds: new Uint8Array(w*h),
   }
+  return { layer, step, unchanged, start, end, reuse, dx, dy }
+}
+export function prepareLayer(view: Drawing, previous?: Layer) {
+  const { w,h }=view
+  const { layer,step,unchanged,start,end,reuse,dx,dy }=allocateLayer(view,previous)
   const { data, pas, cells, depths, kinds } = layer
   const hePixel = new Uint32Array(data.buffer), pasPixel = new Uint32Array(pas.buffer)
   const specimen = view.specimen ?? 'normal'
@@ -273,12 +280,29 @@ export function finishLayer(layer: Layer, focus: number) {
   const source = layer.view.stain === 'PAS' ? layer.pas : layer.data
   image.data.set(source)
   defocus(image, source, layer.depths, focus, fieldWidth(zoom)/w)
+  const {mask}=layer.view
+  if(mask) {
+    const pixels=image.data
+    for(let i=0;i<layer.kinds.length;i++) {
+      const offset=i*4
+      if(layer.kinds[i]===mask) {
+        pixels[offset]*=.53
+        pixels[offset+1]=pixels[offset+1]*.55+83
+        pixels[offset+2]=pixels[offset+2]*.58+60
+      } else if(pixels[offset+3]) {
+        pixels[offset]=pixels[offset]*.45+136
+        pixels[offset+1]=pixels[offset+1]*.45+136
+        pixels[offset+2]=pixels[offset+2]*.45+136
+      }
+    }
+  }
   const labels = [
     { name: '내강', tx: .29, ty: .31, x: 0, y: 0, cost: .095 },
     { name: '세포핵', tx: .70, ty: .30, x: 0, y: 0, cost: .095 },
     { name: '고유판', tx: .32, ty: .68, x: 0, y: 0, cost: .095 },
     { name: '점액', tx: .72, ty: .69, x: 0, y: 0, cost: .095 },
   ]
+  if(layer.names) labels.forEach((entry,i)=>{ entry.name=layer.names![i]; entry.cost=.42 })
   for (let j = 0; j < h; j += 2) {
     for (let i = 0; i < w; i += 2) {
       const kind = layer.kinds[j*w+i]

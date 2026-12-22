@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { ArrowUpRight, Link2, Link2Off, Maximize, Minimize, Minus, Plus, Scan, X, RotateCw } from 'lucide-react'
 import { clamp } from './anatomy'
-import { bounded, nativeWidth, scan, tilePlan, type Reference } from './wsi'
+import { bounded, nativeWidth, scanFor, tilePlan, type Reference } from './wsi'
 
-const preview='./wsi/colon/0/0/0.webp'
-function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void) {
+const path=(key:string)=>'./wsi/'+key+'/'
+function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void,scan:ReturnType<typeof scanFor>) {
   const ctx=canvas.getContext('2d',{alpha:false})!
   const cache=new Map<string,HTMLImageElement>()
   const pending=new Map<string,HTMLImageElement>()
@@ -26,7 +26,7 @@ function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void) {
       schedule()
     }
     image.onerror=()=>{pending.delete(key);errors.add(key);schedule()}
-    image.src='./wsi/colon/'+key+'.webp'
+    image.src=path(scan.key)+key+'.webp'
   }
   function paint(){
     raf=0
@@ -35,7 +35,7 @@ function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void) {
     const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
     if(canvas.width!==w) canvas.width=w
     if(canvas.height!==h) canvas.height=h
-    const {left,top,scale,stride,tiles}=tilePlan(view,w,h)
+    const {left,top,scale,quality,tiles}=tilePlan(view,w,h)
     ctx.fillStyle='#e7e9e9'
     ctx.fillRect(0,0,w,h)
     const px=(x:number)=>Math.round((x-left)*scale)
@@ -44,7 +44,7 @@ function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void) {
     let missing=0,broken=false
     // Keep the overview visible during a fling. Only the newest viewport
     // supplies work to the bounded download queue, with the centre first.
-    for(const {x,y,key} of tiles){
+    for(const {x,y,key,stride} of tiles){
       const image=cache.get(key)
       if(!image){
         missing++
@@ -58,10 +58,12 @@ function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void) {
     }
     canvas.dataset.quality=broken?'error':missing?'preview':'fine'
     canvas.dataset.tiles=String(tiles.length)
+    canvas.dataset.level=quality
+    if(scan.key!=='colon')canvas.title=quality==='detail'?'약 0.49 µm/픽셀':quality==='mixed'?'고해상도 영역 경계':'전체 스캔 · 약 1.98 µm/픽셀'
     failed(broken)
   }
   base.onload=schedule
-  base.src=preview
+  base.src=path(scan.key)+'0/0/0.webp'
   const observer=new ResizeObserver(schedule)
   observer.observe(canvas)
   return {
@@ -88,13 +90,15 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
   const [full,expand]=useState(false)
   const [size,resize]=useState({w:1,h:1})
   const pointers=useRef(new Map<number,{x:number;y:number}>())
-  const span=value.zoom ? nativeWidth(value.zoom) : Math.max(scan.width,scan.height*size.w/size.h)
+  const scan=scanFor(value.organ)
+  const preview=path(scan.key)+'0/0/0.webp'
+  const span=value.zoom ? nativeWidth(value.zoom,value.organ) : Math.max(scan.width,scan.height*size.w/size.h)
   const high=span*size.h/size.w
   const microns=span*scan.mpp
   const bar=[5000,2000,1000,500,200,100,50,25,20,10,5].find(n=>n*size.w/microns<=Math.min(150,size.w*.27))??5
   useLayoutEffect(()=>{
     const el=canvas.current!
-    engine.current=tileViewer(el,setFailed)
+    engine.current=tileViewer(el,setFailed,scan)
     const check=()=>resize({w:Math.max(1,el.clientWidth),h:Math.max(1,el.clientHeight)})
     const observer=new ResizeObserver(check)
     observer.observe(el)
@@ -109,12 +113,12 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
     return ()=>window.removeEventListener('keydown',key,true)
   },[full])
   function fit(){
-    update({x:scan.width/2,y:scan.height/2,zoom:0,linked:false})
+    update({...value,x:scan.width/2,y:scan.height/2,zoom:0,linked:false})
   }
   function zoom(factor:number,x=0,y=0) {
     const n=clamp((value.zoom||12.5)*factor,12.5,800)
     if(n===value.zoom && factor<1 && n===12.5) return fit()
-    const distance=span-nativeWidth(n)
+    const distance=span-nativeWidth(n,value.organ)
     update(bounded({...value,x:value.x+x*distance,y:value.y+y*distance,zoom:n,linked:value.linked&&n>=100}))
   }
   function pan(dx:number,dy:number){
@@ -152,15 +156,15 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
   }
   const toggle=()=>update({...value,zoom:value.linked?value.zoom:modelZoom,linked:!value.linked})
   const point=(e:PointerEvent<HTMLCanvasElement>)=>({x:e.clientX,y:e.clientY})
-  return <section className={'reference'+(full?' reference-full':'')} aria-label="실제 정상 대장 전장 슬라이드">
-    <header className="pair-head"><strong>실제 표본</strong><span>정상 대장 · H&amp;E</span>
+  return <section className={'reference'+(full?' reference-full':'')} aria-label={'실제 '+scan.name+' 전장 슬라이드'}>
+    <header className="pair-head"><strong>실제 표본</strong><span>{scan.name} · H&amp;E</span>
       <button title="시야 폭과 이동 거리 연동" aria-label="실제 표본 연동" aria-pressed={value.linked} onClick={toggle}>
         {value.linked?<Link2/>:<Link2Off/>}{value.linked?'연동':'독립'}</button>
       <button aria-label={full?'실제 표본 축소':'실제 표본 전체 화면'} onClick={()=>expand(!full)}>{full?<Minimize/>:<Maximize/>}</button>
       <button aria-label="실제 표본 닫기" onClick={close}><X/></button>
     </header>
     <div className="viewport">
-      <canvas ref={canvas} tabIndex={0} aria-label="정상 대장 H&E 원본 영상. 방향키로 이동하고 더하기와 빼기로 확대하거나 축소합니다."
+      <canvas ref={canvas} tabIndex={0} aria-label={scan.name+' H&E 조직 영상. 방향키로 이동하고 더하기와 빼기로 확대하거나 축소합니다.'}
         onKeyDown={e=>{
           if(e.key.startsWith('Arrow')){
             e.preventDefault()
@@ -204,8 +208,8 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
       {failed&&<button className="retry" onClick={()=>engine.current?.retry()}><RotateCw/>타일 다시 불러오기</button>}
     </div>
     <div className="scan-info">
-      <button onClick={()=>jump(false)}>가로 샘</button><button onClick={()=>jump(true)}>세로 샘</button>
-      <a href="./wsi/source.html" target="_blank" rel="noreferrer" title="표본 출처 및 라이선스">CPTAC · CC BY 4.0<ArrowUpRight/></a>
+      <button onClick={()=>jump(false)}>{value.organ?'관찰점 1':'가로 샘'}</button><button onClick={()=>jump(true)}>{value.organ?'관찰점 2':'세로 샘'}</button>
+      <a href={'./wsi/source.html'+(value.organ?'#gtex':'')} target="_blank" rel="noreferrer" title="표본 출처 및 라이선스">{value.organ?'GTEx':'CPTAC'} · CC BY 4.0<ArrowUpRight/></a>
     </div>
   </section>
 }

@@ -7,7 +7,7 @@ import { extname, resolve } from 'node:path'
 export async function localSite(root='dist') {
   const types = { '.webp':'image/webp', '.js':'text/javascript', '.css':'text/css', '.html':'text/html', '.woff2':'font/woff2', '.svg':'image/svg+xml' }
   const server = createServer(async (req,res) => {
-    const match = /^\/patho-slide\/((?:(?:assets|specimens|wsi|wsi\/colon\/[0-6]\/[0-9]+)\/)?[A-Za-z0-9_.-]*)$/.exec(req.url)
+    const match = /^\/patho-slide\/((?:(?:assets|specimens|wsi|wsi\/[a-z]+\/(?:[0-6]|detail)\/[0-9]+)\/)?[A-Za-z0-9_.-]*)$/.exec(req.url)
     const file = match?.[1] || 'index.html'
     try {
       if (!match || !types[extname(file)]) throw new Error()
