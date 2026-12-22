@@ -9,6 +9,18 @@ export type FirstView=(job:Parameters)=>void
 type Raster = { view: Drawing; source: HTMLCanvasElement | HTMLImageElement | ImageBitmap }
 
 // Keep decoded first views separate from the per-canvas frame cache.
+// The six small default sections ship with the application. Decoding these
+// does not request any additional network resources, even on a cold switch.
+const miniatures=new Map<string,HTMLImageElement>()
+const previews=import.meta.glob<string>('./previews/*.webp',{eager:true,query:'?inline',import:'default'})
+for(const [topic] of primary){
+  const url=previews['./previews/'+topic+'.webp']
+  if(!url)continue
+  const image=new Image()
+  image.src=url
+  miniatures.set(topic,image)
+}
+export const hasPreview=(topic:string)=>!!miniatures.get(topic)?.naturalWidth
 const decoded=new WeakMap<HTMLImageElement,ImageBitmap>()
 const warmed=new Map<string,HTMLImageElement>()
 export function warmOrgan(topic:string,altered=false) {
@@ -137,19 +149,25 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     if (view.topic&&(view.mask||view.angle!==defaultAngle(view.topic)))return
     if (view.azimuth || view.zoom>400 || view.position!==50 || ![0,45,90].includes(view.angle) || view.stain!=='H&E' || view.focus!==0) return
     const source = loadPlane(view.angle)
-    const show = () => {
+    const show = (image:HTMLImageElement) => {
       if (current!==id || el.dataset.quality==='fine'||view.wide&&last?.view.wide) return
-      const w=source.naturalWidth,h=source.naturalHeight
+      const w=image.naturalWidth,h=image.naturalHeight
       const scale=Math.min(1,640/view.w,640/view.h)
       el.width=Math.round(view.w*scale)
       el.height=Math.round(view.h*scale)
-      paint({source:decoded.get(source)??source,view:{...view,wide:false,zoom:820/(2*W),u:0,v:0,w,h}})
+      paint({source:decoded.get(image)??image,view:{...view,wide:false,zoom:820/(2*W),u:0,v:0,w,h}})
       last=projection=undefined
       el.dataset.quality='preview'
       shownPlane=true
     }
-    if (source.complete && source.naturalWidth) show()
-    else source.addEventListener('load',show,{once:true})
+    if(source.complete&&source.naturalWidth)show(source)
+    else{
+      // Never substitute a default field for an altered or noncentral cut.
+      const quick=view.topic&&!view.altered&&!view.wide&&view.disease===undefined&&view.zoom===200&&!view.u&&!view.v
+        ?miniatures.get(view.topic):undefined
+      if(quick?.naturalWidth)show(quick)
+      source.addEventListener('load',()=>show(source),{once:true})
+    }
   }
   worker.onmessage = ({data}:MessageEvent<Frame | Overview>) => {
     if ('overview' in data) {

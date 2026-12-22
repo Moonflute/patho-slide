@@ -19,7 +19,7 @@ import { LayersPanel, CutControls, FocusControl, Toolbar } from './Controls'
 import { AtlasSidebar,OrganBar,sourceKey,topicInfo } from './Atlas'
 import { defaultAngle,isOrgan } from './atlasCatalog'
 import type { OrganView } from './slide'
-import { warmOrgan,type FirstView } from './useSlide'
+import { hasPreview,warmOrgan,type FirstView } from './useSlide'
 import type { Overview } from './worker'
 import { SlideViewer } from './Viewers'
 import '@fontsource-variable/inter'
@@ -193,7 +193,7 @@ function App() {
     const next=fromTopic(code,paired)
     // Give the decoded image priority over mounting the 3D inspector.
     // Only reuse a mounted atlas canvas, never a scan or a comparison.
-    if(next.organ&&firstView.current&&preview?.naturalWidth&&!paired){
+    if(next.organ&&firstView.current&&(preview?.naturalWidth||hasPreview(code))&&!paired){
       cancelAnimationFrame(pendingTab.current)
       firstView.current({...next.organ,...next.cut,...next.view,focus:0,stain:next.stain,specimen:next.specimen})
       pendingTab.current=requestAnimationFrame(()=>startTransition(()=>changeLab(next)))
