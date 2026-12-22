@@ -258,3 +258,28 @@ levels of lossy WebP tiles. No slide label images or individual metadata
 are distributed. These tiles are licensed under CC BY 4.0.
 https://creativecommons.org/licenses/by/4.0/
 See wsi/source.html for full attribution and the DICOM source link.
+
+GTEx images in wsi/
+--------------------
+Clunie, D., GTEx Consortium, Clifford, W., Pot, D., Wagner, U., Kim, E., Sutton, G., & Fedorov, A. GTEx: DICOM converted whole slide hematoxylin and eosin stained images from the Genotype-Tissue Expression (GTEx) Project.
+https://doi.org/10.5281/zenodo.11099099
+NCI Imaging Data Commons, v26. For each scan we used only the tissue
+volume at approximately 1.98 µm per pixel, resampled into multiple
+resolutions and recompressed as lossy WebP. The tiles are licensed
+under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+stomach https://idc-open-data.s3.amazonaws.com/5a2f0a2e-1aab-4c96-9ef9-d62c6f993fa7/86483619-b726-4874-b1cf-5dfa9d9e7543.dcm
+small https://idc-open-data.s3.amazonaws.com/d044054f-4bcd-4357-a2f1-40b533086ed9/bf854074-0bba-40f4-a9de-b7b42464de2c.dcm
+liver https://idc-open-data.s3.amazonaws.com/03270878-f6f0-436d-90d7-58de1833da4f/1b006407-ee45-4045-ac55-af4f65d3325d.dcm
+kidney https://idc-open-data.s3.amazonaws.com/da29deb7-48d6-41c1-9920-cc209f9d537b/436b98a1-750b-4b99-ac69-7cc2d03228be.dcm
+lung https://idc-open-data.s3.amazonaws.com/f9453794-d198-4fde-abab-3c081c583e94/dba582df-80f6-48b1-8d30-43734e436865.dcm
+breast https://idc-open-data.s3.amazonaws.com/01ba8f34-23f4-4127-b86e-546bc9f7f998/0dfc0817-9189-4b9a-8b02-064f797e5a29.dcm
+
+Additional native resolution GTEx tissue pixels near the two observation
+points of each organ (0.4942 µm per pixel) were tiled and recompressed
+as lossy WebP. Same authors, DOI, source and CC BY 4.0 terms as above.
+stomach https://idc-open-data.s3.amazonaws.com/5a2f0a2e-1aab-4c96-9ef9-d62c6f993fa7/e1e8ca43-026c-45c8-b9ea-91c67413742b.dcm
+small https://idc-open-data.s3.amazonaws.com/d044054f-4bcd-4357-a2f1-40b533086ed9/770c01b3-88ef-4b4b-8af3-84a563c5c34c.dcm
+liver https://idc-open-data.s3.amazonaws.com/03270878-f6f0-436d-90d7-58de1833da4f/e89ae118-5782-4eea-ad60-25b3c394c148.dcm
+kidney https://idc-open-data.s3.amazonaws.com/da29deb7-48d6-41c1-9920-cc209f9d537b/c83632d5-e033-4b7d-a082-42d782a338b5.dcm
+lung https://idc-open-data.s3.amazonaws.com/f9453794-d198-4fde-abab-3c081c583e94/aa3ff7e9-2203-4ea7-b5df-d60c9694a543.dcm
+breast https://idc-open-data.s3.amazonaws.com/01ba8f34-23f4-4127-b86e-546bc9f7f998/d8f1f063-15cb-46aa-91f6-284b6a69c6a0.dcm
