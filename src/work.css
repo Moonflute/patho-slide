@@ -101,3 +101,64 @@
 @media(max-width:390px){
   .lab-controls input[type=range] {width:70px}
 }
+
+/* Screen-space controls stay upright. Only the specimen and its annotations turn. */
+.viewport[data-turn] {container-type:size}
+.markers {position:absolute;inset:0;pointer-events:none}
+.markers .tag {pointer-events:auto}
+.viewport[data-turn="1"] {--turn:90deg}
+.viewport[data-turn="2"] {--turn:180deg}
+.viewport[data-turn="3"] {--turn:270deg}
+.viewport:is([data-turn="1"],[data-turn="2"],[data-turn="3"])>:is(canvas,.markers,.measurement,.ink-layer) {
+  inset:50% auto auto 50%;width:100%;height:100%;transform:translate(-50%,-50%) rotate(var(--turn))
+}
+.viewport:is([data-turn="1"],[data-turn="3"])>:is(canvas,.markers,.measurement,.ink-layer) {width:100cqh;height:100cqw}
+.adjust {position:absolute;inset:calc(100% + 5px) auto auto -1px;width:min(234px,92cqw);background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 5px 16px #1122331c;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;padding:9px;font-size:12px}
+.adjust label {display:flex;gap:8px;align-items:center;width:100%;height:27px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.adjust input[type=range] {min-width:36px;width:auto;flex:1;--fill:var(--track)}
+.ink-tools .adjust button {width:auto;padding:3px 6px;gap:6px;background:var(--tint);color:var(--accent)}
+.guide-jump,.field-alt {border-radius:5px;font-size:11.5px;white-space:nowrap;font-weight:650;padding:5px 8px}
+.guide-jump {position:absolute;top:11px;right:11px;background:#162c40de;color:white}
+.field-alt,.scan-info .other-scan,.guide-jump[aria-pressed=true] {background:var(--tint);color:var(--accent)}
+.guide-ring {position:absolute;transform:translate(-50%,-50%);width:min(24%,112px);aspect-ratio:1;border-radius:50%;border:2px solid #027772;box-shadow:0 0 0 2px white,0 0 0 70vmax #29234e1a}
+.scan-info {overflow-x:auto;scrollbar-width:thin}
+.scan-info button {white-space:nowrap;flex-shrink:0}
+.lab-side .compare-button+.compare-button {margin-top:6px}
+@media (pointer:coarse) {
+  .ink-tools button,.lab-controls button,.plate-choices button,.view-tools button {min-width:36px;min-height:36px}
+  .adjust label {height:34px}
+}
+.slide-tabs section {margin-top:18px}
+.slide-tabs h3 {font-size:13px;color:var(--accent);margin:8px 0}
+.slide-tabs section>div {display:flex;align-items:center;border-top:1px solid var(--border);padding:5px}
+.slide-tabs .active-tab {background:var(--tint);border-radius:6px}
+.slide-tabs button {padding:8px;border-radius:6px}
+.slide-tabs button:nth-child(2) {flex:1;display:grid;text-align:left;justify-content:start;gap:3px;font-size:13px}
+.slide-tabs p,.slide-tabs small {font-size:12px;color:var(--secondary)}
+.slide-tabs button:hover {background:var(--bg)}
+.slide-tabs button[aria-pressed=true] {color:var(--accent)}
+@media(max-width:365px){nav button,.topbar .primary{min-width:27px;padding-inline:4px}}
+.work-grid.wipe {grid-template-rows:auto minmax(0,1fr)}
+.wipe>.plate-choices {background:var(--surface);padding:6px 16px;justify-content:center}
+.wipe label,.section-settings label {display:flex;align-items:center;gap:9px;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums}
+.wipe input[type=range],.section-settings input[type=range] {--fill:var(--track);width:clamp(94px,10vw,230px)}
+.wipe select {max-width:43%}
+.practice-volume {position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 41%,#fff 0%,#e3ebf1 88%);min-height:0}
+.practice-volume canvas {width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+.practice-volume p {position:absolute;top:24%;padding:14px;color:#37405a}
+.practice-volume .view-tools button {width:auto;min-width:30px;font-size:13px;padding-inline:6px}
+.volumes header {min-height:46px;flex-wrap:wrap;gap:6px}
+.volumes header strong {margin-right:auto}
+.volumes header button {padding:5px 8px;border:1px solid var(--border);border-radius:5px;min-height:30px;font-size:12px}
+.volumes header button[aria-pressed=true] {background:var(--tint);color:var(--accent);border-color:var(--edge)}
+.section-settings {justify-content:space-between;min-height:54px;gap:10px}
+@media(max-width:800px){
+ .volumes .work-pane {min-height:395px}
+ .volumes .section-settings {padding-block:12px}
+ .volumes .practice-volume {min-height:270px}
+ .work-grid.wipe {grid-template-rows:auto auto}
+ .work-grid.wipe .work-pane {min-height:455px}
+}
+.scan-note {position:absolute;bottom:57px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;max-height:42%;overflow:auto;background:#132738ed;color:white;border-radius:6px;box-shadow:0 2px 6px #1210211a;font-size:12px;line-height:1.5;padding:8px 11px;gap:9px;text-align:left;word-break:keep-all}
+.scan-note strong {white-space:nowrap;flex-shrink:0;color:#68e5d3}
+.scan-note svg {width:14px;height:14px;flex-shrink:0}

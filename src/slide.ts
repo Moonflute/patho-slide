@@ -38,16 +38,33 @@ type Profile = Axis & { g:typeof glands[number]; invX:number; invZ:number }
 
 // Compile the crypts touching each scanline into a small spatial index. Even
 // for a very oblique cut most pixels need only one or two ellipse tests.
-function rowIndex(ca:number,sa:number) {
-  const bins = new Uint32Array(32)
+// Continue the staggered crypt field on a deterministic, jittered lattice.
+// The original 30 crypts are the only ones with corresponding block IDs.
+function peripheral() {
+  const rng=random(135067),field=[...glands]
+  for(let row=-14;row<=18;row++)for(let col=-14;col<=19;col++){
+    if(row>=0&&row<=4&&col>=0&&col<=5)continue
+    field.push({id:field.length,edgeX:false,edgeZ:false,
+      x:col-W+(row%2?.135:-.08)+(rng()-.5)*.29,
+      z:row-D+(rng()-.5)*.28,radius:.408+rng()*.105,
+      aspect:.86+.27*rng(),bottom:-.93+(rng()-.5)*.27,
+      phase:rng()*Math.PI*2,bend:(rng()-.5)*.14,tilt:(rng()-.5)*.15,bore:.132+rng()*.145})
+  }
+  return field
+}
+let field:typeof glands|undefined
+function rowIndex(ca:number,sa:number,wide=false) {
+  const list=wide?(field??=peripheral()):glands
+  const sizes=new Uint8Array(128)
+  const bins = new Uint16Array(128*24)
   const axes:Profile[] = []
   let lastY=Infinity, lastZ=Infinity
   function build(y:number,z:number,specimen:Specimen,side:boolean) {
     if(y===lastY && z===lastZ) return
     lastY=y;lastZ=z
-    bins.fill(0)
+    sizes.fill(0)
     const shape = profile(specimen,y)
-    for (const g of glands) {
+    for (const g of list) {
       if (Math.abs(z-(side?g.x:sa*g.x+ca*g.z))>1.45 || y<g.bottom-.79) continue
       const axis = cryptAxis(g,y,specimen,shape)
       const normal = side?axis.x:sa*axis.x+ca*axis.z
@@ -55,11 +72,11 @@ function rowIndex(ca:number,sa:number) {
       const along = side?axis.z:ca*axis.x-sa*axis.z
       axes[g.id]={...axis,g,invX:1/axis.rx,invZ:1/axis.rz}
       const reach = Math.max(axis.rx,axis.rz)*1.34+.08
-      const high=Math.min(31,Math.floor((along+reach+4)*4))
-      for(let i=Math.max(0,Math.floor((along-reach+4)*4));i<=high;i++) bins[i]|=1<<g.id
+      const high=Math.min(127,Math.floor((along+reach+16)*4))
+      for(let i=Math.max(0,Math.floor((along-reach+16)*4));i<=high;i++) bins[i*24+sizes[i]++]=g.id
     }
   }
-  return {bins,axes,build}
+  return {bins,sizes,axes,build}
 }
 
 // Beer–Lambert transmittance for hematoxylin, eosin and the PAS reaction.
@@ -71,7 +88,7 @@ export function allocateLayer(view: Drawing, previous?: Layer) {
   const { w, h, zoom } = view
   const step = fieldWidth(zoom) / w
   const old = previous?.view
-  const reuse = old && old.w === w && old.h === h && old.zoom === zoom && sameTissue(view, old) ? previous : undefined
+  const reuse = old && old.w === w && old.h === h && old.zoom === zoom && !!view.wide===!!old.wide && sameTissue(view, old) ? previous : undefined
   const dx = reuse ? Math.round((view.u - reuse.view.u) / step) : w
   const dy = reuse ? Math.round((view.v - reuse.view.v) / step) : h
   const start = Math.max(0, -dx), end = Math.min(w, w - dx)
@@ -95,7 +112,7 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
   const direction=face===1 || face===2 ? -1 : 1
   const plane=face===undefined ? section(view) : {sin:1,cos:0,y:0,z:0,ca:1,sa:0}
   const {ca,sa}=plane
-  const index=rowIndex(ca,sa)
+  const index=rowIndex(ca,sa,view.wide)
   // Separate calls let the worker preempt a large render between strips.
   function rows(from: number, to: number) {
     if (unchanged) return
@@ -112,12 +129,13 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
       const v = view.v + (j-h/2)*step
       const y = face===undefined ? plane.y-v*plane.sin : -v
       const z = face===undefined ? plane.z+v*plane.cos : face===0 ? D : face===1 ? W : face===2 ? -D : -W
-      if ((!sa && Math.abs(z)>(side?W:D)) || Math.abs(y)>H) continue
+      if (!view.wide && ((!sa && Math.abs(z)>(side?W:D)) || Math.abs(y)>H)) continue
       index.build(y,z,specimen,side)
       for (let i=0; i<w; i++) {
         if (shared && i===start) { i=end-1; continue }
         const x = direction*(view.u+(i-w/2)*step)
-        if (sa ? Math.abs(ca*x+sa*z)>W || Math.abs(ca*z-sa*x)>D : Math.abs(x)>(side?D:W)) continue
+        const outside=Math.abs(y)>H || (sa ? Math.abs(ca*x+sa*z)>W || Math.abs(ca*z-sa*x)>D : Math.abs(x)>(side?D:W) || Math.abs(z)>(side?W:D))
+        if(!view.wide && outside)continue
         const k = j*w+i
         // All spatial frequencies are tied to section coordinates, not pixels.
         const a=noise(x*9,v*9), b=noise(x*34,v*34), c=noise(x*84,v*84)
@@ -129,11 +147,11 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
         const level=y-dv*plane.sin, across=z+dv*plane.cos
         const tissueX=side?across:ca*px+sa*across
         const tissueZ=side?px:ca*across-sa*px
-        let candidates = index.bins[((px+4)*4)|0]
+        const bin=Math.floor((px+16)*4)
         let first=1.63, second=2, best=-1, radialX=0, radialZ=0
-        while(candidates) {
-          const id=31-Math.clz32(candidates)
-          candidates^=1<<id
+        for(let cursor=index.sizes[bin];cursor>0;) {
+          const id=index.bins[bin*24+--cursor]
+          if(id>=30&&!outside)continue
           const basis=index.axes[id]
           const dz=(tissueZ-basis.z)*basis.invZ
           const du=(tissueX-basis.x)*basis.invX + basis.shear*dz
@@ -146,7 +164,13 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
         const r=Math.max(Math.sqrt(first)+.042*a+.013*b,1.043-.57*(second-first))
         let hema=0, eosin=0, magenta=0
         let label=-1, depth=a+b/3
-        if (r<1 && best>=0) {
+        if(y>H){
+          // Mucus and empty space above the epithelial surface.
+          const mucus=clamp(1-(y-H)*3+drift+b*.3)
+          eosin=.02+mucus*(.14+.24*b)
+          magenta=mucus*.31
+          hema=.012+mucus*.035
+        } else if (r<1 && best>=0) {
           const axis=index.axes[best], g=axis.g
           const theta=Math.atan2(radialZ,radialX)
           const bore=axis.bore + .036*a + .026*b
@@ -163,7 +187,7 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
               Math.atan2(g.bottom-level,axis.ry*Math.sqrt(radialX**2+radialZ**2))
             const axial=axialY*cellsPerUnit+.13+.56*seed(sector+g.id*731)+a*.28
             const cell=cellID(g.id,Math.floor(axial),sector)
-            cells[k]=cell
+            if(!outside)cells[k]=cell
             const lateral=s-sector-.5, axialD=axial-Math.floor(axial)-.5
             const lean=(trait(cell,11)-.5)*.57
             const tangent=lateral+(t-.54)*lean+.071*b
@@ -199,7 +223,8 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
             if(nucleus<1.14) {
               const fill=clamp((1.14-nucleus)*2.14)
               const rim=clamp((nucleus-.49)*2.1)
-              const spot=Math.max(c+.56*grain+.21*b,0)
+              const chromatin=noise(px*152+trait(cell,9),pv*153+trait(cell,4))
+              const spot=Math.max(c+.56*grain+.21*b+.68*chromatin,0)
               const nucleolus=(tangent+trait(cell,5)*.28-.14)**2+(distance*2.3-.035)**2<.006
               hema+=fill*((dysplasia ? .58 : .325)+.46*trait(cell,3)+.29*rim+spot*1.08+.39*grain+(nucleolus ? .44 : 0))
               depth=trait(cell,13)-.5
@@ -218,7 +243,7 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
         } else {
           // Loose connective tissue, spindle cells, round stromal nuclei and
           // narrow capillaries among the crypts, then a thin smooth muscle band.
-          const muscle=level< -1.435+drift*.11
+          const muscle=level< -1.435+drift*.11&&level> -1.86+a*.15
           const strand=noise(px*13+a*2,pv*(muscle?87:54)+a*3.2)
           const fiber=noise(px*48+drift*4,pv*27+b)
           const cleft=clamp((.187-Math.abs(fiber+.62*b+drift)) * 5.2)
@@ -253,6 +278,9 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
         }
         kinds[k] = label + 1
         // The two stains differ only at pixels with mucin or a basal rim.
+        const wash=noise(px*1.37,pv*1.19)
+        hema*=1+.21*wash+.095*drift
+        eosin*=1+.26*wash-.13*drift
         const speckle=(b*10+c*18+grain*31)*clamp(hema+eosin)
         const red=.823*hema+.036*eosin
         const green=1.54*hema+.823*eosin
@@ -296,16 +324,19 @@ export function finishLayer(layer: Layer, focus: number) {
       }
     }
   }
+  return {image,cells:layer.cells.slice(),labels:regionLabels(w,h,layer.kinds,layer.names)}
+}
+export function regionLabels(w:number,h:number,kinds:Uint8Array|Uint16Array,names?:readonly string[]) {
   const labels = [
     { name: '내강', tx: .29, ty: .31, x: 0, y: 0, cost: .095 },
     { name: '세포핵', tx: .70, ty: .30, x: 0, y: 0, cost: .095 },
     { name: '고유판', tx: .32, ty: .68, x: 0, y: 0, cost: .095 },
     { name: '점액', tx: .72, ty: .69, x: 0, y: 0, cost: .095 },
   ]
-  if(layer.names) labels.forEach((entry,i)=>{ entry.name=layer.names![i]; entry.cost=.42 })
+  if(names) labels.forEach((entry,i)=>{ entry.name=names[i]; entry.cost=.42 })
   for (let j = 0; j < h; j += 2) {
     for (let i = 0; i < w; i += 2) {
-      const kind = layer.kinds[j*w+i]
+      const kind = kinds[j*w+i]
       if (!kind || kind>labels.length) continue
       const target = labels[kind-1], ux = i / w, uy = j / h
       const cost = (ux - target.tx) ** 2 + (uy - target.ty) ** 2
@@ -314,7 +345,7 @@ export function finishLayer(layer: Layer, focus: number) {
       }
     }
   }
-  return { image, cells: layer.cells.slice(), labels: labels.filter(l => l.x) }
+  return labels.filter(l => l.x)
 }
 
 export function renderSlide(view: Drawing) {

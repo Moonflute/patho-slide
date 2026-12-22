@@ -1,4 +1,4 @@
-import {whole,extend} from './extent'
+import {firstSection,projectFirst} from './firstSection'
 import { prepareOrgan } from './microanatomy'
 import { section } from './anatomy'
 import { fieldWidth, finishLayer, prepareLayer, type renderSlide, sameSection, type Drawing, type Layer } from './slide'
@@ -24,21 +24,24 @@ function* draw(request: Request) {
   view.u = Math.round(view.u/step)*step
   view.v = Math.round(view.v/step)*step
   const prepare=view.topic ? prepareOrgan : prepareLayer
-  const sample=view.wide?whole(view):view
-  const job = prepare(sample, fine ? detail : preview)
+  const job = prepare(view, fine ? detail : preview)
   if (fine) {
-    for (let row=0; row<sample.h; row+=12) {
-      job.rows(row,Math.min(row+12,sample.h))
+    for (let row=0; row<view.h; row+=12) {
+      job.rows(row,Math.min(row+12,view.h))
       yield
     }
     detail = job.layer
   } else {
-    job.rows(0,sample.h)
+    job.rows(0,view.h)
     preview = job.layer
   }
-  const result = finishLayer(view.wide?extend(job.layer,view):job.layer,view.focus)
+  const result = finishLayer(job.layer,view.focus)
   self.postMessage({ ...result, ...request }, { transfer: [result.image.data.buffer, result.cells.buffer] })
+  yield* overview(view)
+}
+function* overview(view:Drawing) {
   if (!lastMap || !sameSection(view,lastMap.view)) {
+    const prepare=view.topic ? prepareOrgan : prepareLayer
     yield
     const {min,max,halfWidth:W} = section(view)
     const w = 220, h = Math.max(1,Math.round(w*(max-min)/(2*W)))
@@ -61,11 +64,28 @@ channel.port1.onmessage = () => {
   } while (performance.now()<until)
   channel.port2.postMessage(null)
 }
-self.onmessage = ({data}: MessageEvent<Request | null>) => {
+let latest:Request|null=null
+self.onmessage = async ({data}: MessageEvent<Request | null>) => {
+  latest=data
   if (!data) { pending = undefined; task = undefined; return }
   // On a cold load the worker may start after both messages were sent.
   // Always deliver the initial low-resolution view before the refinement.
   if (pending && !pending.fine && pending.id === data.id && data.fine) draw(pending).next()
+  const ready=firstSection(data.view)
+  if(ready&&data.fine){
+    try{
+      const pair=await ready
+      if(latest!==data)return
+      if(pair){
+        pending=undefined
+        task=overview(data.view)
+        const result=projectFirst(pair,data.view)
+        self.postMessage({...data,...result},{transfer:[result.image.data.buffer,result.cells.buffer]})
+        if(!running){running=true;channel.port2.postMessage(null)}
+        return
+      }
+    }catch{ /* Offline, unavailable canvas, or a missing asset: sample the volume. */ }
+  }
   pending = data
   if (!running) { running=true; channel.port2.postMessage(null) }
 }

@@ -11,6 +11,7 @@
     "test:browser": "npm run build && node tests/browser.mjs",
     "test:atlas": "node tests/atlas-browser.mjs",
     "atlas": "node scripts/atlas.mjs",
+    "test:practical": "node tests/practical-browser.mjs",
     "test:work": "node tests/work-browser.mjs",
     "test:study": "node tests/study-browser.mjs",
     "specimens": "node scripts/specimens.mjs",

@@ -370,3 +370,16 @@ CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
 20.webp — Mikael Häggström · Histopathology of secretory carcinoma, high magnification.jpg
 https://commons.wikimedia.org/wiki/File:Histopathology_of_secretory_carcinoma,_high_magnification.jpg
 CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+
+Additional tissue images and microscopy in wsi/ and lesions/
+See wsi/extra.html for individual authors, DOI, source links, transformations and licenses.
+NCI IDC / CPTAC / GTEx CC BY 4.0, TCGA CC BY 3.0. KGH and Nephron photographs CC BY-SA 3.0, Michael Feldman CC BY 2.0, AFIP public domain. The original licenses apply to the derived image files.
+lesions/ihc.webp — Mikael Häggström, CC0. See wsi/extra.html#ihc.
+lesions/if.webp — Emmanuelm at English Wikipedia, CC BY 3.0. See wsi/extra.html#if.
+lesions/fish.webp — Halilovic A, Verweij DI, Simons A, Stevens-Kroef MJPL, Vermeulen S, Elsink J (2019). doi:10.1038/s41598-019-48212-2. Cropped and annotated by Mikael Häggström., CC BY 4.0. See wsi/extra.html#fish.
+lesions/her.webp — Nitta H, Kelly BD, Padilla M, Wick N, Brunhoeber P, Bai I, CC BY 2.5. See wsi/extra.html#her.
+lesions/pap.webp — Nephron, CC BY-SA 3.0. See wsi/extra.html#pap.
+lesions/ck.webp — Nephron, CC BY-SA 3.0. See wsi/extra.html#ck.
+lesions/iron.webp — Mikael Häggström, CC0. See wsi/extra.html#iron.
+lesions/sem.webp — Charles Daghlian, Dartmouth College, Public domain. See wsi/extra.html#sem.
+lesions/pas2.webp — CoRus13, CC BY-SA 4.0. See wsi/extra.html#pas2.

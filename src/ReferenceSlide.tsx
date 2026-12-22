@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { ArrowUpRight, Link2, Link2Off, Maximize, Minimize, Minus, Plus, Scan, X, RotateCw } from 'lucide-react'
+import {planeBox} from './plane'
 import {Ink} from './Ink'
 import { clamp } from './anatomy'
-import { bounded, nativeWidth, scanFor, tilePlan, type Reference } from './wsi'
+import { bounded, scanNotes, pairFor, landmark, nativeWidth, scanFor, tilePlan, type Reference } from './wsi'
 
 const path=(key:string)=>'./wsi/'+key+'/'
 function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void,scan:ReturnType<typeof scanFor>) {
@@ -63,7 +64,7 @@ function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void,scan:R
     canvas.dataset.quality=broken?'error':missing?'preview':'fine'
     canvas.dataset.tiles=String(tiles.length)
     canvas.dataset.level=quality
-    if(scan.key!=='colon')canvas.title=quality==='detail'?'약 0.49 µm/픽셀':quality==='mixed'?'고해상도 영역 경계':'전체 스캔 · 약 1.98 µm/픽셀'
+    if(scan.key!=='colon')canvas.title=quality==='detail'?'약 '+(scan.mpp/4).toFixed(2)+' µm/픽셀':quality==='mixed'?'고해상도 영역 경계':'전체 스캔 · 약 '+scan.mpp.toFixed(2)+' µm/픽셀'
     failed(broken)
   }
   base.onload=schedule
@@ -92,9 +93,12 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
   const engine=useRef<ReturnType<typeof tileViewer> | null>(null)
   const [failed,setFailed]=useState(false)
   const [full,expand]=useState(false)
+  const [hint,describe]=useState<number|null>(null)
+  function visit(n:number){describe(n);jump(n===1)}
   const [size,resize]=useState({w:1,h:1})
   const pointers=useRef(new Map<number,{x:number;y:number}>())
   const scan=scanFor(value.organ)
+  const {other,extra,credit,link}=pairFor(scan.key)
   const preview=path(scan.key)+'0/0/0.webp'
   const span=value.zoom ? nativeWidth(value.zoom,value.organ) : Math.max(scan.width,scan.height*size.w/size.h)
   const high=span*size.h/size.w
@@ -117,12 +121,16 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
     return ()=>window.removeEventListener('keydown',key,true)
   },[full])
   function fit(){
+    describe(null)
     update({...value,x:scan.width/2,y:scan.height/2,zoom:0,linked:false})
   }
   function fitTissue(){
+    describe(null)
     // Fractions of the original scan bounds. For multi-fragment specimens,
     // centre the fragment containing the first observation point.
     const [x,y,w,h]={
+      coad:[.5,.48,.91,.92],stad:[.49,.49,.79,.79],ileum:[.25,.22,.25,.32],
+      lihc:[.34,.33,.54,.56],ccrcc:[.49,.56,.55,.5],luad:[.52,.49,.68,.47],brca:[.5,.48,.89,.93],
       colon:[.51,.44,.68,.76],stomach:[.52,.5,.83,.79],small:[.72,.79,.36,.32],
       liver:[.26,.71,.43,.55],kidney:[.53,.78,.22,.37],lung:[.51,.5,.72,.76],breast:[.56,.5,.76,.7],
     }[scan.key]
@@ -147,19 +155,21 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
     let total=0,last=0
     const wheel=(e:WheelEvent)=>{
       if(e.ctrlKey||e.metaKey)return
+      describe(null)
       e.preventDefault()
       if(e.timeStamp-last>160 || Math.sign(total)!==Math.sign(e.deltaY)) total=0
       last=e.timeStamp
       total+=e.deltaY*(e.deltaMode?40:1)
       if(Math.abs(total)<45)return
-      const rect=el.getBoundingClientRect()
-      zoomRef.current(total>0?.5:2,(e.clientX-rect.left)/rect.width-.5,(e.clientY-rect.top-rect.height/2)/rect.width)
+      const rect=planeBox(el)
+      zoomRef.current(total>0?.5:2,...rect.offsets(rect.point(e)))
       total=0
     }
     el.addEventListener('wheel',wheel,{passive:false})
     return ()=>el.removeEventListener('wheel',wheel)
   },[])
   function navigate(e:PointerEvent<HTMLImageElement>){
+    describe(null)
     const el=e.currentTarget
     const rect=el.getBoundingClientRect()
     el.setPointerCapture(e.pointerId)
@@ -170,7 +180,7 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
     el.onlostpointercapture=()=>{el.onpointermove=null}
   }
   const toggle=()=>update({...value,zoom:value.linked?value.zoom:modelZoom,linked:!value.linked})
-  const point=(e:PointerEvent<HTMLCanvasElement>)=>({x:e.clientX,y:e.clientY})
+  const point=(e:PointerEvent<HTMLCanvasElement>)=>planeBox(e.currentTarget).point(e)
   return <section className={'reference'+(full?' reference-full':'')} aria-label={'실제 '+scan.name+' 전장 슬라이드'}>
     <header className="pair-head"><strong>실제 표본</strong><span>{scan.name} · H&amp;E</span>
       <button title="시야 폭과 이동 거리 연동" aria-label="실제 표본 연동" aria-pressed={value.linked} onClick={toggle}>
@@ -191,6 +201,7 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
         }}
         onPointerDown={e=>{
           if(e.button!==0)return
+          describe(null)
           e.currentTarget.setPointerCapture(e.pointerId)
           pointers.current.set(e.pointerId,point(e))
         }}
@@ -202,20 +213,23 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
             const second=[...touches.values()].find(q=>q!==old)!
             const ratio=Math.hypot(p.x-second.x,p.y-second.y)/Math.hypot(old.x-second.x,old.y-second.y)
             if(ratio<1.32 && ratio>.76)return
-            const rect=e.currentTarget.getBoundingClientRect()
-            zoom(ratio>1?2:.5,((p.x+second.x)/2-rect.left)/rect.width-.5,((p.y+second.y)/2-rect.top-rect.height/2)/rect.width)
+            const rect=planeBox(e.currentTarget)
+            zoom(ratio>1?2:.5,...rect.offsets({x:(p.x+second.x)/2,y:(p.y+second.y)/2}))
           } else pan((old.x-p.x)/size.w,(old.y-p.y)/size.w)
           touches.set(e.pointerId,p)
         }}
         onLostPointerCapture={e=>pointers.current.delete(e.pointerId)}
-        onDoubleClick={e=>{const b=e.currentTarget.getBoundingClientRect();zoom(2,(e.clientX-b.left)/b.width-.5,(e.clientY-b.top-b.height/2)/b.width)}}/>
+        onDoubleClick={e=>{const b=planeBox(e.currentTarget);zoom(2,...b.offsets(b.point(e)))}}/>
       <Ink scan canvas={canvas} center={{u:value.x*scan.mpp/100,v:value.y*scan.mpp/100}} span={microns/100} scale={bar/100} caption={scan.name+' · H&E'}
-        credit={(value.organ?'GTEx':'CPTAC')+' · CC BY 4.0 · '+new URL('./wsi/source.html',location.href).href}/>
+        credit={credit+' · '+new URL(link,location.href).href}/>
       <div className="navigator scan-map">
         <img alt="실제 표본 전체 지도" src={preview} draggable={false} onPointerDown={navigate}/>
         <i style={{left:(value.x-span/2)*100/scan.width+'%',top:(value.y-high/2)*100/scan.height+'%',
           width:span*100/scan.width+'%',height:high*100/scan.height+'%'}}/>
       </div>
+      {hint!==null&&<button className="scan-note" onClick={()=>describe(null)} aria-label="관찰점 안내 닫기">
+        <strong>관찰점 {hint+1}</strong>{scanNotes[scan.key][hint]}<X/>
+      </button>}
       <span className="scale"><b>{bar} µm</b><i style={{width:bar*size.w/microns}}/></span>
       <div className="view-tools">
         <button className="tissue-fit" onClick={fitTissue} title="주요 조직 조각에 맞추기">조직 맞춤</button>
@@ -226,8 +240,9 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
       {failed&&<button className="retry" onClick={()=>engine.current?.retry()}><RotateCw/>타일 다시 불러오기</button>}
     </div>
     <div className="scan-info">
-      <button onClick={()=>jump(false)}>{value.organ?'관찰점 1':'가로 샘'}</button><button onClick={()=>jump(true)}>{value.organ?'관찰점 2':'세로 샘'}</button>
-      <a href={'./wsi/source.html'+(value.organ?'#gtex':'')} target="_blank" rel="noreferrer" title="표본 출처 및 라이선스">{value.organ?'GTEx':'CPTAC'} · CC BY 4.0<ArrowUpRight/></a>
+      <button className="other-scan" title="같은 장기의 다른 전장 표본" onClick={()=>update({...landmark(false,value.zoom||200,other==='colon'?undefined:other),linked:false})}>{extra?'기준 표본':other==='ileum'?'회장 2':'종양 표본'}</button>
+      <button onClick={()=>visit(0)}>{value.organ?'관찰점 1':'가로 샘'}</button><button onClick={()=>visit(1)}>{value.organ?'관찰점 2':'세로 샘'}</button>
+      <a href={link} target="_blank" rel="noreferrer" title="표본 출처 및 라이선스">{credit}<ArrowUpRight/></a>
     </div>
   </section>
 }

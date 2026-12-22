@@ -1,15 +1,19 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {clamp} from './anatomy'
+import {planeBox} from './plane'
 import {Ink} from './Ink'
 
 type Source=HTMLImageElement|HTMLCanvasElement
 // Photo zoom is relative to the fitted image. Only the scan viewer has
 // calibrated coordinates. Never infer magnification from the JPEG dimensions.
-export function PhotoField({source,zoom,setZoom,caption,credit}:{
+export function PhotoField({source,zoom,setZoom,caption,credit,target}:{
+  target?:readonly [number,number]
   source:string|HTMLCanvasElement;zoom:number;setZoom:(n:number)=>void;caption:string;credit?:string
 }){
   const canvas=useRef<HTMLCanvasElement>(null)
   const [image,show]=useState<Source|null>(typeof source==='string'?null:source)
+  const [guide,locate]=useState(false)
+  const fingers=useRef(new Map<number,{x:number;y:number}>())
   const [failed,error]=useState(false)
   const [pos,pan]=useState({u:0,v:0})
   const [size,resize]=useState({w:1,h:1})
@@ -60,7 +64,7 @@ export function PhotoField({source,zoom,setZoom,caption,credit}:{
   },[zoom,setZoom])
   return <div className="viewport photo-field">
     <canvas ref={canvas} aria-label={caption} tabIndex={0}
-      onDoubleClick={()=>{pan({u:0,v:0});setZoom(1)}}
+      onDoubleClick={()=>{locate(false);pan({u:0,v:0});setZoom(1)}}
       onKeyDown={e=>{
         const keys:Record<string,number[]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}
         if(Object.hasOwn(keys,e.key)){
@@ -69,13 +73,35 @@ export function PhotoField({source,zoom,setZoom,caption,credit}:{
         }
       }}
       onPointerDown={e=>{
-        if(e.button!==0||!e.isPrimary)return
-        const el=e.currentTarget
-        el.setPointerCapture(e.pointerId)
-        el.onpointermove=p=>pan({u:clamp(u-(p.clientX-e.clientX)*span/size.w,-dx,dx),v:clamp(v-(p.clientY-e.clientY)*span/size.w,-dy,dy)})
-        el.onlostpointercapture=()=>{el.onpointermove=null}
-      }}/>
-    {image?<Ink canvas={canvas} center={{u,v}} span={span} caption={caption} credit={credit}/>:
+        if(e.button!==0)return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        fingers.current.set(e.pointerId,planeBox(e.currentTarget).point(e))
+      }}
+      onPointerMove={e=>{
+        const points=fingers.current,p=points.get(e.pointerId)
+        if(!p)return
+        const {x,y}=planeBox(e.currentTarget).point(e)
+        const other=[...points.values()].find(q=>q!==p)
+        if(other){
+          const ratio=Math.hypot(x-other.x,y-other.y)/Math.max(1,Math.hypot(p.x-other.x,p.y-other.y))
+          setZoom(clamp(zoom*ratio,1,5))
+        }else{
+          locate(false)
+          pan({u:clamp(u-(x-p.x)*span/size.w,-dx,dx),v:clamp(v-(y-p.y)*span/size.w,-dy,dy)})
+        }
+        points.set(e.pointerId,{x,y})
+      }}
+      onLostPointerCapture={e=>fingers.current.delete(e.pointerId)}/>
+    {target&&image&&<>
+      <button className="guide-jump" aria-pressed={guide} onClick={()=>{
+        pan(guide?{u:0,v:0}:{u:target[0]-.5,v:(target[1]-.5)*aspect})
+        setZoom(guide?1:2.6);locate(!guide)
+      }}>{guide?'전체 사진':'관찰 위치'}</button>
+      {guide&&<div className="markers"><span className="guide-ring" style={{
+        left:50+(target[0]-.5-u)*100/span+'%',top:50+((target[1]-.5)*aspect-v)*100/height+'%'
+      }}/></div>}
+    </>}
+    {image?<Ink storage={typeof source==='string'?source:caption} canvas={canvas} center={{u,v}} span={span} caption={caption} credit={credit}/>:
       <small className="photo-state">{failed?'사진을 열지 못했습니다. 새로고침해 주세요.':'불러오는 중…'}</small>}
   </div>
 }

@@ -60,7 +60,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
   // Bound the working set even on high-DPI screens and four-up comparisons.
   // A full frame includes the cell ID buffer, at six bytes per pixel.
   const small=matchMedia('(max-width: 800px), (pointer: coarse)').matches
-  const limit = compact ? (small?390_000:710_000) : small?1_300_000:3_200_000
+  const limit = compact ? (small?390_000:710_000) : small?1_050_000:3_200_000
   const frames = new Map<string,Frame>()
   const maps: Overview[] = []
   const planes = new Map<number,HTMLImageElement>()
@@ -103,14 +103,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     const scale = el.width / fieldWidth(view.zoom)
     const w = fieldWidth(old.zoom)*scale, h = w*old.h/old.w
     const x=(el.width-w)/2+(old.u-view.u)*scale,y=(el.height-h)/2+(old.v-view.v)*scale
-    if(view.wide&&!old.wide){
-      for(let j=Math.floor(-y/h);j<(el.height-y)/h;j++)for(let i=Math.floor(-x/w);i<(el.width-x)/w;i++){
-        const a=i%2?-1:1,b=j%2?-1:1
-        ctx.setTransform(a,0,0,b,Math.round(x+(i+(a<0?1:0))*w),Math.round(y+(j+(b<0?1:0))*h))
-        ctx.drawImage(source,0,0,Math.ceil(w),Math.ceil(h))
-      }
-      ctx.resetTransform()
-    }else ctx.drawImage(source,x,y,w,h)
+    ctx.drawImage(source,x,y,w,h)
   }
   function loadPlane(angle:number) {
     if(view.topic)return warmOrgan(view.topic,view.altered)!
@@ -133,7 +126,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     if (view.azimuth || view.zoom>400 || view.position!==50 || ![0,45,90].includes(view.angle) || view.stain!=='H&E' || view.focus!==0) return
     const source = loadPlane(view.angle)
     const show = () => {
-      if (current!==id || el.dataset.quality==='fine') return
+      if (current!==id || el.dataset.quality==='fine'||view.wide&&last?.view.wide) return
       const w=source.naturalWidth,h=source.naturalHeight
       const scale=Math.min(1,640/view.w,640/view.h)
       el.width=Math.round(view.w*scale)
@@ -178,7 +171,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
         for (const angle of [0,45,90]) loadPlane(angle)
       }
     }
-    if (data.fine || !shownPlane) display(data)
+    if (data.fine || !shownPlane || view.wide) display(data)
     // A baked preview has no region IDs. Use the matching worker result
     // for hit-testing while the high-resolution layer is still in progress.
     else if (view.topic) update(data)
@@ -196,8 +189,8 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
         last=projection=undefined
       }
       if(job.topic)el.dataset.topic=job.topic
-      const ratio = Math.min(Math.min(small?1.48:1.8, Math.max(1.16,devicePixelRatio)), (compact?830:1770)/width,
-        (compact?620:1320)/height, Math.sqrt((compact?(small?185000:350000):small?560000:job.topic?1080000:1450000)/(width*height)))
+      const ratio = Math.min(Math.min(small?1.32:1.8, Math.max(1.16,devicePixelRatio)), (compact?830:1770)/width,
+        (compact?620:1320)/height, Math.sqrt((compact?(small?185000:350000):small?560000:job.wide?940000:job.topic?1080000:1450000)/(width*height)))
       view = {...job, w: Math.round(width*ratio), h: Math.round(height*ratio)}
       lastInput = performance.now()
       const current = ++id
@@ -230,15 +223,17 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       }
       update(null)
       const submit = (view:Drawing,fine:boolean) => worker.postMessage({view,fine,id:current} satisfies Request)
-      if ((!shownPlane || view.topic) && (!reuse || last?.view.zoom !== view.zoom || !known || compact)) {
+      if ((!shownPlane || view.topic || view.wide) && (!reuse || last?.view.zoom !== view.zoom || !known || compact)) {
         const scale = Math.min(1,(compact?220:job.topic?236:306)/width,(job.topic?230:300)/height)
         const low={...job,w: Math.round(width*scale),h: Math.round(height*scale)}
-        if(shownPlane)firstFrame=requestAnimationFrame(()=>submit(low,false))
+        if(shownPlane&&!view.wide)firstFrame=requestAnimationFrame(()=>submit(low,false))
         else submit(low,false)
       } else {
         worker.postMessage(null)
       }
-      timer = window.setTimeout(()=>{cancelAnimationFrame(firstFrame);submit(view,true)},small?92:60)
+      const standard=job.topic&&job.zoom===200&&!job.u&&!job.v&&!job.focus&&!job.altered&&!job.mask&&
+        job.position===50&&job.angle===defaultAngle(job.topic)
+      timer = window.setTimeout(()=>{cancelAnimationFrame(firstFrame);submit(view,true)},standard?32:small?105:56)
     },
     dispose() {
       id++

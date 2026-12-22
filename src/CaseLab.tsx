@@ -1,15 +1,19 @@
 import {ArrowUpRight,Check,Scan,Highlighter} from 'lucide-react'
+import {useState} from 'react'
+import {another,findings} from './gallery'
+import {companions} from './wsi'
 import {SlideViewer} from './Viewers'
 import {PhotoField} from './PhotoField'
 import {defaultAngle} from './atlasCatalog'
 import {organs,groups,fields,photo,type Deck} from './caseCatalog'
 import type {View} from './anatomy'
 
-const options=organs.map(([,name],i)=><optgroup label={name} key={i}>
-  {fields.slice(i*4,i*4+4).map(([title],j)=><option key={j} value={i*4+j}>{name} · {title}</option>)}
+const options=(selected=-1)=>organs.map(([,name],i)=><optgroup label={name} key={i}>
+  {fields.slice(i*4,i*4+4).map(([title],j)=><option key={j} value={i*4+j}>{name} · {selected===i*4+j?'별도 종양 표본':title}</option>)}
 </optgroup>)
 export default function CaseLab({deck,set,view,move,go}:{deck:Deck;set:(next:Deck)=>void;view:View;move:(next:View)=>void;go:(code:string)=>void}){
   const {mode,indices,index,active,highlight,zoom,four}=deck
+  const [alternate,swap]=useState<Record<number,boolean>>({})
   const both=mode==='both'
   const change=(patch:Partial<Deck>)=>set({...deck,...patch})
   function select(i:number){
@@ -35,6 +39,7 @@ export default function CaseLab({deck,set,view,move,go}:{deck:Deck;set:(next:Dec
         <h3>사진과 모형 읽기</h3><p>서로 다른 표본입니다. 사진의 확대율은 화면 맞춤 기준입니다. 기준 사진도 정상 여부를 보증하지 않습니다.</p>
         <p>소견 강조는 모형의 변화 부위를 청록색으로 표시합니다.</p>
       </div>
+      <button className="compare-button" onClick={()=>go('wsi/'+companions[organs[index][2]])}>{index===2?'추가 회장 전장 표본':'종양 전장 표본 열기'}</button>
       <button className="compare-button" onClick={()=>go(organs[index][0])}>장기 실습으로 돌아가기</button>
     </aside>
     <section className="lab-work">
@@ -55,7 +60,10 @@ export default function CaseLab({deck,set,view,move,go}:{deck:Deck;set:(next:Dec
           const model=mode==='model'||(both&&i===0)
           const [code,organ]=organs[Math.floor(id/4)]
           const topic=code==='GI-01'?'GI-03':code
-          const [name,note]=fields[id],{url,link,credit}=photo(id)
+          const [name,note]=fields[id],alt=another(id)
+          const second=!model&&alternate[id]?alt:undefined
+          const {url,link,credit}=second??photo(id)
+          const title=second&&id%4===3&&id!==11?'별도 종양 표본':name
           const disease=id%4
           return <section className="work-pane" key={(model?'m':'p')+i}>
             <header><b>{model?'모형':'사진'}</b>
@@ -63,15 +71,16 @@ export default function CaseLab({deck,set,view,move,go}:{deck:Deck;set:(next:Dec
                 const next=Number(e.target.value),items=indices.slice()
                 items[both?1:i]=next
                 change({indices:items,active:next})
-              }}>{options}</select>
+              }}>{options(title===name?-1:id)}</select>
+              {!model&&alt&&<button className="field-alt" aria-pressed={!!second} onClick={()=>swap({...alternate,[id]:!second})}>{second?'원래 사진':'다른 시야'}</button>}
               {!model&&<a href={link} target="_blank" rel="noreferrer" title={credit}>출처<ArrowUpRight/></a>}
             </header>
             {model?<SlideViewer compact view={view} change={move} caption={organ+' · '+name}
               organ={{topic,disease,mask:highlight&&disease?5:0,altered:topic==='GI-08'&&disease===1}}
               cut={{angle:defaultAngle(topic),position:50}} selected={null} select={()=>{}} specimen="normal"
               labels={false} pickLabel={()=>{if(disease)change({highlight:!highlight})}} stain="H&E" focus={0}/>:
-              <PhotoField key={id} source={url} caption={organ+' · '+name} credit={credit+' · '+new URL(link,location.href).href} zoom={zoom} setZoom={zoom=>change({zoom})}/>}
-            <p>{note}</p>
+              <PhotoField key={url} target={second?undefined:findings[id]} source={url} caption={organ+' · '+title} credit={credit+' · '+new URL(link,location.href).href} zoom={zoom} setZoom={zoom=>change({zoom})}/>}
+            <p>{second?.note||note}</p>
           </section>
         })}
       </div>

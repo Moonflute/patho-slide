@@ -82,9 +82,9 @@ test('each GTEx volume has two calibrated and navigable observation points',()=>
   }
 })
 test('high-resolution windows are complete and meet the base level at every edge',async()=>{
-  const {detailed,detailSpan}=await import('../src/wsi.ts')
+  const {detailed,detailSpan,scans}=await import('../src/wsi.ts')
   let count=0
-  for(const [,,key] of primary){
+  for(const key of Object.keys(scans).filter(k=>k!=='colon')){
     const scan=scanFor(key)
     for(let y=0;y*detailSpan<scan.height;y++)for(let x=0;x*detailSpan<scan.width;x++){
       if(!detailed(key,x,y))continue
@@ -107,5 +107,5 @@ test('high-resolution windows are complete and meet the base level at every edge
       }
     }
   }
-  assert.equal(count,588)
+  assert.equal(count,13*98-12) // The two LUAD windows share a 4 × 3 region.
 })

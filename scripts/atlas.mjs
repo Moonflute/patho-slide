@@ -1,10 +1,10 @@
-// Regenerate one small first-view image per organ and variant. Full-size
-// sections and off-axis cuts are always sampled from the volume at runtime.
+// Regenerate one small first-view image per organ and variant. The six main
+// tabs also have a full-size first section and a lossless region map.
 import { chromium } from 'playwright'
 import { existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { createServer } from 'vite'
-import { patterns,regionChange } from '../src/atlasCatalog.ts'
+import { patterns,regionChange,primary } from '../src/atlasCatalog.ts'
 
 const server=await createServer({server:{host:'127.0.0.1',port:5176},logLevel:'error'})
 await server.listen()
@@ -15,7 +15,30 @@ try {
   const page=await browser.newPage()
   await page.route('**/bake.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}))
   await page.goto(server.resolvedUrls.local[0]+'bake.html')
-  for(const topic of Object.keys(patterns)){
+  for(const topic of (process.argv.includes('--primary')?primary.map(p=>p[0]):Object.keys(patterns))){
+    if(primary.some(p=>p[0]===topic)){
+      const [photo,ids]=await page.evaluate(async topic=>{
+        const {prepareOrgan}=await import('/src/microanatomy.ts')
+        const {finishLayer}=await import('/src/slide.ts')
+        const {defaultAngle}=await import('/src/atlasCatalog.ts')
+        const {section,W}=await import('/src/anatomy.ts')
+        const cut={angle:defaultAngle(topic),position:50}
+        const {min,max}=section(cut)
+        const el=document.createElement('canvas'),ctx=el.getContext('2d')
+        const w=el.width=1600,h=el.height=Math.round(w*(max-min)/(2*W))
+        const job=prepareOrgan({...cut,w,h,topic,altered:false,mask:0,zoom:820/(2*W),u:0,v:0,focus:0,stain:'H&E'})
+        job.rows(0,h)
+        const {image,cells}=finishLayer(job.layer,0)
+        ctx.putImageData(image,0,0)
+        const photo=el.toDataURL('image/webp',.94).split(',')[1]
+        const pixels=new Uint32Array(image.data.buffer)
+        for(let k=0;k<cells.length;k++)pixels[k]=0xff000000|cells[k]*0x303030
+        ctx.putImageData(image,0,0)
+        return [photo,el.toDataURL('image/png').split(',')[1]]
+      },topic)
+      await writeFile('public/specimens/'+topic+'-hd.webp',Buffer.from(photo,'base64'))
+      await writeFile('public/specimens/'+topic+'-ids.png',Buffer.from(ids,'base64'))
+    }
     for(const altered of regionChange(topic)?[false,true]:[false]){
       const preview=await page.evaluate(async({topic,altered})=>{
         const {prepareOrgan}=await import('/src/microanatomy.ts')

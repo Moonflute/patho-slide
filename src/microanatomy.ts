@@ -439,12 +439,12 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
       }
       const v=view.v+(j-h*.5)*step
       const y=plane.y-v*plane.sin,across=plane.z+v*plane.cos
-      if(Math.abs(y)>H+.00001)continue
+      if(!view.wide&&Math.abs(y)>H+.00001)continue
       for(let i=0;i<w;i++){
         if(copy&&i===start){i=end-1;continue}
         const u=view.u+(i-w*.5)*step
         const x=plane.ca*u+plane.sa*across,z=plane.ca*across-plane.sa*u
-        if(Math.abs(x)>W+.00001||Math.abs(z)>D+.00001)continue
+        if(!view.wide&&(Math.abs(x)>W+.00001||Math.abs(z)>D+.00001))continue
         const code=sample(x,y,z),material=code&255
         const k=j*w+i,at=4*k
         kinds[k]=cells[k]=code>>8
@@ -458,6 +458,7 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
         const p=palette[material]
         const a=noise(u*11,v*11),b=noise(u*39,v*39),c=noise(u*113,v*113)
         const grain=noise(u*263,v*263)
+        const wash=noise(u*1.37+3,v*1.19)
         depths[k]=a+b*.4
         let nucleus=0,small=0
         if(p[3]){
@@ -469,14 +470,19 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
           const axis=p[5]*(.88+.28*hash(q+102))
           const radius=p[4]+(atypical?.24:.104)*(hash(q+463)-.5)+.052*c+(atypical?.044:0)
           const d=(sq(nx*cs+ny*sn)*axis+sq(ny*cs-nx*sn)/axis)/sq(radius)
-          nucleus=clamp((1.14-d)*3.8)*(.76+.24*hash(q+742)+.21*c+.16*grain+(d>.69?.061:0))
+          if(d<1.14&&hash(q+851)>.058+.128*wash){
+            const nucleolus=sq(nx+.11*radius)+sq(ny-radius*.2)<sq(radius*.2)
+            const granule=noise(u*172+nx,v*161+ny)
+            nucleus=clamp((1.14-d)*3.8)*(.68+.27*hash(q+742)+.21*c+.16*grain+.2*granule+
+              (d>.69?.105:nucleolus?.24:0)+.11*wash)
+          }
           small=(clamp((2.6-d)*.62)-.38)*15+19*(hash(q+13)-.5)
           if(material===hep||material===parietal||material===pale)
             small+=clamp((nx*nx+ny*ny-.168+.06*b)*12)*22
         }
         const fibres=material===collagen||material===muscle
         const density=fibres?noise(x*8+y*4,(z-y*.86)*94+a*3.72+x*13):noise(u*23,v*22+a*3.72+u*8)
-        const variation=small+56*a+42*b+27*c+24*grain+48*density
+        const variation=small+56*a+42*b+27*c+24*grain+48*density+35*wash
         const blend=1-nucleus
         const r=(p[0]+variation*.67)*blend+65*nucleus
         const g=(p[1]+variation)*blend+36*nucleus

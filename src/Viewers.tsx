@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
+import {planeBox} from './plane'
 import { X } from 'lucide-react'
 import { clamp, glandAt, intersection, section, inBlock, worldPoint, type Specimen, type Cut, type Stain, type View } from './anatomy'
 import type { Overview } from './worker'
 import { fieldWidth, sameSection, type OrganView } from './slide'
 import {Ink} from './Ink'
-import {fold} from './extent'
 import { useSlide,type FirstView } from './useSlide'
 import { highlightCell, visibleCells, type CellSite } from './cells'
 import { Mark, Navigator, zoomAt, type Measurement, type Tool } from './Navigation'
@@ -14,17 +14,17 @@ export function dragHandlers(change: (dx: number, dy: number) => void, pick: (x:
     if (e.button !== 0 || !e.isPrimary) return
     const el = e.currentTarget
     el.setPointerCapture(e.pointerId)
-    const rect = el.getBoundingClientRect()
+    const rect=planeBox(el),origin=rect.point(e)
     let dragged = false
     el.onpointermove = event => {
       if (event.pointerId !== e.pointerId) return
-      const dx = (event.clientX - e.clientX) / rect.width, dy = (event.clientY - e.clientY) / rect.width
+      const p=rect.point(event),dx=(p.x-origin.x)/rect.width,dy=(p.y-origin.y)/rect.width
       if (Math.hypot(dx,dy) * rect.width > 3) dragged = true
       if (dragged) change(dx,dy)
     }
     el.onlostpointercapture = () => { el.onpointermove = el.onpointerup = null }
     el.onpointerup = event => {
-      if (!dragged) pick((event.clientX-rect.left)/rect.width, (event.clientY-rect.top)/rect.height)
+      if (!dragged) pick(rect.point(event).x/rect.width,rect.point(event).y/rect.height)
     }
   }
 }
@@ -59,8 +59,7 @@ export function SlideViewer({ firstView,caption,organ,onMap,specimen, cut, cell,
     u: clamp(view.u - x*width, -W, W), v: clamp(view.v - y*width, plane.min, plane.max) })
   function pick(x:number,y:number) {
     const v = view.v + (y-.5)*height, u = view.u + (x-.5)*width
-    const lookup=wide?fold(cut,u,v):{u,v}
-    const point=worldPoint(plane,lookup.u,lookup.v)
+    const point=worldPoint(plane,u,v)
     if (!inBlock(point)) return
     if (compact) { pickLabel('대장샘'); return }
     if (frame && pickCell) {
@@ -79,10 +78,10 @@ export function SlideViewer({ firstView,caption,organ,onMap,specimen, cut, cell,
   function interact(e:PointerEvent<HTMLCanvasElement>) {
     if (tool==='pan' || !measure) return dragHandlers(pan,pick)(e)
     if (e.button!==0 || !e.isPrimary) return
-    const el=e.currentTarget, box=el.getBoundingClientRect()
+    const el=e.currentTarget, box=planeBox(el)
     const point=(p:{clientX:number;clientY:number})=>({
-      u:clamp(view.u+(p.clientX-box.left-box.width/2)*width/box.width,-W,W),
-      v:clamp(view.v+(p.clientY-box.top-box.height/2)*width/box.width,plane.min,plane.max),
+      u:clamp(view.u+(box.point(p).x-box.width/2)*width/box.width,-W,W),
+      v:clamp(view.v+(box.point(p).y-box.height/2)*width/box.width,plane.min,plane.max),
     })
     const a=point(e)
     el.setPointerCapture(e.pointerId)
@@ -106,12 +105,13 @@ export function SlideViewer({ firstView,caption,organ,onMap,specimen, cut, cell,
       const zoom=clamp(view.zoom*(total>0?.5:2),100,800)
       total=0
       if (zoom===view.zoom) return
-      const box=el.getBoundingClientRect()
-      change(zoomAt(view,cut,zoom,(e.clientX-box.left)/box.width-.5,(e.clientY-box.top-box.height/2)/box.width))
+      const box=planeBox(el)
+      change(zoomAt(view,cut,zoom,(box.point(e).x)/box.width-.5,(box.point(e).y-box.height/2)/box.width))
     }
     el.addEventListener('wheel',wheel,{passive:false})
     return ()=>el.removeEventListener('wheel',wheel)
   },[view,cut,change])
+  const storage=['model',organ?.topic,organ?.disease,!!organ?.altered,specimen,cut.angle,cut.azimuth??0,cut.position].join('/')
   const drawing = draft ?? mark
   const distance = Math.max(1,Math.round(size.w/width))
   const bar = [5,10,20,25,50,100,200,500].filter(d=>d*distance/100<=Math.min(150,size.w*.27)).pop() ?? 5
@@ -120,13 +120,13 @@ export function SlideViewer({ firstView,caption,organ,onMap,specimen, cut, cell,
       onPointerDown={interact}
       onTouchStart={e=>{
         if (e.touches.length!==2) return
-        const el=e.currentTarget, box=el.getBoundingClientRect()
+        const el=e.currentTarget, box=planeBox(el)
         el.onpointermove=el.onpointerup=null
         start(null)
         const a=e.touches[0], b=e.touches[1]
+        const [x,y]=box.offsets(box.xy((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2))
         pinch.current={span:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),view,
-          x:((a.clientX+b.clientX)/2-box.left)/box.width-.5,
-          y:((a.clientY+b.clientY)/2-box.top-box.height/2)/box.width}
+          x,y}
       }}
       onTouchMove={e=>{
         const initial=pinch.current
@@ -140,11 +140,10 @@ export function SlideViewer({ firstView,caption,organ,onMap,specimen, cut, cell,
       onTouchCancel={()=>{pinch.current=null}}
       onPointerMove={e=>{
         if (!coordinates?.current) return
-        const box=e.currentTarget.getBoundingClientRect()
-        const x=view.u+(e.clientX-box.left-box.width/2)*width/box.width
-        const y=view.v+(e.clientY-box.top-box.height/2)*width/box.width
-        const source=wide?fold(cut,x,y):{u:x,v:y}
-        coordinates.current.textContent=wide&&!inBlock(worldPoint(plane,x,y))&&inBlock(worldPoint(plane,source.u,source.v))?'대칭 반복 영역':inBlock(worldPoint(plane,x,y)) ?
+        const box=planeBox(e.currentTarget)
+        const x=view.u+(box.point(e).x-box.width/2)*width/box.width
+        const y=view.v+(box.point(e).y-box.height/2)*width/box.width
+        coordinates.current.textContent=wide&&!inBlock(worldPoint(plane,x,y))?'확장 조직 · 3D 블록 외부':inBlock(worldPoint(plane,x,y)) ?
           'X '+((x+W)*100).toFixed(1)+'   Y '+((y-plane.min)*100).toFixed(1)+' µm' : '절편 밖'
       }}
       onPointerLeave={()=>{if(coordinates?.current) coordinates.current.textContent='X —   Y — µm'}}
@@ -155,24 +154,28 @@ export function SlideViewer({ firstView,caption,organ,onMap,specimen, cut, cell,
         }
       }}/>
     {!!cell && frame?.fine && <canvas ref={overlay} className="cell-highlight" aria-hidden="true"/>}
+    <div className="markers">
     {target && <div className="highlight" style={{
       left: 50 + 100 * (target.u - view.u) / width + '%', top: 50 + 100 * (target.v - view.v) / height + '%',
       width: (target.width+.08)*100/width + '%', height: 100 * (target.end - target.start + .1) / height + '%'
     }}/>}
+    </div>
     {selected !== null && <button className="chosen" onClick={() => select(null)}>
       {target ? '대장샘 ' + (selected + 1) : '절편 밖의 대장샘'} <X size={13}/>
     </button>}
     {!!cell && <button className="chosen" onClick={()=>pickCell?.(cell)}>세포 #{cell}</button>}
+    <div className="markers">
     {labels && tool==='pan' && tags.map(l => <button className="tag" key={l.name}
       onClick={() => {
         const id=frame?.cells[Math.round(l.y*frame.image.height)*frame.image.width+Math.round(l.x*frame.image.width)]
         pickLabel(l.name,id)
       }} style={{ left: l.x*100+'%', top: l.y*100+'%' }}>{l.name}</button>)}
-    <Ink key={[organ?.topic,organ?.disease,organ?.altered,specimen,cut.angle,cut.azimuth,cut.position,wide].join('/')}
+    </div>
+    <Ink key={storage} storage={storage}
       canvas={canvas} center={view} span={width} scale={bar/100} mark={mark} locked={tool!=='pan'}
-      caption={(caption??organ?.topic??specimen)+' · '+stain+' · '+view.zoom+'×'+(wide?' · 대칭 반복':'')}/>
+      caption={(caption??organ?.topic??specimen)+' · '+stain+' · '+view.zoom+'×'+(wide?' · 확장 조직':'')}/>
     {drawing && <Mark mark={drawing} view={view} w={size.w} h={size.h}/>}
-    {view.zoom===100&&<button className="wide-switch" title="모형 가장자리를 대칭으로 이어 붙입니다. 반복된 영역은 같은 조직입니다." aria-pressed={wide} onClick={()=>setExtend(!extend)}>{wide?'대칭 확장 켜짐':'대칭 확장 꺼짐'}</button>}
+    {view.zoom===100&&<button className="wide-switch" title="3D 블록 주변 조직까지 이어서 생성합니다. 세포 선택은 블록 안에서 가능합니다." aria-pressed={wide} onClick={()=>setExtend(!extend)}>{wide?'넓은 시야 켜짐':'넓은 시야 꺼짐'}</button>}
     <span className="scale"><b>{bar} µm</b><i style={{width:bar*size.w/width/100}}/></span>
     {showMap && overview && sameSection(overview.view,{...overview.view,...cut,stain,specimen,...organ}) &&
       <Navigator image={overview} view={view} cut={cut} height={height} change={change}/>}

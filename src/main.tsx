@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { startTransition, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowUpRight, Bookmark, BookOpen, Box, Check, CircleHelp, History, Lightbulb,
+import {readLocal,writeLocal} from './plane'
+import { Star,PanelsTopLeft, ArrowUpRight, Bookmark, BookOpen, Box, Check, CircleHelp, History, Lightbulb,
   Link2, Link2Off, Microscope, Maximize, Minimize, GraduationCap, Pause, Play, Moon, RotateCcw, Sun, Trash2, X } from 'lucide-react'
 import { goblet, intersection, startView, type Specimen, type Cut, type Stain, type View } from './anatomy'
 import { home, type Camera } from './anatomy'
@@ -27,7 +28,7 @@ import './lab.css'
 import './study.css'
 import './atlas.css'
 import './work.css'
-import { followModel, followScan, landmark, type Reference } from './wsi'
+import { followModel, followScan, landmark, pairFor,scans,type ScanKey, type Reference } from './wsi'
 
 const StudyLab=lazy(()=>import('./StudyLab'))
 const CaseLab=lazy(()=>import('./CaseLab'))
@@ -58,6 +59,11 @@ function preset(index: number): Experiment {
   }
 }
 function fromTopic(id:string,paired=false):Experiment {
+  if(id.startsWith('wsi/')&&Object.hasOwn(scans,id.slice(4))){
+    const key=id.slice(4) as ScanKey
+    const base=organs.find(o=>o[2]===pairFor(key).first)!
+    return {...fromTopic(base[0]),reference:landmark(false,200,key==='colon'?undefined:key)}
+  }
   if(isStudy(id))return {...preset(0),study:studyStart(id)}
   if(id.startsWith('cases/'))return {...preset(0),deck:deckStart(organIndex(id.slice(6)))}
   if(!isOrgan(id))return preset(Math.max(0,lessons.findIndex(l=>l.id===id)))
@@ -71,8 +77,8 @@ function getRecords(): Note[] {
   try { return JSON.parse(localStorage.getItem(storageKey) || '[]') }
   catch { return [] }
 }
-type Modal = 'guide' | 'lessons' | 'history' | 'save'
-const titles = { guide: '사용 가이드', lessons: '학습 목록', history: '관찰 기록', save: '관찰 저장' }
+type Modal = 'tabs' | 'guide' | 'lessons' | 'history' | 'save'
+const titles = { tabs:'슬라이드 탭과 즐겨찾기',guide: '사용 가이드', lessons: '학습 목록', history: '관찰 기록', save: '관찰 저장' }
 
 function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -105,9 +111,29 @@ function tip(state: Experiment) {
   return '샘을 비스듬히 자르면 단면이 길쭉해집니다. 각도를 90°에 가깝게 바꾸며 내강이 길어지는 모습을 살펴보세요.'
 }
 
+type SlideTab={id:string;title:string;state:Experiment;star:boolean}
+const tabKey='patho-slide:tabs:v1'
+const slideKey=(s:Experiment)=>s.deck?'cases/'+organs[s.deck.index][0]:s.study?.id??
+  (s.organ?.topic??(s.compare?'GI-02':lessons[s.lesson].id)+'/'+s.specimen)+
+  (s.reference?'/'+(s.reference.organ??'colon'):'')
+function previous() {
+  const saved=readLocal<{hash:string;state:Experiment}|null>(tabKey+':last',null)
+  if(saved?.hash===location.hash && (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type==='reload')
+    return saved.state
+  return fromTopic(location.hash.slice(1))
+}
 function App() {
-  const [state, set] = useState(() => fromTopic(location.hash.slice(1)))
+  const [state, set] = useState<Experiment>(previous)
   const { study,deck,organ,reference, layers, mark, lesson, camera, cut, frozen, view, selected, focus, stain, moving, labels, specimen, compare, cell } = state
+  const pairKey=reference?.organ
+  useEffect(()=>{
+    // Direct links to the additional scans must follow the actual selected slide.
+    const extra=pairKey&&pairFor(pairKey).extra
+    if(extra||location.hash.startsWith('#wsi/')){
+      const code=extra?'wsi/'+pairKey:organ?.topic??(lesson?lessons[lesson].id:'')
+      history.replaceState(null,'',location.pathname+location.search+(code?'#'+code:''))
+    }
+  },[pairKey,organ?.topic,lesson])
   const [showMap,toggleMap] = useState(true)
   const [tool,setTool] = useState<Tool>('pan')
   const coordinates = useRef<HTMLSpanElement>(null)
@@ -133,11 +159,11 @@ function App() {
   const [label, setLabel] = useState('')
   const [findingSpecimen, setFinding] = useState<Specimen>('normal')
   function updateOrgan(values:Partial<OrganView>){
-    if(organ)patch({organ:{...organ,...values}})
+    if(organ)patch({organ:{...organ,...values},...(values.altered!==undefined?{mark:null}:{})})
   }
   function highlight(mask:number){updateOrgan({mask:organ?.mask===mask?0:mask})}
   const changeLab=useCallback((next:Experiment,saveRoute=true)=>{
-    const code=next.deck?'cases/'+organs[next.deck.index][0]:next.study?.id??next.organ?.topic??(next.compare?'GI-02':next.lesson?lessons[next.lesson].id:'')
+    const code=next.reference?.organ&&pairFor(next.reference.organ).extra?'wsi/'+next.reference.organ:next.deck?'cases/'+organs[next.deck.index][0]:next.study?.id??next.organ?.topic??(next.compare?'GI-02':next.lesson?lessons[next.lesson].id:'')
     const path=location.pathname+location.search+(code?'#'+code:'')
     if(saveRoute && location.hash.slice(1)!==code)history.pushState(null,'',path)
     setTool('pan');set(next);setLabel('');show(null);expand(null)
@@ -191,6 +217,10 @@ function App() {
     } else patch({reference:next})
   }
   function jump(long:boolean) {
+    if(reference?.organ&&pairFor(reference.organ).extra){
+      patch({reference:{...landmark(long,reference.zoom||view.zoom,reference.organ),linked:reference.linked}})
+      return
+    }
     if(organ){
       patch({reference:landmark(long,view.zoom,sourceKey(organ.topic))})
       return
@@ -200,6 +230,7 @@ function App() {
     setLabel(''); setTool('pan')
   }
   function reset() {
+    if(mark)writeLocal(markKey,null)
     setTool('pan')
     set(study?fromTopic(study.id):deck?fromTopic('cases/'+item.id):organ?fromTopic(organ.topic):{...preset(compare ? 5 : lesson),specimen})
     setLabel('')
@@ -210,6 +241,27 @@ function App() {
   const [error, setError] = useState(false)
   const [dark, setDark] = useState(false)
   const [toast, notify] = useState('')
+  const [tabs,setTabs]=useState<SlideTab[]>(()=>readLocal(tabKey,[]))
+  const tabId=slideKey(state)
+  const latest=useRef<SlideTab>(null)
+  const star=!!tabs.find(t=>t.id===tabId)?.star
+  const current:SlideTab={id:tabId,title:item.name+(reference?' · '+scans[reference.organ??'colon'].name:''),state:{...state,moving:false},star}
+  const recent=[current,...tabs.filter(t=>t.id!==tabId)]
+  useEffect(()=>{
+    const old=latest.current
+    if(old&&old.id!==tabId)setTabs(items=>[old,...items.filter(t=>t.id!==old.id)].filter((t,i)=>i<11||t.star))
+    latest.current=current
+  },[state,tabId,star])
+  useEffect(()=>{
+    // Writes are deferred during panning. Flush the most recent state on reload.
+    const save=()=>{
+      const ok=writeLocal(tabKey,recent)&&writeLocal(tabKey+':last',{hash:location.hash,state:current.state})
+      if(!ok)notify('슬라이드 탭을 이 기기에 저장하지 못했습니다.')
+    }
+    const timer=setTimeout(save,280)
+    window.addEventListener('pagehide',save)
+    return ()=>{clearTimeout(timer);window.removeEventListener('pagehide',save)}
+  },[state,tabs])
   useEffect(() => {
     document.title = item.name + ' · Patho Slide'
   }, [item.name])
@@ -255,11 +307,22 @@ function App() {
   const modelTitle = cell===null ? '3D 조직 모델' : '3D 세포 모델'
   const fullModel = modelTitle+(expanded==='model'?' 축소':' 전체 화면')
   const plane = frozen ?? cut
+  const markKey=['patho-slide:measure',organ?.topic??specimen,!!organ?.altered,plane.angle,plane.azimuth??0,plane.position].join('/')
+  useEffect(()=>{
+    if(!compare&&!study&&!deck){
+      const saved=readLocal<Measurement|null>(markKey,null)
+      if(saved)set(prev=>prev.mark?prev:{...prev,mark:saved})
+    }
+  },[markKey,compare,!!study,!!deck])
+  function setMeasure(value:Measurement|null){
+    if(!writeLocal(markKey,value))notify('측정값을 이 기기에 저장하지 못했습니다.')
+    patch({mark:value});setTool('pan')
+  }
   const slide=
           <SlideViewer key={organ?'atlas':'colon'} firstView={organ?firstView:undefined} caption={item.name} organ={organ} onMap={organ?setOverview:undefined}
             specimen={specimen} cell={activeCell} pickCell={organ?highlight:pickCell} onSites={cell===null?undefined:setSites}
             cut={plane} selected={selected} select={organ?()=>highlight(0):select} stain={stain} focus={focus} view={view}
-            tool={tool} mark={mark} measure={mark=>{patch({mark});setTool('pan')}} coordinates={coordinates} showMap={showMap}
+            tool={tool} mark={mark} measure={setMeasure} coordinates={coordinates} showMap={showMap}
             change={view=>{patch({view,cell:cell===null?null:0});if(cell!==null)setLabel('')}} labels={labels}
             pickLabel={(s,id)=>{if(organ)return highlight(id??0);if(id) patch({cell:id,selected:null});inspect(s)}}/>
   return <div className={'app' + (dark ? ' dark' : '')}>
@@ -272,6 +335,7 @@ function App() {
       </div>
       <nav aria-label="메인">
         <button aria-label="학습 목록" title="학습 목록" onClick={()=>show('lessons')}><BookOpen/><span>학습 목록</span></button>
+        <button aria-label="슬라이드 탭" title="슬라이드 탭과 즐겨찾기" onClick={()=>show('tabs')}><PanelsTopLeft/></button>
         <button aria-label="관찰 기록" title="관찰 기록" onClick={()=>show('history')}><History/><span>관찰 기록</span></button>
         <button aria-label="사용 가이드" title="사용 가이드" onClick={()=>show('guide')}><CircleHelp/></button>
         <button aria-label={dark?'라이트 모드':'다크 모드'} title={dark?'라이트 모드':'다크 모드'} onClick={()=>setDark(!dark)}>
@@ -341,7 +405,7 @@ function App() {
         </section>
       </aside>}
       <section className={'viewer'+(expanded==='slide'?' expanded':'')} aria-label="2D 슬라이드">
-        <Toolbar tool={tool} setTool={setTool} clear={()=>{patch({mark:null});setTool('pan')}} hasMark={!!mark}
+        <Toolbar tool={tool} setTool={setTool} clear={()=>setMeasure(null)} hasMark={!!mark}
           center={()=>patch({view:{...view,u:0,v:0},cell:cell===null?null:0})} compare={compare}
           stain={stain} zoom={view.zoom} onStain={stain=>patch({stain})} onZoom={zoomTo}
           labels={labels} toggleLabels={()=>{patch({labels:!labels});setTool('pan')}} showMap={showMap} toggleMap={()=>toggleMap(!showMap)}
@@ -373,21 +437,36 @@ function App() {
     {modal==='lessons' ? <Library go={go} activeTopic={study?.id??organ?.topic} lesson={compare||specimen!=='normal'?5:lesson} open={index=>{
       changeLab(preset(index))
     }} close={close}/> : modal && <Dialog title={titles[modal]} close={close}>
+      {modal==='tabs'&&<div className="slide-tabs">
+        <p>최근 실습을 다시 열거나 별표로 고정하세요. 배율과 절단면, 마지막 측정값도 이 브라우저에 저장됩니다.</p>
+        {[true,false].map(favorite=><section key={String(favorite)}>
+          <h3>{favorite?'즐겨찾기':'최근 슬라이드'}</h3>
+          {recent.filter(t=>t.star===favorite).map(t=><div key={t.id} className={t.id===tabId?'active-tab':''}>
+            <button aria-label={t.star?'즐겨찾기 해제':'즐겨찾기 추가'} title={t.star?'즐겨찾기 해제':'즐겨찾기 추가'} aria-pressed={t.star}
+              onClick={()=>setTabs(recent.map(r=>r.id===t.id?{...r,star:!r.star}:r))}><Star fill={t.star?'currentColor':'none'}/></button>
+            <button onClick={()=>changeLab(t.state)}><strong>{t.title}</strong>
+              <small>{t.id===tabId?'현재 탭 · ':''}{t.state.study||t.state.deck?'실습':t.state.view.zoom+'× · '+t.state.stain}
+              {t.state.mark?' · '+measureText(t.state.mark):''}</small></button>
+            {t.id!==tabId&&<button aria-label={t.title+' 탭 닫기'} onClick={()=>setTabs(tabs.filter(r=>r.id!==t.id))}><X/></button>}
+          </div>)}
+          {!recent.some(t=>t.star===favorite)&&<p>{favorite?'별표를 누르면 여기에 표시됩니다.':'최근 슬라이드가 없습니다.'}</p>}
+        </section>)}
+      </div>}
       {modal === 'guide' && <div className="guide-text">
         <h3>탐색과 측정</h3>
         <p>슬라이드를 끌거나 방향키로 움직이고 마우스 휠로 커서 주변을 확대하세요. 터치 화면에서는 두 손가락을 벌리거나 모아 배율을 바꿉니다. 오른쪽 위 지도를 누르면 해당 위치로 이동합니다. 좌표는 절편 왼쪽 위를 기준으로 합니다.</p>
         <p>자 또는 사각형 도구를 고른 뒤 드래그하면 모형 기준 길이나 면적이 표시됩니다. 마지막 측정 하나를 관찰 기록에 함께 저장할 수 있습니다. 절편을 바꾸면 표시가 지워집니다.</p>
         <h3>필기와 이미지 저장</h3>
-        <p>화면 왼쪽 위 펜 버튼에서 자유 필기, 영역 표시, 수동 세포 계수를 선택하세요. 누른 도구를 다시 누르면 드래그로 시야를 옮길 수 있습니다. 필기는 현재 시야에만 유지됩니다. 절편이나 실습을 바꾸기 전에 다운로드 버튼으로 PNG를 저장하세요. 메모 기록에는 필기가 포함되지 않습니다.</p>
-        <p>100배 모형의 대칭 확장 영역은 같은 조직의 반복입니다. 세포 수를 셀 때는 확장을 끄세요. 실제 표본과 병변 사진은 반복되지 않습니다.</p>
+        <p>화면 왼쪽 위 펜 버튼에서 자유 필기, 영역 표시, 수동 세포 계수를 선택하세요. 누른 도구를 다시 누르면 드래그로 시야를 옮길 수 있습니다. 필기, 계수, 측정은 이 브라우저에 저장됩니다. 사이트 데이터를 지우면 사라집니다. 같은 표본이나 절단면을 열면 필기가 다시 보입니다. 펜 옆 버튼으로 90° 회전과 색상 조절이 가능하며 PNG 저장에도 적용됩니다. 상단 탭 메뉴에서 이전 실습을 열거나 별표를 눌러 고정하세요.</p>
+        <p>100배 넓은 시야는 3D 블록 주변까지 조직을 생성합니다. 세포 추적은 원래 블록 안에서만 가능합니다. 실제 표본은 원본 범위를 유지합니다.</p>
         <h3>기초 실습과 병변 비교</h3>
-        <p>학습 목록에서 기초 도식 두 개를 나란히 놓고 구조나 염색 반응을 바꾸세요. 병변 비교에서는 각 창의 표본을 따로 고르거나 장기별 기준·염증·양성·악성 예시를 한 번에 볼 수 있습니다. 사진 확대율은 각 창의 맞춤 크기에 대한 비율입니다.</p>
+        <p>학습 목록에서 기초 도식 두 개를 나란히 놓고 구조나 염색 반응을 바꾸세요. 밀어서 비교로 경계를 움직이고, 입체 관찰에서 모형을 돌려 보세요. 방향과 위치를 바꾸면 같은 모형의 단면이 갱신됩니다. H-03~12에서는 실제 사진을 고를 수 있습니다. 병변 비교에서는 각 창의 표본을 따로 고르거나 장기별 기준·염증·양성·악성 예시를 한 번에 볼 수 있습니다. 사진 확대율은 각 창의 맞춤 크기에 대한 비율입니다.</p>
         <h3>장기별 실습</h3>
         <p>상단의 장기별 실습 메뉴에서 90개 주제를 고를 수 있습니다. 장기 모형에서 구조 이름이나 절편을 누르면 선택한 부분이 입체로 분리됩니다. 전체 보기로 돌아가 절단 각도와 위치를 바꿔 보세요. 각 모형은 해당 조직의 일부 구조를 단순화해 표현합니다.</p>
         <h3>대장 세포 단위 관찰</h3>
         <p>세포 모드에서 청록색으로 강조된 세포와 가운데 입체 모형의 번호를 비교하세요. 이웃 세포를 누르면 선택이 바뀝니다. 현재 모의 절편에 걸린 세포를 펼쳐 보여주는 확대 도식입니다.</p>
         <h3>실제 표본과 비교</h3>
-        <p>실제 표본을 누르면 대장(CPTAC) 또는 위·회장·간·신장 겉질·폐·유방(GTEx)의 H&amp;E 스캔과 모의 절편을 함께 볼 수 있습니다. GTEx 표본의 두 관찰점 주변은 약 0.49 µm/픽셀, 전체 스캔은 약 1.98 µm/픽셀까지 제공합니다. 연동은 물리적인 시야 폭과 이동 거리를 맞춥니다. 서로 다른 조직에서 같은 세포가 대응하지는 않습니다. 전장 보기와 지도 이동은 연동을 해제합니다. 가로 샘과 세로 샘을 누르면 비교할 시야로 돌아옵니다.</p>
+        <p>실제 표본을 누르면 대장(CPTAC) 또는 위·회장·간·신장 겉질·폐·유방(GTEx)의 H&amp;E 스캔과 모의 절편을 함께 볼 수 있습니다. 종양 표본 또는 회장 2를 눌러 다른 스캔을 열 수 있습니다. GTEx 표본의 두 관찰점 주변은 약 0.49 µm/픽셀, 전체 스캔은 약 1.98 µm/픽셀까지 제공합니다. 연동은 물리적인 시야 폭과 이동 거리를 맞춥니다. 서로 다른 조직에서 같은 세포가 대응하지는 않습니다. 전장 보기와 지도 이동은 연동을 해제합니다. 가로 샘과 세로 샘을 누르면 비교할 시야로 돌아옵니다.</p>
         <p>염색, 초점, 절단은 모의 절편에 적용됩니다. 실제 표본에서는 펜 메뉴로 길이와 면적을 잴 수 있습니다. 표본의 눈금과 측정값은 스캔의 픽셀 간격을 기준으로 계산합니다.</p>
         <h3>병변 비교</h3>
         <p>4종 비교에서 한 화면을 드래그하면 같은 위치가 함께 이동합니다. 샘 기저부, 표면 부근, 핵 배열을 차례로 확인하세요. 모든 병변은 교육용 모형이며 진단에 사용할 수 없습니다.</p>

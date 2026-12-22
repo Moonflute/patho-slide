@@ -10,7 +10,24 @@ export const scans = {
   kidney: {key:'kidney',name:'신장 · 겉질',width:10457,height:6839,mpp:1.97694178,maxLevel:5,points:[[5575,5450],[8993,1573]]},
   lung: {key:'lung',name:'폐',width:4481,height:3794,mpp:1.97713086,maxLevel:4,points:[[3002,1935],[1568,2087]]},
   breast: {key:'breast',name:'유방',width:3485,height:4171,mpp:1.97722542,maxLevel:4,points:[[2965,1795],[1220,2836]]},
+  coad:{key:'coad',name:'대장 · 종양',width:5760,height:6214,mpp:1.0004,maxLevel:4,points:[[2208, 2610], [3245, 3915]]},
+  stad:{key:'stad',name:'위 · 종양',width:4316,height:4511,mpp:1.008116775,maxLevel:4,points:[[1410, 2406], [2719, 2872]]},
+  ileum:{key:'ileum',name:'회장 · 표본 2',width:5975,height:4570,mpp:1.977048134,maxLevel:4,points:[[1434, 1066], [4521, 2605]]},
+  lihc:{key:'lihc',name:'간 · 종양',width:5500,height:6511,mpp:1.996,maxLevel:4,points:[[1522, 1563], [2530, 4775]]},
+  ccrcc:{key:'ccrcc',name:'신장 · 종양',width:3983,height:3279,mpp:1.977172232,maxLevel:3,points:[[1447, 1738], [2549, 1913]]},
+  luad:{key:'luad',name:'폐 · 종양',width:4481,height:4082,mpp:1.977130864,maxLevel:4,points:[[2823, 2381], [3316, 1837]]},
+  brca:{key:'brca',name:'유방 · 종양',width:8160,height:7214,mpp:1.0004,maxLevel:4,points:[[1931, 3222], [2802, 4569]]},
 } as const
+export const companions={colon:'coad',stomach:'stad',small:'ileum',liver:'lihc',kidney:'ccrcc',lung:'luad',breast:'brca'} as const
+export function pairFor(key:ScanKey){
+  const base=Object.keys(companions) as (keyof typeof companions)[]
+  const first=base.find(k=>k===key||companions[k]===key)!
+  const extra=key!==first
+  const credit=key==='lihc'||key==='stad'?'TCGA · CC BY 3.0':
+    (extra?key!=='ileum':key==='colon')?'CPTAC · CC BY 4.0':'GTEx · CC BY 4.0'
+  const link=extra?'./wsi/extra.html#'+key:'./wsi/source.html'+(first==='colon'?'':'#gtex')
+  return {extra,first,other:extra?first:companions[first],credit,link}
+}
 export type ScanKey = keyof typeof scans
 export function scanFor(key:ScanKey='colon'){ return {...scans[key],side:512} }
 export const scan=scanFor()
@@ -38,7 +55,7 @@ export function followScan(v:View, before:Reference, after:Reference, cut:Cut) {
     v:clamp(v.v+(after.y-before.y)/pxPerUnit,min,max),zoom:after.zoom}
 }
 
-// The six GTEx scans have an additional 7 × 7 native tile window at
+// All scans except the full-resolution colon have an additional 7 × 7 native tile window at
 // each landmark. Coordinates remain in the overview's calibrated grid.
 export const detailSpan=128
 export function detailed(key:ScanKey,x:number,y:number) {
@@ -77,4 +94,23 @@ export function tilePlan(r:Reference,w:number,h:number) {
   const quality=fine.length?(tiles.length?'mixed':'detail'):'base'
   // Where both resolutions overlap, cover the coarse tile with the finer one.
   return {scale,left,top,stride,quality,tiles:tiles.sort((a,b)=>a.d-b.d).concat(fine.sort((a,b)=>a.d-b.d))}
+}
+
+// Describe what is visible in each of the two selected fields. Cohort labels
+// apply to the scan as a whole, not to each selected tissue fragment.
+export const scanNotes:Record<ScanKey,readonly [string,string]>={
+  colon:['둥근 샘의 중심과 가장자리의 짙은 핵을 구분하세요.','길게 이어지는 샘 내강을 따라가며 벽 두께를 비교하세요.'],
+  stomach:['점막 표면에서 위오목이 시작되는 방향을 확인하세요.','길게 늘어선 분홍색 샘과 작은 내강을 찾으세요.'],
+  small:['점막 돌기의 표면과 그 사이 공간을 구분하세요.','짙은 작은 핵들이 모인 곳과 옅은 기질을 비교하세요.'],
+  liver:['간세포가 이루는 줄과 그 사이 좁은 혈관을 구별하세요.','붉게 보이는 간세포판 사이의 빈 공간을 따라가세요.'],
+  kidney:['사구체 다발과 세관 단면을 비교하세요.','둥근 세관의 내강을 찾고 주변의 작은 핵을 살펴보세요.'],
+  lung:['빈 폐포 공간을 둘러싼 가는 중격을 따라가세요.','공간을 나누는 벽의 두께와 그 안의 붉은 혈구를 비교하세요.'],
+  breast:['유관과 그 주변을 둘러싼 기질을 비교하세요.','벌집처럼 맞닿은 지방세포와 가는 혈관을 찾으세요.'],
+  coad:['길게 이어진 짙은 상피 띠와 그 사이의 밝은 틈을 비교하세요.','불규칙한 샘의 내강과 주변의 옅은 섬유성 기질을 따라가세요.'],
+  stad:['조밀한 핵 사이로 꺾여 이어지는 붉은 혈관을 찾으세요.','세포의 크기와 핵 주변의 밝은 공간을 비교하세요.'],
+  ileum:['얇은 조직 주름이 갈라지는 위치와 끝부분을 살펴보세요.','나란히 놓인 점막 돌기의 가장자리와 중심을 비교하세요.'],
+  lihc:['붉은 실질과 작은 밝은 공간이 섞인 부분을 확대하세요.','둥근 빈 공간의 크기와 남아 있는 세포의 배열을 관찰하세요.'],
+  ccrcc:['긴 띠 모양의 조직 사이로 밝은 공간이 이어지는 방향을 찾으세요.','붉은 혈액이 모인 부분과 주변의 옅은 조직을 구별하세요.'],
+  luad:['짙은 세포 집단과 주변의 옅은 기질 경계를 따라가세요.','분홍색 기질 속에서 진한 세포가 모여 있는 영역을 비교하세요.'],
+  brca:['짙은 핵이 모여 있는 부분과 작은 틈을 살펴보세요.','길쭉한 핵이 섬유 다발을 따라 놓인 방향을 확인하세요.'],
 }
