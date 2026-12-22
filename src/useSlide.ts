@@ -6,9 +6,10 @@ import type { Frame, Overview, Request } from './worker'
 
 type Parameters = Omit<Drawing, 'w'|'h'>
 export type FirstView=(job:Parameters)=>void
-type Raster = { view: Drawing; source: HTMLCanvasElement | HTMLImageElement }
+type Raster = { view: Drawing; source: HTMLCanvasElement | HTMLImageElement | ImageBitmap }
 
 // Keep decoded first views separate from the per-canvas frame cache.
+const decoded=new WeakMap<HTMLImageElement,ImageBitmap>()
 const warmed=new Map<string,HTMLImageElement>()
 export function warmOrgan(topic:string,altered=false) {
   if(!isOrgan(topic))return
@@ -18,8 +19,19 @@ export function warmOrgan(topic:string,altered=false) {
   const img=new Image()
   img.src='./specimens/'+name+'.webp'
   warmed.set(name,img)
-  if(warmed.size>8)warmed.delete(warmed.keys().next().value!)
-  img.decode().catch(()=>warmed.delete(name))
+  if(warmed.size>8){
+    const first=warmed.keys().next().value!
+    decoded.get(warmed.get(first)!)?.close()
+    warmed.delete(first)
+  }
+  img.decode().then(async()=>{
+    if(!window.createImageBitmap||warmed.get(name)!==img||innerWidth<800)return
+    try {
+      const bitmap=await createImageBitmap(img)
+      if(warmed.get(name)===img)decoded.set(img,bitmap)
+      else bitmap.close()
+    }catch{ /* draw the HTML image directly */ }
+  },()=>{if(warmed.get(name)===img)warmed.delete(name)})
   return img
 }
 
@@ -131,7 +143,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       const scale=Math.min(1,640/view.w,640/view.h)
       el.width=Math.round(view.w*scale)
       el.height=Math.round(view.h*scale)
-      paint({source,view:{...view,wide:false,zoom:820/(2*W),u:0,v:0,w,h}})
+      paint({source:decoded.get(source)??source,view:{...view,wide:false,zoom:820/(2*W),u:0,v:0,w,h}})
       last=projection=undefined
       el.dataset.quality='preview'
       shownPlane=true
@@ -223,6 +235,14 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       }
       update(null)
       const submit = (view:Drawing,fine:boolean) => worker.postMessage({view,fine,id:current} satisfies Request)
+      // An exact first view already on screen needs no second procedural
+      // thumbnail. The worker returns the full image and its region map.
+      const standard=job.topic&&job.zoom===200&&!job.u&&!job.v&&!job.focus&&!job.altered&&!job.mask&&
+        job.position===50&&job.angle===defaultAngle(job.topic)
+      if(standard&&shownPlane&&primary.some(([code])=>code===job.topic)){
+        firstFrame=requestAnimationFrame(()=>submit(view,true))
+        return
+      }
       if ((!shownPlane || view.topic || view.wide) && (!reuse || last?.view.zoom !== view.zoom || !known || compact)) {
         const scale = Math.min(1,(compact?220:job.topic?236:306)/width,(job.topic?230:300)/height)
         const low={...job,w: Math.round(width*scale),h: Math.round(height*scale)}
@@ -231,8 +251,6 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       } else {
         worker.postMessage(null)
       }
-      const standard=job.topic&&job.zoom===200&&!job.u&&!job.v&&!job.focus&&!job.altered&&!job.mask&&
-        job.position===50&&job.angle===defaultAngle(job.topic)
       timer = window.setTimeout(()=>{cancelAnimationFrame(firstFrame);submit(view,true)},standard?32:small?105:56)
     },
     dispose() {

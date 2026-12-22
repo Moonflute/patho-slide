@@ -1,4 +1,5 @@
 import { D,H,W,section } from './anatomy'
+import {wallSize} from './wallSize'
 import { counts,walls } from './atlasGeometry'
 import { field,prepareOrgan } from './microanatomy'
 import type { OrganView } from './slide'
@@ -9,7 +10,7 @@ self.onmessage=({data:{topic,altered,mask}}:MessageEvent<OrganView>)=>{
   if(!mask)for(const index of [5,3,1,4,2,0]){
     const cut=walls[index]
     const {min,max,halfWidth}=section(cut)
-    const w=Math.round(halfWidth*90),h=Math.round((max-min)*45)
+    const {w,h}=wallSize(cut)
     const {layer,rows}=prepareOrgan({...cut,w,h,topic,altered,mask:0,stain:'H&E',focus:0,u:0,v:(min+max)/2,zoom:820/(halfWidth*2)})
     rows(0,h)
     const he=new ImageData(layer.data as Uint8ClampedArray<ArrayBuffer>,w,h)

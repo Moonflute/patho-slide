@@ -78,10 +78,15 @@ self.onmessage = async ({data}: MessageEvent<Request | null>) => {
       if(latest!==data)return
       if(pair){
         pending=undefined
-        task=overview(data.view)
+        task=undefined
         const result=projectFirst(pair,data.view)
+        const w=220,h=Math.round(pair.image.height*w/pair.image.width)
+        const ctx=new OffscreenCanvas(w,h).getContext('2d')!
+        ctx.drawImage(pair.image,0,0,w,h)
+        const miniature=ctx.getImageData(0,0,w,h)
+        const map={...data.view,zoom:820/(2*section(data.view).halfWidth),w,h}
         self.postMessage({...data,...result},{transfer:[result.image.data.buffer,result.cells.buffer]})
-        if(!running){running=true;channel.port2.postMessage(null)}
+        self.postMessage({view:map,overview:miniature},{transfer:[miniature.data.buffer]})
         return
       }
     }catch{ /* Offline, unavailable canvas, or a missing asset: sample the volume. */ }

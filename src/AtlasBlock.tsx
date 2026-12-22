@@ -2,12 +2,21 @@ import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import { Minus,Plus,Scan } from 'lucide-react'
 import {clamp,home,type Camera,type Cut,type Stain} from './anatomy'
 import {walls,clip,contour,counts,dimensions,dot,rectangle,type Point} from './atlasGeometry'
+import {primary} from './atlasCatalog'
+import {wallSize,atlasStep} from './wallSize'
 import type {Surface} from './atlasWorker'
 import {dragHandlers} from './Viewers'
 import type {Overview} from './worker'
 import {sameSection,type OrganView} from './slide'
 
-type Texture=HTMLCanvasElement
+type Texture=HTMLCanvasElement|{sheet:HTMLImageElement;left:number;top:number;width:number;height:number}
+function unpack(sheet:HTMLImageElement){
+  return walls.map((plane,i)=>{
+    const {w:width,h:height}=wallSize(plane)
+    const he={sheet,width,height,left:i%3*atlasStep,top:Math.floor(i/3)*atlasStep}
+    return {he,pas:{...he,top:he.top+atlasStep*2}}
+  })
+}
 function texture(image:ImageData) {
   const el=document.createElement('canvas')
   el.width=image.width;el.height=image.height
@@ -62,7 +71,8 @@ function project(canvas:HTMLCanvasElement,camera:Camera,cut:Cut,open:boolean,
     const [x,y]=at(rect[0]),[u,v]=at(rect[1]),[i,j]=at(rect[3])
     ctx.save()
     ctx.setTransform(u-x,v-y,i-x,j-y,x,y)
-    ctx.drawImage(source,0,row,source.width,height,0,0,1,1)
+    if('sheet' in source)ctx.drawImage(source.sheet,source.left,source.top,source.width,height,0,0,1,1)
+    else ctx.drawImage(source,0,row,source.width,height,0,0,1,1)
     ctx.restore()
   }
   const {points,normal:rectangleNormal,offset}=rectangle(cut)
@@ -125,7 +135,9 @@ export default function AtlasBlock({organ,cut,overview,stain}:{organ:OrganView;c
     // Leave the first frame to the already decoded section. Rapid tab
     // changes cancel this callback without creating a worker or textures.
     let worker:Worker|undefined
-    const start=window.setTimeout(()=>{
+    let disposed=false
+    const compute=()=>{
+      if(disposed)return
       worker=new Worker(new URL('./atlasWorker.ts',import.meta.url),{type:'module'})
       const surfaces:{he:Texture;pas:Texture}[]=[]
       worker.onmessage=({data}:MessageEvent<Surface>)=>{
@@ -134,8 +146,16 @@ export default function AtlasBlock({organ,cut,overview,stain}:{organ:OrganView;c
         if(data.index===0)worker?.terminate()
       }
       worker.postMessage({topic,altered})
+    }
+    const start=window.setTimeout(()=>{
+      if(altered||!primary.some(([id])=>id===topic))return compute()
+      const sheet=new Image()
+      sheet.src='./specimens/'+topic+'-faces.webp'
+      sheet.decode().then(()=>{
+        if(!disposed)update(unpack(sheet))
+      },compute)
     },54)
-    return ()=>{clearTimeout(start);worker?.terminate()}
+    return ()=>{disposed=true;clearTimeout(start);worker?.terminate()}
   },[topic,altered])
   // Structure isolation is optional. Avoid sampling half a million voxels
   // on every ordinary tab change, and reuse the index for all four masks.
