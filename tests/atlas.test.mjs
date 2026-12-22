@@ -124,3 +124,17 @@ test('primary organ sheets fit all six walls in both stains and the region map m
     assert.deepEqual(webp(bytes('-hd.webp')),[ids.readUInt32BE(16),ids.readUInt32BE(20)])
   }
 })
+
+test('thyroid follicles contain acellular colloid and change calibre through serial cuts',()=>{
+  const centre=draw('EN-01',{w:310,h:270})
+  const deeper=draw('EN-01',{w:310,h:270,position:65})
+  let lumen=0,dark=0
+  for(const [i,region] of centre.cells.entries()){
+    if(region===1){
+      lumen++
+      assert.ok(centre.data[4*i]>152,'nuclear stain inside colloid')
+    }else if(region===2&&centre.data[4*i]<139)dark++
+  }
+  assert.ok(lumen>3000&&dark>300)
+  assert.notDeepEqual(centre.cells,deeper.cells)
+})

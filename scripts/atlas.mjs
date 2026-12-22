@@ -6,7 +6,7 @@ import { writeFile } from 'node:fs/promises'
 import { createServer } from 'vite'
 import { patterns,regionChange,primary } from '../src/atlasCatalog.ts'
 
-const server=await createServer({server:{host:'127.0.0.1',port:5176},logLevel:'error'})
+const server=await createServer({server:{host:'127.0.0.1',port:5176,watch:null},logLevel:'error'})
 await server.listen()
 const browser=await chromium.launch({
   executablePath:process.env.CHROMIUM_PATH||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
@@ -15,7 +15,10 @@ try {
   const page=await browser.newPage()
   await page.route('**/bake.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}))
   await page.goto(server.resolvedUrls.local[0]+'bake.html')
-  for(const topic of (process.argv.includes('--primary')?primary.map(p=>p[0]):Object.keys(patterns))){
+  const requested=process.argv.slice(2)
+  const topics=requested.includes('--primary')?primary.map(p=>p[0]):requested.length?requested:Object.keys(patterns)
+  for(const topic of topics){
+    if(!Object.hasOwn(patterns,topic))throw new Error('Unknown atlas topic '+topic)
     if(primary.some(p=>p[0]===topic)){
       const [photo,ids,faces]=await page.evaluate(async topic=>{
         const {prepareOrgan}=await import('/src/microanatomy.ts')

@@ -7,7 +7,7 @@ import { allocateLayer, noise, type Drawing, type Layer } from './slide.ts'
 // response. Every face and every arbitrary section calls the same field.
 const clear=0, lining=1, collagen=2, muscle=3, lymph=4, plasma=5, red=6, mucus=7,
   gland=8, chief=9, parietal=10, capsule=11, nerve=12, bone=13, pigment=14, fat=15,
-  hep=16, pale=17, cartilage=18
+  hep=16, pale=17, cartilage=18, colloid=19
 const part=(id:number,material:number)=>id*256+material
 const sq=(x:number)=>x*x
 const rand=random(71395)
@@ -257,7 +257,27 @@ export function field(id:TopicCode,altered:boolean,disease=0){
       }
       case 'endocrine': case 'follicle': case 'tubule': case 'nerve': {
         const thyroid=id==='EN-01',ovary=id==='GYN-05'
-        tube(x+.115*y,z,ovary?1.759:type==='endocrine'?.51:thyroid?.729:1.097)
+        if(thyroid){
+          // Stagger adjacent layers of closed follicles. The nearest wall
+          // bounds the acellular colloid, even where two follicles touch.
+          const u=x/1.226,v=y/1.079,w=z/1.104
+          let edge=Infinity,second=Infinity
+          for(let j=Math.floor(v);j<=Math.floor(v)+1;j++){
+            const row=w-.39*(j&1)
+            for(let k=Math.floor(row);k<=Math.floor(row)+1;k++){
+              const col=u-.51*((k+j)&1),i=Math.round(col),key=i+31*j+569*k
+              const d=Math.sqrt(sq(col-i+.19*(hash(key+92)-.5))+sq(v-j+.31*(hash(key+7)-.5))+
+                sq(row-k+.2*(hash(key+31)-.5)))-.407-.151*hash(key+274)
+              if(d<edge){second=edge;edge=d}else if(d<second)second=d
+            }
+          }
+          const rim=Math.max(edge,(edge-second)*.5+.014)
+          if(rim<-.083)return part(1,colloid)
+          if(rim<-.018)return part(2,lining)
+          if(rim<.005)return part(3,capsule)
+          return part(4,collagen)
+        }
+        tube(x+.115*y,z,ovary?1.759:type==='endocrine'?.51:1.097)
         if(type==='nerve'){
           if(radius>wall)return part(4,id==='EYE-04'&&a>.145?red:collagen)
           if(radius>wall-.036)return part(3,capsule)
@@ -269,7 +289,7 @@ export function field(id:TopicCode,altered:boolean,disease=0){
           return radius>wall+.097?part(3,collagen):part(2,red)
         }
         const lumen=id==='AND-03'?.143:id==='AND-04'?.264:wall-(ovary?.097:.079)
-        if(radius<lumen)return part(1,thyroid?parietal:clear)
+        if(radius<lumen)return part(1,clear)
         if(radius<wall)return part(2,id==='AND-03'?lymph:lining)
         return radius<wall+.038?part(3,capsule):part(4,collagen)
       }
@@ -418,7 +438,7 @@ const palette=[
   [246,222,229,.176,.122,1.72,.15], [230,148,163,.279,.114,1.91,.33],
   [79,46,64,.161,.252,1.33,.03], [254,251,248,0,0,1,.02],
   [225,129,150,.193,.212,1.29,.46], [239,190,213,.133,.238,1.32,.11],
-  [203,177,212,.244,.217,1.18,.4],
+  [203,177,212,.244,.217,1.18,.4], [216,87,113,0,0,1,.86],
 ]
 // Partial, tissue-only colour correction towards the corresponding photographed
 // reference fields. Keep the full dynamic range for nuclei and empty lumina.
@@ -504,7 +524,8 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
           const d=sq(wrap(i+.46*Math.round(j)))+sq(wrap(j))
           small+=clamp((.097-d)*12)*39+clamp((d-.165)*9)*78-18
         }
-        const variation=small+58*a+41*b+28*c+26*grain+51*density+36*wash
+        const variation=material===colloid?13*a+7*b+7*c+11*grain+35*wash:
+          small+58*a+41*b+28*c+26*grain+51*density+36*wash
         const blend=1-nucleus
         const r=(p[0]+dr+variation*.67)*blend+65*nucleus
         const g=(p[1]+dg+variation)*blend+36*nucleus
