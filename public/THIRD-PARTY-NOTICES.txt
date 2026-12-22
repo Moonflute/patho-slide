@@ -383,3 +383,11 @@ lesions/ck.webp — Nephron, CC BY-SA 3.0. See wsi/extra.html#ck.
 lesions/iron.webp — Mikael Häggström, CC0. See wsi/extra.html#iron.
 lesions/sem.webp — Charles Daghlian, Dartmouth College, Public domain. See wsi/extra.html#sem.
 lesions/pas2.webp — CoRus13, CC BY-SA 4.0. See wsi/extra.html#pas2.
+
+Additional whole-slide specimens and blood-smear images (release 20)
+See wsi/library.html for individual sources, authors, DOIs, original DICOM
+objects and CC BY 3.0 / 4.0 licenses. GTEx Consortium, NCI CPTAC, TCGA
+Research Network and NCI HCMI-CMDC via NCI Imaging Data Commons. Tissue
+volumes only, rescaled or cropped and transcoded to WebP. Neutrophil,
+eosinophil, basophil, lymphocyte and monocyte images by Makysm, Wikimedia
+Commons, CC0 1.0, converted from JPEG to WebP.
