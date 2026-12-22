@@ -45,6 +45,25 @@ function solids(parts:Body[],isolate:boolean,index:number){
   return items
 }
 
+// Reuse the stained grain across consecutive cuts. Drawing thousands of
+// individual granules for each thin fibre makes a slider drag block the UI.
+const grains=new Map<boolean,HTMLCanvasElement>()
+function grain(nuclear:boolean){
+  const cached=grains.get(nuclear)
+  if(cached)return cached
+  const el=document.createElement('canvas')
+  el.width=el.height=512
+  const c=el.getContext('2d')!,r=random(nuclear?1637:437)
+  for(let i=0;i<2380;i++){
+    const x=r()*512,y=r()*512,s=.62+r()*(nuclear?6:4)
+    c.globalAlpha=.11+r()*(nuclear?.26:.16)
+    c.fillStyle=i%3===0?'#ffffff':nuclear?'#280830':'#9b446a'
+    c.beginPath();c.ellipse(x,y,s,s*.71,r()*3,0,6.283);c.fill()
+  }
+  grains.set(nuclear,el)
+  return el
+}
+
 // Each intersected triangle contributes one segment. Join their shared
 // endpoints into closed loops, including separate islands of a curved disc.
 function trace(items:Solid[],angle:number,depth:number,active=-1,side=1060){
@@ -55,6 +74,7 @@ function trace(items:Solid[],angle:number,depth:number,active=-1,side=1060){
   const unit=side/3.18
   c.translate(side/2,side/2);c.scale(unit,unit)
   const hits:Array<[Path2D,number]>=[]
+  const stains=new Map<boolean,CanvasPattern>()
   let selection:Path2D|undefined
   const cs=Math.cos(angle),sn=Math.sin(angle)
   const start=new Vector3(),end=new Vector3()
@@ -68,13 +88,21 @@ function trace(items:Solid[],angle:number,depth:number,active=-1,side=1060){
       if(!lines.has(a))lines.set(a,[])
       lines.get(a)!.push(b)
     }
+    // Project the vertices once. Skip faces on one side of the plane
+    // before evaluating any interpolated coordinates.
+    const distances=new Float64Array(pos.count)
+    for(let i=0;i<pos.count;i++)distances[i]=pos.getY(i)*cs+pos.getZ(i)*sn-depth
+    const indices=triangles.array
     for(let i=0;i<triangles.count;i+=3){
+      const sign=distances[indices[i]]>0
+      if(sign===(distances[indices[i+1]]>0)&&sign===(distances[indices[i+2]]>0))continue
       let first=''
       for(let j=0;j<3;j++){
-        start.fromBufferAttribute(pos,triangles.getX(i+j))
-        end.fromBufferAttribute(pos,triangles.getX(i+(j+1)%3))
-        const a=distance(start),b=distance(end)
+        const u=indices[i+j],v=indices[i+(j+1)%3]
+        const a=distances[u],b=distances[v]
         if((a>0)===(b>0))continue
+        start.fromBufferAttribute(pos,u)
+        end.fromBufferAttribute(pos,v)
         start.lerp(end,a/(a-b))
         const x=start.x,y=start.z*cs-start.y*sn
         const key=Math.round(x*100000)+'/'+Math.round(y*100000)
@@ -106,17 +134,11 @@ function trace(items:Solid[],angle:number,depth:number,active=-1,side=1060){
     c.fillStyle=paint;c.globalAlpha=body.alpha<.3?.27:Math.max(.57,body.alpha)
     c.fill(path,'evenodd')
     c.strokeStyle=col;c.lineWidth=Math.min(.009,r*.1);c.globalAlpha=.93;c.stroke(path)
-    if(r>.129){
-      const randomSample=random(index*349+427)
-      c.save();c.clip(path,'evenodd')
-      const density=Math.min(5200,Math.ceil(r*r*(side>300?3860:283)))
-      for(let i=0;i<density;i++){
-        const u=x+(randomSample()*2-1)*r,v=y+(randomSample()*2-1)*r,s=.0019+randomSample()*(nuclear?.018:.012)
-        c.globalAlpha=.11+randomSample()*(nuclear?.26:.16)
-        c.fillStyle=i%3===0?'#ffffff':nuclear?'#280830':'#9b446a'
-        c.beginPath();c.ellipse(u,v,s,s*.71,randomSample()*3,0,6.283);c.fill()
-      }
-      c.restore()
+    if(r>.129&&side>300){
+      if(!stains.has(nuclear))stains.set(nuclear,c.createPattern(grain(nuclear),'repeat')!)
+      const pattern=stains.get(nuclear)!
+      pattern.setTransform(new DOMMatrix([1/unit,0,0,1/unit,x,y]))
+      c.fillStyle=pattern;c.globalAlpha=1;c.fill(path,'evenodd')
     }
     if(index===active)selection=path
     hits.push([path,index])

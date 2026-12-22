@@ -4,7 +4,7 @@ import type {StudyID} from './foundations.ts'
 // Coordinates are in teaching units. Each closed solid is used both for the
 // interactive 3D view and for tracing the physical intersection with a plane.
 export type XYZ=[number,number,number]
-export type Body={warp?:'muscle'|'matrix';axis?:XYZ[];label?:string;shape:'egg'|'box'|'tube'|'disc'|'segmented'|'bilobed'|'folded'|'membrane'|'mitochondrion'|'crista'|'cisterna';p:XYZ;r:XYZ;tilt:number;color:string;alpha:number;group:number}
+export type Body={warp?:'muscle'|'matrix';axis?:XYZ[];label?:string;shape:'egg'|'epithelium'|'box'|'tube'|'disc'|'segmented'|'bilobed'|'folded'|'membrane'|'mitochondrion'|'crista'|'cisterna';p:XYZ;r:XYZ;tilt:number;color:string;alpha:number;group:number}
 const ink='#624278',rose='#dd7e91',pink='#f5bac3',blue='#5f96b3',teal='#249996',gold='#e6a347'
 const tau=Math.PI*2
 export function practical(id:StudyID,index:number){
@@ -16,8 +16,20 @@ export function practical(id:StudyID,index:number){
   const dot=(p:XYZ,r:number,color:string,group=-1,a=1)=>body(p,[r,r,r],color,group,a)
   const shell=(r=1.16)=>body([0,0,0],[r,r,r],'#8ce2f2',-1,.23,0,'membrane')
   function n(x=0,y=0,z=0,r=.4){
-    body([x,y,z],[r,r*.94,r*.92],'#8954b3',-1,.91)
-    dot([x+r*.26,y+r*.15,z+r*.32],r*.28,'#38244b')
+    const detailed=r>=.27,plasma=id==='L-07'&&index===2
+    body([x,y,z],[r,r*.94,r*.92],id==='L-07'&&!index?'#623883':'#8954b3',-1,detailed?.74:.91,0,'egg','핵')
+    if(!detailed||id!=='L-07'||index===1)
+      body([x+r*.26,y+r*.15,z+r*.32],[r*.23,r*.21,r*.24],'#42254f',-1,1,0,'egg','핵소체')
+    if(detailed){
+      // Coarse peripheral heterochromatin, with a radial arrangement in plasma cells.
+      const count=plasma?9:id==='L-07'&&index===0?56:28
+      for(let i=0;i<count;i++){
+        const a=plasma?i*tau/count:i*2.4,h=plasma?.12:(2*rnd()-1)
+        const d=Math.sqrt(1-h*h)*r*(.68+.15*rnd()),u=r*(.077+.073*rnd())
+        body([x+d*Math.cos(a),y+d*.94*Math.sin(a),z+h*.74*r],
+          [plasma?.23*r:u*1.4,u,u],'#4f225f',-1,1,a,'egg','이질염색질')
+      }
+    }
   }
   function scatter(number:number,scale:number,size:number,color:string,group=-1,offset:XYZ=[0,0,0]){
     for(let i=0;i<number;i++){
@@ -146,11 +158,25 @@ export function practical(id:StudyID,index:number){
       break
     case 'C-09':
       for(const dir of [-1,1]){
-        body([dir*.62,0,0],[.58,1.02,.53],pink,-1,.25,0,'box');n(dir*.69,-.25,0,.28)
+        body([dir*.62,0,0],[.602,1.02,.53],pink,-1,.275,0,'epithelium','상피세포')
+        n(dir*.69,-.25,0,.28)
+        for(let k=0;k<7;k++){
+          const z=.34-k*.11
+          strand([[dir*.15,-.92,z],[dir*.28,-.609,z],[dir*.38,-.24,z],[dir*.19,.52,z]],
+            .017,.011,'#da8b6c',3,'중간섬유')
+          body([dir*(.68+rnd()*.25),-.77+rnd()*.16,z],[.044,.095,.042],'#ec9a57',-1,.94,rnd(),'mitochondrion','미토콘드리아')
+        }
         for(let i=0;i<3;i++){
           const y=.88-i*.42
-          body([dir*.075,y,0],[.079,.085,i===2?.21:.55],[teal,blue,gold][i],i,.93,0,'box')
-          if(i)for(let j=0;j<4;j++)fiber(dir*.33,y+(j-2)*.061,(j-2)*.12,.022,.3,ink,i,Math.PI/2+dir*(j-1.5)*.25)
+          const color=[teal,blue,gold][i],name=['밀착연접','부착연접','데스모좀'][i]
+          body([dir*.078,y,0],[.055,.086,i===2?.23:.51],color,i,.91,0,'epithelium',name)
+          const count=i===2?5:11
+          for(let j=0;j<count;j++){
+            const z=(j-(count-1)*.5)*.081
+            body([dir*.024,y+Math.sin(z*23)*.024,z],[.055,.026,.026],color,i,1,dir*.28,'egg',name)
+            if(i)strand([[dir*.11,y,z],[dir*.33,y+(j%2?.03:-.03),z*.85],
+              [dir*.52,y+z*.42,z*.51],[dir*.78,y+z*.81,z*.77]],.017,.008,ink,i,i===2?'중간섬유':'액틴 미세섬유')
+          }
         }
         body([dir*.62,-1.01,0],[.36,.065,.4],teal,3,1,0,'box')
       }
@@ -158,11 +184,18 @@ export function practical(id:StudyID,index:number){
       break
     case 'C-10':
       for(let i=0;i<3;i++){
-        body([(i-1)*.87,-.54,0],[.43,.5,.51],pink,-1,.63,0,'box');n((i-1)*.87,-.64,0,.23)
-        const count=[8,4,5][i]
-        for(let k=0;k<count;k++)for(let j=-1;j<=1;j++){
-          const h=[.196,.53,.23+rnd()*.43][i],x=(i-1)*.87+(k-(count-1)*.5)*(.74/count)
-          fiber(x,h-.05,j*.21,i?.046:.036,h,i===1?blue:teal,i,i===2?(rnd()-.5)*.29:0)
+        const cx=(i-1)*.87
+        body([cx,-.54,0],[.444,.5,.51],pink,-1,.34,0,'epithelium','상피세포')
+        n(cx,-.64,0,.23)
+        const count=[8,5,6][i]
+        for(let k=0;k<count;k++)for(let j=-2;j<=2;j++){
+          const h=[.33+rnd()*.064,.83+rnd()*.069,.49+.69*k/count+rnd()*.097][i]
+          const x=cx+(k-(count-1)*.5)*(.702/count)+rnd()*.024,z=j*.154+.024*rnd()
+          const sway=i===1?.15*Math.sin(4*x+z)+.131:i===2?(rnd()-.5)*.26:.017*rnd()
+          const color=[teal,'#589bbb','#49a599'][i]
+          strand([[x,-.127,z],[x,-.016,z],[x+sway*.24,h*.42,z+.034],[x+sway*.81,h*.78,z+.051],
+            [x+sway,h,z+.026]],i?.049:.034,i?.029:.023,color,i,['미세융모','운동섬모','부동섬모'][i])
+          if(i===1)body([x,-.128,z],[.043,.086,.041],'#bd7d42',i,1,0,'egg','기저소체')
         }
       }
       break
@@ -170,7 +203,13 @@ export function practical(id:StudyID,index:number){
       if(index===5)for(const sign of [-1,1]){dot([sign*.67,0,0],.66,pink,-1,.25);n(sign*.67,0,0,.34)}
       else{
         shell(1.23)
-        if(!index)n(0,0,0,.67)
+        if(!index){
+          n(0,0,0,.67)
+          for(let i=0;i<31;i++){
+            const t=i*2.4,z=rnd()*1.52-.76,q=Math.sqrt(.95*.95-z*z)
+            body([q*Math.sin(t),q*Math.cos(t),z],[.106,.044,.047],'#dd9154',-1,1,-t,'mitochondrion','미토콘드리아')
+          }
+        }
         else if(index===4){n(-.59);n(.59)}
         else for(let i=0;i<8;i++){
           const side=i%2?1:-1,x=index===1?rnd()*1.2-.6:index===2?0:side*.56,y=(i-3.5)*.188,z=(rnd()-.5)*.62
@@ -239,7 +278,11 @@ export function practical(id:StudyID,index:number){
     case 'L-07':
       shell(index===0?.85:1.06);n(index===2?-.39:0,0,0,[.71,.61,.45][index])
       if(index===2){dot([.24,.13,.05],.22,'#fffce3',2);for(let i=0;i<10;i++)body([.33,i*.115-.54,-.24],[.41,.038,.42],blue,2,.47)}
-      if(index===1)scatter(12,.43,.077,ink,1)
+      if(index!==2)for(let i=0;i<(index===1?67:26);i++){
+        const t=i*2.4,v=rnd()*2-1,d=(index===1?.81:.741),q=d*Math.sqrt(1-v*v)
+        body([q*Math.sin(t),q*Math.cos(t),v*d],[.018,.045,.025],i%4?'#a7aecb':'#df8963',-1,1,-t,'egg',
+          i%4?'세포질 과립':'미토콘드리아')
+      }
       break
     case 'L-08':
       shell(index===3?1.31:1.05)
@@ -254,10 +297,18 @@ export function practical(id:StudyID,index:number){
       else{shell();n();scatter(112,.92,.1,'#704399',0)}
       break
     case 'L-10':
-      if(index===3){shell(1.28);for(let i=0;i<5;i++)n(Math.sin(i*1.256)*.49,Math.cos(i*1.256)*.49,0,.345)}
+      if(index===3){
+        shell(1.28)
+        body([0,0,0],[1.12,1.12,1.18],ink,3,1,.21,'segmented','분엽핵')
+        scatter(93,1.14,.039,rose,3)
+      }
       else if(index===2){body([0,0,0],[.48,.2,.42],blue,2,.7);scatter(11,.24,.056,ink,2)}
       else{body([0,0,0],[1,.34,1],'#cb4457',index,.89,0,'disc')
-        if(index)for(let i=0;i<7;i++)fiber(0,.185,i*.12-.36,.022,.62,ink,1,1.57)}
+        if(index)for(let i=0;i<19;i++){
+          const a=tau*i/19,x=.67*Math.sin(a),z=.67*Math.cos(a)
+          strand([[x,.25,z],[x*.59+.12,.22,z*.62],[x*.21,.153,z*.26+.12],
+            [Math.sin(a+1.5)*.66,.255,Math.cos(a+1.5)*.66]],.021,.014,ink,1,'그물 물질')
+        }}
       break
     case 'E-01':
       if(!index)fiber(0,0,0,.68,.95,teal,-1,0,.19)
@@ -400,12 +451,21 @@ export function practical(id:StudyID,index:number){
           }
           for(let i=-8;i<=7;i++){
             const disc=heart&&i===1-k
-            fiber(x,i*.126+offset,z,.268,disc?.028:.009,disc?'#6a325c':'#f9bdac',disc?2:-1,0,disc?.94:.31)
+            fiber(x,i*.126+offset,z,.268,disc?.028:.009,disc?'#6a325c':'#f9bdac',disc?2:-1,0,disc?.94:.169)
           }
         }
-        body([x+(smooth||heart?0:.216),rnd()*.8-.4,z],[heart?.107:.072,.22,.077],ink,heart?1:nerve?1:-1,1,0,'egg','핵')
+        body([x+(smooth||heart?0:.216),rnd()*.8-.4,z],[heart?.114:.072,.22,heart?.124:.077],ink,heart?1:nerve?1:-1,1,0,'egg','핵')
       }
-      if(heart)for(const s of [-1,1])fiber(.31*s,.33,0,.171,.48,rose,0,-s*.81,.72)
+      if(heart)for(const sign of [-1,1]){
+        const h=sign*.28
+        const axis:XYZ[]=[[.012,h-.46,0],[.098*sign,h-.21,.083],[.30*sign,h+.023,.12],
+          [.475*sign,h+.21,.067],[.577*sign,h+.46,0]]
+        strand(axis,.193,.135,rose,0,'심근 분지',.73)
+        for(let j=0;j<4;j++){
+          const offset:XYZ[]=axis.map(([x,y,z])=>[x+(j-1.5)*.049,y,z+.042])
+          strand(offset,.022,.014,'#d2646f',0,'근원섬유',.84)
+        }
+      }
       if(nerve||index===2)fiber(0,0,0,1.1,1.09,teal,nerve?2:-1,0,.114)
       if(nerve&&index===3)fiber(0,0,0,1.21,1.16,rose,3,0,.11)
       break
@@ -528,6 +588,10 @@ export function practical(id:StudyID,index:number){
       const r=id==='V-01'&&index===3?.87:.67
       fiber(0,0,0,r+.18,1.09,rose,-1,0,.23)
       fiber(0,0,0,r,1.12,artery?gold:blue,-1,0,.21)
+      for(let j=0;j<37;j++){
+        const a=j*2.4
+        body([r*Math.sin(a),rnd()*1.9-.95,r*Math.cos(a)],[.036,.145,.034],ink,-1,.92,rnd()*.155,'egg','혈관 내피세포 핵')
+      }
       for(let j=0;j<28;j++){
         const a=tau*rnd(),d=r*.81*Math.sqrt(rnd())
         body([d*Math.sin(a),rnd()*2-1,d*Math.cos(a)],[.12,.047,.12],'#d44152',-1,1,rnd()*2,'disc')
@@ -622,7 +686,7 @@ export function practical(id:StudyID,index:number){
   }
   // Use one continuous displacement field across a tissue. Adjacent
   // nuclei, bands and sheaths must follow the same contour in a cut.
-  if(['M-01','M-02','M-03','M-06','T-02','T-03','L-05','T-09'].includes(id)){
+  if(['M-01','M-02','M-03','M-06','T-02','T-03','L-05','T-09','V-01','V-02','V-03','V-05','P-10'].includes(id)){
     for(const part of list)part.warp=id==='T-02'||id==='T-03'?'matrix':'muscle'
   }
   return list

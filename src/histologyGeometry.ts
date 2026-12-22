@@ -45,8 +45,11 @@ function sweep(path:CatmullRomCurve3,count:number,rings:number,radius:(t:number,
 const egg=new SphereGeometry(1,24,16),tiny=new SphereGeometry(1,10,7),large=new SphereGeometry(1,64,44)
 const box=new BoxGeometry(2,2,2),tube=new CylinderGeometry(1,1,2,32,4)
 const strand=new CylinderGeometry(1,1,2,18,23)
-const disc=new LatheGeometry([0,.2,.4,.61,.72,.85,.92,.99,1,.99,.92,.85,.72,.61,.4,.2,0]
-  .map((r,i)=>new Vector2(r,Math.sign(i-8)*(.39+.62*Math.sin(r*r*Math.PI))*Math.min(1,(1-r)*18))),48)
+// A smooth biconcave profile, sampled more densely at the rim.
+const disc=new LatheGeometry(Array.from({length:49},(_,i)=>{
+  const a=i*Math.PI/48,r=Math.sin(a),q=r*r
+  return new Vector2(r,-Math.cos(a)*(.37+2.86*q-1.74*q*q))
+}),48)
 export function surface(body:Body,i:number){
   const {r,p,tilt,shape}=body
   if(body.axis){
@@ -72,7 +75,12 @@ export function surface(body:Body,i:number){
         .22*Math.cos(8*y-7*x+11*z+phase)+.12*Math.sin(18*z-11*x+phase)*Math.cos(18*y))
       const bend=shape==='cisterna'?3.27*x*x+.57*Math.sin(4*x+z):shape==='crista'?0:shape==='mitochondrion'?.27*x*x:0
       const fold=shape==='crista'?Math.sin(y*5+z*3+phase)*.55:0
-      pos.setXYZ(j,d*x+fold,d*y+bend,d*z)
+      if(shape==='epithelium'){
+        // Soft polygonal profile with rounded edges and slight asymmetry.
+        const power=(v:number)=>Math.sign(v)*Math.pow(Math.abs(v),.41)
+        const k=.62+.38*d
+        pos.setXYZ(j,k*power(x),k*power(y),k*power(z))
+      }else pos.setXYZ(j,d*x+fold,d*y+bend,d*z)
     }
     geometry.computeVertexNormals()
   }
