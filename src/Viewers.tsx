@@ -15,15 +15,20 @@ export function dragHandlers(change: (dx: number, dy: number) => void, pick: (x:
     const el = e.currentTarget
     el.setPointerCapture(e.pointerId)
     const rect=planeBox(el),origin=rect.point(e)
-    let dragged = false
+    let dragged = false,frame=0,x=0,y=0
+    const flush=()=>{frame=0;change(x,y)}
     el.onpointermove = event => {
       if (event.pointerId !== e.pointerId) return
       const p=rect.point(event),dx=(p.x-origin.x)/rect.width,dy=(p.y-origin.y)/rect.width
       if (Math.hypot(dx,dy) * rect.width > 3) dragged = true
-      if (dragged) change(dx,dy)
+      if (dragged){
+        x=dx;y=dy
+        if(!frame)frame=requestAnimationFrame(flush)
+      }
     }
-    el.onlostpointercapture = () => { el.onpointermove = el.onpointerup = null }
+    el.onlostpointercapture = () => { cancelAnimationFrame(frame);el.onpointermove = el.onpointerup = null }
     el.onpointerup = event => {
+      if(frame){cancelAnimationFrame(frame);flush()}
       if (!dragged) pick(rect.point(event).x/rect.width,rect.point(event).y/rect.height)
     }
   }

@@ -1,8 +1,7 @@
-import {lazy,Suspense,useMemo,useState} from 'react'
+import {lazy,Suspense,useEffect,useMemo,useState} from 'react'
 import {ArrowLeftRight,ChevronLeft,ChevronRight,Lightbulb,Scan} from 'lucide-react'
 import {topics} from './Library'
 import {PhotoField} from './PhotoField'
-import {plate} from './plates'
 import {choices,studies,type Study,type StudyID} from './foundations'
 
 import {hasVolume} from './practical'
@@ -10,33 +9,57 @@ import {stains} from './gallery'
 const VolumeLab=lazy(()=>import('./VolumeLab'))
 const ids=Object.keys(studies) as StudyID[]
 const list=ids.map(id=>topics.find(t=>t.id===id)!)
+const blood:Record<string,readonly [string,string]>={
+  'L-06-0':['neutrophil','호중구의 분엽은 가는 핵사로 이어집니다. 주위 적혈구와 크기를 비교하세요.'],
+  'L-06-1':['eosinophil','두 핵엽 사이와 세포 가장자리에 보이는 주황빛 과립을 찾으세요.'],
+  'L-06-2':['basophil','짙은 자주색 과립이 핵의 윤곽을 일부 가립니다.'],
+  'L-07-0':['lymph','둥근 핵이 차지하는 면적과 세포 가장자리의 좁은 푸른 띠를 관찰하세요.'],
+  'L-08-0':['monocyte','접힌 핵의 오목한 윤곽과 넓은 회청색 세포질을 관찰하세요.'],
+}
+const field=(id:string,i:number)=>'./specimens/field-'+id+'-'+i+'.webp'
 function Diagram({id,index,choose,zoom,setZoom,label,blend,other}:{
   blend?:number;other?:number
   id:StudyID;index:number;choose:(i:number)=>void;zoom:number;setZoom:(n:number)=>void;label:string
 }){
+  const [model,simulate]=useState(false)
+  const reference=blood[id+'-'+index]
+  const image=reference&&!model&&other===undefined?reference[0]:null
+  const [pair,load]=useState<HTMLImageElement[]>([])
+  useEffect(()=>{
+    if(other===undefined)return
+    let disposed=false
+    const slides=[index,other].map(k=>{const img=new Image();img.src=field(id,k);return img})
+    Promise.all(slides.map(img=>img.decode())).then(()=>{if(!disposed)load(slides)},()=>{if(!disposed)load([])})
+    return ()=>{disposed=true}
+  },[id,index,other])
   const source=useMemo(()=>{
+    if(image)return './lesions/'+image+'.webp'
+    if(other===undefined||blend===undefined||!pair.length)return field(id,index)
     const el=document.createElement('canvas')
-    el.width=1200;el.height=900
+    const w=el.width=pair[0].width,h=el.height=pair[0].height
     const c=el.getContext('2d')!
-    c.scale(2,2)
-    plate(c,id,index,31)
-    if(other!==undefined&&blend!==undefined){
-      c.save();c.beginPath();c.rect(600*blend,0,600,450);c.clip()
-      plate(c,id,other,31)
-      c.restore()
-      c.fillStyle='#047b78';c.fillRect(600*blend-1,0,2,450)
-    }
+    c.drawImage(pair[0],0,0)
+    c.beginPath();c.rect(w*blend,0,w,h);c.clip()
+    c.drawImage(pair[1],0,0)
+    c.fillStyle='#047b78';c.fillRect(w*blend,0,3,h)
     return el
-  },[id,index,blend,other])
+  },[image,id,index,blend,other,pair])
   const items=choices(id)
+  const credit=image?'Makysm · CC0 · '+new URL('./wsi/library.html#blood',location.href).href:undefined
   return <section className="work-pane">
     <header><b>{label}</b><select aria-label={label+' 도식 선택'} value={index} onChange={e=>choose(+e.target.value)}>
-      {items.map((s,i)=><option value={i} key={s}>{s}</option>)}</select><small>교육용 도식</small></header>
-    <PhotoField key={id+index+'-'+other} source={source} zoom={zoom} setZoom={setZoom} caption={id+' · '+items[index]+(other===undefined?'':' / '+items[other])}/>
-    <div className="plate-choices">{items.map((name,i)=><button key={i} aria-pressed={i===index} onClick={()=>choose(i)}>{name}</button>)}</div>
+      {items.map((s,i)=><option value={i} key={s}>{s}</option>)}</select>
+      {reference&&other===undefined&&<button className="field-toggle" onClick={()=>simulate(!model)}>{image?'모의 도말':'실제 사진'}</button>}
+      {image?<a href="./wsi/library.html#blood" target="_blank" rel="noreferrer">실제 도말 ↗</a>:<small>교육용 모형</small>}</header>
+    <PhotoField key={id+index+'-'+other+'-'+image} source={source} zoom={zoom} setZoom={setZoom}
+      credit={credit} target={image?[.5,.5]:undefined} caption={id+' · '+items[index]+(image?' · 실제 도말':' · 모형')+(other===undefined?'':' / '+items[other])}/>
+    <div>
+      {reference&&other===undefined&&<p className="smear-hint">{reference[1]}</p>}
+      <div className="plate-choices">{items.map((name,i)=><button key={i} aria-pressed={i===index} onClick={()=>choose(i)}>{name}</button>)}</div>
+    </div>
   </section>
 }
-export default function StudyLab({value,set,go}:{value:Study;set:(next:Study)=>void;go:(id:string)=>void}){
+export default function StudyLab({value,set,go,back}:{back?:()=>void;value:Study;set:(next:Study)=>void;go:(id:string)=>void}){
   const {id,pair,left,right,zoom}=value
   const at=ids.indexOf(id),topic=list[at]
   const change=(patch:Partial<Study>)=>set({...value,...patch})
@@ -58,6 +81,7 @@ export default function StudyLab({value,set,go}:{value:Study;set:(next:Study)=>v
       <small>{topic.group}</small><h2>{topic.name}</h2>
       <h3>학습 과제</h3><p>{topic.task}</p>
       <h3>관찰할 구조</h3><p>{topic.structures}</p>
+      {id.startsWith('C-')&&<button className="zoom-path" onClick={back??(()=>go('L-01'))}>{back?'선택한 세포로 돌아가기':'세포 모형으로 이동'}</button>}
       <div className="lab-note"><h3><Lightbulb/>관찰 포인트</h3><p>{studies[id][1]}</p></div>
     </aside>
     <section className="lab-work">

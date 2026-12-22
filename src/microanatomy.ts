@@ -43,10 +43,12 @@ export function field(id:TopicCode,altered:boolean,disease=0){
   // A staggered array of bent tubes, varying radius between neighbours.
   let radius=0,wall=0,randomness=0
   function tube(x:number,z:number,period:number){
-    const row=Math.round(z/period), u=x/period-(row%2)*.5
+    // A bent centreline and independently offset neighbours break up repeated rows.
+    const row=Math.round(z/period),u=x/period-(row%2)*.5
     randomness=hash(981+row*311+Math.round(u))
-    radius=dist(wrap(u),z/period-row)
-    wall=.431+.107*(randomness-.5)
+    const key=row*311+Math.round(u)
+    radius=dist(wrap(u)-.105*(hash(key+39)-.5),z/period-row-.121*(hash(key+67)-.5))
+    wall=.429+.14*(randomness-.5)
   }
   function adipose(x:number,z:number) {
     lob.sample(x*1.47,z*1.47)
@@ -56,15 +58,15 @@ export function field(id:TopicCode,altered:boolean,disease=0){
     const a=noise(x*2+y+seed,z*1.7-y*.72)
     const b=noise(z*6+y*4-seed,x*6+y*3)
     const n=noise(x*19+z*3,y*13+z*21)
-    x+=a*.14+b*.036+n*.012
-    z+=noise(z*2-y*.65,x*2+y+seed)*.16+b*.027
-    y+=a*.075+n*.014
-    const wave=.12*Math.sin(x*5+z*2+seed)+.15*a
+    x+=a*.21+b*.049+n*.015
+    z+=noise(z*2-y*.65,x*2+y+seed)*.238+b*.042+n*.012
+    y+=a*.095+b*.029+n*.014
+    const wave=.14*Math.sin(x*5+z*2+seed)+.22*a+.13*b
     switch(type){
       case 'gastric':
       case 'crypt': {
         const gastric=type==='gastric',pyloric=id==='GI-06',uterus=id==='GYN-02'
-        const bend=pyloric?.12:uterus&&altered?.18:.046
+        const bend=pyloric?.12:uterus&&altered?.18:.067
         const level=y-wave*.46
         const pit=level>(pyloric?.05:.87)+a*.42+b*.19
         const atrophy=gastric&&altered
@@ -87,7 +89,7 @@ export function field(id:TopicCode,altered:boolean,disease=0){
       }
       case 'villi': case 'fold': {
         const fold=type==='fold',level=y-wave*.46
-        const height=(altered?.56:1.76)+.17*Math.sin(3*x+z+seed)+.12*a
+        const height=(altered?.56:1.72)+.23*Math.sin(3*x+z+seed)+.16*a+.12*b
         if(level<-.98){
           if(fold)return part(4,muscle)
           const duodenum=id==='GI-07'
@@ -118,7 +120,7 @@ export function field(id:TopicCode,altered:boolean,disease=0){
           return part(4,duct<.041?clear:duct<.104?gland:portal<.159?clear:collagen)
         }
         const theta=Math.atan2(v,u)
-        const branch=Math.sin(theta*18+2*r+b+1.6*a)+.78*Math.sin(theta*37-r*2+a*4)+1.61*b
+        const branch=Math.sin(theta*15+2*r+b+2.8*a)+.89*Math.sin(theta*31-r*2+a*5)+2.12*b+.63*n
         if(Math.abs(branch)<.174+.12*r)return part(3,n>.192?red:plasma)
         if(altered&&!nodules&&dist(wrap(u*5.25),wrap(v*5.25))<.33+a*.41)return part(2,clear)
         return part(2,hep)
@@ -142,9 +144,9 @@ export function field(id:TopicCode,altered:boolean,disease=0){
           radius<lumen?nests&&distal?red:clear:distal?gland:parietal)
       }
       case 'lung': case 'spaces': {
-        const size=altered&&id==='TH-03'?1.37:type==='spaces'?.536:.848
+        const size=altered&&id==='TH-03'?1.37:type==='spaces'?.536:.769
         lob.sample((x+.17*y+.086*a)/size,(z-.21*y+.07*b)/size)
-        const width=altered&&id==='TH-04'?.29:.077+.037*b+.022*n
+        const width=altered&&id==='TH-04'?.29:.105+.067*b+.033*n+.047*a
         if(type==='spaces')return lob.edge<.065?part(2,capsule):lob.edge<.15?part(3,muscle):
           lob.edge<.213?part(4,collagen):part(1,a>.1?red:clear)
         if(lob.edge<width){
@@ -397,7 +399,7 @@ export function field(id:TopicCode,altered:boolean,disease=0){
     // Fine vessels wind through stromal bundles in three dimensions.
     if(material===collagen){
       const u=x+.16*Math.sin(2*y+z*4),v=z+.17*Math.sin(y*3+2*x)
-      const d=sq(wrap(u*1.82)) + sq(wrap(v*1.82))
+      const d=sq(wrap(u*1.82+.25*noise(z*3,y*2))) + sq(wrap(v*1.82+.25*noise(x*3,y*2)))
       if(d<.011)return part(code>>8,d>.007?capsule:noise(y*22+u*33,v*21)>.023?red:plasma)
     }
     return code
@@ -418,6 +420,13 @@ const palette=[
   [225,129,150,.193,.212,1.29,.46], [239,190,213,.133,.238,1.32,.11],
   [203,177,212,.244,.217,1.18,.4],
 ]
+// Partial, tissue-only colour correction towards the corresponding photographed
+// reference fields. Keep the full dynamic range for nuclei and empty lumina.
+const tint:Record<string,number[]>={
+  gastric:[-21,-27,-21],villi:[-10,-24,-21],liver:[-30,-53,-39],kidney:[-9,-22,-16],
+  lung:[-8,-18,-12],breast:[-4,7,6],acini:[-15,-19,-7],brain:[-8,2,4],
+  lymph:[-15,-19,-9],skin:[-12,-16,-9],lining:[-12,-18,-10],bundle:[-7,-17,-16],
+}
 export function prepareOrgan(view:Drawing,previous?:Layer){
   const {w,h,topic}=view
   if(!topic)throw Error('Missing anatomical field')
@@ -425,6 +434,7 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
   const {data,pas,kinds,cells,depths}=layer
   const plane=section(view)
   const sample=field(topic,!!view.altered,view.disease)
+  const [dr,dg,db]=tint[patterns[topic][0]]??[-10,-14,-7]
   function rows(from:number,to:number) {
     if(unchanged)return
     for(let j=from;j<to;j++){
@@ -463,30 +473,42 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
         let nucleus=0,small=0
         if(p[3]){
           const s=(u+.17*v+.048*a+.009*b+.012*z)/p[3],t=(v-u*.23+.037*noise(u*9,v*8)-.009*b+.017*y)/p[3]
-          const gx=Math.round(s),gy=Math.round(t),q=gx+gy*183
-          const angle=(hash(q+306)-.5)*2.98,cs=Math.cos(angle),sn=Math.sin(angle)
-          const nx=s-gx-(hash(q)-.5)*.46,ny=t-gy-(hash(q+733)-.5)*.43
+          const gy=Math.round(t),row=s+.62*hash(gy*47),gx=Math.round(row),q=gx+gy*183
+          const angle=material===collagen||material===muscle?1.63+.48*a+.39*(hash(q+306)-.5):(hash(q+306)-.5)*2.98
+          const cs=Math.cos(angle),sn=Math.sin(angle)
+          const nx=row-gx-(hash(q)-.5)*.42,ny=t-gy-(hash(q+733)-.5)*.42
           const atypical=view.disease===3&&kinds[k]===5
           const axis=p[5]*(.88+.28*hash(q+102))
           const radius=p[4]+(atypical?.24:.104)*(hash(q+463)-.5)+.052*c+(atypical?.044:0)
-          const d=(sq(nx*cs+ny*sn)*axis+sq(ny*cs-nx*sn)/axis)/sq(radius)
+          const minor=nx*cs+ny*sn,major=ny*cs-nx*sn
+          const d=(sq(minor+.59*major*major*(hash(q+451)-.5))*axis+sq(major)/axis)/sq(radius)
           if(d<1.14&&hash(q+851)>.058+.128*wash){
-            const nucleolus=sq(nx+.11*radius)+sq(ny-radius*.2)<sq(radius*.2)
+            const nucleolus=material!==lymph&&hash(q+94)>.32&&
+              sq(nx+(.58*hash(q+47)-.29)*radius)+sq(ny-radius*.2)<sq(radius*.194)
             const granule=noise(u*172+nx,v*161+ny)
-            nucleus=clamp((1.14-d)*3.8)*(.68+.27*hash(q+742)+.21*c+.16*grain+.2*granule+
-              (d>.69?.105:nucleolus?.24:0)+.11*wash)
+            nucleus=clamp((1.14-d)*3.8)*(.68+.27*hash(q+742)+.21*c+.16*grain+.31*granule+
+              (d>.72?.144:nucleolus?.32:0)+.11*wash)
           }
           small=(clamp((2.6-d)*.62)-.38)*15+19*(hash(q+13)-.5)
           if(material===hep||material===parietal||material===pale)
             small+=clamp((nx*nx+ny*ny-.168+.06*b)*12)*22
         }
         const fibres=material===collagen||material===muscle
-        const density=fibres?noise(x*8+y*4,(z-y*.86)*94+a*3.72+x*13):noise(u*23,v*22+a*3.72+u*8)
-        const variation=small+56*a+42*b+27*c+24*grain+48*density+35*wash
+        const density=fibres?noise(x*8+y*4,(z-y*.86)*86+a*4.3+x*13):noise(u*23,v*22+a*3.72+u*8)
+        if(fibres){
+          const strand=noise(u*12+wash,(v+.05*a+.017*b)*121+u*14)
+          small+=strand*54+clamp((density+strand-.38)*3)*29
+        }else if(material===red){
+          // Small anucleate profiles with paler centres, irregularly packed in the lumen.
+          const i=u*12.8+a*.38,j=v*14+b*.32
+          const d=sq(wrap(i+.46*Math.round(j)))+sq(wrap(j))
+          small+=clamp((.097-d)*12)*39+clamp((d-.165)*9)*78-18
+        }
+        const variation=small+58*a+41*b+28*c+26*grain+51*density+36*wash
         const blend=1-nucleus
-        const r=(p[0]+variation*.67)*blend+65*nucleus
-        const g=(p[1]+variation)*blend+36*nucleus
-        const blue=(p[2]+variation*.78)*blend+108*nucleus
+        const r=(p[0]+dr+variation*.67)*blend+65*nucleus
+        const g=(p[1]+dg+variation)*blend+36*nucleus
+        const blue=(p[2]+db+variation*.78)*blend+108*nucleus
         data[at]=r;data[at+1]=g;data[at+2]=blue
         const signal=p[6]*(1-b*.7)*blend
         pas[at]=r-27*signal-28*nucleus

@@ -72,6 +72,6 @@ test('every scan tile is present and has the correct size, with no EXIF, XMP or 
       }
     }
   }
-  assert.equal(Object.keys(scans).length,14)
-  assert.equal(total,6137)
+  assert.equal(Object.keys(scans).length,42)
+  assert.equal(total,13069)
 })

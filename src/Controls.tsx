@@ -1,4 +1,7 @@
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
+import {SerialSections} from './SerialSections'
+import type {OrganView} from './slide'
+import type {Specimen} from './anatomy'
 import { AngleGlyph, PlaneGlyph } from './Icons'
 import { Compass, Eye, EyeOff, Focus, Layers, ScanLine, Plus, Minus, Scan, Hand, Ruler, SquareDashed, Maximize, Minimize, Map, Trash2, Tags, Link2, type LucideIcon } from 'lucide-react'
 import type { Tool } from './Navigation'
@@ -23,7 +26,7 @@ function Slider({ label, min = 0, max = 100, value, unit = '', change }:
   </div>
 }
 
-export function CutControls({ cut, onCut }: { cut: Cut; onCut: (cut: Cut) => void }) {
+export function CutControls({ cut, onCut, specimen,organ,stain }: { specimen?:Specimen;organ?:OrganView;stain:Stain;cut: Cut; onCut: (cut: Cut) => void }) {
   return <div className="controls">
     <Row label="절단 방향" icon={Layers}>
       <div className="options">
@@ -41,6 +44,7 @@ export function CutControls({ cut, onCut }: { cut: Cut; onCut: (cut: Cut) => voi
     <Row label="절단 위치" icon={ScanLine}>
       <Slider label="절단 위치" value={cut.position} unit="%" change={position => onCut({ ...cut, position })}/>
     </Row>
+    <SerialSections {...{cut,onCut,organ,specimen,stain}}/>
   </div>
 }
 

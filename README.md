@@ -11,12 +11,18 @@
 - 시야 왼쪽 위 펜으로 자유 필기, 영역 표시, 수동 계수와 PNG 저장을 할 수 있습니다. 계수는 찍은 점의 수입니다. 펜 옆의 조절 버튼은 90° 회전, 밝기, 대비, 채도를 지원합니다. PNG에는 표시 설정과 주석이 반영됩니다.
 - **슬라이드 탭**에서 최근 실습과 즐겨찾기를 다시 엽니다. 필기와 수동 계수는 표본이나 절단면별로 저장됩니다. 같은 기기와 브라우저의 로컬 저장소에 보관되며 사이트 데이터를 지우면 사라집니다. 필요한 시야는 PNG로 내려받으세요.
 
-## 병변과 기초 도식
+## 세포와 세포소기관
+
+- [과립구](https://moonflute.github.io/patho-slide/#L-06), [림프구](https://moonflute.github.io/patho-slide/#L-07), [단핵구](https://moonflute.github.io/patho-slide/#L-08)는 실제 혈액도말 사진으로 시작합니다. 호중구·호산구·호염기구와 작은 림프구·단핵구에서 **모의 도말** 버튼으로 교육용 모형을 비교할 수 있습니다. 사진마다 촬영 범위가 다릅니다.
+- [과립구 입체 관찰](https://moonflute.github.io/patho-slide/#volume/L-06)에서 드래그로 회전하고 핵이나 과립을 누르면 해당 구조를 지나는 단면이 열립니다. 반대쪽 단면에서 구조를 눌러 입체 모형에서 확인할 수도 있습니다. **연속 절편 보기**로 다섯 단계의 절단 위치를 비교합니다. 도말 사진은 세포 전체를 투영해 보여주므로 얇은 단면에서 보이는 핵엽과 과립 수가 다를 수 있습니다.
+- 대장 **조직 → 세포**에서 원하는 상피세포를 선택하고 3D 모형 아래에서 소포체, 골지체, 미토콘드리아, 리소좀을 고릅니다. **선택한 세포로 돌아가기**로 이전 시야를 엽니다. 세포소기관은 구조를 설명하는 별도 확대 모형입니다.
+
+## 병변과 기초 실습
 
 - [병변 비교](https://moonflute.github.io/patho-slide/#cases/GI-01)에서는 7개 장기의 기준 사진 7장과 병변 사진 21장을 제공합니다. 각 창의 선택 메뉴에서 다른 표본을 고르거나 **4분할**로 한 장기의 네 예시를 봅니다. **모형과 사진**으로 전환한 뒤 **소견 강조**를 누르면 모형에서 해당 변화 부위를 확인할 수 있습니다. **관찰 위치**는 28개 원본 사진에서 예시 구조를 확대합니다. **다른 시야**가 있는 사진에서는 기준 조직의 다른 위치나 찍은 배율이 다른 예시, 별도 종양 표본 등을 볼 수 있습니다. 다른 종양 스캔은 조직형이 다를 수 있습니다.
 - 기준 사진은 전장 표본의 일부이고 병변 사진은 [공개 사진 및 논문](https://moonflute.github.io/patho-slide/wsi/lesions.html)에서 가져왔습니다. 서로 다른 표본으로 촬영 배율과 염색이 다릅니다. 기준 사진의 정상 여부를 보증하지 않습니다. 용종·과오종 등 양성 병변과 악성 잠재력이 있는 종양을 구분해 표시합니다.
-- 학습 목록에서 [소포체·리보솜](https://moonflute.github.io/patho-slide/#C-04), [심근](https://moonflute.github.io/patho-slide/#M-03), [염색 비교](https://moonflute.github.io/patho-slide/#H-03) 등 85개 도식 실습을 고릅니다. 세포·소기관 17개, 기본 조직 24개, 절편·염색 15개, 공통 병리 변화 29개입니다. A와 B에서 서로 다른 상태를 골라 관찰합니다. 도식은 개념과 색을 단순화해 그렸으며 확대율은 화면 맞춤 크기 기준입니다.
-- 85개 모두 **밀어서 비교**로 한 화면에서 A와 B를 나누어 볼 수 있습니다. 43개는 **입체 관찰**도 지원합니다. [미토콘드리아](https://moonflute.github.io/patho-slide/#C-06)에서 능선을 선택해 분리하거나 [근육](https://moonflute.github.io/patho-slide/#M-02)에서 절단 방향과 위치를 바꿔 보세요. 각 단면은 같은 모형의 삼각형과 절단 평면이 만나는 선을 이어 그립니다. 도식에 쓰는 색과 크기는 교육용이며 3D 화면에는 WebGL 2가 필요합니다.
+- 학습 목록에서 [소포체·리보솜](https://moonflute.github.io/patho-slide/#C-04), [심근](https://moonflute.github.io/patho-slide/#M-03), [염색 비교](https://moonflute.github.io/patho-slide/#H-03) 등 85개 기초 실습을 고릅니다. 세포·소기관 17개, 기본 조직 24개, 절편·염색 15개, 공통 병리 변화 29개입니다. A와 B에서 서로 다른 상태를 골라 관찰합니다. 325개 모의 시야에 표시되는 확대율은 화면 맞춤 크기 기준입니다.
+- 85개 모두 **밀어서 비교**로 한 화면에서 A와 B를 나누어 볼 수 있습니다. 63개는 **입체 관찰**도 지원합니다. [미토콘드리아](https://moonflute.github.io/patho-slide/#C-06)에서 능선을 선택해 분리하거나 [근육](https://moonflute.github.io/patho-slide/#M-02)에서 절단 방향과 위치를 바꿔 보세요. 각 단면은 같은 모형의 삼각형과 절단 평면이 만나는 선을 이어 그립니다. 도식에 쓰는 색과 크기는 교육용이며 3D 화면에는 WebGL 2가 필요합니다.
 - H-03~H-12의 **실제 사진**에는 특수염색, 면역염색, 형광, 전자현미경, 세포검사 사진 14장이 있습니다. 교육용 도식과 실제 영상의 관찰 방법을 구분해 표기합니다.
 
 ## 장기별 실습
@@ -29,14 +35,17 @@
 
 ## 실제 표본과 비교하기
 
-위의 일곱 장기에서 **실제 표본**을 누르면 모의 절편 옆에 H&E 전장 슬라이드(WSI)가 열립니다. 대장 표본은 [CPTAC-COAD](https://doi.org/10.7937/TCIA.YZWQ-ZZ63)에서 정상 조직으로 분류한 스캔 한 장입니다. 실제 표본의 **가로 샘**과 **세로 샘**을 누르면 미리 찾은 위치를 열고 모형의 절단 방향을 맞춥니다.
-- **종양 표본**이나 **회장 2**를 누르면 장기마다 한 장씩 추가한 WSI를 볼 수 있습니다. 기준 7장과 추가 7장으로 총 14장입니다. [대장](https://moonflute.github.io/patho-slide/#wsi/coad), [위](https://moonflute.github.io/patho-slide/#wsi/stad), [간](https://moonflute.github.io/patho-slide/#wsi/lihc), [신장](https://moonflute.github.io/patho-slide/#wsi/ccrcc), [폐](https://moonflute.github.io/patho-slide/#wsi/luad), [유방](https://moonflute.github.io/patho-slide/#wsi/brca)은 NCI IDC의 종양 분류 자료이며 [소장](https://moonflute.github.io/patho-slide/#wsi/ileum)은 별도 GTEx 회장 표본입니다. 두 관찰점 주변은 약 0.25~0.50 µm/픽셀, 그 외 영역은 최대 약 1.00~2.00 µm/픽셀로 제공합니다. 관찰점은 학습용으로 선정했으며 병리 전문의가 검증한 진단 영역은 아닙니다. [추가 표본과 사진의 DOI, 원본, 라이선스](https://moonflute.github.io/patho-slide/wsi/extra.html)를 확인하세요.
+상단의 **전장 표본**에는 42장의 H&E 전장 스캔이 있습니다. 정상 참고 19장, 염증 4장, 양성 4장, 악성 15장입니다. 장기 이름이나 제공처를 검색하고, **관찰점 1·2**를 눌러 해설과 함께 관찰하세요. 각 분류는 원자료의 표본 설명을 따릅니다. 정상 참고는 비교용 표본으로 병리적 이상이 없음을 보증하지 않습니다.
+
+- [대뇌 피질](https://moonflute.github.io/patho-slide/#wsi/cortex), [피부](https://moonflute.github.io/patho-slide/#wsi/skin), [갑상선염](https://moonflute.github.io/patho-slide/#wsi/thyroiditis), [췌장염](https://moonflute.github.io/patho-slide/#wsi/pancreatitis), [전립선 샘 증식](https://moonflute.github.io/patho-slide/#wsi/bph), [관융모샘종](https://moonflute.github.io/patho-slide/#wsi/adenoma) 등 [추가 28장과 도말 사진 출처](https://moonflute.github.io/patho-slide/wsi/library.html)를 확인할 수 있습니다.
+- 위의 일곱 장기에서 **실제 표본**을 누르면 모의 절편 옆에 H&E 전장 슬라이드(WSI)가 열립니다. 대장 표본은 [CPTAC-COAD](https://doi.org/10.7937/TCIA.YZWQ-ZZ63)에서 정상 조직으로 분류한 스캔 한 장입니다. 실제 표본의 **가로 샘**과 **세로 샘**을 누르면 미리 찾은 위치를 열고 모형의 절단 방향을 맞춥니다.
+- **종양 표본**이나 **회장 2**를 누르면 장기마다 한 장씩 추가한 WSI를 볼 수 있습니다. 기존 일곱 장기에서 두 장씩 비교할 수 있습니다. [대장](https://moonflute.github.io/patho-slide/#wsi/coad), [위](https://moonflute.github.io/patho-slide/#wsi/stad), [간](https://moonflute.github.io/patho-slide/#wsi/lihc), [신장](https://moonflute.github.io/patho-slide/#wsi/ccrcc), [폐](https://moonflute.github.io/patho-slide/#wsi/luad), [유방](https://moonflute.github.io/patho-slide/#wsi/brca)은 NCI IDC의 종양 분류 자료이며 [소장](https://moonflute.github.io/patho-slide/#wsi/ileum)은 별도 GTEx 회장 표본입니다. 두 관찰점 주변은 약 0.25~0.50 µm/픽셀, 그 외 영역은 최대 약 1.00~2.00 µm/픽셀로 제공합니다. 관찰점은 학습용으로 선정했으며 병리 전문의가 검증한 진단 영역은 아닙니다. [추가 표본과 사진의 DOI, 원본, 라이선스](https://moonflute.github.io/patho-slide/wsi/extra.html)를 확인하세요.
 
 - 위, 회장, 간, 신장 겉질, 폐, 유방은 [GTEx](https://doi.org/10.5281/zenodo.11099099)에서 제공한 조직 스캔입니다. 전체 영상을 약 1.98 µm/픽셀로 제공하고, 두 관찰점 주변은 시야가 좁아지면 0.4942 µm/픽셀의 고해상도 조직 타일로 표시합니다. 관찰점은 탐색을 위한 위치이고 특정 진단을 뜻하지 않습니다.
 - 양쪽 시야는 물리적인 폭과 이동 거리를 공유합니다. 실제 조직과 모형은 각각 독립된 조직입니다. 한쪽에서 선택한 세포가 다른 쪽의 특정 세포와 일치하지 않습니다.
 - **연동** 버튼으로 독립 탐색을 켜거나 끕니다. 실제 표본 전체 보기 또는 지도에서 이동해도 독립 탐색이 켜집니다. 드래그, 휠, 방향키, 두 손가락 확대와 전체 화면을 지원합니다.
 - 염색·초점·절단은 모형에 적용됩니다. 실제 표본은 고정된 H&E 스캔이며 펜 메뉴의 길이·면적 측정과 눈금은 DICOM의 픽셀 간격을 기준으로 계산합니다. 별도 병변 사진에는 물리 단위 측정을 적용하지 않습니다.
-- 대장 스캔은 24,960 × 27,886픽셀이고 픽셀 간격은 0.2501 µm입니다. 비교 모드를 열 때만 7단계 해상도 중 필요한 WebP 타일을 불러옵니다. 동시에 최대 5장을 요청하고, 표시할 타일 수에 따라 캐시 용량을 조절합니다. 캐시의 기본 용량은 일반 화면 56장, 작은 화면 25장입니다.
+- 대장 스캔은 24,960 × 27,886픽셀이고 픽셀 간격은 0.2501 µm입니다. 비교 모드를 열 때만 7단계 해상도 중 필요한 WebP 타일을 불러옵니다. 동시에 최대 5장을 요청하고, 표시할 타일 수에 따라 캐시 용량을 조절합니다. 캐시의 기본 용량은 일반 화면 48장, 작은 화면 22장입니다. 이동을 멈추면 인접 타일을 최대 4장, 작은 화면은 최대 2장 미리 읽습니다. 저속 연결이나 데이터 절약 모드에서는 미리 읽기를 생략합니다.
 - 기준 대장의 [DICOM 변환 자료](https://doi.org/10.5281/zenodo.12666784)와 배포용 타일은 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)입니다. [출처, 저자와 변환 내역](https://moonflute.github.io/patho-slide/wsi/source.html)을 확인하세요.
 
 ## 조직 내부와 자유 절단
@@ -100,11 +109,15 @@ npm run test:study
 npm run test:atlas
 npm run test:work
 npm run test:practical
+npm run test:release
 ```
 
 브라우저 테스트는 실제 빌드를 임시 HTTP 서버의 `/patho-slide/` 경로에서 실행합니다. 시스템 Chromium이 없으면 `npx playwright install chromium`으로 설치하거나 `CHROMIUM_PATH`로 경로를 지정합니다. 별도 서버 없이 빌드만 하려면 `npm run build`를 사용합니다.
 
 ## 렌더링과 성능 확인
+
+- `npm run plates`로 모의 실습 영상을 미리 만듭니다. 특정 실습만 갱신할 때는 `npm run plates -- L-06 C-06`처럼 주제 코드를 지정합니다. 기본 화면과 비교 화면은 선택한 이미지만 읽습니다.
+- `npm run bench:interaction`은 1440px과 390px 너비에서 이동과 확대를 반복하며 애니메이션 프레임 간격을 측정합니다. 물리 기기의 발열이나 주사율을 측정하는 테스트가 아닙니다.
 
 - `src/atlasCatalog.ts`에서 주제와 관찰 구조를, `src/microanatomy.ts`에서 조직별 위치와 모의 염색 표현을 정의합니다. `src/atlasWorker.ts`가 같은 공간의 여섯 면을 준비하고, 구조를 분리할 때만 격자를 계산합니다. 절단면은 슬라이드 워커가 만든 전체 절편 이미지를 재사용합니다. 모형이 바뀌면 `npm run atlas`로 미리보기를 갱신합니다.
 

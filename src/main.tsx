@@ -6,6 +6,7 @@ import { Star,PanelsTopLeft, ArrowUpRight, Bookmark, BookOpen, Box, Check, Circl
 import { goblet, intersection, startView, type Specimen, type Cut, type Stain, type View } from './anatomy'
 import { home, type Camera } from './anatomy'
 import { cellLessons, lessons } from './lessons'
+import {hasVolume} from './practical'
 import {isStudy,studyStart,choices,type Study} from './foundations'
 import {deckStart,organs,fields,organIndex,type Deck} from './caseCatalog'
 import { Library, Finding, topics } from './Library'
@@ -28,10 +29,13 @@ import './lab.css'
 import './study.css'
 import './atlas.css'
 import './work.css'
+import {descriptions,isLibraryKey} from './scanLibrary'
+import { Images } from 'lucide-react'
 import { followModel, followScan, landmark, pairFor,scans,type ScanKey, type Reference } from './wsi'
 
 const StudyLab=lazy(()=>import('./StudyLab'))
 const CaseLab=lazy(()=>import('./CaseLab'))
+const ScanGallery=lazy(()=>import('./ScanGallery'))
 const ReferenceSlide=lazy(()=>import('./ReferenceSlide'))
 
 const ModelViewer = lazy(()=>import('./ModelViewer'))
@@ -61,9 +65,11 @@ function preset(index: number): Experiment {
 function fromTopic(id:string,paired=false):Experiment {
   if(id.startsWith('wsi/')&&Object.hasOwn(scans,id.slice(4))){
     const key=id.slice(4) as ScanKey
-    const base=organs.find(o=>o[2]===pairFor(key).first)!
-    return {...fromTopic(base[0]),reference:landmark(false,200,key==='colon'?undefined:key)}
+    const topic=isLibraryKey(key)?descriptions[key].topic:organs.find(o=>o[2]===pairFor(key).first)![0]
+    return {...fromTopic(topic),reference:landmark(false,200,key==='colon'?undefined:key)}
   }
+  const volume=id.startsWith('volume/')?id.slice(7):''
+  if(isStudy(volume)&&hasVolume(volume))return {...preset(0),study:{...studyStart(volume),mode:'volume'}}
   if(isStudy(id))return {...preset(0),study:studyStart(id)}
   if(id.startsWith('cases/'))return {...preset(0),deck:deckStart(organIndex(id.slice(6)))}
   if(!isOrgan(id))return preset(Math.max(0,lessons.findIndex(l=>l.id===id)))
@@ -77,8 +83,8 @@ function getRecords(): Note[] {
   try { return JSON.parse(localStorage.getItem(storageKey) || '[]') }
   catch { return [] }
 }
-type Modal = 'tabs' | 'guide' | 'lessons' | 'history' | 'save'
-const titles = { tabs:'슬라이드 탭과 즐겨찾기',guide: '사용 가이드', lessons: '학습 목록', history: '관찰 기록', save: '관찰 저장' }
+type Modal = 'scans' | 'tabs' | 'guide' | 'lessons' | 'history' | 'save'
+const titles = { scans:'전장 표본 보관함',tabs:'슬라이드 탭과 즐겨찾기',guide: '사용 가이드', lessons: '학습 목록', history: '관찰 기록', save: '관찰 저장' }
 
 function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -162,8 +168,18 @@ function App() {
     if(organ)patch({organ:{...organ,...values},...(values.altered!==undefined?{mark:null}:{})})
   }
   function highlight(mask:number){updateOrgan({mask:organ?.mask===mask?0:mask})}
+  const changeAtlas=useCallback((values:Partial<OrganView>)=>{
+    set(prev=>prev.organ?{...prev,organ:{...prev.organ,...values},mark:values.altered===undefined?prev.mark:null}:prev)
+  },[])
+  const cutAtlas=useCallback((cut:Cut)=>set(prev=>({...prev,cut,view:{...prev.view,u:0,v:0},mark:null,
+    reference:prev.reference?.linked?followModel(prev.reference,prev.view,{...prev.view,u:0,v:0}):prev.reference})),[])
+  const expandAtlas=useCallback(()=>expand(old=>old?null:'model'),[])
+  const pendingTab=useRef(0)
+  const sourceCell=useRef<Experiment|null>(null)
   const changeLab=useCallback((next:Experiment,saveRoute=true)=>{
-    const code=next.reference?.organ&&pairFor(next.reference.organ).extra?'wsi/'+next.reference.organ:next.deck?'cases/'+organs[next.deck.index][0]:next.study?.id??next.organ?.topic??(next.compare?'GI-02':next.lesson?lessons[next.lesson].id:'')
+    cancelAnimationFrame(pendingTab.current)
+    if(!next.study?.id.startsWith('C-'))sourceCell.current=null
+    const code=next.study?.mode==='volume'?'volume/'+next.study.id:next.reference?.organ&&pairFor(next.reference.organ).extra?'wsi/'+next.reference.organ:next.deck?'cases/'+organs[next.deck.index][0]:next.study?.id??next.organ?.topic??(next.compare?'GI-02':next.lesson?lessons[next.lesson].id:'')
     const path=location.pathname+location.search+(code?'#'+code:'')
     if(saveRoute && location.hash.slice(1)!==code)history.pushState(null,'',path)
     setTool('pan');set(next);setLabel('');show(null);expand(null)
@@ -178,10 +194,9 @@ function App() {
     // Give the decoded image priority over mounting the 3D inspector.
     // Only reuse a mounted atlas canvas, never a scan or a comparison.
     if(next.organ&&firstView.current&&preview?.naturalWidth&&!paired){
-      startTransition(()=>{
-        firstView.current?.({...next.organ,...next.cut,...next.view,focus:0,stain:next.stain,specimen:next.specimen})
-        changeLab(next)
-      })
+      cancelAnimationFrame(pendingTab.current)
+      firstView.current({...next.organ,...next.cut,...next.view,focus:0,stain:next.stain,specimen:next.specimen})
+      pendingTab.current=requestAnimationFrame(()=>startTransition(()=>changeLab(next)))
     }else changeLab(next)
   },[changeLab,paired])
   useEffect(()=>{
@@ -335,6 +350,7 @@ function App() {
       </div>
       <nav aria-label="메인">
         <button aria-label="학습 목록" title="학습 목록" onClick={()=>show('lessons')}><BookOpen/><span>학습 목록</span></button>
+        <button aria-label="전장 표본" title="전장 표본 보관함" onClick={()=>show('scans')}><Images/><span>전장 표본 {Object.keys(scans).length}</span></button>
         <button aria-label="슬라이드 탭" title="슬라이드 탭과 즐겨찾기" onClick={()=>show('tabs')}><PanelsTopLeft/></button>
         <button aria-label="관찰 기록" title="관찰 기록" onClick={()=>show('history')}><History/><span>관찰 기록</span></button>
         <button aria-label="사용 가이드" title="사용 가이드" onClick={()=>show('guide')}><CircleHelp/></button>
@@ -347,11 +363,11 @@ function App() {
     </header>
     <OrganBar active={study||deck?item.id:organ?.topic??(compare?'GI-02':'GI-01')} go={go} deck={!!deck} paired={!!reference} togglePair={togglePair}/>
     {study||deck?<Suspense fallback={<main className="work-loading">실습 여는 중…</main>}>
-      {study?<StudyLab value={study} set={study=>patch({study})} go={go}/>:
+      {study?<StudyLab value={study} back={sourceCell.current?()=>{if(sourceCell.current)changeLab(sourceCell.current)}:undefined} set={study=>patch({study})} go={go}/>:
         <CaseLab deck={deck!} set={deck=>patch({deck})} view={view} move={view=>patch({view})} go={go}/>}
     </Suspense>:<main>
-      {organ?<AtlasSidebar organ={organ} change={updateOrgan} cut={cut} onCut={next=>patch({cut:next,view:{...view,u:0,v:0},mark:null})}
-        stain={stain} overview={overview} expanded={expanded==='model'} expand={()=>expand(expanded?null:'model')}/>:
+      {organ?<AtlasSidebar organ={organ} change={changeAtlas} cut={cut} onCut={cutAtlas}
+        stain={stain} overview={overview} expanded={expanded==='model'} expand={expandAtlas}/>:
       <aside className="sidebar" aria-label="슬라이드와 절단 설정">
         <CaseBar active={specimen} compare={compare} choose={choose} toggle={toggleCompare} paired={!!reference} togglePair={togglePair}/>
         <section className={'dock'+(expanded==='model'?' expanded':'')} aria-label={compare?'공통 관찰 설정':modelTitle}>
@@ -388,8 +404,16 @@ function App() {
               </Suspense>
             </div>
           </>}
+          {cell!==null&&!compare&&<div className="organelle-links">
+            <strong>세포소기관 <small>· 확대 모형</small></strong>
+            {['소포체','골지체','미토콘드리아','리소좀'].map((name,i)=>
+              <button key={name} onClick={()=>{
+                sourceCell.current={...state,cell:activeCell??cell}
+                changeLab(fromTopic('volume/C-0'+(i+4)))
+              }}>{name}</button>)}
+          </div>}
           {layers && cell===null && !compare && <LayersPanel state={layers} set={layers=>patch({layers})}/>}
-          <CutControls cut={cut} onCut={next=>{
+          <CutControls stain={stain} specimen={specimen} cut={cut} onCut={next=>{
             const point = selected!==null && !frozen ? intersection(selected,next,specimen) : null
             if(!frozen && cell!==null) setLabel('')
             patch({cut:next,mark:frozen?mark:null,cell:frozen||cell===null?cell:0,
@@ -437,6 +461,7 @@ function App() {
     {modal==='lessons' ? <Library go={go} activeTopic={study?.id??organ?.topic} lesson={compare||specimen!=='normal'?5:lesson} open={index=>{
       changeLab(preset(index))
     }} close={close}/> : modal && <Dialog title={titles[modal]} close={close}>
+      {modal==='scans'&&<Suspense fallback={<p>표본 목록을 여는 중…</p>}><ScanGallery go={go}/></Suspense>}
       {modal==='tabs'&&<div className="slide-tabs">
         <p>최근 실습을 다시 열거나 별표로 고정하세요. 배율과 절단면, 마지막 측정값도 이 브라우저에 저장됩니다.</p>
         {[true,false].map(favorite=><section key={String(favorite)}>

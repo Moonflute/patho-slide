@@ -51,7 +51,7 @@ function raster(view: Drawing, image: ImageData): Raster {
   const source = document.createElement('canvas')
   source.width = image.width
   source.height = image.height
-  source.getContext('2d')!.putImageData(image,0,0)
+  source.getContext('2d',{willReadFrequently:true})!.putImageData(image,0,0)
   return {view, source}
 }
 
@@ -204,6 +204,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       const ratio = Math.min(Math.min(small?1.32:1.8, Math.max(1.16,devicePixelRatio)), (compact?830:1770)/width,
         (compact?620:1320)/height, Math.sqrt((compact?(small?185000:350000):small?560000:job.wide?940000:job.topic?1080000:1450000)/(width*height)))
       view = {...job, w: Math.round(width*ratio), h: Math.round(height*ratio)}
+      const busy=performance.now()-lastInput<70
       lastInput = performance.now()
       const current = ++id
       clearTimeout(timer)
@@ -215,7 +216,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       const cached = frames.get(key)
       const known = maps.find(m=>sameSection(m.view,view))
       if (known) showMap(known)
-      if (cached && known) {
+      if (cached && known && !(busy&&last&&sameSection(last.view,view))) {
         frames.delete(key)
         frames.set(key,cached)
         worker.postMessage(null)
@@ -226,8 +227,17 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       const reuse = last && last.view.wide===view.wide && sameSection(last.view,view) && last.view.focus === job.focus
       if (last && reuse) {
         projection ??= raster(last.view,last.image)
+        // Project directly from the last full frame, at a bounded sampling
+        // rate during a drag. Keep its native buffer and identity map intact.
+        const ratio=Math.min(1,(small?390:740)/view.w,(small?460:650)/view.h)
+        const pw=Math.round(view.w*ratio),ph=Math.round(view.h*ratio)
+        if(el.width!==pw)el.width=pw
+        if(el.height!==ph)el.height=ph
         ctx.clearRect(0,0,el.width,el.height)
-        if (overview && sameSection(overview.view,view)) paint(overview)
+        const bound=fieldWidth(last.view.zoom)
+        const visible=fieldWidth(view.zoom)
+        if (overview && sameSection(overview.view,view) &&
+            (Math.abs(last.view.u-view.u)>(bound-visible)/2||Math.abs(last.view.v-view.v)>(bound*last.view.h/last.view.w-visible*view.h/view.w)/2))paint(overview)
         paint(projection)
       } else {
         previewPlane(current)
@@ -243,7 +253,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
         firstFrame=requestAnimationFrame(()=>submit(view,true))
         return
       }
-      if ((!shownPlane || view.topic || view.wide) && (!reuse || last?.view.zoom !== view.zoom || !known || compact)) {
+      if (!(busy&&reuse&&known)&&(!shownPlane || view.topic || view.wide) && (!reuse || last?.view.zoom !== view.zoom || !known || compact)) {
         const scale = Math.min(1,(compact?220:job.topic?236:306)/width,(job.topic?230:300)/height)
         const low={...job,w: Math.round(width*scale),h: Math.round(height*scale)}
         if(shownPlane&&!view.wide)firstFrame=requestAnimationFrame(()=>submit(low,false))
@@ -251,7 +261,11 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       } else {
         worker.postMessage(null)
       }
-      timer = window.setTimeout(()=>{cancelAnimationFrame(firstFrame);submit(view,true)},standard?32:small?105:56)
+      timer = window.setTimeout(()=>{
+        cancelAnimationFrame(firstFrame)
+        if(cached&&known)display(cached)
+        else submit(view,true)
+      },reuse&&busy?124:standard?32:small?110:56)
     },
     dispose() {
       id++

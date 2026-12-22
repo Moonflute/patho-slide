@@ -12,10 +12,13 @@
     "test:atlas": "node tests/atlas-browser.mjs",
     "atlas": "node scripts/atlas.mjs",
     "test:practical": "node tests/practical-browser.mjs",
+    "test:release": "node tests/release-browser.mjs",
     "test:work": "node tests/work-browser.mjs",
     "test:study": "node tests/study-browser.mjs",
     "specimens": "node scripts/specimens.mjs",
+    "plates": "node scripts/plates.mjs",
     "bench:atlas": "node tests/atlas-performance.mjs",
+    "bench:interaction": "node tests/interaction-performance.mjs",
     "bench": "node tests/performance.mjs"
   },
   "dependencies": {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {studies,choices} from '../src/foundations.ts'
 import {organs,photo,fields} from '../src/caseCatalog.ts'
-import {plate} from '../src/plates.ts'
+import {createHash} from 'node:crypto'
 import {parsePlan} from '../src/catalog.ts'
 import {patterns,defaultAngle,regionChange} from '../src/atlasCatalog.ts'
 import {prepareOrgan} from '../src/microanatomy.ts'
@@ -22,13 +22,14 @@ test('the 85 additional practical lessons have distinct drawings and complete la
     assert.ok(modes.length>=2&&studies[id][1].length>10,id)
     const results=new Map()
     for(let i=0;i<modes.length;i++){
-      const commands=[]
-      const context=new Proxy({},{
-        set:(_,k,v)=>{commands.push(k,v);return true},
-        get:(_,k)=>(...args)=>commands.push(k,...args)
-      })
-      plate(context,id,i,31)
-      const signature=commands.join(',')
+      // Test the exact field served to learners, including the optical pass.
+      const frame=readFileSync('public/specimens/field-'+id+'-'+i+'.webp')
+      const type=frame.toString('ascii',8,16)
+      assert.match(type,/^WEBPVP8[ X]$/)
+      const size=type==='WEBPVP8X'?[frame.readUIntLE(24,3)+1,frame.readUIntLE(27,3)+1]
+        :[frame.readUInt16LE(26)&16383,frame.readUInt16LE(28)&16383]
+      assert.deepEqual(size,[1320,990])
+      const signature=createHash('sha256').update(frame).digest('hex')
       if(results.has(signature))duplicates.push([id,results.get(signature),i])
       results.set(signature,i)
     }
@@ -76,7 +77,7 @@ import {another,findings,stains} from '../src/gallery.ts'
 import {companions,pairFor,scans} from '../src/wsi.ts'
 test('practical anatomy sets contain bounded, nondegenerate solids for every choice',()=>{
   const ids=Object.keys(studies).filter(hasVolume)
-  assert.equal(ids.length,43)
+  assert.equal(ids.length,63)
   for(const id of ids)for(const [k] of choices(id).entries()){
     const bodies=practical(id,k)
     assert.ok(bodies.length>0,id)

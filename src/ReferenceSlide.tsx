@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { ArrowUpRight, Link2, Link2Off, Maximize, Minimize, Minus, Plus, Scan, X, RotateCw } from 'lucide-react'
+import {descriptions,isLibraryKey} from './scanLibrary'
 import {planeBox} from './plane'
 import {Ink} from './Ink'
 import { clamp } from './anatomy'
-import { bounded, scanNotes, pairFor, landmark, nativeWidth, scanFor, tilePlan, type Reference } from './wsi'
+import { bounded, nearby,scanNotes, pairFor, landmark, nativeWidth, scanFor, tilePlan, type Reference } from './wsi'
 
 const path=(key:string)=>'./wsi/'+key+'/'
 function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void,scan:ReturnType<typeof scanFor>) {
@@ -13,23 +14,32 @@ function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void,scan:R
   const errors=new Set<string>()
   const base=new Image()
   const small=matchMedia('(max-width:800px), (pointer:coarse)').matches
-  let capacity=small?25:56
+  const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
+  const preload=!connection?.saveData&&!/2g|3g/.test(connection?.effectiveType??'')
+  let capacity=small?22:48
+  let idle=0,moved=false
   let raf=0,disposed=false
   let view:Reference
   function schedule(){
     if(!raf && !disposed) raf=requestAnimationFrame(paint)
   }
-  function request(key:string){
+  function request(key:string,speculative=false){
     const image=new Image()
     image.decoding='async'
+    if(speculative)image.fetchPriority='low'
     pending.set(key,image)
     image.onload=()=>{
       pending.delete(key)
       cache.set(key,image)
       while(cache.size>capacity) cache.delete(cache.keys().next().value!)
-      schedule()
+      if(!speculative||view!==origin)schedule()
     }
-    image.onerror=()=>{pending.delete(key);errors.add(key);schedule()}
+    const origin=view
+    image.onerror=()=>{
+      pending.delete(key)
+      if(!speculative)errors.add(key)
+      if(!speculative||view!==origin)schedule()
+    }
     image.src=path(scan.key)+key+'.webp'
   }
   function paint(){
@@ -39,8 +49,9 @@ function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void,scan:R
     const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
     if(canvas.width!==w) canvas.width=w
     if(canvas.height!==h) canvas.height=h
-    const {left,top,scale,quality,tiles}=tilePlan(view,w,h)
-    capacity=Math.max(tiles.length+5,small?25:56)
+    const plan=tilePlan(view,w,h)
+    const {left,top,scale,quality,tiles}=plan
+    capacity=Math.max(tiles.length+6,small?22:48)
     ctx.fillStyle='#e7e9e9'
     ctx.fillRect(0,0,w,h)
     const px=(x:number)=>Math.round((x-left)*scale)
@@ -65,6 +76,15 @@ function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void,scan:R
     canvas.dataset.tiles=String(tiles.length)
     canvas.dataset.level=quality
     if(scan.key!=='colon')canvas.title=quality==='detail'?'약 '+(scan.mpp/4).toFixed(2)+' µm/픽셀':quality==='mixed'?'고해상도 영역 경계':'전체 스캔 · 약 '+scan.mpp.toFixed(2)+' µm/픽셀'
+    clearTimeout(idle)
+    if(!missing&&view.zoom&&preload&&moved){
+      idle=window.setTimeout(()=>{
+        if(disposed||document.hidden||pending.size)return
+        for(const key of nearby(scan.key,plan,small?2:4)){
+          if(!cache.has(key)&&!pending.has(key)&&!errors.has(key))request(key,true)
+        }
+      },small?440:230)
+    }
     failed(broken)
   }
   base.onload=schedule
@@ -72,10 +92,13 @@ function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void,scan:R
   const observer=new ResizeObserver(schedule)
   observer.observe(canvas)
   return {
-    set(r:Reference){view=r;schedule()},
+    set(r:Reference){
+      if(view&&(view.x!==r.x||view.y!==r.y||view.zoom!==r.zoom))moved=true
+      clearTimeout(idle);view=r;schedule()
+    },
     retry(){errors.clear();schedule()},
     dispose(){
-      disposed=true
+      disposed=true;clearTimeout(idle);base.onload=null
       cancelAnimationFrame(raf)
       observer.disconnect()
       for(const img of pending.values()){img.onload=img.onerror=null;img.removeAttribute('src')}
@@ -128,7 +151,7 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
     describe(null)
     // Fractions of the original scan bounds. For multi-fragment specimens,
     // centre the fragment containing the first observation point.
-    const [x,y,w,h]={
+    const [x,y,w,h]=isLibraryKey(scan.key)?descriptions[scan.key].fit:{
       coad:[.5,.48,.91,.92],stad:[.49,.49,.79,.79],ileum:[.25,.22,.25,.32],
       lihc:[.34,.33,.54,.56],ccrcc:[.49,.56,.55,.5],luad:[.52,.49,.68,.47],brca:[.5,.48,.89,.93],
       colon:[.51,.44,.68,.76],stomach:[.52,.5,.83,.79],small:[.72,.79,.36,.32],
@@ -240,7 +263,7 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
       {failed&&<button className="retry" onClick={()=>engine.current?.retry()}><RotateCw/>타일 다시 불러오기</button>}
     </div>
     <div className="scan-info">
-      <button className="other-scan" title="같은 장기의 다른 전장 표본" onClick={()=>update({...landmark(false,value.zoom||200,other==='colon'?undefined:other),linked:false})}>{extra?'기준 표본':other==='ileum'?'회장 2':'종양 표본'}</button>
+      {other!==scan.key&&<button className="other-scan" title="같은 장기의 다른 전장 표본" onClick={()=>update({...landmark(false,value.zoom||200,other==='colon'?undefined:other),linked:false})}>{extra&&pairFor(scan.key).first!==scan.key?'기준 표본':other==='ileum'?'회장 2':'종양 표본'}</button>}
       <button onClick={()=>visit(0)}>{value.organ?'관찰점 1':'가로 샘'}</button><button onClick={()=>visit(1)}>{value.organ?'관찰점 2':'세로 샘'}</button>
       <a href={link} target="_blank" rel="noreferrer" title="표본 출처 및 라이선스">{credit}<ArrowUpRight/></a>
     </div>

@@ -1,3 +1,4 @@
+import {brushes,smear} from './microscopy.ts'
 import {random} from './anatomy.ts'
 import type {StudyID} from './foundations.ts'
 
@@ -6,9 +7,13 @@ import type {StudyID} from './foundations.ts'
 export function plate(c:CanvasRenderingContext2D,id:StudyID,k:number,density:number){
   const family=id[0],n=Number(id.slice(2)),r=random(n*342+family.charCodeAt(0))
   const purple='#542e74',blue='#397ca2',pink='#e7a1b9',red='#bc4864',pale='#f7dbe1',ink='#824982',rose='#ca7595'
+  const tau=Math.PI*2
+  if(family==='L'&&n>=6)return smear(c,id,k)
   const amount=density/100
   function oval(x:number,y:number,w:number,h:number,color:string,a=0,line='',width=1.4){
-    c.beginPath();c.ellipse(x,y,Math.max(.2,w),Math.max(.2,h),a,0,Math.PI*2);c.fillStyle=color;c.fill()
+    if(w+h>21&&family!=='S')contour(x,y,w,h,a,w+h>200?.028:.084)
+    else{c.beginPath();c.ellipse(x,y,Math.max(.2,w),Math.max(.2,h),a,0,Math.PI*2)}
+    c.fillStyle=color;c.fill()
     if(line){c.strokeStyle=line;c.lineWidth=width;c.stroke()}
   }
   function path(points:number[],color:string,w=2){
@@ -17,11 +22,7 @@ export function plate(c:CanvasRenderingContext2D,id:StudyID,k:number,density:num
     c.lineWidth=w;c.strokeStyle=color;c.stroke()
   }
   function ring(x:number,y:number,u:number,v:number,col:string,w=2,a=0){oval(x,y,u,v,'transparent',a,col,w)}
-  function nucleus(x:number,y:number,s:number,col=purple,a=0){
-    oval(x,y,s,.82*s,col,a,ink,.8)
-    oval(x-s*.21,y+s*.12,.29*s,.22*s,'#e2aff455')
-    oval(x+s*.26,y-s*.28,.19*s,.22*s,'#2d194599')
-  }
+  const {nucleus,stroma,contour,fill,stipple,shade,rbc:blood,acinus:duct}=brushes(c,900+n+family.charCodeAt(0))
   function points(x:number,y:number,w:number,h:number,num:number,s:number,color:string){
     for(let i=0;i<num;i++){
       const t=r()*6.283,d=Math.sqrt(r())
@@ -34,53 +35,60 @@ export function plate(c:CanvasRenderingContext2D,id:StudyID,k:number,density:num
     path(p,col,size)
   }
   function bundle(j:number){
-    for(let i=0;i<48;i++){
-      const y=i*11-20
+    for(let i=0;i<97;i++){
+      const y=i*5+r()*6-20
       c.save();c.translate(300,y)
       c.rotate(j===0?.035:j===1?r()*1.2-.6:j===2?.4:-.17)
-      wave(-390,0,780,5+amount*17,j===2?purple:i%3?pink:rose,j===2?1.6:5+r()*4,i*.13)
+      for(let k=0;k<4;k++)wave(-390,k*1.6,780,4+amount*17+r()*3,j===2?purple:i%3?pink:rose,j===2?.81:1+r()*3,i*.054+.035*k)
       if(i%2===0)oval(r()*550-275,5,14,2.7,purple,-.21)
       c.restore()
     }
   }
   function cell(x:number,y:number,s:number,t=0){
-    const color=t===1?'#dde3f2':t===2?'#ec91ac':t===3?'#fff8f1':'#f4bdcb'
-    oval(x,y,s,s*.95,color,0,'#c67091',1.8)
-    nucleus(x-(t===3?.65:.14)*s,y+s*.1,s*(t===1?.57:.32))
-  }
-  function duct(x:number,y:number,s:number,lumen=.48,layers=1,fill='#fffaf9',col=pink){
-    oval(x,y,s,s*.87,col,0,ink,2)
-    for(let j=0;j<layers;j++){
-      const rad=lumen+(1-lumen)*(j+.5)/layers
-      for(let i=0;i<Math.ceil(s*.28);i++){
-        const t=i*6.283/Math.ceil(s*.28)+j*.14
-        oval(x+s*rad*Math.cos(t),y+s*.87*rad*Math.sin(t),s*.07,s*.039,purple,t)
-      }
-    }
-    oval(x,y,s*lumen,s*lumen*.87,fill,0,rose)
-  }
-  function blood(x:number,y:number,size:number){
-    oval(x,y,size,size*.82,'#d96579',r()*.4)
-    oval(x,y,size*.51,size*.39,'#f3adb1')
+    const color=t===1?'#b6accf':t===2?'#e98496':t===3?'#fffbfd':'#df8eaa'
+    const radius=s*(.93+.19*r())
+    const rot=r()*6.28
+    contour(x,y,radius,radius*(.82+.23*r()),rot,.135)
+    fill(shade(x,y,radius,t===3?'#fffefe':'#f2bdc9',color,t===3?'#ecd0d3':'#d788a0'),'#9f476143',1.1)
+    if(t!==3)stipple(x,y,s*.89,s*.83,s*1.8,1.57,'#97316e58')
+    if(t===3)nucleus(x-.78*s,y+s*.17,s*.24,purple,1.53,.33)
+    else nucleus(x+(r()-.6)*.51*s,y+(r()-.4)*.41*s,s*(t===1?.59:.33),purple,rot)
   }
   function vessel(x:number,y:number,s:number,thickness:number,filled=true){
-    for(let j=0;j<=thickness;j++)ring(x,y,s+j*5,s*.8+j*5,j%3?rose:ink,5.1)
-    oval(x,y,s,s*.8,'#fff1ee')
+    for(let j=thickness;j>=0;j--){
+      const radius=s+j*5
+      oval(x,y,radius+4,radius*.8+4,j%2?'#dd8d9c':'#d47792',0,'#84396299',.9)
+      for(let i=0;i<radius*.32;i++){
+        const a=tau*r()
+        nucleus(x+radius*Math.cos(a),y+radius*.8*Math.sin(a),2.5+4*r(),ink,a+1.57,.33,false)
+      }
+    }
+    oval(x,y,s,s*.8,'#fff8f4',0,rose)
+    for(let i=0;i<s*.38;i++){
+      const a=i*2.4
+      nucleus(x+s*Math.cos(a),y+s*.8*Math.sin(a),6,purple,a+1.57,.26,false)
+    }
     if(filled)for(let j=0;j<s*.45;j++){
       const t=r()*6.283,h=Math.sqrt(r())*(s-12)
       blood(x+h*Math.cos(t),y+.8*h*Math.sin(t),10)
     }
   }
   function epithelium(rows:number,height:number,flag:number){
-    for(let j=0;j<rows;j++)for(let i=-1;i<13;i++){
-      const x=i*52+25,y=334-(j+.5)*height+Math.sin(i)*6
-      const basal=j===0
+    stroma(332,130)
+    for(let j=0;j<rows;j++)for(let i=-1;i<18;i++){
+      const x=i*37+17+(j%2)*16+r()*6,y=334-(j+.5)*height+Math.sin(x*.024)*11
       const top=j===rows-1
-      const shift=flag===4&&!basal?(r()-.5)*50:0
-      oval(x,y,flag===7&&top?42:28,height*.55,top?'#f0b6c8':'#d69aba',0,rose)
-      if(flag===4&&i%4===0)oval(x,y-4,18,height*.36,'#fff8ec')
-      oval(x,y+(top?height*.16:0)+shift,flag===7&&top?14:9,Math.min(height*.21,16),purple,r()*.42)
-      if(flag===4&&top)for(let a=-24;a<25;a+=5)path([x+a,y-height*.47,x+a+3,y-height*.47-18],ink,1.7)
+      const flat=rows>2&&top&&flag!==7
+      const a=.2*r()-.1,w=flag===7&&top?26:20
+      const h=height*(.52+.113*r())
+      contour(x,y,w,h,a,.077)
+      fill(j===0?'#cc789d':'#ea9aae','#f3c5c685',.81)
+      stipple(x,y,w*.85,h*.89,53,1.3,'#87416866')
+      nucleus(x+4*r()-2,y+(height*.32*(r()-.5))+(flag===4?height*.15:0),flat?12:10,purple,
+        flat?a:1.57+a,flat?.31:.52+r()*.36)
+      if(flag===4)for(let q=-17;q<18;q+=1.6){
+        path([x+q,y-h*.94,x+q+3+r()*2,y-h-8-r()*9],ink,.87)
+      }
     }
     wave(-5,337,615,5,purple,4)
   }
@@ -88,14 +96,22 @@ export function plate(c:CanvasRenderingContext2D,id:StudyID,k:number,density:num
   c.lineJoin=c.lineCap='round';c.fillStyle=bg;c.fillRect(0,0,600,450)
   c.save()
   c.translate(300,225);c.scale(.8+amount*.65,.8+amount*.65);c.translate(-300,-225)
+  if('ETMIVP'.includes(family)&&id!=='T-08'&&id!=='P-02'&&id!=='P-03'&&id!=='E-04'&&id!=='E-05'&&id!=='E-07'||id==='L-04'||id==='L-03'||id==='L-05')stroma()
   if(family==='C'){
-    oval(300,223,245,176,'#f9d9df',0,rose,4)
+    contour(300,223,260,183,.02,.077)
+    fill(shade(300,223,244,'#fff0e5','#f9d8cd','#e49baf'),'#9e4e6e',2)
+    for(let j=0;j<49;j++){
+      const a=j*2.4,d=.59+r()*.34,x=300+244*d*Math.cos(a),y=221+174*d*Math.sin(a)
+      oval(x,y,14,6,'#c96b80ba',a+1.7,'#9b4b6088',.67)
+      stipple(x,y,8,4,7,1.1,'#72264da8')
+    }
+    stipple(300,223,244,170,1800,1.6,'#90307040')
     points(300,223,236,167,520,1.8,'#d38dab88')
     if(n<9&&n!==6)nucleus(190,225,74,ink)
     if(n===4||n===5){
       if(n===4&&k===2)points(368,222,116,110,173,3.8,purple)
       else for(let i=0;i<6;i++){
-        const yy=115+i*36
+        const yy=115+i*36+r()*6
         wave(279+i*3,yy,151,18,n===4?blue:rose,13,i*.15+.3)
         wave(279+i*3,yy,151,18,'#fff4ed',6,i*.15+.3)
         if(n===4&&!k)for(let j=4;j<150;j+=11)oval(279+i*3+j,yy+18*Math.sin(j/28+i*.15+.3)+18*.26*Math.sin(j/13)-9,3.7,3.7,purple)
@@ -108,7 +124,12 @@ export function plate(c:CanvasRenderingContext2D,id:StudyID,k:number,density:num
         const t=i*6.283/9,s=k===2?.22:1
         c.save();c.translate(300+(k===2?156*Math.cos(t):0),225+(k===2?110*Math.sin(t):0));c.rotate(t+.3);c.scale(s,s)
         oval(0,0,175,82,'#e48079',0,'#94364d',5);ring(0,0,163,70,'#ffe4b9',5)
-        if(k)for(let j=-135;j<=135;j+=34){const d=Math.sqrt(1-(j/155)**2)*66;path([j,-d,j,19,j+12,25,j+17,-d+6],'#ffe4b9',6)}
+        stipple(0,0,157,65,760,2.12,'#83224273')
+        for(let j=-138;j<=138;j+=23){
+          const d=Math.sqrt(1-(j/155)**2)*66,dir=r()>.47?1:-1,end=dir*d*(.21+r()*.57)
+          const fold=[j,-dir*d,j-4,0,j+3,end,j+8,end,j+10,0,j+12,-dir*d*.94]
+          path(fold,'#853946',8);path(fold,'#ffc285',k?5:3)
+        }
         c.restore()
       }
     }else if(n===7){
@@ -153,35 +174,30 @@ export function plate(c:CanvasRenderingContext2D,id:StudyID,k:number,density:num
     }
   }else if(family==='L'){
     if(n===5)vessel(300,223,94,[1,4,11][k])
-    else if(n===10){
-      if(k===3){cell(300,222,127);points(300,224,76,82,12,27,purple)}
-      else for(let i=0;i<23;i++){const x=60+r()*480,y=52+r()*351;if(k===2)nucleus(x,y,7);else{blood(x,y,33);if(k===1)points(x,y,23,18,19,2,blue)}}
-    }else for(let i=0;i<6;i++){
-      const x=126+i%3*174,y=136+Math.floor(i/3)*176
-      if(n===4&&k!==2){oval(x,y,84,18+k*9,rose,-.65);oval(x,y,25,7,purple,-.65);continue}
-      if(n===9&&k===1)for(let j=0;j<13;j++){const a=j*.483;path([x,y,x+88*Math.cos(a),y+90*Math.sin(a)],rose,6)}
-      if(n===7){cell(x,y,k===0?38:65,1);if(k===2){oval(x+18,y,24,24,pale);nucleus(x-25,y+13,31)}continue}
-      if(n===3&&k===2){duct(x,y,57);ring(x,y,65,55,blue,6);continue}
-      if(n===4){cell(x,y,72,3);continue}
-      oval(x,y,66,64,n===6?'#f6dded':pink,0,rose,2)
-      if(n===6){
-        const count=[4,2,2][k]
-        for(let j=0;j<count;j++)nucleus(x+27*Math.cos(j*6.28/count),y+26*Math.sin(j*6.28/count),k?22:18)
-        points(x,y,57,56,117,[1.2,3.5,5][k],[ink,'#e75e3c',purple][k])
-      }else if(n===8){
-        nucleus(x-15,y,26);if(k===0)oval(x,y-8,15,15,pink)
-        if(k===2)points(x,y,52,52,34,9,'#fff6e7')
-        if(k===3)for(let j=0;j<7;j++)nucleus(x+40*Math.sin(j*.9),y+40*Math.cos(j*.9),13)
-      }else{
-        nucleus(x,y+(n===3?33:0),23)
-        points(x,y-(n===3?18:0),50,n===3?32:53,98,n===3&&k===1?8:4,n===9?purple:k?'#fff8f5':ink)
+    else if(n===3){
+      for(let i=0;i<14;i++){
+        const x=42+i%4*175+Math.floor(i/4)%2*74,y=34+Math.floor(i/4)*147
+        duct(x,y,87,k===1?.25:.139,1,'#fffafb',k===1?'#f3dce2':'#a66999')
+        if(k===2)for(let j=0;j<7;j++)nucleus(x+83*Math.sin(j*.89),y+74*Math.cos(j*.89),14,purple,-.89*j,.24)
+      }
+    }else if(n===4){
+      if(k===2)for(let i=0;i<40;i++)cell(i%7*93+28,Math.floor(i/7)*87,49,3)
+      else for(let i=0;i<27;i++){
+        const x=r()*640-15,y=r()*483-16
+        c.save();c.translate(x,y);c.rotate(-.52+r()*.47)
+        contour(0,0,85,k?15:9,0,.14);fill('#d7759f90')
+        if(k)for(let j=-3;j<4;j++)wave(-69,j*2,129,2,'#ad345f97',1,j)
+        nucleus(0,0,18,purple,0,.31);c.restore()
       }
     }
   }else{
     function grid(spacing:number,draw:(x:number,y:number,i:number)=>void){
       let i=0
-      for(let y=12;y<500;y+=spacing*.87)for(let x=0;x<680;x+=spacing){
-        draw(x+r()*6+Math.round((y-12)/(spacing*.87))%2*spacing/2,y+r()*7,i++)
+      for(let y=15;y<502;y+=spacing*.86)for(let x=-spacing*.5;x<670;x+=spacing){
+        const u=x+spacing*(.41*(r()-.5)+Math.round((y-15)/(spacing*.86))%2*.51)
+        const v=y+spacing*(r()-.5)*.32
+        c.save();c.translate(u,v);c.rotate(.32*(r()-.5));c.scale(.86+r()*.31,.86+r()*.31)
+        c.translate(-u,-v);draw(u,v,i++);c.restore()
       }
     }
     function fibres(cx:number,cy:number,branches:number){
@@ -194,7 +210,7 @@ export function plate(c:CanvasRenderingContext2D,id:StudyID,k:number,density:num
       }
     }
     function alveoli(liquid=false){
-      grid(108,(x,y)=>{oval(x,y,54,45,liquid?'#f4becaa1':'#fffefa',r()*.5,rose,4);nucleus(x+46,y,6)})
+      grid(95,(x,y)=>{oval(x,y,53,46,liquid?'#f4becaa1':'#fffefa',r()*.5,rose,4);nucleus(x+46,y,6)})
     }
     if(family==='E'){
       if(n===1){
@@ -210,14 +226,38 @@ export function plate(c:CanvasRenderingContext2D,id:StudyID,k:number,density:num
           for(let i=0;i<12;i++)nucleus(i*52+22,[200,323,240][k],k===1?11:8,blue)
         }else epithelium(n===5?5:k?2:4,n===5?45:k?32:51,n===7?7:0)
       }else if(n===9){
-        const pts=[300,444,300,245]
-        if(k===1)for(let i=0;i<380;i++)pts.push(303+Math.cos(i/16)*(9+i*.38),216+Math.sin(i/16)*(9+i*.38))
-        else pts.push(123,122,98,56)
-        for(const w of [52,32]){
-          path(pts,w===52?ink:pale,w)
-          if(k!==1)path([300,245,450,112,503,54],w===52?ink:pale,w)
-          if(k===2)path([300,245,313,60],w===52?ink:pale,w)
+        const ducts:number[][]=[]
+        if(k===1){
+          const coil=[]
+          for(let i=0;i<480;i++){
+            const t=i/24,r=24+t*9.37
+            coil.push(300+r*Math.cos(t),217+r*Math.sin(t))
+          }
+          ducts.push(coil)
+        }else{
+          ducts.push([293,475,278,362,300,245,236,192,154,163,88,59,63,-25],
+            [300,245,377,179,458,140,517,22])
+          if(k===2)ducts.push([300,245,315,164,294,112,327,-16])
         }
+        const d=k===1?.64:1
+        for(const pts of ducts)path(pts,'#af5378',70*d)
+        for(const pts of ducts)path(pts,'#e489a9',65*d)
+        for(const pts of ducts){
+          let next=0
+          for(let i=2;i<pts.length;i+=2){
+            const x=pts[i-2],y=pts[i-1],dx=pts[i]-x,dy=pts[i+1]-y
+            const a=Math.atan2(dy,dx),h=Math.hypot(dx,dy)
+            for(;next<h;next+=d*(9+r()*5)){
+              for(const side of [-1,1]){
+                const off=(21+r()*5)*side*d
+                const u=x+(dx*next-dy*off)/h,v=y+(dy*next+dx*off)/h
+                nucleus(u,v,(6+r()*2)*d,purple,a+1.3+r()*.54,.62)
+              }
+            }
+            next-=h
+          }
+        }
+        for(const pts of ducts)path(pts,'#fffbf3',23*d)
       }else if(n===10){
         grid(98,(x,y)=>duct(x,y,44,[.11,.22,.6,.15][k],1,'white',k===1?pale:rose))
         if(k===3)for(let j=0;j<3;j++)wave(-5,145*j,620,22,'white',12)
@@ -266,16 +306,51 @@ export function plate(c:CanvasRenderingContext2D,id:StudyID,k:number,density:num
       if(n===9)vessel(300,225,[84,83,154,29,120][k],[20,14,5,1,2][k],k!==4)
     }else if(family==='M'){
       if(n<4){
-        if(k===1&&n<3)grid(76,(x,y)=>{oval(x,y,36,31,rose);nucleus(x+(n===2?21:0),y,7)})
-        else for(let j=0;j<8;j++){
-          const y=j*63
-          wave(0,y,605,6,pink,56)
-          if(n>1)for(let i=0;i<600;i+=10){const h=y+6*Math.sin(i/28);path([i,h-26,i,h+27],rose,3)}
-          for(let i=50;i<600;i+=124)oval(i,y+(n===2?18:0),15,6,purple)
-          if(n===3){
-            if(k===1)for(let i=50;i<600;i+=124)ring(i,y,21,11,blue,2)
-            path([130,y,212,y+53],pink,25);path([330+j%2*74,y-26,332+j%2*74,y+27],ink,k===2?8:3)}
-          if(k===2&&n!==3&&j===3)wave(0,y,600,14,ink,10)
+        if(k===1&&n<3){
+          const smooth=n===1
+          grid(smooth?42:76,(x,y)=>{
+            const a=smooth?11+13*r():33+5*r()
+            contour(x,y,a,a*(.78+.2*r()),tau*r(),.143)
+            fill(shade(x,y,a,'#ec95ad','#e7899b','#c96382'),'#fde6db',1.7)
+            stipple(x,y,a*.85,a*.76,55,1.2,'#9a295560')
+            if(smooth?a>19:r()>.4)nucleus(x+(smooth?0:a*.75),y,smooth?6:8,purple,smooth?r()*tau:1.54,smooth?.92:.46)
+          })
+        }else{
+          const smooth=n===1,heart=n===3
+          c.save();c.translate(300,225);c.rotate(smooth?-.14:heart?.19:.074)
+          if(heart&&k===1)c.scale(1.78,1.78)
+          c.translate(-300,-225)
+          const step=smooth?25:heart?49:61
+          for(let j=-4;j<450/step+4;j++){
+            const y=j*step+r()*6,phase=r()*.91+j*.37
+            const base=(x:number)=>y+7*Math.sin(x/87+phase)+3*Math.sin(x/33+phase)
+            const w=step*(.82+r()*.14)
+            if(k===2&&!heart&&j===4)continue
+            const stroke=(offset:number,tone:string,size:number)=>{
+              const pts=[]
+              for(let i=-110;i<720;i+=3)pts.push(i,base(i)+offset*(1+.065*Math.sin(i*.051+phase)))
+              path(pts,tone,size)
+            }
+            stroke(0,j%3?'#ea8ba2':'#e48099',w)
+            for(let l=0;l<33;l++)stroke(w*(r()-.5),l%2?'#ffd5c247':'#9c275336',.33+1.55*r())
+            if(!smooth)for(let x=-70+r()*9;x<680;x+=6.8+r()*1.3){
+              const h=base(x),b=w*(.43+r()*.06),f=r()*2
+              path([x-1,h-b,x+f,h,x+1,h+b],heart?'#ac42785a':'#9b386b72',.91+r())
+              path([x+2,h-b,x+3+f,h,x+4,h+b],'#fff5ea58',1)
+            }
+            for(let x=-50+r()*125;x<675;x+=96+r()*127){
+              const h=base(x),v=n===2?h+w*(r()>.5?.4:-.4):h+r()*7-3
+              if(heart){
+                if(r()<(k===0?.74:.36))path([x-80,base(x-80),x-58,h+8,x-32,h+34,x-15,h+46],'#d86b8c',17)
+                const u=x+54,g=base(u),q=w*.48
+                path([u-4,g-q,u-5,g-7,u,g-6,u,g+9,u-2,g+9,u,g+q],'#823458',k===2?3.4:1.96)
+                oval(x,v,24,10,'#f4b0b7')
+                if(k===1)stipple(x,v,23,8,40,1.16,'#99454884')
+              }
+              nucleus(x,v,smooth?17:13+r()*5,purple,.1*Math.cos(x/61+phase),smooth?.19:heart?.41:.255)
+            }
+          }
+          c.restore()
         }
       }else if(n===6){
         grid(69,(x,y)=>{ring(x,y,25,23,ink,k===1?12:5);nucleus(x,y,k===0?12:6)})
@@ -285,12 +360,49 @@ export function plate(c:CanvasRenderingContext2D,id:StudyID,k:number,density:num
         for(let j=0;j<14;j++)if(!k||r()>.4)nucleus(x+58*Math.sin(j*.45),y+54*Math.cos(j*.45),7)
       })
       else if(n===5&&k===3)epithelium(1,84,4)
-      else if(n===5)grid(145,(x,y)=>{fibres(x,y,[12,4,7][k]);nucleus(x,y,[17,24,10][k])})
       else{
-        fibres(218,216,k===3?16:7)
-        path([215,218,347,223,401,232,463,211,600,229],k===2?blue:rose,k===2?13:7)
-        cell(218,216,77)
-        if(k===1)points(218,216,66,66,70,5,ink)
+        // Neuropil, glial nuclei and tapering arborizations at different depths.
+        c.fillStyle='#f0c2cc';c.fillRect(-20,-20,640,490)
+        for(let i=0;i<1740;i++){
+          const x=670*r()-47,y=r()*510-25,a=r()*tau
+          c.save();c.translate(x,y);c.rotate(a)
+          wave(-50,0,96,4+15*r(),i%3?'#fff6fa40':'#98366532',.46+1.46*r(),r()*tau)
+          c.restore()
+        }
+        for(let i=0;i<(n===4?29:48);i++){
+          const x=r()*600,y=r()*450
+          oval(x,y,13,12,'#ffefe870')
+          nucleus(x,y,5+r()*5,ink,r()*tau)
+        }
+        function branch(x:number,y:number,a:number,w:number,len:number,depth:number,col:string){
+          for(let l=0;l<9;l++){
+            a+=.46*(r()-.5)
+            const u=x+Math.cos(a)*len/9,v=y+Math.sin(a)*len/9
+            path([x,y,u,v],col,w*(1-l*.076))
+            x=u;y=v
+          }
+          if(!depth)return
+          for(const sign of [-1,1])branch(x,y,a+sign*(.18+.61*r()),w*.42,len*(.54+r()*.35),depth-1,col)
+        }
+        if(n===5)grid(155,(x,y)=>{
+          const count=[11,4,6][k]
+          for(let j=0;j<count;j++)branch(x,y,(j+r())*tau/count,[6,4,2.9][k],37+29*r(),2,'#79366eac')
+          oval(x,y,18,16,k===1?'#fff7f3':'#d080a2')
+          nucleus(x,y,[12,14,11][k],purple,r()*tau,k===2?.44:.92)
+        })
+        else{
+          const x=226,y=218
+          for(let i=0;i<6;i++)branch(x,y,.58+i*.94+r()*.31,32+r()*16,100+55*r(),3,k===3?'#773574':'#ad5b8a')
+          path([x,y,295,226,339,232,410,216,477,222,523,219,564,224,620,219],k===2?'#693a92':'#bd7096',7)
+          contour(x,y,76,65,-.34,.38);fill('#b0628f')
+          stipple(x,y,65,52,470,2.3,'#66306894')
+          for(let i=0;i<(k===1?126:77);i++){
+            const a=r()*tau,d=32+r()*31
+            oval(x+d*Math.cos(a),y+d*.85*Math.sin(a),3+5*r(),1+r()*2,'#51236dbe',a+1.55)
+          }
+          nucleus(x,y,32,'#e2b3d5',.2,.89,false)
+          nucleus(x+6,y-2,8,'#3f194f',.2,.95,false)
+        }
       }
     }else if(family==='S'){
       if(n===2||n===3){
@@ -472,9 +584,22 @@ export function plate(c:CanvasRenderingContext2D,id:StudyID,k:number,density:num
         if(k===3){points(300,210,204,158,430,19,ink);grid(87,(x,y)=>{if(x>153&&x<458&&y>108&&y<319)oval(x,y,19,24,'#fffcf3')})}
         else grid([158,122,102,127,153][k],(x,y)=>{duct(x,y,62);if(k===4)points(x,y,28,23,26,7,'#93648b')})
       }
-      if(n===5)for(let j=0;j<6;j++){
-        oval(45+101*j,231,45,k===1?66:162,rose)
-        if(k!==1){oval(45+101*j,242,28,133,pale);path([42+101*j,363,46+101*j,k===2?121:191],red,6)}
+      if(n===5){
+        if(k===1)grid(102,(x,y)=>{
+          const count=6+Math.floor(r()*7)
+          for(let i=0;i<count;i++)cell(x+17*Math.sin(tau*i/count),y+20*Math.cos(tau*i/count),15,1)
+        })
+        else for(let j=0;j<6;j++){
+          c.save();c.translate(45+101*j,390);c.rotate((r()-.5)*.24)
+          const h=193+142*r(),w=18+r()*11
+          path([0,33,0,-h],pale,2*w)
+          for(let i=0;i<h;i+=12)nucleus(w*(r()-.5),-i,4,ink,1.48,.44)
+          path([3,28,6,-h*.47,-4,-h+15],red,5)
+          for(let i=0;i<h;i+=17)blood(5-8*i/h,-i,4)
+          for(const side of [-1,1])for(let i=-32;i<h;i+=12)cell(side*(w+r()*3),-i,13,k===2?0:1)
+          for(let i=0;i<7;i++)cell(w*Math.cos(i*.49),-h-w*Math.sin(i*.49),13,k===2?0:1)
+          c.restore()
+        }
       }
       if(n===6){
         if(k===0)grid(36,(x,y)=>cell(x,y,18))

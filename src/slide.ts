@@ -226,7 +226,7 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
               const chromatin=noise(px*152+trait(cell,9),pv*153+trait(cell,4))
               const spot=Math.max(c+.56*grain+.21*b+.68*chromatin,0)
               const nucleolus=(tangent+trait(cell,5)*.28-.14)**2+(distance*2.3-.035)**2<.006
-              hema+=fill*((dysplasia ? .58 : .325)+.46*trait(cell,3)+.29*rim+spot*1.08+.39*grain+(nucleolus ? .44 : 0))
+              hema+=fill*((dysplasia ? .58 : .325)+.46*trait(cell,3)+.35*rim+spot*1.17+.33*grain+.22*chromatin+(nucleolus ? .44 : 0))
               depth=trait(cell,13)-.5
               eosin*=1-fill*.48
               if (nucleus<.55) label=1
@@ -247,7 +247,7 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
           const strand=noise(px*13+a*2,pv*(muscle?87:54)+a*3.2)
           const fiber=noise(px*48+drift*4,pv*27+b)
           const cleft=clamp((.187-Math.abs(fiber+.62*b+drift)) * 5.2)
-          eosin=(muscle ? .84 : .35)+.57*strand+.48*a+.26*b+.31*fiber+.15*c
+          eosin=(muscle ? .84 : .35)+.57*strand+.48*a+.26*b+.31*fiber+.15*c+.17*noise(px*18,pv*134+drift*3+a*6)
           hema=muscle ? .024 : .061+.18*a+.095*b+.082*fiber
           if(!muscle) {eosin*=1-.74*cleft;hema*=1-.64*cleft}
           const sx=(px+.08*drift+.036*a)*(muscle?6.2:16.5), sy=(pv+.029*drift-.029*a)*(muscle?15:15.5)
@@ -261,7 +261,7 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
           const cell=p*p+q*q*(muscle?5:1+elongation*elongation*elongation*5)
           const capillary=!muscle && Math.abs(drift+.17*b)<.055 && a>.112
           if (capillary && cell<.13) {
-            eosin=1.46+.37*c-.26*clamp((.05-cell)*20);hema=.024
+            eosin=1.51+.37*c-.57*clamp((.051-cell)*22);hema=.024
           } else if (seed(n+5)<(muscle ? .39 : .61+.52*drift+.32*a)) {
             const d=cell/(.06+.089*seed(n+42))
             if(d<1.27) {

@@ -107,7 +107,7 @@ test('high-resolution windows are complete and meet the base level at every edge
       }
     }
   }
-  assert.equal(count,13*98-12) // The two LUAD windows share a 4 × 3 region.
+  assert.equal(count,3979) // Adjacent windows can share the same native tile.
 })
 
 test('primary organ sheets fit all six walls in both stains and the region map matches the first section',async()=>{

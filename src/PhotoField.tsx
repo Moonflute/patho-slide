@@ -6,13 +6,15 @@ import {Ink} from './Ink'
 type Source=HTMLImageElement|HTMLCanvasElement
 // Photo zoom is relative to the fitted image. Only the scan viewer has
 // calibrated coordinates. Never infer magnification from the JPEG dimensions.
-export function PhotoField({source,zoom,setZoom,caption,credit,target}:{
+export function PhotoField({source,zoom,setZoom,caption,credit,target,onPick}:{
+  onPick?:(x:number,y:number)=>void
   target?:readonly [number,number]
   source:string|HTMLCanvasElement;zoom:number;setZoom:(n:number)=>void;caption:string;credit?:string
 }){
   const canvas=useRef<HTMLCanvasElement>(null)
   const [image,show]=useState<Source|null>(typeof source==='string'?null:source)
   const [guide,locate]=useState(false)
+  const press=useRef<{x:number;y:number}|null>(null)
   const fingers=useRef(new Map<number,{x:number;y:number}>())
   const [failed,error]=useState(false)
   const [pos,pan]=useState({u:0,v:0})
@@ -75,12 +77,14 @@ export function PhotoField({source,zoom,setZoom,caption,credit,target}:{
       onPointerDown={e=>{
         if(e.button!==0)return
         e.currentTarget.setPointerCapture(e.pointerId)
+        press.current=fingers.current.size?null:planeBox(e.currentTarget).point(e)
         fingers.current.set(e.pointerId,planeBox(e.currentTarget).point(e))
       }}
       onPointerMove={e=>{
         const points=fingers.current,p=points.get(e.pointerId)
         if(!p)return
         const {x,y}=planeBox(e.currentTarget).point(e)
+        if(press.current&&Math.hypot(x-press.current.x,y-press.current.y)>4)press.current=null
         const other=[...points.values()].find(q=>q!==p)
         if(other){
           const ratio=Math.hypot(x-other.x,y-other.y)/Math.max(1,Math.hypot(p.x-other.x,p.y-other.y))
@@ -90,6 +94,13 @@ export function PhotoField({source,zoom,setZoom,caption,credit,target}:{
           pan({u:clamp(u-(x-p.x)*span/size.w,-dx,dx),v:clamp(v-(y-p.y)*span/size.w,-dy,dy)})
         }
         points.set(e.pointerId,{x,y})
+      }}
+      onPointerUp={e=>{
+        if(press.current&&onPick){
+          const [x,y]=planeBox(e.currentTarget).offsets(press.current)
+          onPick(.5+u+x*span,.5+(v+y*span)/aspect)
+        }
+        press.current=null
       }}
       onLostPointerCapture={e=>fingers.current.delete(e.pointerId)}/>
     {target&&image&&<>

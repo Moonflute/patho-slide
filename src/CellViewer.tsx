@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import {reliefMap} from './histologyGeometry'
 import { Minus, Plus, Scan } from 'lucide-react'
 import { cellGland, clamp, goblet, nuclearLevel, trait, type Specimen, type Stain } from './anatomy'
 
@@ -91,6 +92,12 @@ function epithelium(id:number, specimen:Specimen, pas:boolean, active:boolean) {
     })
     clusters(32,0xec868a,i=>[.31*Math.cos(i*2.4),-.83+rand(i+200)*2.2,.31*Math.sin(i*2.4),.044,.09])
   }
+  // Basal and lateral mitochondria follow the curved axis of the same cell.
+  clusters(19,0xe69252,i=>{
+    const angle=i*2.4+rand(i+33)*.6,r=.22+rand(i+421)*.08
+    const y=secretory?-1.32+rand(i+37)*.64:-1.26+rand(i+37)*2.11
+    return [r*Math.sin(angle),y,r*Math.cos(angle),.032+rand(31+i)*.019,.075+rand(84+i)*.087]
+  })
   if (active) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(.48,.028,12,60),new THREE.MeshBasicMaterial({color:0x04abbe}))
     ring.position.y = -height/2-.015
@@ -106,9 +113,12 @@ function makeScene(canvas:HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({canvas,alpha:true,antialias:true})
   renderer.setPixelRatio(Math.min(devicePixelRatio,2))
   const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-4,4,3,-3,.1,60)
-  const light = new THREE.DirectionalLight(0xfff6ff,2.12)
+  const relief=reliefMap()
+  const light = new THREE.DirectionalLight(0xfff6ff,2.36)
   light.position.set(-4,7,3)
-  scene.add(light, new THREE.HemisphereLight(0xfffaff,0xffc3d2,1.9))
+  const rim=new THREE.DirectionalLight(0xbbeaff,3.36)
+  rim.position.set(4,2,-5)
+  scene.add(light,rim,new THREE.HemisphereLight(0xfffaff,0xd099ce,1.36))
   let strip:THREE.Group[] = []
   function clearStrip() {
     scene.traverse(o=>{ if(o instanceof THREE.Mesh) {o.geometry.dispose();o.material.dispose()}
@@ -122,6 +132,11 @@ function makeScene(canvas:HTMLCanvasElement) {
       const col = Math.ceil(i/2) * (i%2 ? 1 : -1)
       cell.position.set(col*1.03,0,-.13*col**2)
       cell.rotation.z = col*.047+(trait(id,27)-.5)*.038
+      cell.traverse(o=>{
+        if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&o.material instanceof THREE.MeshPhongMaterial){
+          o.material.map=relief;o.material.bumpMap=relief;o.material.bumpScale=.016
+        }
+      })
       scene.add(cell)
       return cell
     })
@@ -146,7 +161,7 @@ function makeScene(canvas:HTMLCanvasElement) {
     },
     dispose() {
       clearStrip()
-      renderer.dispose()
+      relief.dispose();renderer.dispose()
     }
   }
 }

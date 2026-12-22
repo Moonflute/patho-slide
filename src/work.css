@@ -162,3 +162,21 @@
 .scan-note {position:absolute;bottom:57px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;max-height:42%;overflow:auto;background:#132738ed;color:white;border-radius:6px;box-shadow:0 2px 6px #1210211a;font-size:12px;line-height:1.5;padding:8px 11px;gap:9px;text-align:left;word-break:keep-all}
 .scan-note strong {white-space:nowrap;flex-shrink:0;color:#68e5d3}
 .scan-note svg {width:14px;height:14px;flex-shrink:0}
+.practice-volume,.model.cells {background:radial-gradient(ellipse at 48% 43%,#30465e 0%,#192c45 54%,#0d1a2e 100%)}
+.practice-volume p,.model.cells .no-cells {color:#eff4ff}
+.volume-hint {position:absolute;left:12px;top:11px;color:#e0eaf6;font-size:11px;pointer-events:none}
+.volume-hint button {pointer-events:auto;background:#0c273cdd;color:#a4f5ed;padding:5px 9px;border:1px solid #83d9d29c;border-radius:4px}
+.work-pane .field-toggle {color:var(--accent);border:1px solid var(--edge);background:var(--tint);border-radius:5px;padding:4px 7px;font-size:12px;white-space:nowrap}
+.work-pane .smear-hint {font-size:12px;padding:8px 12px 0;color:var(--body);margin:0;line-height:1.6}
+@media(max-width:650px){.study-lab .work-pane:has(.smear-hint){min-height:430px}}
+.serial-sections {font-size:12px;padding:3px 10px;min-width:0}
+.serial-sections>button {color:var(--accent);font-weight:650;padding:3px 1px;min-height:26px}
+.slice-strip {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:6px}
+.slice-strip button {flex-direction:column;color:var(--secondary);font-size:11px;border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.slice-strip canvas {width:100%;height:42px;object-fit:contain;background:#fff9f6}
+.slice-strip button[aria-pressed=true] {border-color:var(--accent);color:var(--accent);background:var(--tint)}
+.organelle-links {display:flex;flex-wrap:wrap;gap:4px;font-size:12px;padding:9px 12px;color:var(--ink)}
+.organelle-links strong {width:100%;margin-bottom:4px}
+.organelle-links small {color:var(--secondary);font-weight:400}
+.organelle-links button,.zoom-path {padding:5px 7px;border:1px solid var(--edge);color:var(--accent);background:var(--tint);border-radius:5px;font-size:12px;font-weight:600}
+.expanded .organelle-links {align-self:center}
