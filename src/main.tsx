@@ -20,7 +20,6 @@ import { AtlasSidebar,OrganBar,sourceKey,topicInfo } from './Atlas'
 import { defaultAngle,isOrgan } from './atlasCatalog'
 import type { OrganView } from './slide'
 import { hasPreview,warmOrgan,type FirstView } from './useSlide'
-import type { Overview } from './worker'
 import { SlideViewer } from './Viewers'
 import '@fontsource-variable/inter'
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
@@ -122,7 +121,13 @@ const tabKey='patho-slide:tabs:v1'
 const slideKey=(s:Experiment)=>s.deck?'cases/'+organs[s.deck.index][0]:s.study?.id??
   (s.organ?.topic??(s.compare?'GI-02':lessons[s.lesson].id)+'/'+s.specimen)+
   (s.reference?'/'+(s.reference.organ??'colon'):'')
+function modelLink(){
+  const topic=location.hash.startsWith('#model/')?location.hash.slice(7):''
+  return isOrgan(topic)||topic==='GI-01'?topic:null
+}
 function previous() {
+  const topic=modelLink()
+  if(topic)return fromTopic(topic)
   const saved=readLocal<{hash:string;state:Experiment}|null>(tabKey+':last',null)
   if(saved?.hash===location.hash && (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type==='reload')
     return saved.state
@@ -144,7 +149,6 @@ function App() {
   const [tool,setTool] = useState<Tool>('pan')
   const coordinates = useRef<HTMLSpanElement>(null)
   const base = lessons[lesson]
-  const [overview,setOverview]=useState<Overview|null>(null)
   const item = study?{...base,...topics.find(t=>t.id===study.id)!}:
     deck?{...base,id:organs[deck.index][0],name:organs[deck.index][1]+' 병변 비교',english:'Histopathology'}:organ ? {...base,...topicInfo(organ.topic)} : compare ? lessons[5] : specimen==='normal' ? base : {...cases[specimen], id:'GI-02',url:sourceFor(specimen)}
   useEffect(()=>{
@@ -160,7 +164,11 @@ function App() {
       next.reference=followModel(prev.reference,prev.view,change.view)
     return next
   })
-  const [expanded, expand] = useState<'model' | 'slide' | null>(null)
+  const [expanded, expand] = useState<'model' | 'slide' | null>(()=>modelLink()?'model':null)
+  useEffect(()=>{
+    const topic=modelLink()
+    if(topic&&!expanded)history.replaceState(null,'',location.pathname+location.search+'#'+topic)
+  },[expanded])
   const [modal, show] = useState<Modal | null>(null)
   const [label, setLabel] = useState('')
   const [findingSpecimen, setFinding] = useState<Specimen>('normal')
@@ -183,7 +191,6 @@ function App() {
     const path=location.pathname+location.search+(code?'#'+code:'')
     if(saveRoute && location.hash.slice(1)!==code)history.pushState(null,'',path)
     setTool('pan');set(next);setLabel('');show(null);expand(null)
-    if(!next.organ)setOverview(null)
     if(window.scrollY)window.scrollTo(0,0)
   },[])
   const paired=!!reference
@@ -200,7 +207,11 @@ function App() {
     }else changeLab(next)
   },[changeLab,paired])
   useEffect(()=>{
-    const route=()=>changeLab(fromTopic(location.hash.slice(1)),false)
+    const route=()=>{
+      const topic=modelLink()
+      changeLab(fromTopic(topic??location.hash.slice(1)),false)
+      if(topic)expand('model')
+    }
     window.addEventListener('hashchange',route)
     return ()=>window.removeEventListener('hashchange',route)
   },[])
@@ -334,7 +345,7 @@ function App() {
     patch({mark:value});setTool('pan')
   }
   const slide=
-          <SlideViewer key={organ?'atlas':'colon'} firstView={organ?firstView:undefined} caption={item.name} organ={organ} onMap={organ?setOverview:undefined}
+          <SlideViewer key={organ?'atlas':'colon'} firstView={organ?firstView:undefined} caption={item.name} organ={organ}
             specimen={specimen} cell={activeCell} pickCell={organ?highlight:pickCell} onSites={cell===null?undefined:setSites}
             cut={plane} selected={selected} select={organ?()=>highlight(0):select} stain={stain} focus={focus} view={view}
             tool={tool} mark={mark} measure={setMeasure} coordinates={coordinates} showMap={showMap}
@@ -367,7 +378,7 @@ function App() {
         <CaseLab deck={deck!} set={deck=>patch({deck})} view={view} move={view=>patch({view})} go={go}/>}
     </Suspense>:<main>
       {organ?<AtlasSidebar organ={organ} change={changeAtlas} cut={cut} onCut={cutAtlas}
-        stain={stain} overview={overview} expanded={expanded==='model'} expand={expandAtlas}/>:
+        stain={stain} expanded={expanded==='model'} expand={expandAtlas}/>:
       <aside className="sidebar" aria-label="슬라이드와 절단 설정">
         <CaseBar active={specimen} compare={compare} choose={choose} toggle={toggleCompare} paired={!!reference} togglePair={togglePair}/>
         <section className={'dock'+(expanded==='model'?' expanded':'')} aria-label={compare?'공통 관찰 설정':modelTitle}>

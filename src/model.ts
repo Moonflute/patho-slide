@@ -179,7 +179,7 @@ export function createModel(canvas: OffscreenCanvas, specimen: Specimen, faces: 
       mesh.material.forceSinglePass=true
       mesh.material.depthWrite=opacity===1
     }
-    sheet.material.opacity=layers?.opened ? .045 : layers ? .13 : .24
+    sheet.material.opacity=layers?.opened ? .025 : layers ? .061 : .24
     interior?.render(state,layers,camera,state.stain)
     block.scale.y = 1 + state.motion
     plane.set(sa*sin, cos*block.scale.y, ca*sin, -offset)

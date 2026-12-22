@@ -20,7 +20,7 @@ try {
   for(const topic of topics){
     if(!Object.hasOwn(patterns,topic))throw new Error('Unknown atlas topic '+topic)
     if(primary.some(p=>p[0]===topic)){
-      const [photo,ids,faces]=await page.evaluate(async topic=>{
+      const [photo,ids]=await page.evaluate(async topic=>{
         const {prepareOrgan}=await import('/src/microanatomy.ts')
         const {finishLayer}=await import('/src/slide.ts')
         const {defaultAngle}=await import('/src/atlasCatalog.ts')
@@ -38,25 +38,10 @@ try {
         for(let k=0;k<cells.length;k++)pixels[k]=0xff000000|cells[k]*0x303030
         ctx.putImageData(image,0,0)
         const ids=el.toDataURL('image/png').split(',')[1]
-        // Two rows per stain, in the same order as the cube's six walls.
-        const {walls}=await import('/src/atlasGeometry.ts')
-        const {wallSize,atlasStep}=await import('/src/wallSize.ts')
-        el.width=atlasStep*3;el.height=atlasStep*4
-        ctx.fillStyle='#fff8f4';ctx.fillRect(0,0,el.width,el.height)
-        walls.forEach((plane,i)=>{
-          const {min,max,halfWidth}=section(plane)
-          const {w,h}=wallSize(plane)
-          const {rows,layer}=prepareOrgan({...plane,w,h,topic,altered:false,mask:0,zoom:820/(2*halfWidth),u:0,v:(min+max)/2,focus:0,stain:'H&E'})
-          rows(0,h)
-          for(const [j,data] of [layer.data,layer.pas].entries()){
-            ctx.putImageData(new ImageData(data,w,h),i%3*atlasStep,(Math.floor(i/3)+j*2)*atlasStep)
-          }
-        })
-        return [photo,ids,el.toDataURL('image/webp',.92).split(',')[1]]
+        return [photo,ids]
       },topic)
       await writeFile('public/specimens/'+topic+'-hd.webp',Buffer.from(photo,'base64'))
       await writeFile('public/specimens/'+topic+'-ids.png',Buffer.from(ids,'base64'))
-      await writeFile('public/specimens/'+topic+'-faces.webp',Buffer.from(faces,'base64'))
     }
     for(const altered of regionChange(topic)?[false,true]:[false]){
       const preview=await page.evaluate(async({topic,altered})=>{

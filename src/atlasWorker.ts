@@ -1,30 +1,58 @@
-import { D,H,W,section } from './anatomy'
-import {wallSize} from './wallSize'
-import { counts,walls } from './atlasGeometry'
-import { field,prepareOrgan } from './microanatomy'
-import type { OrganView } from './slide'
+import {bakedName,sampleRate,sampleVolume,type Source,type Volume} from './volumeData'
+import {unpackVolume,tissueRenderer,type Render,type ViewFrame} from './tissueVolume'
 
-export type Surface={index:number;he:ImageData;pas:ImageData}
-self.onmessage=({data:{topic,altered,mask}}:MessageEvent<OrganView>)=>{
-  // Prepare near-side textures first and reuse both stains on rotation.
-  if(!mask)for(const index of [5,3,1,4,2,0]){
-    const cut=walls[index]
-    const {min,max,halfWidth}=section(cut)
-    const {w,h}=wallSize(cut)
-    const {layer,rows}=prepareOrgan({...cut,w,h,topic,altered,mask:0,stain:'H&E',focus:0,u:0,v:(min+max)/2,zoom:820/(halfWidth*2)})
-    rows(0,h)
-    const he=new ImageData(layer.data as Uint8ClampedArray<ArrayBuffer>,w,h)
-    const pas=new ImageData(layer.pas as Uint8ClampedArray<ArrayBuffer>,w,h)
-    self.postMessage({index,he,pas},{transfer:[he.data.buffer,pas.data.buffer]})
+export type Init={source:Source;base:string}
+export type Request=Render & {serial:number}
+export type Reply=ViewFrame & {request:Request}
+
+async function load({source,base}:Init):Promise<Volume>{
+  const name=bakedName(source)
+  if(name&&typeof DecompressionStream!=='undefined'){
+    try{
+      const res=await fetch(new URL(name+'.vol',base))
+      if(!res.ok)throw Error('Missing sample')
+      const file=await res.blob()
+      const rate=new Uint8Array(await file.slice(0,1).arrayBuffer())[0]
+      const stream=file.slice(1).stream().pipeThrough(new DecompressionStream('deflate'))
+      const bytes=new Uint8Array(await new Response(stream).arrayBuffer())
+      return unpackVolume(source,rate,bytes)
+    }catch{ /* Compute the same anatomy locally if the static asset is unavailable. */ }
   }
-  if(!mask)return
-  // One compact structure index per voxel, reused across all user selections.
-  const sample=field(topic,altered)
-  const [nx,ny,nz]=counts
-  const grid=new Uint8Array(nx*ny*nz)
-  let at=0
-  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-    grid[at++]=sample((i+.5)/20-W,(j+.5)/20-H,(k+.5)/20-D)>>8
+  return sampleVolume(source,sampleRate(source))
+}
+
+let draw:ReturnType<typeof tissueRenderer>|undefined
+let latest:Request|undefined
+function send(request:Request,frame:ViewFrame){
+  const transfers=[frame.pixels.buffer]
+  if(frame.ids)transfers.push(frame.ids.buffer)
+  self.postMessage({...frame,request},{transfer:transfers})
+}
+function paint(request:Request){
+  const render=draw!
+  if(!request.fine){send(request,render(request));return}
+  // Interrupt a large still at band boundaries if the camera moves.
+  const {w,h}=request
+  const step=Math.max(12,Math.ceil(38000/w))
+  const pixels=new Uint8ClampedArray(w*h*4)
+  let ids:Uint8Array|undefined
+  function band(start:number){
+    if(request!==latest)return
+    const end=Math.min(start+step,h)
+    const frame=render(request,start,end)
+    pixels.set(frame.pixels,start*w*4)
+    if(frame.ids)(ids??=new Uint8Array(w*h)).set(frame.ids,start*w)
+    if(end<h)setTimeout(()=>band(end),0)
+    else send(request,{pixels,ids,scale:frame.scale})
   }
-  self.postMessage(grid,{transfer:[grid.buffer]})
+  band(0)
+}
+self.onmessage=async({data}:MessageEvent<Init|Request>)=>{
+  if('source' in data){
+    draw=tissueRenderer(data.source,await load(data))
+    if(latest)paint(latest)
+  }else{
+    latest=data
+    if(draw)paint(latest)
+  }
 }

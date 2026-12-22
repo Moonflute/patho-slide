@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type PointerEvent, type RefObject } from '
 import {planeBox} from './plane'
 import { X } from 'lucide-react'
 import { clamp, glandAt, intersection, section, inBlock, worldPoint, type Specimen, type Cut, type Stain, type View } from './anatomy'
-import type { Overview } from './worker'
 import { fieldWidth, sameSection, type OrganView } from './slide'
 import {Ink} from './Ink'
 import { useSlide,type FirstView } from './useSlide'
@@ -36,9 +35,9 @@ export function dragHandlers(change: (dx: number, dy: number) => void, pick: (x:
 
 export type ViewerProps = { specimen: Specimen; cut: Cut; selected: number | null; select: (id: number | null) => void }
 
-export function SlideViewer({ firstView,caption,organ,onMap,specimen, cut, cell, pickCell, onSites, compact=false, selected, select, stain, focus, view, change, labels, pickLabel,
+export function SlideViewer({ firstView,caption,organ,specimen, cut, cell, pickCell, onSites, compact=false, selected, select, stain, focus, view, change, labels, pickLabel,
   tool='pan', showMap=false, mark, measure, coordinates }: ViewerProps & {
-  firstView?:RefObject<FirstView|null>;caption?:string;organ?:OrganView; onMap?:(map:Overview)=>void
+  firstView?:RefObject<FirstView|null>;caption?:string;organ?:OrganView
   tool?:Tool; showMap?:boolean; mark?:Measurement | null; measure?:(m:Measurement)=>void; coordinates?:RefObject<HTMLSpanElement | null>
   onSites?: (s:CellSite[])=>void; cell?:number|null; pickCell?:(id:number)=>void; compact?:boolean
   stain: Stain; focus: number; view: View; change: (v: View) => void; labels: boolean; pickLabel: (s: string, id?:number) => void
@@ -48,7 +47,6 @@ export function SlideViewer({ firstView,caption,organ,onMap,specimen, cut, cell,
   const [extend,setExtend]=useState(true)
   const wide=extend&&view.zoom===100
   const { size, tags, frame, overview } = useSlide(canvas, { ...cut, ...view, stain, focus, specimen,wide,...organ }, compact,firstView)
-  useEffect(()=>{if(overview)onMap?.(overview)},[overview,onMap])
   useEffect(()=>{
     if (frame?.fine && onSites) onSites(visibleCells(frame.cells,frame.image.width,frame.image.height))
   },[frame,onSites])

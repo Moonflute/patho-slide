@@ -1,8 +1,6 @@
 import {W,H,D,section,worldPoint,type Cut} from './anatomy.ts'
 
 export type Point={x:number;y:number;z:number}
-export const dimensions=[W,H,D]
-export const counts=dimensions.map(d=>Math.round(d*40))
 export const walls:Cut[]=[90,0,90].flatMap((angle,i)=>[0,100].map(position=>({
   angle,position,azimuth:i===0?90:0,
 })))

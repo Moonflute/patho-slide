@@ -54,7 +54,7 @@
   .app {--head:41px}
   .tip {padding:12px 16px}
   .controls {gap:3px;padding:10px 14px}
-  .dock:not(.expanded) .model-stage {height:clamp(161px,calc(100dvh - 402px - clamp(200px,27vh,260px)),220px)}
+  .dock:not(.expanded) .model-stage {height:clamp(226px,31dvh,275px)}
   .case-tabs button {height:clamp(50px,6.75vh,65px)}
   .model-stage {min-height:161px}
 }

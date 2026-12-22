@@ -110,16 +110,10 @@ test('high-resolution windows are complete and meet the base level at every edge
   assert.equal(count,3979) // Adjacent windows can share the same native tile.
 })
 
-test('primary organ sheets fit all six walls in both stains and the region map matches the first section',async()=>{
-  const {atlasStep,wallSize}=await import('../src/wallSize.ts')
-  for(const wall of walls){
-    const {w,h}=wallSize(wall)
-    assert.ok(w<=atlasStep&&h<=atlasStep)
-  }
+test('the primary region map matches the first section',()=>{
   for(const [code] of primary){
     const bytes=suffix=>readFileSync(new URL('../public/specimens/'+code+suffix,import.meta.url))
     const webp=buf=>buf.toString('ascii',12,16)==='VP8X'?[buf.readUIntLE(24,3)+1,buf.readUIntLE(27,3)+1]:[buf.readUInt16LE(26)&16383,buf.readUInt16LE(28)&16383]
-    assert.deepEqual(webp(bytes('-faces.webp')),[3*atlasStep,4*atlasStep])
     const ids=bytes('-ids.png')
     assert.deepEqual(webp(bytes('-hd.webp')),[ids.readUInt32BE(16),ids.readUInt32BE(20)])
   }

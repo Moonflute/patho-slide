@@ -12,7 +12,7 @@ function epithelium(specimen:Specimen) {
   const atlas=new THREE.DataTexture(cells.traits,cells.width,cells.height)
   atlas.needsUpdate=true
   geo.computeVertexNormals()
-  const material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide})
+  const material=new THREE.MeshPhongMaterial({side:THREE.DoubleSide,shininess:24,specular:0x44262c})
   material.addEventListener('dispose',()=>atlas.dispose())
   material.onBeforeCompile=s=>{
     s.uniforms.atlas={value:atlas}
@@ -20,18 +20,25 @@ function epithelium(specimen:Specimen) {
     s.vertexShader='attribute vec3 localCell; varying vec3 cell;\n'+
       s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncell=localCell;')
     s.fragmentShader='varying vec3 cell; uniform sampler2D atlas; uniform vec2 dimensions;\n'+s.fragmentShader.replace('#include <color_fragment>',`
-      vec3 traits=texture2D(atlas,cell.xy/dimensions).rgb;
-      vec2 q=(fract(cell.xy)-.5)*2.;
-      q.x+=.17*sin(57.*traits.x+cell.y*2.);
-      q.y+=.15*cos(62.*traits.x+cell.x);
-      float radius=dot(q,q);
+      vec2 uvC=cell.xy;
+      uvC.x+=.19*sin(uvC.y*1.7+uvC.x*.47)+.063*sin(uvC.y*3.77+cell.z);
+      uvC.y+=.21*sin(uvC.x*1.62+uvC.y*.83)+.061*cos(uvC.x*4.4);
+      vec3 traits=texture2D(atlas,(floor(uvC)+.5)/dimensions).rgb;
+      vec2 q=(fract(uvC)-.5)*2.;
+      q.x+=.24*sin(57.*traits.x+uvC.y*.42);
+      q.y+=.21*cos(62.*traits.x+uvC.x*.89);
+      float grain=sin(uvC.x*13.7+uvC.y*17.)*cos(uvC.y*27.+cell.z*19.);
+      float radius=dot(q,q)+.057*grain;
       float basal=cell.z;
-      float nucleus=1.-smoothstep(.08,.54,radius+pow(abs(basal-traits.x)*1.22,2.));
-      float theca=traits.y*(1.-smoothstep(.12,.94,radius+basal*basal*1.7));
-      vec3 stain=mix(vec3(.98,.47,.54),vec3(.73,.234,.363),basal);
-      stain=mix(stain,vec3(1.,.86,.83),theca);
-      stain=mix(stain,vec3(.15,.026,.177),nucleus*(.69+.31*traits.z));
-      diffuseColor.rgb=stain*(.93+.15*traits.z-.3*smoothstep(.6,1.22,radius));
+      float nucleus=1.-smoothstep(.01,.59,radius+pow(abs(basal-traits.x)*1.8,2.));
+      float theca=traits.y*(1.-smoothstep(.13,1.17,radius+basal*basal*1.1));
+      float rim=smoothstep(.47,1.22,radius);
+      vec3 stain=mix(vec3(.86,.38,.33),vec3(.54,.152,.225),basal);
+      stain=mix(stain,vec3(.96,.74,.64),theca);
+      stain=mix(stain,vec3(.112,.018,.134),nucleus*(.62+.36*traits.z+.11*grain));
+      float heightInCrypt=mod(cell.y,48.);
+      float occlusion=.72+.28*smoothstep(11.,43.,heightInCrypt);
+      diffuseColor.rgb=stain*(.86+.28*traits.z+.1*grain-.25*rim)*occlusion;
     `)
   }
   const mesh=new THREE.Mesh(geo,material)
@@ -53,7 +60,7 @@ function vesselsAndFibers(specimen:Specimen) {
       const z=axes.reduce((n,a)=>n+a.z,0)/4
       const start=new THREE.Vector3(x+.069*Math.sin(j*.97+row),y,z+.07*Math.cos(j+col))
       stem.push(start)
-      if(j%4===2){
+      if(j%4===2&&j<14){
         const sign=rand()<.5?-1:1
         const branch=start.clone().add(new THREE.Vector3(sign*(.19+.09*rand()),.12+.04*rand(),.03+.035*rand()))
         paths.push([start,branch,branch.clone().add(new THREE.Vector3(sign*.19,.21,.08))])
@@ -75,7 +82,7 @@ function vesselsAndFibers(specimen:Specimen) {
   function tubes(paths:THREE.Vector3[][],r:number,color:number) {
     const positions:number[]=[],indices:number[]=[]
     for(const path of paths){
-      const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path),path.length+1,r*(path.length>5?.95:.53+rand()*.26),5,false)
+      const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path),path.length+3,r*(path.length>5?.95:.53+rand()*.26),8,false)
       const base=positions.length/3
       positions.push(...geo.attributes.position.array)
       for(const i of geo.index!.array)indices.push(base+i)
@@ -87,7 +94,7 @@ function vesselsAndFibers(specimen:Specimen) {
     geometry.computeVertexNormals()
     return new THREE.Mesh(geometry,new THREE.MeshLambertMaterial({color}))
   }
-  const immune=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({color:0x583173}),lymph.length)
+  const immune=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshLambertMaterial({color:0x583173}),lymph.length)
   const transform=new THREE.Object3D()
   lymph.forEach((p,i)=>{
     transform.position.copy(p)
@@ -103,7 +110,19 @@ function vesselsAndFibers(specimen:Specimen) {
 
 export function createInterior(scene:THREE.Scene,specimen:Specimen){
   const group=new THREE.Group()
-  const muscle=new THREE.Mesh(new THREE.BoxGeometry(2*W,.19,2*D),new THREE.MeshLambertMaterial({color:0xc86b82}))
+  const bed=new THREE.BoxGeometry(2*W,.19,2*D,78,2,62)
+  const p=bed.getAttribute('position')
+  const tints=new Float32Array(p.count*3)
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i)
+    const fold=.028*Math.sin(x*5+z*2)+.022*Math.cos(z*6-x*3)
+    const strand=Math.sin(z*28+x*4+fold*32)
+    p.setY(i,p.getY(i)+fold+.008*strand)
+    tints.set([.5+.077*strand,.091+.036*strand,.138+.045*strand],i*3)
+  }
+  bed.setAttribute('color',new THREE.BufferAttribute(tints,3))
+  bed.computeVertexNormals()
+  const muscle=new THREE.Mesh(bed,new THREE.MeshLambertMaterial({vertexColors:true}))
   const parts={epithelium:epithelium(specimen),...vesselsAndFibers(specimen),muscle}
   const clip=new THREE.Plane()
   const bounds=[new THREE.Plane(new THREE.Vector3(1,0,0),W),new THREE.Plane(new THREE.Vector3(-1,0,0),W),

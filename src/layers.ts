@@ -17,7 +17,7 @@ export function epithelialMesh(specimen:Specimen) {
   const width=count,height=glands.length*48
   const traits=new Uint8Array(width*height*4),ids=new Uint16Array(width*height)
   const positions:number[]=[], coordinates:number[]=[], indices:number[]=[]
-  const segments=specimen==='hp'||specimen==='ssl'?28:20
+  const segments=specimen==='hp'||specimen==='ssl'?34:29
   const stride=(segments+1)*2
   const quad=(a:number,b:number,c:number,d:number)=>indices.push(a,b,c,a,c,d)
   for(const g of glands){
@@ -29,7 +29,7 @@ export function epithelialMesh(specimen:Specimen) {
       traits[4*k+2]=Math.round(255*trait(id,3))
       traits[4*k+3]=255
     }
-    const rings=15
+    const rings=22
     for(let j=-4;j<=rings;j++){
       const turn=Math.max(0,-j)*Math.PI/8
       const y=j<0?g.bottom:g.bottom+(H-g.bottom)*j/rings
@@ -42,8 +42,12 @@ export function epithelialMesh(specimen:Specimen) {
         const mouth=lumenRadius(y,theta,g.phase,a.folds,a.dilation,specimen==='adenoma'?a.bore*.89:a.bore)
         const dx=a.rx*(Math.cos(theta)-a.shear*Math.sin(theta)), dz=a.rz*Math.sin(theta)
         const at=positions.length/3
-        for(const r of [mouth,.962]){
-          positions.push(a.x+dx*r*Math.cos(turn),y-a.ry*r*Math.sin(turn),a.z+dz*r*Math.cos(turn))
+        const ripple=.034*Math.sin(6*theta+g.phase+3*y)+.019*Math.cos(11*theta-7*y)
+        const lip=Math.max(0,j/rings)**6
+        const crest=.073*Math.sin(g.phase+theta*3)+.034*Math.cos(6*theta-g.phase)
+        for(const r of [mouth+.53*ripple,.947+ripple]){
+          const h=y-a.ry*r*Math.sin(turn)+lip*(crest-.094-.115*(1-r))
+          positions.push(a.x+dx*r*Math.cos(turn),h,a.z+dz*r*Math.cos(turn))
         }
         coordinates.push(sector,axial,0,sector,axial,1)
         if(i>0 && j>-4){

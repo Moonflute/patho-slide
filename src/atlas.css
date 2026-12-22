@@ -18,7 +18,7 @@
 .atlas-info small,.atlas-sidebar .tip small {font-size:12px;color:var(--secondary)}
 .atlas-info h2 {margin-top:5px;font-size:17px}
 .atlas-info .options button {flex:1;white-space:nowrap}
-.atlas-sidebar .dock:not(.expanded) .model-stage {height:clamp(215px,calc(100dvh - 658px),390px)}
+.atlas-sidebar .dock:not(.expanded) .model-stage {height:clamp(263px,33dvh,390px)}
 .parts {padding:11px 15px;display:grid;gap:9px;border-top:1px solid var(--line);font-size:13px;color:var(--body);font-weight:640}
 .parts>div:first-child {gap:7px}
 .parts>div:first-child svg {width:16px}
@@ -26,7 +26,7 @@
 .part-buttons {display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .part-buttons button {font-size:12px;border:1px solid var(--border);border-radius:5px;min-height:30px}
 .part-buttons button:hover,.part-buttons button[aria-pressed=true] {border-color:var(--edge);color:var(--accent);background:var(--tint)}
-.region-active {position:absolute;top:10px;left:12px;color:var(--accent);font-size:12px;font-weight:650}
+.region-active {position:absolute;top:10px;left:12px;color:#a8f3eb;font-size:12px;font-weight:650}
 .atlas-sidebar .tip small {display:block;margin-top:9px;line-height:1.4;word-break:keep-all}
 @media(max-width:980px) {
  .organ-bar>small {display:none}

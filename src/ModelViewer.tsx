@@ -3,6 +3,7 @@ import { Minus, Plus, Scan } from 'lucide-react'
 import { home, clamp, type Camera, type Specimen } from './anatomy'
 import type { Layers } from './layers'
 import type { Stain } from './anatomy'
+import { volumeEngine } from './volumeEngine'
 import { modelEngine } from './modelEngine'
 import { Axes } from './Icons'
 import { dragHandlers, type ViewerProps } from './Viewers'
@@ -12,13 +13,18 @@ export default function ModelViewer({ specimen, cut, selected, select, moving, c
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<ReturnType<typeof modelEngine> | null>(null)
+  const volume = useRef<ReturnType<typeof volumeEngine> | null>(null)
+  const internal=!!layers
   const motion = useRef(0)
   const visible = useRef(true)
   const [size,resize] = useState(0)
   const [ready, loaded] = useState<Specimen | null>(null)
   useLayoutEffect(() => {
     const el = canvas.current!
-    engine.current = modelEngine(el,specimen,()=>loaded(specimen))
+    loaded(null)
+    el.dataset.quality='preview'
+    if(internal)engine.current=modelEngine(el,specimen,()=>loaded(specimen))
+    else volume.current=volumeEngine(el,{specimen},()=>loaded(specimen))
     const observer = new ResizeObserver(() => resize(i => i+1))
     observer.observe(el)
     const visibility = new IntersectionObserver(([entry]) => { visible.current = entry.isIntersecting })
@@ -27,11 +33,17 @@ export default function ModelViewer({ specimen, cut, selected, select, moving, c
       visibility.disconnect()
       observer.disconnect()
       engine.current?.dispose()
+      volume.current?.dispose()
       engine.current = null
+      volume.current = null
     }
-  }, [specimen])
+  }, [specimen,internal])
   useLayoutEffect(() => {
-    const draw = () => engine.current?.render({ ...camera, ...cut, selected, layers, stain, motion: moving?Math.sin(motion.current)*.006:0 })
+    const draw = () => {
+      const offset=moving?Math.sin(motion.current)*.006:0
+      if(layers)engine.current?.render({...camera,...cut,selected,layers,stain,motion:offset})
+      else volume.current?.render({...camera,...cut,selected,stain,mask:0,open:false,yaw:camera.yaw+offset})
+    }
     const frame = layers ? 0 : requestAnimationFrame(draw)
     if(layers) draw()
     const timer = moving && window.setInterval(() => {
@@ -45,7 +57,7 @@ export default function ModelViewer({ specimen, cut, selected, select, moving, c
     {ready !== specimen && <span className="model-loading">조직 모델 불러오는 중…</span>}
     <canvas style={{opacity:ready === specimen ? 1 : 0}} ref={canvas} tabIndex={0} aria-label="3D 대장 점막 모형. 드래그하거나 방향키로 회전합니다."
       onPointerDown={dragHandlers(rotate, (x,y) => {
-        if (ready===specimen) engine.current?.pick(x,y,select)
+        if (ready===specimen) (volume.current??engine.current)?.pick(x,y,select)
       })}
       onKeyDown={e => {
         if (e.key.startsWith('Arrow')) {

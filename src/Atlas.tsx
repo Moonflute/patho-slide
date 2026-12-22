@@ -3,7 +3,6 @@ import { Box,ChevronDown,Layers,Lightbulb,Maximize,Minimize,Microscope,Shapes } 
 import type { Cut,Stain } from './anatomy'
 import { isOrgan,organLabels,primary,regionChange,type TopicCode } from './atlasCatalog'
 import { topics } from './Library'
-import type { Overview } from './worker'
 import type { OrganView } from './slide'
 import { warmOrgan } from './useSlide'
 import {organs,organIndex} from './caseCatalog'
@@ -48,8 +47,8 @@ export const OrganBar=memo(function OrganBar({active,go,paired,togglePair,deck}:
   </div>
 })
 
-export const AtlasSidebar=memo(function AtlasSidebar({organ,change,cut,onCut,stain,overview,expanded,expand}:{
-  organ:OrganView;change:(next:Partial<OrganView>)=>void;cut:Cut;onCut:(v:Cut)=>void;stain:Stain;overview:Overview|null
+export const AtlasSidebar=memo(function AtlasSidebar({organ,change,cut,onCut,stain,expanded,expand}:{
+  organ:OrganView;change:(next:Partial<OrganView>)=>void;cut:Cut;onCut:(v:Cut)=>void;stain:Stain
   expanded:boolean;expand:()=>void
 }){
   const {topic,mask,altered}=organ
@@ -70,7 +69,7 @@ export const AtlasSidebar=memo(function AtlasSidebar({organ,change,cut,onCut,sta
         </button>
       </header>
       <Suspense fallback={<div className="model-stage"/>}>
-        <Block key={topic+Number(altered)} organ={organ} cut={cut} overview={overview} stain={stain}/>
+        <Block key={topic+Number(altered)} organ={organ} cut={cut} stain={stain}/>
       </Suspense>
       <div className="parts">
         <div><Shapes/>구조 분리<button onClick={()=>change({mask:0})} disabled={!mask}>전체 보기</button></div>
@@ -81,7 +80,7 @@ export const AtlasSidebar=memo(function AtlasSidebar({organ,change,cut,onCut,sta
     </section>
     <section className="tip"><h2><Lightbulb/>관찰 포인트</h2>
       <p>{guidance[topic]??('절단 위치를 옮기며 '+names[0]+' 영역과 '+names[1]+' 영역을 각각 확인하세요. 구조 이름을 누르면 그 영역만 입체로 볼 수 있습니다.')}</p>
-      <small>구조와 비율을 단순화한 교육용 모형입니다.</small>
+      <small>전체 보기에서는 주변 조직 일부를 걷어냈습니다. 단면을 누르면 절단 설정이 적용됩니다.</small>
     </section>
   </aside>
 })

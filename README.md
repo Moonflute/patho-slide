@@ -30,7 +30,9 @@
 상단에서 [대장](https://moonflute.github.io/patho-slide/), [위](https://moonflute.github.io/patho-slide/#GI-05), [소장](https://moonflute.github.io/patho-slide/#GI-08), [간](https://moonflute.github.io/patho-slide/#HPB-01), [신장](https://moonflute.github.io/patho-slide/#GU-01), [폐](https://moonflute.github.io/patho-slide/#TH-03), [유방](https://moonflute.github.io/patho-slide/#BR-01)을 고릅니다. **장기별 실습** 메뉴에서 기획서의 장기·병변 90개 주제로 바로 이동할 수 있습니다.
 
 - 대장 기존 실습 2개 외의 88개 주제에서는 조직 구조 네 가지를 강조하거나 분리해 관찰할 수 있습니다. 기본 절단면에서 구조 이름이나 절편을 누르고 3D 조직을 돌려 보세요. **전체 보기**를 누르면 돌아옵니다. 88개 모두 조직 변화 전환 기능이 있습니다.
-- **전체**에서는 조직 블록과 절단 위치를, **단면**에서는 시선 앞쪽을 걷어낸 조직과 절편을 확인합니다. 관찰 기록에 주제, 선택 구조, 절단 설정과 표본 시야를 함께 저장합니다.
+- [3D 화면 변경 전후 비교](docs/tissue-models.jpg) · [장기 실습 88개 기본 시점](docs/organ-atlas.jpg)
+- [소장 융모](https://moonflute.github.io/patho-slide/#model/GI-08), [신장 사구체](https://moonflute.github.io/patho-slide/#model/GU-01), [폐포](https://moonflute.github.io/patho-slide/#model/TH-03), [대장샘](https://moonflute.github.io/patho-slide/#model/GI-01)을 3D 전체 화면으로 바로 열 수 있습니다. 드래그나 방향키로 회전하고, +와 −로 배율을 바꿉니다. Esc를 누르면 슬라이드로 돌아옵니다.
+- **전체**에서는 조직 일부를 걷어내 깊은 구조를 드러냅니다. 옅은 청록색 선은 현재 절단면과 보이는 조직이 만나는 지점입니다. **단면**에서는 시선 앞쪽 조직을 잘라냅니다. 세뇨관처럼 속이 빈 구조는 벽과 내강을 구별하고 **공간 분리**에서는 내강 자체에 색을 입힙니다. 관찰 기록에 주제, 선택 구조, 절단 설정과 표본 시야를 함께 저장합니다.
 - 각 모형은 한 부위의 대표 구조와 공간 관계를 보여줍니다. 실제 스캔에서 복원한 3D 데이터가 아니며, 기획서의 모든 세부 병변과 진단 과제를 재현하지 않습니다. 실제 크기와 비율, 염색 강도 및 질환의 다양성에는 차이가 있습니다.
 
 ## 실제 표본과 비교하기
@@ -92,7 +94,7 @@
 ## 모형의 범위
 
 - `src/anatomy.ts`는 샘, 절단면, 상피세포 주소와 병변별 형태를 정의합니다. `src/slide.ts`는 염색 농도와 깊이에 따른 흐림을 계산합니다. 초점 범위는 가상 4 µm 절편을 기준으로 합니다.
-- 조직 모드에서 3D 표면의 샘 입구, 조직 옆면 네 곳, 2D 절편은 같은 샘의 중심선과 단면을 사용합니다. 입체 조직의 색과 굴곡은 구조를 알아보기 쉽게 표현했습니다. 세포 모드는 현재 모의 절편에 걸린 상피세포의 주소, 세포 유형과 핵 위치를 공유해 선택한 세포와 인근 세포를 펼쳐 보여줍니다. 세포 간 거리와 3D 내부 과립은 설명용 도식입니다. WebGL 2를 쓸 수 없으면 간소화된 도식을 표시합니다.
+- 조직 모드에서 3D 샘 입구와 샘 벽, 2D 절편은 같은 샘의 중심선과 내강 모양을 사용합니다. 입체 조직의 색과 굴곡은 구조를 알아보기 쉽게 표현했습니다. 세포 모드는 현재 모의 절편에 걸린 상피세포의 주소, 세포 유형과 핵 위치를 공유해 선택한 세포와 인근 세포를 펼쳐 보여줍니다. 세포 간 거리와 3D 내부 과립은 설명용 도식입니다. WebGL 2를 쓸 수 없으면 간소화된 도식을 표시합니다.
 - 병변은 대표적인 차이를 강조한 합성 예시입니다. 실제 표본의 다양성과 진단 기준 전체를 담지 않습니다. 수치, 염색, 미세 움직임 및 광학 효과는 교육용 근사치이며 전문가의 병리 검토 전입니다. 진단에 사용할 수 없습니다.
 - 참고 문헌과 추가 현미경 사진은 새 탭으로 연결합니다. [Human Protein Atlas](https://www.proteinatlas.org/learn/dictionary/normal/colon), [Histology Guide](https://www.histologyguide.com/slideview/MH-123-colon/14-slide-1.html), [대장 점액 염색 비교 논문](https://www.mdpi.com/1422-0067/20/18/4580), [Serrated lesions](https://www.pathologyoutlines.com/topic/colonserratedlesions.html), [Adenoma overview](https://www.pathologyoutlines.com/topic/colontumoradenoma.html) · courtesy of PathologyOutlines.com. [글꼴과 라이브러리 이용 조건](public/THIRD-PARTY-NOTICES.txt)
 
@@ -107,6 +109,7 @@ npm test
 npm run test:browser
 npm run test:study
 npm run test:atlas
+npm run test:volume
 npm run test:work
 npm run test:practical
 npm run test:release
@@ -119,12 +122,15 @@ npm run test:release
 - `npm run plates`로 모의 실습 영상을 미리 만듭니다. 특정 실습만 갱신할 때는 `npm run plates -- L-06 C-06`처럼 주제 코드를 지정합니다. 기본 화면과 비교 화면은 선택한 이미지만 읽습니다.
 - `npm run bench:interaction`은 1440px과 390px 너비에서 이동과 확대를 반복하며 애니메이션 프레임 간격을 측정합니다. 물리 기기의 발열이나 주사율을 측정하는 테스트가 아닙니다.
 
-- `src/atlasCatalog.ts`에서 주제와 관찰 구조를, `src/microanatomy.ts`에서 조직별 위치와 모의 염색 표현을 정의합니다. `src/atlasWorker.ts`가 같은 공간의 여섯 면을 준비하고, 구조를 분리할 때만 격자를 계산합니다. 절단면은 슬라이드 워커가 만든 전체 절편 이미지를 재사용합니다. 모형이 바뀌면 `npm run atlas`로 미리보기를 갱신합니다.
+- `src/microanatomy.ts`는 장기별 구조와 모의 염색을, `src/anatomy.ts`는 대장샘의 축과 내강을 정의합니다. `src/volumeData.ts`에서 공간을 표본화하고 `src/tissueVolume.ts`에서 시선마다 처음 만나는 조직의 재질과 표면 방향, 주변 조직에 가려지는 빛을 계산합니다. 절단 각도, 위치, 방위는 모의 슬라이드와 같은 좌표계를 씁니다. 3D 표면의 미세한 요철과 색은 관찰을 돕는 표현이며 2D의 개별 세포와 일대일로 대응하지 않습니다.
+- 말초혈액은 기본 입체 화면에서 도말 중앙을 6배로 확대합니다. 단면 보기에서는 전체 범위를 사용합니다.
+- 3D 기본 시점은 같은 렌더러에서 미리 계산한 WebP입니다. 큰 화면에서는 정밀 렌더링이 끝날 때까지 이 이미지를 표시합니다. 대장 네 유형과 주요 장기 여섯 개의 기본형·변화형은 선택한 조직의 압축 격자 파일을 읽습니다. 다른 주제와 파일을 읽을 수 없는 경우에는 워커에서 직접 표본화합니다. 회전 중에는 해상도를 낮추고 움직임이 멈추면 정밀하게 다시 그립니다.
+- 조직 구조를 변경하면 `npm run atlas`, `npm run previews`, `npm run volumes`, `npm run volume-previews` 순서로 갱신합니다. 한 장기만 바꿨다면 `npm run atlas -- GU-01`, `npm run previews`, `npm run volumes -- GU-01`, `npm run volume-previews -- GU-01`처럼 범위를 좁힐 수 있습니다.
 
-- 데스크톱은 처음 절편이 완성된 뒤 주요 장기 6개의 미리보기를 유휴 시간에 준비합니다. 그 전에 탭을 바꾸면 앱에 포함된 176픽셀 미리보기를 먼저 표시합니다. 기본 장기 이미지를 다시 생성한 뒤에는 `npm run previews`로 탭 미리보기를 갱신합니다. 작은 화면이나 데이터 절약 모드에서는 선택 직전에 요청합니다. 기본 위치의 H&E 횡단면, 사선면, 종단면은 미리 생성한 WebP로 먼저 볼 수 있습니다. 이동 중에는 기존 화면과 전체 절편 지도를 함께 사용합니다. Web Worker가 바뀐 영역을 계산하고 마지막 입력에 맞게 고해상도 화면을 갱신합니다. 염색과 초점은 절편의 같은 픽셀과 세포 주소를 재사용합니다. 주요 6개 장기의 기본 시야는 첫 정밀 이미지와 무손실 구조 지도를 함께 불러옵니다. 3D 블록 여섯 면과 두 염색도 한 파일에 묶어 장기를 고를 때만 요청합니다. 이동과 자유 절단은 같은 모형을 사용해 다시 계산합니다. 미리 만든 파일을 불러오지 못하면 워커에서 직접 계산합니다.
+- 데스크톱은 처음 절편이 완성된 뒤 주요 장기 6개의 미리보기를 유휴 시간에 준비합니다. 그 전에 탭을 바꾸면 앱에 포함된 176픽셀 미리보기를 먼저 표시합니다. 기본 장기 이미지를 다시 생성한 뒤에는 `npm run previews`로 탭 미리보기를 갱신합니다. 작은 화면이나 데이터 절약 모드에서는 선택 직전에 요청합니다. 기본 위치의 H&E 횡단면, 사선면, 종단면은 미리 생성한 WebP로 먼저 볼 수 있습니다. 이동 중에는 기존 화면과 전체 절편 지도를 함께 사용합니다. Web Worker가 바뀐 영역을 계산하고 마지막 입력에 맞게 고해상도 화면을 갱신합니다. 염색과 초점은 절편의 같은 픽셀과 세포 주소를 재사용합니다. 주요 6개 장기의 기본 시야는 첫 정밀 이미지와 무손실 구조 지도를 함께 불러옵니다. 이동과 자유 절단은 같은 모형을 사용해 다시 계산합니다. 미리 만든 파일을 불러오지 못하면 워커에서 직접 계산합니다.
 - 최근 정밀 화면은 세포 번호와 함께 저장합니다. 단일 보기에서는 최대 320만 픽셀, 비교 보기에서는 표본마다 최대 71만 픽셀을 유지합니다. 시야를 다시 열 때 위치, 배율, 표본, 절단면, 염색, 초점과 픽셀 크기가 일치하는 것만 재사용합니다.
-- 3D 조직 모델은 OffscreenCanvas와 WebGL 2를 지원할 때 별도 워커에서 그립니다. 지원하지 않는 환경에서는 직교 투영 모형을 사용합니다. 작은 3D 창에서는 화면에 그리는 삼각형 수를 줄이고, 시점이 유지되는 동안 최근 절단면을 최대 네 장까지 재사용합니다. 조직 표현을 변경하면 Chromium이 준비된 환경에서 `npm run specimens`로 `public/specimens`를 갱신합니다.
-- `npm run build` 후 `npm run bench`로 기본 시야에서 각 동작을 6회 반복합니다. 입력부터 슬라이드 캔버스가 바뀐 뒤의 첫 애니메이션 프레임까지, 그리고 마지막 정밀 렌더링까지 걸린 시간의 중앙값을 밀리초로 출력합니다. 장기 전환은 `npm run bench:atlas`로 여섯 장기의 첫 표시, 정밀 절편과 3D 외벽의 완성 시간을 확인합니다. 이전 빌드 폴더는 `npm run bench -- /path/to/previous/dist`로 측정합니다. 환경, 브라우저와 화면 크기에 따라 결과가 달라질 수 있습니다.
+- 대장 **내부** 모형은 OffscreenCanvas와 WebGL 2를 지원할 때 별도 워커에서 그립니다. 지원하지 않는 환경에서는 직교 투영 모형을 사용합니다. 작은 3D 창에서는 화면에 그리는 삼각형 수를 줄이고, 시점이 유지되는 동안 최근 절단면을 최대 네 장까지 재사용합니다. 조직 표현을 변경하면 Chromium이 준비된 환경에서 `npm run specimens`로 `public/specimens`를 갱신합니다.
+- `npm run build` 후 `npm run bench`로 기본 시야에서 각 동작을 6회 반복합니다. 입력부터 슬라이드 캔버스가 바뀐 뒤의 첫 애니메이션 프레임까지, 그리고 마지막 정밀 렌더링까지 걸린 시간의 중앙값을 밀리초로 출력합니다. 장기 전환은 `npm run bench:atlas`로 여섯 장기의 첫 표시, 정밀 절편과 3D 기본 시점의 표시 시간을 확인합니다. 이전 빌드 폴더는 `npm run bench -- /path/to/previous/dist`로 측정합니다. 환경, 브라우저와 화면 크기에 따라 결과가 달라질 수 있습니다.
 
 ## GitHub Pages
 
