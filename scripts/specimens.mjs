@@ -1,5 +1,5 @@
 // Bake the deterministic face textures and overview images once. On Pages the
-// browser only downloads the five faces of the specimen it actually opens.
+// browser needs only the faces and previews for the active section.
 import { chromium } from 'playwright'
 import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -24,10 +24,22 @@ try {
       const {image} = renderSlide({ w,h,specimen,zoom:310,u:0,v:0,focus:0,stain:'H&E',
         angle:specimen==='adenoma'||specimen==='ssl'?90:0, position:specimen==='hp'?81:50 })
       thumbnail.getContext('2d').putImageData(image,0,0)
-      const canvases = [thumbnail, topTexture(specimen), ...[5,4,5,4].map((width,i)=>wallTexture(width,i,specimen))]
-      return canvases.map((canvas,i)=>canvas.toDataURL('image/webp',i ? .84 : .92).split(',')[1])
+      const {section,W} = await import('/src/anatomy.ts')
+      // These are complete planes. The client crops them to the current
+      // viewport, including the longer diagonal and mobile aspect ratios.
+      const planes = [0,45,90].map(angle=>{
+        const cut = {angle,position:50}
+        const {min,max}=section(cut)
+        const canvas=document.createElement('canvas')
+        const w=canvas.width=640, h=canvas.height=Math.round(w*(max-min)/(2*W))
+        const {image}=renderSlide({...cut,w,h,specimen,zoom:820/(2*W),u:0,v:0,focus:0,stain:'H&E'})
+        canvas.getContext('2d').putImageData(image,0,0)
+        return canvas
+      })
+      const canvases = [thumbnail, topTexture(specimen), ...[5,4,5,4].map((width,i)=>wallTexture(width,i,specimen)), ...planes]
+      return canvases.map((canvas,i)=>canvas.toDataURL('image/webp',i===0 ? .92 : i>5 ? .78 : .84).split(',')[1])
     }, kind)
-    for(const [i,name] of ['thumb','top',0,1,2,3].entries())
+    for(const [i,name] of ['thumb','top',0,1,2,3,'cut0','cut45','cut90'].entries())
       await writeFile('public/specimens/'+kind+'-'+name+'.webp',Buffer.from(images[i],'base64'))
   }
 } finally {

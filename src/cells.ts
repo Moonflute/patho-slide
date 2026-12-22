@@ -1,4 +1,4 @@
-import { cellGland, cellRow, cellSector, goblet, type Specimen } from './anatomy.ts'
+import { cellGland, cellRow, cellSector, sectorCount, goblet, type Specimen } from './anatomy.ts'
 
 export type CellSite = { id: number; x: number; y: number; area: number }
 export function visibleCells(ids: Uint16Array, w: number, h: number) {
@@ -31,7 +31,7 @@ export function cellStrip(sites: CellSite[], selected: number, specimen: Specime
   const active = selected || (choice.length ? choice : sites).reduce<CellSite | null>(
     (best,s) => !best || distance(s)<distance(best) ? s : best, null)?.id || 0
   if (!active) return []
-  const count = specimen === 'adenoma' ? 40 : 32
+  const count = sectorCount(specimen)
   function offset(id:number) {
     const da = (cellSector(id)-cellSector(active)+count*1.5)%count-count/2
     const dr = cellRow(id)-cellRow(active)

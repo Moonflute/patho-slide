@@ -3,7 +3,7 @@ import { ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Search, X } 
 import plan from '../PLAN.md?raw'
 import { parsePlan } from './catalog'
 import { lessons } from './lessons'
-import { cases, references, sourceFor, structures } from './pathology'
+import { cases, micrographs, references, sourceFor, structures } from './pathology'
 import type { Specimen, Stain } from './anatomy'
 
 const topics = parsePlan(plan)
@@ -76,6 +76,11 @@ export function Finding({ label, specimen, stain, close }:{label:string;specimen
       <h3>{stain} 염색</h3><p>{stainInfo}</p>
       <h3>{info.feature}</h3><p>{info.hint}</p>
       <div className="caution">{item.limit} {!isNormal && info.difference}</div>
+      <h3>실제 표본과 비교</h3>
+      <a href={micrographs[specimen]} target="_blank" rel="noreferrer">
+        {info.name} · H&E 현미경 사진<ArrowUpRight/>
+      </a>
+      <small>{specimen==='adenoma'?'University of Utah · WebPath':'Wikimedia Commons'}</small>
       <h3>관련 자료</h3>
       {!isNormal && <>
         <a href={sourceFor(specimen)} target="_blank" rel="noreferrer">Pathology Outlines 원문 보기<ArrowUpRight/></a>
@@ -84,7 +89,7 @@ export function Finding({ label, specimen, stain, close }:{label:string;specimen
       </>}
       <a href={references.normal} target="_blank" rel="noreferrer">Human Protein Atlas · 정상 대장<ArrowUpRight/></a>
       <a href={stain==='PAS'?references.pas:references.slide} target="_blank" rel="noreferrer">
-        {stain==='PAS'?'대장 점액 염색 비교 논문':'Histology Guide · 정상 대장 H&E'}<ArrowUpRight/>
+        {stain==='PAS'?'정상 대장 PAS · 그림 1C':'Histology Guide · 정상 대장 H&E'}<ArrowUpRight/>
       </a>
     </div>
   </aside>

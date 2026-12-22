@@ -17,9 +17,21 @@ function epithelium(id:number, specimen:Specimen, pas:boolean, active:boolean) {
     [[.03,0],[.28,.02],[.32,.08],[.26,.31],[.35,.45],[.47,.61],[.48,.76],[.38,.91],[.31,.98],[.1,1]] :
     [[.03,0],[.34,.01],[.44,.08],[.43,.41],[.46,.82],[.44,.97],[.39,.997],[.02,1]]
   ).map(([r,y])=>new THREE.Vector2(r,(y-.5)*height))
-  const shell = new THREE.LatheGeometry(points,48)
+  // Keep an individual contour along the cell axis. The same offset is
+  // applied to the organelles to keep them inside the curved cell membrane.
+  const bend=(rand(16)-.5)*.24, lean=(rand(11)-.5)*.22
+  const axis=(y:number)=>bend*(.95-(2*y/height)**2)+lean*y/height
+  const shell = new THREE.LatheGeometry(points,32)
+  const position=shell.attributes.position
+  for(let i=0;i<position.count;i++) {
+    const x=position.getX(i), y=position.getY(i), z=position.getZ(i)
+    const a=Math.atan2(x,z)
+    const r=1+.053*Math.sin(3*a+y+id)+.041*Math.cos(5*a-2*y+id)
+    position.setXYZ(i,x*r+axis(y),y+.047*x+.022*z,z*r*(.88+.22*rand(15)))
+  }
+  shell.computeVertexNormals()
   const skin = new THREE.MeshPhongMaterial({
-    color:secretory ? 0xf9bdd9 : 0xf88f9e, shininess:30, specular:0x87627d,
+    color:secretory ? 0xef9ec2 : 0xe87e9b, shininess:22, specular:0x704561,
     transparent:true, opacity:active ? .38 : .5, depthWrite:false, side:THREE.DoubleSide
   })
   // Emphasize the membrane near the silhouette without masking the nucleus.
@@ -36,35 +48,41 @@ function epithelium(id:number, specimen:Specimen, pas:boolean, active:boolean) {
   const sphere = new THREE.SphereGeometry(1,24,16)
   function ellipsoid(x:number,y:number,z:number, w:number,h:number,d:number,color:number) {
     const mesh = new THREE.Mesh(sphere,new THREE.MeshPhongMaterial({color,specular:0x341633,shininess:22}))
-    mesh.position.set(x,y,z); mesh.scale.set(w,h,d)
+    mesh.position.set(axis(y)+x,y,z); mesh.scale.set(w,h,d)
     group.add(mesh)
     return mesh
   }
   const nucleusY = (.5-level)*height
-  const ry = adenoma ? .6 : secretory ? .31 : .41
-  const rx = secretory ? .206 : .284
-  ellipsoid(0,nucleusY,0,rx,ry,rx,0x6a388e)
-  ellipsoid(.035,nucleusY+.03,rx*.93,.08,.09,.07,0xb973ca)
+  const ry = Math.min(height/2+nucleusY-.045,(adenoma ? .63 : secretory ? .31 : .41)*(.86+.28*rand(2)))
+  const rx = (secretory ? .206 : .284)*(.91+.17*rand(3))
+  const chromatin=adenoma ? 0x3b194e : 0x5c296e
+  ellipsoid(0,nucleusY,0,rx,ry,rx,chromatin)
+  ellipsoid(.035,nucleusY+.03,rx*.88,.056,.071,.049,0xb978aa)
   const beads = new THREE.SphereGeometry(1,7,5)
   function clusters(count:number, color:number, place:(i:number)=>number[]) {
     const batch = new THREE.InstancedMesh(beads,new THREE.MeshPhongMaterial({color}),count)
     const dot = new THREE.Object3D()
     for(let i=0;i<count;i++) {
       const [x,y,z,w,h] = place(i)
-      dot.position.set(x,y,z); dot.scale.set(w,h,w); dot.updateMatrix()
+      dot.position.set(axis(y)+x,y,z); dot.scale.set(w,h,w); dot.updateMatrix()
       batch.setMatrixAt(i,dot.matrix)
     }
     group.add(batch)
   }
-  clusters(32,0x492364,i=>{
-    const angle = 2*Math.PI*rand(i+51), y = 2*rand(i+83)-1, r = rx*Math.sqrt(1-y*y)
-    return [r*Math.sin(angle),nucleusY+y*ry,r*Math.cos(angle),.023,.032]
+  clusters(48,0x351341,i=>{
+    const angle = 2*Math.PI*rand(i+51), y = 2*rand(i+103)-1, r = rx*.96*Math.sqrt(1-y*y)
+    return [r*Math.sin(angle),nucleusY+y*ry,r*Math.cos(angle),.012+.029*rand(i+226),.02+.04*rand(i+319)]
   })
   if (secretory) {
-    ellipsoid(0,.59,0,.36,.87,.36,pas ? 0xe83e92 : 0xf8edf9)
-    clusters(92,pas ? 0xff52ab : 0xfff7ed,i=>{
-      const phi = i*2.4, y = i/46-1, r=.347*Math.sqrt(1-y*y)
-      return [r*Math.sin(phi),.59+y*.86,r*Math.cos(phi),.062,.076]
+    const top=height*.44
+    const bottom=Math.max(nucleusY+ry+.022,-.31)
+    const center=(top+bottom)/2, half=(top-bottom)/2
+    ellipsoid(0,center,0,.337,half,.337,pas ? 0xbc2765 : 0xf7dfea)
+    clusters(96,pas ? 0xd13377 : 0xfff2f7,i=>{
+      const phi = i*2.4+.5*rand(i+603), y = (i+rand(i+705))/48-1
+      const r=(.32+.029*rand(i+404))*Math.sqrt(1-y*y)
+      const radius=.035+.053*rand(i+512)
+      return [r*Math.sin(phi),center+y*half,r*Math.cos(phi),radius,radius*1.14]
     })
   } else {
     clusters(115,0xf77b85,i=>{
@@ -103,7 +121,7 @@ function makeScene(canvas:HTMLCanvasElement) {
       const cell = epithelium(id,specimen,stain==='PAS',i===0)
       const col = Math.ceil(i/2) * (i%2 ? 1 : -1)
       cell.position.set(col*1.03,0,-.13*col**2)
-      cell.rotation.z = col*.047
+      cell.rotation.z = col*.047+(trait(id,27)-.5)*.038
       scene.add(cell)
       return cell
     })

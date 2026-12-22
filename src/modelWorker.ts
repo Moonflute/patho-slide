@@ -6,7 +6,7 @@ export type ModelRequest =
   | {state:ModelState; width:number; height:number}
   | {x:number; y:number}
 
-export type ModelReply = {bitmap:ImageBitmap} | {hit:{x:number;z:number} | null} | {fallback:true}
+export type ModelReply = {bitmap:ImageBitmap} | {hit:{x:number;y:number;z:number} | null} | {fallback:true}
 
 const canvas = new OffscreenCanvas(1,1)
 let model:ReturnType<typeof createModel>
@@ -24,6 +24,6 @@ self.onmessage = ({data}: MessageEvent<ModelRequest>) => {
     self.postMessage({bitmap},{transfer:[bitmap]})
   } else if (model) {
     const hit = model.pick(data.x,data.y)
-    self.postMessage({hit:hit ? {x:hit.x,z:hit.z} : null})
+    self.postMessage({hit:hit ? {x:hit.x,y:hit.y,z:hit.z} : null})
   }
 }

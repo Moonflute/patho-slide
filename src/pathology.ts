@@ -43,3 +43,12 @@ export const references = {
 export function sourceFor(specimen: Specimen) {
   return specimen === 'normal' ? references.slide : specimen === 'adenoma' ? references.adenoma : references.serrated
 }
+
+// External micrographs for visual comparison. Do not load third-party
+// photographs with the viewer or include them in the generated specimens.
+export const micrographs:Record<Specimen,string> = {
+  normal:'https://commons.wikimedia.org/wiki/File:Micrograph_of_normal_large_intestinal_crypts.jpg',
+  hp:'https://commons.wikimedia.org/wiki/File:Hyperplastic_polyp_--_high_mag.jpg',
+  ssl:'https://commons.wikimedia.org/wiki/File:Sessile_serrated_adenoma_3_intermed_mag.jpg',
+  adenoma:'https://webpath.med.utah.edu/GIHTML/GI068.html',
+}

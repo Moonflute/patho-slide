@@ -1,13 +1,13 @@
-import { D, glands, H, section, W } from './anatomy'
+import { cryptAxis, D, glands, H, section, W, type Specimen } from './anatomy'
 import type { Faces } from './faces'
 import type { ModelState } from './model'
 
 type Point = [number,number,number]
 // Orthographic projection for browsers without WebGL. Reuse the same five face textures.
-export function createFallback(canvas: HTMLCanvasElement, faces: Faces) {
+export function createFallback(canvas: HTMLCanvasElement, faces: Faces, specimen:Specimen) {
   const c = canvas.getContext('2d')!
   const [top,...walls] = faces
-  let hit: (x:number,y:number) => {x:number;z:number} | undefined
+  let hit: (x:number,y:number) => {x:number;y:number;z:number} | undefined
   function render(state:ModelState) {
     const {yaw,pitch,zoom,motion} = state
     const w = canvas.width = canvas.clientWidth * 2, h = canvas.height = canvas.clientHeight * 2
@@ -42,7 +42,7 @@ export function createFallback(canvas: HTMLCanvasElement, faces: Faces) {
     c.fillStyle='#38e2ed38'; c.fill()
     c.lineWidth=3; c.strokeStyle='#03cddd'; c.stroke()
     if (state.selected !== null) {
-      const g = glands[state.selected]
+      const g = cryptAxis(glands[state.selected],H,specimen)
       const [x,y] = project([g.x,topY,g.z])
       c.beginPath(); c.ellipse(x,y,s*.335,s*.335*p,0,0,Math.PI*2)
       c.lineWidth = 4; c.strokeStyle='#6835f1'; c.stroke()
@@ -52,7 +52,7 @@ export function createFallback(canvas: HTMLCanvasElement, faces: Faces) {
       for(let level = topY;level>=-topY;level-=.01) {
         const u=(dy+level*q)/p
         const X=b*dx+a*u, Z=b*u-a*dx
-        if (Math.abs(X)<=W && Math.abs(Z)<=D) return {x:X,z:Z}
+        if (Math.abs(X)<=W && Math.abs(Z)<=D) return {x:X,y:level/(1+motion),z:Z}
       }
     }
   }

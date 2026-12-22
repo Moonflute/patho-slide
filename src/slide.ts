@@ -1,6 +1,6 @@
-import { cellID, goblet, nuclearLevel, profile, lumenRadius, trait, type Specimen, clamp, D, glands, H, random, section, W, type Cut, type Stain, type View } from './anatomy.ts'
+import { cellID, sectorCount, cryptAxis, type Axis, goblet, nuclearLevel, profile, lumenRadius, trait, type Specimen, clamp, D, glands, H, random, section, W, type Cut, type Stain, type View } from './anatomy.ts'
 
-export type Drawing = Cut & View & { specimen?: Specimen; w: number; h: number; stain: Stain; focus: number }
+export type Drawing = Cut & View & { face?: Face; specimen?: Specimen; w: number; h: number; stain: Stain; focus: number }
 export const fieldWidth = (zoom: number) => 820 / zoom
 
 // Value noise in specimen coordinates keeps fine detail fixed when panning or zooming.
@@ -22,12 +22,48 @@ export type Layer = {
 }
 
 function sameTissue(a: Drawing, b: Drawing) {
-  return a.angle === b.angle && a.position === b.position && a.specimen === b.specimen
+  return a.face===b.face && a.angle === b.angle && a.position === b.position && a.specimen === b.specimen
 }
 
 export function sameSection(a: Drawing, b: Drawing) {
   return sameTissue(a,b) && a.stain === b.stain
 }
+
+// A side of the 3D block is a longitudinal section at the exact boundary.
+// Unfold the two lateral faces by exchanging the X and Z axes.
+export type Face = 0|1|2|3
+type Profile = Axis & { g:typeof glands[number]; invX:number; invZ:number }
+
+// Compile the crypts touching each scanline into a small spatial index. Even
+// for a very oblique cut most pixels need only one or two ellipse tests.
+function rowIndex() {
+  const bins = new Uint32Array(24)
+  const axes:Profile[] = []
+  let lastY=Infinity, lastZ=Infinity
+  function build(y:number,z:number,specimen:Specimen,side:boolean) {
+    if(y===lastY && z===lastZ) return
+    lastY=y;lastZ=z
+    bins.fill(0)
+    const shape = profile(specimen,y)
+    for (const g of glands) {
+      if (Math.abs(z-(side?g.x:g.z))>1.45 || y<g.bottom-.79) continue
+      const axis = cryptAxis(g,y,specimen,shape)
+      const normal = side?axis.x:axis.z
+      if (Math.abs(z-normal)>(side?axis.rx:axis.rz)*1.32+.09) continue
+      const along = side?axis.z:axis.x
+      axes[g.id]={...axis,g,invX:1/axis.rx,invZ:1/axis.rz}
+      const reach = (side?axis.rz:axis.rx)*1.34+.08
+      const high=Math.min(23,Math.floor((along+reach+3)*4))
+      for(let i=Math.max(0,Math.floor((along-reach+3)*4));i<=high;i++) bins[i]|=1<<g.id
+    }
+  }
+  return {bins,axes,build}
+}
+
+// Beer–Lambert transmittance for hematoxylin, eosin and the PAS reaction.
+// Interpolate the pigments by optical density before camera quantization.
+const transmission = Float32Array.from({length:4096},(_,i)=>255*Math.exp(-i/640))
+const light = (d:number) => transmission[Math.min(4095,Math.max(0,(d*640)|0))]
 
 export function prepareLayer(view: Drawing, previous?: Layer) {
   const { w, h, zoom } = view
@@ -46,8 +82,12 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
   const hePixel = new Uint32Array(data.buffer), pasPixel = new Uint32Array(pas.buffer)
   const specimen = view.specimen ?? 'normal'
   const dysplasia = specimen === 'adenoma'
-  const count = dysplasia ? 40 : 32
-  const plane = section(view)
+  const count = sectorCount(specimen)
+  const face=view.face
+  const side=face===1 || face===3
+  const direction=face===1 || face===2 ? -1 : 1
+  const plane=face===undefined ? section(view) : {sin:1,cos:0,y:0,z:0}
+  const index=rowIndex()
   // Separate calls let the worker preempt a large render between strips.
   function rows(from: number, to: number) {
     if (unchanged) return
@@ -61,134 +101,162 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
         depths.set(reuse.depths.subarray(src, stop), dst)
         kinds.set(reuse.kinds.subarray(src, stop), dst)
       }
-      const v = view.v + (j - h / 2) * step
-      const y = plane.y - v * plane.sin, z = plane.z + v * plane.cos
-      if (Math.abs(z) > D || Math.abs(y) > H) continue
-      const row = Math.round(z + D) * 6
-      const shape = profile(specimen, y)
-      for (let i = 0; i < w; i++) {
-        if (shared && i === start) { i = end - 1; continue }
-        const x = view.u + (i - w / 2) * step
-        if (Math.abs(x) > W) continue
-        const k = j * w + i
-        const local = clamp(x - shape.shift, -W, W)
-        const slot = row + Math.round(local + W)
-        let g = glands[slot]
-        // Near cell boundaries, displaced crypt axes may fall in the adjacent grid cell.
-        if (Math.abs(local - g.x) > .4 || Math.abs(z - g.z) > .4) {
-          let best = ((local - g.x)**2 + (z - g.z)**2) / g.radius**2
-          for (let dy = -6; dy <= 6; dy += 6) {
-            for (let dx = -1; dx <= 1; dx++) {
-              const other = glands[slot + dx + dy]
-              if (!other) continue
-              const d = ((local - other.x)**2 + (z - other.z)**2) / other.radius**2
-              if (d < best) { g = other; best = d }
-            }
-          }
+      const v = view.v + (j-h/2)*step
+      const y = face===undefined ? plane.y-v*plane.sin : -v
+      const z = face===undefined ? plane.z+v*plane.cos : face===0 ? D : face===1 ? W : face===2 ? -D : -W
+      if (Math.abs(z)>(side?W:D) || Math.abs(y)>H) continue
+      index.build(y,z,specimen,side)
+      for (let i=0; i<w; i++) {
+        if (shared && i===start) { i=end-1; continue }
+        const x = direction*(view.u+(i-w/2)*step)
+        if (Math.abs(x)>(side?D:W)) continue
+        const k = j*w+i
+        // All spatial frequencies are tied to section coordinates, not pixels.
+        const a=noise(x*9,v*9), b=noise(x*34,v*34), c=noise(x*84,v*84)
+        const grain=noise(x*185,v*185)
+        const drift=noise(x*3.1,v*3.1)
+        const dx=.064*drift+.032*a+.011*b+.004*c+.0016*grain
+        const dv=.058*noise(v*3.8,x*4.3)+.03*noise(x*12,v*11)-.01*b+.003*c
+        const px=x+dx, pv=v+dv
+        const level=y-dv*plane.sin, across=z+dv*plane.cos
+        let candidates = index.bins[((px+3)*4)|0]
+        let first=1.63, second=2, best=-1, radialX=0, radialZ=0
+        while(candidates) {
+          const id=31-Math.clz32(candidates)
+          candidates^=1<<id
+          const basis=index.axes[id]
+          const dz=((side?px:across)-basis.z)*basis.invZ
+          const du=((side?across:px)-basis.x)*basis.invX + basis.shear*dz
+          const cap=Math.max(0,basis.g.bottom-level)/basis.ry
+          const d=du*du+dz*dz+cap*cap
+          if(d<first) {second=first; first=d; best=id; radialX=du; radialZ=dz}
+          else if(d<second) second=d
         }
-        const a = noise(x * 10, v * 10), b = noise(x * 37, v * 37)
-        const c = noise(x * 85, v * 85), grain = noise(x * 187, v * 187)
-        const fine = .006 * b + .004 * c + .002 * grain
-        const px = x + .033 * a + fine + .06 * noise(v * 4, x * 3)
-        const pv = v + .034 * noise(x * 11, v * 12) - fine + .045 * noise(x * 5, v * 4)
-        const dx = px - shape.shift - g.x + .028 * Math.sin(y * 3 + g.phase)
-        const dz = z - g.z + (pv - v) * plane.cos + .032 * Math.cos(4 * y + g.phase)
-        const dy = Math.max(0, g.bottom - y + (pv - v) * plane.sin)
-        const distance = Math.sqrt(dx * dx + dz * dz + dy * dy)
-        const r = distance / (g.radius * shape.width) + .14 * noise(x*3 + 2,v*3) + .05 * a
-        let hema = 0, eosin = 0, magenta = 0
-        let label = -1, depth = a + b / 3
-        if (r < 1) {
-          const theta = Math.atan2(dz, dx)
-          const natural = .304 + .16 * (seed(g.id*138) - .5) + .037 * Math.sin(theta * 4 + g.phase)
-            + .037 * Math.cos(theta * 3 - g.phase) + .13 * clamp((y - H + .24) * 5)
-          const lumen = lumenRadius(y, theta, g.phase, shape.folds, shape.dilation, dysplasia ? natural * .74 : natural)
-          const t = (r - lumen) / (1 - lumen)
-          if (t > 0) {
-            // Positions around the circumference and down the axis of the gland.
-            const s = (count * (1.5 + theta / (2*Math.PI)) + g.phase + .48*a + .13*b) % count
-            const sector = Math.floor(s)
-            const axial = (y - (pv - v) * plane.sin - dy) * 12 + .13 + .74 * seed(sector + g.id * 731) + a * .13
-            const cell = cellID(g.id, Math.floor(axial), sector)
-            cells[k] = cell
-            const lateral = s % 1 - .5 + .14 * Math.sin(4 * t + seed(cell) * 6)
-            const axialD = (axial - Math.floor(axial) - .5)
-            const vertical = plane.sin ** 2
-            const side = lateral ** 2 * (1 - .86 * vertical) + axialD ** 2 * (.2 + vertical * .77)
-            const mucin = side * (3.1 + seed(cell + 4)*1.55) + ((t - .34) / (.25 + seed(cell + 5) * .18)) ** 2
-            const nuclearAxis = t - nuclearLevel(cell, specimen)
-            const nucleus = side * (5.3 + trait(cell) * 6.7)
-              + (nuclearAxis / ((dysplasia ? .22 : .11) + trait(cell, 2) * .083)) ** 2 + .13 * c
-            depth = trait(cell, 7) - .5
-            const edge = clamp((Math.abs(lateral) - .38) * 8)
-            hema = .071 + .15*t + .14*seed(cell) + .14*b + .17*c + .06*edge
-            eosin = .285 + .17*b + .32*a + (t < .053 ? .31 : 0) + .15*grain + .12*edge
-            if (mucin < 1 && goblet(cell, specimen)) {
-              const fill = clamp((1 - mucin) * 2.4)
-              if (mucin < .46) label = 3
-              hema *= 1 - fill * .81
-              eosin *= 1 - fill * .8
-              magenta = fill * (.87 + .42 * c + .24 * b)
+        // Flatten adjacent walls where two packed crypts would otherwise overlap.
+        const r=Math.max(Math.sqrt(first)+.042*a+.013*b,1.043-.57*(second-first))
+        let hema=0, eosin=0, magenta=0
+        let label=-1, depth=a+b/3
+        if (r<1 && best>=0) {
+          const axis=index.axes[best], g=axis.g
+          const theta=Math.atan2(radialZ,radialX)
+          const bore=axis.bore + .036*a + .026*b
+          const lumen=lumenRadius(level,theta,g.phase,axis.folds,axis.dilation,dysplasia?bore*.89:bore)
+          const t=(r-lumen)/(1-lumen)
+          if (t>0) {
+            // Unwrap the epithelium. A sector is sheared through the wall,
+            // with an independently irregular axial boundary in each column.
+            const around=count*(1.5+theta/(2*Math.PI))+g.phase
+            const s=(around+.47*a+.126*b+.88*drift+.38*Math.sin(3*theta+level*3+g.phase))%count
+            const sector=Math.floor(s)
+            // Continue the cell rows around the blind, rounded end of the crypt.
+            const axialY=level>=g.bottom ? level : g.bottom-axis.ry*.8*
+              Math.atan2(g.bottom-level,axis.ry*Math.sqrt(radialX**2+radialZ**2))
+            const axial=axialY*12.8+.13+.56*seed(sector+g.id*731)+a*.28
+            const cell=cellID(g.id,Math.floor(axial),sector)
+            cells[k]=cell
+            const lateral=s-sector-.5, axialD=axial-Math.floor(axial)-.5
+            const lean=(trait(cell,11)-.5)*.57
+            const tangent=lateral+(t-.54)*lean+.071*b
+            const along=axialD-(t-.62)*lean+.096*a
+            const transverse=plane.cos**2
+            const sideDist=tangent*tangent*(.24+.76*transverse)+along*along*(1-.79*transverse)
+            const nucleusY=nuclearLevel(cell,specimen)
+            const distance=t-nucleusY
+            const length=(dysplasia ? .194 : .074)+trait(cell,2)*(dysplasia ? .129 : .079)
+            const width=(dysplasia ? 3.7 : 3.52)+trait(cell)*2.3
+            const nucleus=sideDist*width+(distance/length)**2+.22*c+.16*b
+            depth=trait(cell,7)-.5
+            const basal=clamp((t-.56)*4.9)
+            const rim=clamp((Math.abs(lateral)*transverse+Math.abs(axialD)*(1-transverse)-.395)*10)
+            const border=clamp((.066-t)*17)
+            hema=.054+.385*basal+.088*seed(cell)+.142*b+.133*c+.048*rim
+            eosin=.57+.19*a+.19*b+.152*c+.17*border+.122*rim+.18*drift
+            if (dysplasia) { hema+=.16+.17*basal; eosin-=.13 }
+            if (goblet(cell,specimen)) {
+              const mucin=sideDist*(2.46+seed(cell+4)*1.66)+((t-.331-.163*trait(cell,8))/(.205+.121*seed(cell+5)))**2+.28*b+.148*c
+              if(mucin<1) {
+                // A pale apical theca is made up of many small mucin droplets.
+                const fill=clamp((1-mucin)*2.65)
+                const granules=noise(px*62+1.4*a,pv*65+1.17*b)
+                const vesicle=clamp((Math.abs(granules)-.047)*4.8)
+                const pigment=clamp(fill*(.47+.48*vesicle+.22*c))
+                hema*=1-pigment*.9
+                eosin*=1-pigment*.76
+                magenta=fill*(.84-.34*vesicle+.4*b+.23*a+.23*c)+.18*clamp((mucin-.62)*3)
+                if (mucin<.52) label=3
+              }
             }
-            if (nucleus < 1) {
-              // A thin rim, coarse chromatin and an eccentric nucleolus.
-              const rim = clamp((nucleus - .56)*3)
-              const nucleolus = (lateral + trait(cell, 5)*.17 - .09)**2 + (nuclearAxis*2.1 - .05)**2 < .004
-              const chromatin = Math.max(0, c + .6*grain) * .73
-              hema += clamp(6 * (1 - nucleus)) * ((dysplasia ? .8 : .38) + .46*trait(cell,3)
-                + .38*rim + chromatin + .18*grain + (nucleolus ? .42 : 0))
-              depth = trait(cell,13) - .5
-              eosin *= .56
-              label = nucleus < .48 ? 1 : -1
+            if(nucleus<1.14) {
+              const fill=clamp((1.14-nucleus)*2.14)
+              const rim=clamp((nucleus-.49)*2.1)
+              const spot=Math.max(c+.56*grain+.21*b,0)
+              const nucleolus=(tangent+trait(cell,5)*.28-.14)**2+(distance*2.3-.035)**2<.006
+              hema+=fill*((dysplasia ? .58 : .325)+.46*trait(cell,3)+.29*rim+spot*1.08+.39*grain+(nucleolus ? .44 : 0))
+              depth=trait(cell,13)-.5
+              eosin*=1-fill*.48
+              if (nucleus<.55) label=1
             }
-            if (t > .944) {
-              eosin += .3
-              magenta += .55
-            }
+            if(t>.95) {eosin+=.29;hema+=.088;magenta+=.52}
           } else {
-            eosin = .07 + .11 * a + .06 * b
-            if (t < -.19) label = 0
+            // Loose material at the luminal edge gives way to clear space.
+            const mucus=clamp((t+.11+a*.15-b*.06)*7)
+            hema=.056*mucus+.014
+            eosin=.029+mucus*(.17+.14*b+.19*c)+.075*grain+.05*b
+            magenta=mucus*.27
+            if (t<-.06) label=0
           }
         } else {
-          // Collagen bundles and interstitial nuclei in the lamina propria.
-          const muscle = y < -1.43 + a * .05
-          const fiber = noise(px * 14, pv * (muscle ? 99 : 72) + a * 3.3)
-          const bundle = noise(46 * px + a*3, pv*29 + a*2)
-          eosin = (muscle ? .85 : .42) + .78 * fiber + .57 * a + .3 * b + .26 * c + .54 * bundle
-          hema = muscle ? .016 : .09 + .27 * a + .17 * b + .09 * bundle
-          const sx = px * (muscle ? 7 : 15), sy = pv * (muscle ? 15 : 14)
-          const n = Math.floor(sx) + Math.floor(sy) * 97
-          const u = sx - Math.floor(sx) - .5 + (seed(n) - .5) * .39
-          const l = sy - Math.floor(sy) - .5 + (seed(n + 12) - .5) * .37
-          const spin = muscle ? 0 : 3.14 * seed(n + 52)
-          const p = u * Math.cos(spin) + l * Math.sin(spin)
-          const q = l * Math.cos(spin) - u * Math.sin(spin)
-          const nucleus = p * p + q * q * (muscle ? 5 : 1 + seed(n + 3) ** 3 * 5)
-          if (seed(n + 5) < .61 && nucleus < .039 + .122 * seed(n + 42)) {
-            hema += .38 + .92 * seed(n + 6) + .48 * c
-            depth = seed(n + 3) - .5
+          // Loose connective tissue, spindle cells, round stromal nuclei and
+          // narrow capillaries among the crypts, then a thin smooth muscle band.
+          const muscle=level< -1.435+drift*.11
+          const strand=noise(px*13+a*2,pv*(muscle?87:54)+a*3.2)
+          const fiber=noise(px*48+drift*4,pv*27+b)
+          const cleft=clamp((.187-Math.abs(fiber+.62*b+drift)) * 5.2)
+          eosin=(muscle ? .84 : .35)+.57*strand+.48*a+.26*b+.31*fiber+.15*c
+          hema=muscle ? .024 : .061+.18*a+.095*b+.082*fiber
+          if(!muscle) {eosin*=1-.74*cleft;hema*=1-.64*cleft}
+          const sx=(px+.08*drift+.036*a)*(muscle?6.2:16.5), sy=(pv+.029*drift-.029*a)*(muscle?15:15.5)
+          const n=Math.floor(sx)+Math.floor(sy)*97
+          const u=sx-Math.floor(sx)-.5+(seed(n)-.5)*.27
+          const l=sy-Math.floor(sy)-.5+(seed(n+12)-.5)*.25
+          const tilt=muscle?0:seed(n+52)*3.14
+          const sn=Math.sin(tilt), cs=Math.cos(tilt)
+          const p=u*cs+l*sn, q=l*cs-u*sn
+          const elongation=seed(n+3)
+          const cell=p*p+q*q*(muscle?5:1+elongation*elongation*elongation*5)
+          const capillary=!muscle && Math.abs(drift+.17*b)<.055 && a>.112
+          if (capillary && cell<.13) {
+            eosin=1.46+.37*c-.26*clamp((.05-cell)*20);hema=.024
+          } else if (seed(n+5)<(muscle ? .39 : .61+.52*drift+.32*a)) {
+            const d=cell/(.06+.089*seed(n+42))
+            if(d<1.27) {
+              const fill=clamp((1.27-d)*3.6)
+              hema+=fill*(.48+.94*seed(n+6)+.49*c+.18*d+.29*grain)
+              eosin*=1-.4*fill
+              depth=elongation-.5
+            }
           }
-          if (r > 1.12 && !muscle) label = 2
-          if (r < 1.02) eosin += .38
+          if(r>1.06 && !muscle) label=2
+          const retraction=clamp(1-(r-1)*12)*clamp(.71+drift+a)
+          if (r<1.025) eosin+=.15
+          else { eosin*=1-retraction; hema*=1-retraction }
         }
         kinds[k] = label + 1
         // The two stains differ only at pixels with mucin or a basal rim.
-        const grainMix = b * 11 + c * 26 + grain * 47
-        const texture = grainMix * clamp(hema + eosin)
-        const red = -1.04 * hema - .085 * eosin
-        const green = -1.61 * hema - .69 * eosin
-        const blue = -.51 * hema - .24 * eosin
-        data[k * 4] = 255 * Math.exp(red) + texture
-        data[k * 4 + 1] = 252 * Math.exp(green) + texture
-        data[k * 4 + 2] = 253 * Math.exp(blue) + texture
-        data[k * 4 + 3] = 255
-        if (magenta) {
-          const speckle = grainMix * clamp(hema + eosin + magenta)
-          pas[k * 4] = 255 * Math.exp(red - .24 * magenta) + speckle
-          pas[k * 4 + 1] = 252 * Math.exp(green - 2.1 * magenta) + speckle
-          pas[k * 4 + 2] = 253 * Math.exp(blue - .54 * magenta) + speckle
-          pas[k * 4 + 3] = 255
-        } else pasPixel[k] = hePixel[k]
+        const speckle=(b*10+c*18+grain*31)*clamp(hema+eosin)
+        const red=.823*hema+.036*eosin
+        const green=1.54*hema+.823*eosin
+        const blue=.58*hema+.239*eosin
+        data[k*4]=light(red)+speckle
+        data[k*4+1]=.988*light(green)+speckle
+        data[k*4+2]=.994*light(blue)+speckle
+        data[k*4+3]=255
+        if(magenta) {
+          pas[k*4]=light(red+.42*magenta)+speckle
+          pas[k*4+1]=.988*light(green+2.06*magenta)+speckle
+          pas[k*4+2]=.994*light(blue+.87*magenta)+speckle
+          pas[k*4+3]=255
+        } else pasPixel[k]=hePixel[k]
         depths[k] = depth
       }
     }
@@ -242,10 +310,22 @@ function defocus(image: ImageData, source: Uint8ClampedArray, depths: Float32Arr
     }
     return samples
   })
+  // A sub-micron optical spot softens the in-focus image at high power.
+  // The five-tap path covers nearly all pixels at the default magnification.
+  const weight = .184 * clamp((.009-step)/.004)
+  const stride = 4*w
   for (let k = 0; k < depths.length; k++) {
     if (!source[k*4+3]) continue
     const distance = Math.abs(focalPlane - 3.6 * depths[k])
     const radius = Math.min(14, Math.round(.0065 / step * Math.max(0, distance - .98)))
+    if (radius<=1 && weight) {
+      const i=k*4
+      if (k>=w && k<depths.length-w && k%w && (k+1)%w &&
+        source[i-stride+3] && source[i+stride+3] && source[i-1] && source[i+7]) {
+        for(let j=i;j<i+3;j++) data[j]=source[j]+weight*(source[j-4]+source[j+4]+source[j-stride]+source[j+stride]-4*source[j])
+        continue
+      }
+    }
     if (!radius) continue
     let r = 0, g = 0, b = 0, count = 0
     const x = k % w

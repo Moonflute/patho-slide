@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { W } from './anatomy'
 import { fieldWidth, sameSection, type Drawing } from './slide'
 import type { Frame, Overview, Request } from './worker'
 
 type Parameters = Omit<Drawing, 'w'|'h'>
-type Raster = { view: Drawing; source: HTMLCanvasElement }
+type Raster = { view: Drawing; source: HTMLCanvasElement | HTMLImageElement }
 
 function raster(view: Drawing, image: ImageData): Raster {
   const source = document.createElement('canvas')
@@ -21,8 +22,45 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
   let timer: number
   let lastInput = 0
   let view: Drawing
-  let last: Raster | undefined
+  let last: Frame | undefined
+  let projection: Raster | undefined
   let overview: Raster | undefined
+  let shownPlane = false
+  // Bound the working set even on high-DPI screens and four-up comparisons.
+  // A full frame includes the cell ID buffer, at six bytes per pixel.
+  const limit = compact ? 710_000 : 3_200_000
+  const frames = new Map<string,Frame>()
+  const maps: Overview[] = []
+  const planes = new Map<number,HTMLImageElement>()
+  let planeSpecimen: Drawing['specimen']
+  let pixels = 0
+  let key = ''
+
+  function display(frame: Frame) {
+    const {w,h} = frame.view
+    if (el.width !== w) el.width = w
+    if (el.height !== h) el.height = h
+    ctx.putImageData(frame.image,0,0)
+    last = frame
+    projection = undefined
+    el.dataset.quality = frame.fine ? 'fine' : 'preview'
+    update(frame)
+  }
+  function showMap(data:Overview) {
+    if (overview && sameSection(overview.view,data.view)) return
+    overview = raster(data.view,data.overview)
+    map(data)
+  }
+  function remember(frame: Frame) {
+    pixels -= frames.get(key)?.cells.length ?? 0
+    frames.set(key,frame)
+    pixels += frame.cells.length
+    while (pixels>limit || frames.size>6) {
+      const first = frames.entries().next().value!
+      frames.delete(first[0])
+      pixels -= first[1].cells.length
+    }
+  }
 
   // Reproject from the original frame, not a previously scaled copy. The
   // overview fills any exposed strips until new detail arrives.
@@ -32,11 +70,40 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     const w = fieldWidth(old.zoom)*scale, h = w*old.h/old.w
     ctx.drawImage(source, (el.width-w)/2 + (old.u-view.u)*scale, (el.height-h)/2 + (old.v-view.v)*scale,w,h)
   }
+  function loadPlane(angle:number) {
+    if (planeSpecimen!==view.specimen) {
+      planes.clear()
+      planeSpecimen=view.specimen
+    }
+    const existing=planes.get(angle)
+    if (existing) return existing
+    const source=new Image()
+    source.fetchPriority='low'
+    source.src='./specimens/'+view.specimen+'-cut'+angle+'.webp'
+    planes.set(angle,source)
+    return source
+  }
+  function previewPlane(current:number) {
+    if (view.zoom>400 || view.position!==50 || ![0,45,90].includes(view.angle) || view.stain!=='H&E' || view.focus!==0) return
+    const source = loadPlane(view.angle)
+    const show = () => {
+      if (current!==id || el.dataset.quality==='fine') return
+      const w=source.naturalWidth,h=source.naturalHeight
+      const scale=Math.min(1,640/view.w,640/view.h)
+      el.width=Math.round(view.w*scale)
+      el.height=Math.round(view.h*scale)
+      paint({source,view:{...view,zoom:820/(2*W),u:0,v:0,w,h}})
+      el.dataset.quality='preview'
+      shownPlane=true
+    }
+    if (source.complete && source.naturalWidth) show()
+    else source.onload=show
+  }
   worker.onmessage = ({data}:MessageEvent<Frame | Overview>) => {
     if ('overview' in data) {
-      if (!sameSection(data.view,view)) return
-      overview = raster(data.view,data.overview)
-      map(data)
+      maps.unshift(data)
+      if (maps.length>8) maps.pop()
+      if (sameSection(data.view,view)) showMap(data)
       return
     }
     if (data.id !== id) {
@@ -52,12 +119,17 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       }
       return
     }
-    if (el.width !== data.view.w) el.width = data.view.w
-    if (el.height !== data.view.h) el.height = data.view.h
-    ctx.putImageData(data.image,0,0)
-    last = raster(data.view,data.image)
-    el.dataset.quality = data.fine ? 'fine' : 'preview'
-    update(data)
+    if (data.fine) {
+      remember(data)
+      // Fetch only the other two standard cuts of the active specimen, once
+      // its detailed section is on screen. Skip small screens and data saver.
+      const connection=(navigator as Navigator & {connection?:{saveData:boolean}}).connection
+      if (!compact && el.clientWidth>=800 && !connection?.saveData &&
+          view.position===50 && view.stain==='H&E') {
+        for (const angle of [0,45,90]) loadPlane(angle)
+      }
+    }
+    if (data.fine || !shownPlane) display(data)
   }
   return {
     request(job: Parameters,width: number,height: number) {
@@ -66,26 +138,41 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       view = {...job, w: Math.round(width*ratio), h: Math.round(height*ratio)}
       lastInput = performance.now()
       const current = ++id
+      clearTimeout(timer)
+      shownPlane=false
+      const step = fieldWidth(view.zoom)/view.w
+      // Match the worker's snap grid, including after fractional zoom and pan.
+      key = JSON.stringify({...view,u:Math.round(view.u/step),v:Math.round(view.v/step)})
+      const cached = frames.get(key)
+      const known = maps.find(m=>sameSection(m.view,view))
+      if (known) showMap(known)
+      if (cached && known) {
+        frames.delete(key)
+        frames.set(key,cached)
+        worker.postMessage(null)
+        display(cached)
+        return
+      }
       el.dataset.quality = 'pending'
       const reuse = last && sameSection(last.view,view) && last.view.focus === job.focus
       if (last && reuse) {
+        projection ??= raster(last.view,last.image)
         ctx.clearRect(0,0,el.width,el.height)
         if (overview && sameSection(overview.view,view)) paint(overview)
-        paint(last)
-      }
+        paint(projection)
+      } else previewPlane(current)
       update(null)
       const submit = (view:Drawing,fine:boolean) => worker.postMessage({view,fine,id:current} satisfies Request)
-      if (!reuse || last?.view.zoom !== view.zoom || !overview || compact) {
+      if (!shownPlane && (!reuse || last?.view.zoom !== view.zoom || !known || compact)) {
         const scale = Math.min(1,(compact?220:306)/width,300/height)
         submit({...job,w: Math.round(width*scale),h: Math.round(height*scale)},false)
       } else {
-        // Invalidate an in-flight refinement even when no preview is needed.
         worker.postMessage(null)
       }
-      clearTimeout(timer)
-      timer = window.setTimeout(()=>submit(view,true),85)
+      timer = window.setTimeout(()=>submit(view,true),55)
     },
     dispose() {
+      id++
       clearTimeout(timer)
       worker.terminate()
     },

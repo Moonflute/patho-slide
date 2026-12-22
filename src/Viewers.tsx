@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import { X } from 'lucide-react'
-import { clamp, glandAt, glands, intersection, profile, section, W, type Specimen, type Cut, type Stain, type View } from './anatomy'
+import { clamp, glandAt, intersection, section, W, type Specimen, type Cut, type Stain, type View } from './anatomy'
 import { fieldWidth, sameSection } from './slide'
 import { useSlide } from './useSlide'
 import { highlightCell, visibleCells, type CellSite } from './cells'
@@ -58,8 +58,8 @@ export function SlideViewer({ specimen, cut, cell, pickCell, onSites, compact=fa
       if (cellID) { pickCell(cellID); return }
     }
     const level = plane.y-plane.sin*v
-    const id = glandAt(u-profile(specimen,level).shift, plane.z+plane.cos*v)
-    if (id !== null && level > glands[id].bottom-glands[id].radius) select(id)
+    const id = glandAt(u,plane.z+plane.cos*v,level,specimen)
+    if (id !== null) select(id)
     else if(level > -1.42) pickLabel('고유판')
     else select(null)
   }
@@ -145,7 +145,7 @@ export function SlideViewer({ specimen, cut, cell, pickCell, onSites, compact=fa
     {!!cell && frame?.fine && <canvas ref={overlay} className="cell-highlight" aria-hidden="true"/>}
     {target && <div className="highlight" style={{
       left: 50 + 100 * (target.u - view.u) / width + '%', top: 50 + 100 * (target.v - view.v) / height + '%',
-      width: (specimen==='normal'?94:108)/width + '%', height: 100 * (target.end - target.start + .1) / height + '%'
+      width: (target.width+.08)*100/width + '%', height: 100 * (target.end - target.start + .1) / height + '%'
     }}/>}
     {selected !== null && <button className="chosen" onClick={() => select(null)}>
       {target ? '대장샘 ' + (selected + 1) : '절편 밖의 대장샘'} <X size={13}/>

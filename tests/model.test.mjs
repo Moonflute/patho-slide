@@ -123,3 +123,54 @@ test('reused strips preserve the pixels, labels and cell IDs of a fresh section'
     previous = job.layer
   }
 })
+
+import { W, cryptAxis, sectorCount, cellSector } from '../src/anatomy.ts'
+import { surfaceLayer } from '../src/surface.ts'
+
+test('crypt mouths, depth and 3D picks follow the same axes across specimens',()=>{
+  for (const specimen of specimens) {
+    const top=surfaceLayer(specimen,H)
+    const middle=surfaceLayer(specimen,0)
+    for (const g of glands) {
+      const opening=cryptAxis(g,H,specimen)
+      const axis=cryptAxis(g,0,specimen)
+      assert.equal(glandAt(opening.x,opening.z,H,specimen),g.id)
+      assert.equal(glandAt(axis.x,axis.z,0,specimen),g.id)
+      assert.ok(top(opening.x,opening.z).distance<0)
+      assert.ok(middle(axis.x,axis.z).recess>0)
+      assert.ok(Number.isFinite(top(g.x,g.z).height))
+    }
+  }
+})
+
+test('each wall is oriented like its 3D face and keeps epithelial IDs on stain changes',()=>{
+  const edges=[g=>g.z===D,g=>g.x===W,g=>g.z===-D,g=>g.x===-W]
+  for (const specimen of specimens) {
+    for (const [face,onEdge] of edges.entries()) {
+      const width=face%2 ? 2*D : 2*W
+      const view={...start,face,specimen,w:width*25,h:82,zoom:820/width}
+      const {cells}=renderSlide(view)
+      const pas=renderSlide({...view,stain:'PAS'})
+      assert.deepEqual(pas.cells,cells)
+      const locations=new Map()
+      for (let k=0;k<cells.length;k++) {
+        const id=cells[k]
+        if (!id) continue
+        const g=glands[cellGland(id)]
+        assert.ok(cellSector(id)<sectorCount(specimen))
+        if (!onEdge(g)) continue
+        const samples=locations.get(g.id) ?? []
+        samples.push(k%view.w)
+        locations.set(g.id,samples)
+      }
+      for (const g of glands.filter(onEdge)) {
+        const samples=locations.get(g.id)
+        assert.ok(samples?.length)
+        const u=[g.x,-g.z,-g.x,g.z][face]
+        const expected=(u+width/2)*25
+        const actual=samples.reduce((total,x)=>total+x,0)/samples.length
+        assert.ok(Math.abs(actual-expected)<13)
+      }
+    }
+  }
+})

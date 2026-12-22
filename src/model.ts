@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { clamp, D, glands, H, section, W, profile, lumenRadius, type Specimen, type Cut, type Camera } from './anatomy'
+import { clamp, D, glands, H, section, W, cryptAxis, type Specimen, type Cut, type Camera } from './anatomy'
+import { surfaceLayer } from './surface'
 
 export type ModelState = Cut & Camera & { selected: number | null; motion: number }
 const Y = new THREE.Vector3(0, 1, 0)
@@ -8,50 +9,40 @@ function texture(image: ImageBitmap) {
   const map = new THREE.Texture(image)
   map.needsUpdate = true
   map.colorSpace = THREE.SRGBColorSpace
-  map.anisotropy = 4
+  map.anisotropy = 2
   return map
 }
 
-function surfaceHeight(r: number, x: number, z: number) {
-  const t = clamp((r - .116) / .208)
-  const lip = .054 * Math.exp(-((r - .29) ** 2) * 43)
-  const cells = .011 * Math.sin(x * 62) * Math.sin(z * 66) + .015 * Math.sin(x * 9 + z * 7)
-  return H - .032 + lip + cells - .39 * (1 - Math.sqrt(t * (2 - t)))
-}
-
-function mucosa() {
-  const geo = new THREE.PlaneGeometry(2 * W, 2 * D, 115, 92)
+function mucosa(specimen:Specimen) {
+  const geo = new THREE.PlaneGeometry(2 * W, 2 * D, 120, 96)
   geo.rotateX(-Math.PI / 2)
   const points = geo.attributes.position
+  const surface = surfaceLayer(specimen,H)
   for (let i = 0; i < points.count; i++) {
-    const x = points.getX(i), z = points.getZ(i)
-    const g = glands[Math.round(x + W) + Math.round(z + D) * 6]
-    points.setY(i, surfaceHeight(Math.hypot(x - g.x, z - g.z), x, z))
+    const {height}=surface(points.getX(i),points.getZ(i))
+    points.setY(i,height)
   }
   geo.computeVertexNormals()
   return geo
 }
 
 function wall(width: number, edge: number, specimen: Specimen) {
-  const geo = new THREE.PlaneGeometry(width, H * 2, width * 24, 56)
+  const columns=width*24
+  const geo = new THREE.PlaneGeometry(width, H * 2, columns, 60)
   const points = geo.attributes.position
+  const top=surfaceLayer(specimen,H)
+  let sample=top
+  const outer=edge%2 ? W : D
   for (let i = 0; i < points.count; i++) {
-    const u = points.getX(i) + width / 2, y = points.getY(i)
-    const shape = profile(specimen, y)
-    const center = u - shape.shift * [1,0,-1,0][edge]
-    const col = clamp(Math.round(center), 0, width)
-    const g = glands[[24 + col, 29 - col * 6, 5 - col, col * 6][edge]]
-    const d = Math.hypot(center - col, Math.max(0, g.bottom - y))
-    const r = Math.abs(u - col)
-    const radius = .411*lumenRadius(y, 0, g.phase, shape.folds, shape.dilation, specimen === 'adenoma' ? .30 : .36)
-    const recess = Math.sqrt(Math.max(0, radius**2 - d**2))
-    const undulation = Math.sin(y * 64 + u * 3) * .008 - Math.cos(d * 13) * .014
-    const wallDepth = (edge % 2 === 0 ? D : W) - (recess - undulation) * clamp((width / 2 - Math.abs(u - width / 2)) * 6)
-    points.setZ(i, wallDepth)
-    if (y > H - .54) {
-      const top = surfaceHeight(r, g.x, g.z)
-      points.setY(i, y + (top - H - .008) * clamp((y - H + .54) / .54))
-    }
+    const u=points.getX(i), y=points.getY(i)
+    if (i % (columns+1)===0) sample=surfaceLayer(specimen,y)
+    const x=edge===0 ? u : edge===1 ? W : edge===2 ? -u : -W
+    const z=edge===0 ? D : edge===1 ? -u : edge===2 ? -D : u
+    const {recess,rim}=sample(x,z)
+    const wave=.006*Math.sin(y*41+u*6)+.012*rim
+    const edgeFade=clamp((width/2-Math.abs(u))*5)*clamp((H-Math.abs(y))*5)
+    points.setZ(i,outer+(wave-recess*.8)*edgeFade)
+    if (y>H-.54) points.setY(i,y+(top(x,z).height-H)*clamp((y-H+.54)/.54))
   }
   geo.rotateY(edge * Math.PI / 2)
   geo.computeVertexNormals()
@@ -73,8 +64,25 @@ export function createModel(canvas: OffscreenCanvas, specimen: Specimen, faces: 
   scene.add(block)
   const plane = new THREE.Vector4()
   // Emphasize the real intersection even where the glass plane is occluded.
-  function face(geo: THREE.BufferGeometry, map: THREE.Texture) {
-    const material = new THREE.MeshPhongMaterial({ map, shininess: 34, specular: 0x332227, side: THREE.DoubleSide })
+  // The small sidebar projects many mesh vertices into the same pixels.
+  // Reuse the positions, smooth normals and UVs with a coarser index buffer.
+  const surfaces: {geo:THREE.PlaneGeometry, full:number, simple:number}[]=[]
+  function face(geo: THREE.PlaneGeometry, map: THREE.Texture) {
+    const {widthSegments:cols,heightSegments:rows}=geo.parameters
+    const fine=geo.index!.array
+    const steps:number[]=[]
+    for (let row=0;row<rows;row+=2) {
+      for (let col=0;col<cols;col+=2) {
+        const a=row*(cols+1)+col, b=a+2*(cols+1)
+        steps.push(a,b,a+2,b,b+2,a+2)
+      }
+    }
+    const index=new Uint16Array(fine.length+steps.length)
+    index.set(fine)
+    index.set(steps,fine.length)
+    geo.setIndex(new THREE.BufferAttribute(index,1))
+    surfaces.push({geo, full:fine.length, simple:steps.length})
+    const material = new THREE.MeshPhongMaterial({ map, shininess: 23, specular: 0x513039, side: THREE.DoubleSide })
     material.onBeforeCompile = shader => {
       shader.uniforms.cut = { value: plane }
       shader.vertexShader = 'varying vec3 point;\n' + shader.vertexShader.replace('#include <begin_vertex>',
@@ -86,7 +94,7 @@ export function createModel(canvas: OffscreenCanvas, specimen: Specimen, faces: 
     }
     block.add(new THREE.Mesh(geo, material))
   }
-  face(mucosa(), texture(faces[0]))
+  face(mucosa(specimen), texture(faces[0]))
   for (let edge = 0; edge < 4; edge++) {
     const width = edge % 2 ? D * 2 : W * 2
     face(wall(width, edge, specimen), texture(faces[edge+1]))
@@ -146,9 +154,11 @@ export function createModel(canvas: OffscreenCanvas, specimen: Specimen, faces: 
     plane.set(0, cos * block.scale.y, sin, -offset)
     indicator.visible = state.selected !== null
     if (state.selected !== null) {
-      const g = glands[state.selected]
+      const g = cryptAxis(glands[state.selected],H,specimen)
       indicator.position.set(g.x, (H + .065) * block.scale.y, g.z)
     }
+    const small=h/(2*size)<54
+    for (const {geo,full,simple} of surfaces) geo.setDrawRange(small?full:0,small?simple:full)
     renderer.render(scene, camera)
   }
   const ray = new THREE.Raycaster()
