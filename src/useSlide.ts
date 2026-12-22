@@ -1,5 +1,6 @@
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react'
 import { defaultAngle,isOrgan,primary } from './atlasCatalog'
+import {hasSection} from './firstSection'
 import { W } from './anatomy'
 import { fieldWidth, sameSection, type Drawing } from './slide'
 import type { Frame, Overview, Request } from './worker'
@@ -265,9 +266,8 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       const submit = (view:Drawing,fine:boolean) => worker.postMessage({view,fine,id:current} satisfies Request)
       // An exact first view already on screen needs no second procedural
       // thumbnail. The worker returns the full image and its region map.
-      const standard=job.topic&&job.zoom===200&&!job.u&&!job.v&&!job.focus&&!job.altered&&!job.mask&&
-        job.position===50&&job.angle===defaultAngle(job.topic)
-      if(standard&&shownPlane&&primary.some(([code])=>code===job.topic)){
+      const standard=hasSection(view)
+      if(standard&&shownPlane){
         firstFrame=requestAnimationFrame(()=>submit(view,true))
         return
       }

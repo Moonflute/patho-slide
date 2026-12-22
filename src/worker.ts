@@ -36,6 +36,7 @@ function* draw(request: Request) {
     preview = job.layer
   }
   const result = finishLayer(job.layer,view.focus)
+  if(request.fine&&latest===request)latest=null
   self.postMessage({ ...result, ...request }, { transfer: [result.image.data.buffer, result.cells.buffer] })
   yield* overview(view)
 }
@@ -65,6 +66,10 @@ channel.port1.onmessage = () => {
   channel.port2.postMessage(null)
 }
 let latest:Request|null=null
+function enqueue(request:Request){
+  pending=request
+  if(!running){running=true;channel.port2.postMessage(null)}
+}
 self.onmessage = async ({data}: MessageEvent<Request | null>) => {
   latest=data
   if (!data) { pending = undefined; task = undefined; return }
@@ -73,24 +78,31 @@ self.onmessage = async ({data}: MessageEvent<Request | null>) => {
   if (pending && !pending.fine && pending.id === data.id && data.fine) draw(pending).next()
   const ready=firstSection(data.view)
   if(ready&&data.fine){
+    // Race local sampling with a slow download. Only the current view can
+    // finish. A late HTTP response must not start another full render.
+    let started=false
+    const fallback=setTimeout(()=>{
+      if(latest===data){started=true;enqueue(data)}
+    },520)
     try{
       const pair=await ready
       if(latest!==data)return
       if(pair){
-        pending=undefined
-        task=undefined
         const result=projectFirst(pair,data.view)
         const w=220,h=Math.round(pair.image.height*w/pair.image.width)
         const ctx=new OffscreenCanvas(w,h).getContext('2d')!
         ctx.drawImage(pair.image,0,0,w,h)
         const miniature=ctx.getImageData(0,0,w,h)
         const map={...data.view,zoom:820/(2*section(data.view).halfWidth),w,h}
+        pending=task=undefined
+        latest=null
         self.postMessage({...data,...result},{transfer:[result.image.data.buffer,result.cells.buffer]})
         self.postMessage({view:map,overview:miniature},{transfer:[miniature.data.buffer]})
         return
       }
-    }catch{ /* Offline, unavailable canvas, or a missing asset: sample the volume. */ }
+    }catch{ /* Local sampling also works without OffscreenCanvas. */ }
+    finally{clearTimeout(fallback)}
+    if(started||latest!==data)return
   }
-  pending = data
-  if (!running) { running=true; channel.port2.postMessage(null) }
+  enqueue(data)
 }

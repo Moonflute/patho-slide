@@ -110,8 +110,9 @@ test('high-resolution windows are complete and meet the base level at every edge
   assert.equal(count,3979) // Adjacent windows can share the same native tile.
 })
 
-test('the primary region map matches the first section',()=>{
-  for(const [code] of primary){
+test('all variants have a full resolution first section and a matching region map',()=>{
+  for(const topic of Object.keys(patterns))for(const suffix of ['','-alt']){
+    const code=topic+suffix
     const bytes=suffix=>readFileSync(new URL('../public/specimens/'+code+suffix,import.meta.url))
     const webp=buf=>buf.toString('ascii',12,16)==='VP8X'?[buf.readUIntLE(24,3)+1,buf.readUIntLE(27,3)+1]:[buf.readUInt16LE(26)&16383,buf.readUInt16LE(28)&16383]
     const ids=bytes('-ids.png')

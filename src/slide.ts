@@ -302,6 +302,21 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
   return { layer, rows }
 }
 
+export function highlight(pixels:Uint8ClampedArray,kinds:Uint8Array|Uint16Array,mask:number){
+  for(let i=0;i<kinds.length;i++) {
+    const offset=i*4
+    if(kinds[i]===mask) {
+      pixels[offset]*=.53
+      pixels[offset+1]=pixels[offset+1]*.55+83
+      pixels[offset+2]=pixels[offset+2]*.58+60
+    } else if(pixels[offset+3]) {
+      pixels[offset]=pixels[offset]*.45+136
+      pixels[offset+1]=pixels[offset+1]*.45+136
+      pixels[offset+2]=pixels[offset+2]*.45+136
+    }
+  }
+}
+
 export function finishLayer(layer: Layer, focus: number) {
   const { w, h, zoom } = layer.view
   const image = new ImageData(w,h)
@@ -309,21 +324,7 @@ export function finishLayer(layer: Layer, focus: number) {
   image.data.set(source)
   defocus(image, source, layer.depths, focus, fieldWidth(zoom)/w)
   const {mask}=layer.view
-  if(mask) {
-    const pixels=image.data
-    for(let i=0;i<layer.kinds.length;i++) {
-      const offset=i*4
-      if(layer.kinds[i]===mask) {
-        pixels[offset]*=.53
-        pixels[offset+1]=pixels[offset+1]*.55+83
-        pixels[offset+2]=pixels[offset+2]*.58+60
-      } else if(pixels[offset+3]) {
-        pixels[offset]=pixels[offset]*.45+136
-        pixels[offset+1]=pixels[offset+1]*.45+136
-        pixels[offset+2]=pixels[offset+2]*.45+136
-      }
-    }
-  }
+  if(mask)highlight(image.data,layer.kinds,mask)
   return {image,cells:layer.cells.slice(),labels:regionLabels(w,h,layer.kinds,layer.names)}
 }
 export function regionLabels(w:number,h:number,kinds:Uint8Array|Uint16Array,names?:readonly string[]) {

@@ -1,5 +1,5 @@
-// Regenerate one small first-view image per organ and variant. The six main
-// tabs also have a full-size first section and a lossless region map.
+// Generate each central section and its lossless region map at full size.
+// The six main tabs keep extra spatial detail in the normal section.
 import { chromium } from 'playwright'
 import { existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
@@ -19,8 +19,10 @@ try {
   const topics=requested.includes('--primary')?primary.map(p=>p[0]):requested.length?requested:Object.keys(patterns)
   for(const topic of topics){
     if(!Object.hasOwn(patterns,topic))throw new Error('Unknown atlas topic '+topic)
-    if(primary.some(p=>p[0]===topic)){
-      const [photo,ids]=await page.evaluate(async topic=>{
+    for(const altered of regionChange(topic)?[false,true]:[false]){
+      const name=topic+(altered?'-alt':'')
+      const high=!altered&&primary.some(p=>p[0]===topic)
+      const [photo,ids]=await page.evaluate(async({topic,altered,high})=>{
         const {prepareOrgan}=await import('/src/microanatomy.ts')
         const {finishLayer}=await import('/src/slide.ts')
         const {defaultAngle}=await import('/src/atlasCatalog.ts')
@@ -28,22 +30,20 @@ try {
         const cut={angle:defaultAngle(topic),position:50}
         const {min,max}=section(cut)
         const el=document.createElement('canvas'),ctx=el.getContext('2d')
-        const w=el.width=1600,h=el.height=Math.round(w*(max-min)/(2*W))
-        const job=prepareOrgan({...cut,w,h,topic,altered:false,mask:0,zoom:820/(2*W),u:0,v:0,focus:0,stain:'H&E'})
+        const w=el.width=high?1600:1440,h=el.height=Math.round(w*(max-min)/(2*W))
+        const job=prepareOrgan({...cut,w,h,topic,altered,mask:0,zoom:820/(2*W),u:0,v:0,focus:0,stain:'H&E'})
         job.rows(0,h)
         const {image,cells}=finishLayer(job.layer,0)
         ctx.putImageData(image,0,0)
-        const photo=el.toDataURL('image/webp',.94).split(',')[1]
+        const photo=el.toDataURL('image/webp',high?.94:.91).split(',')[1]
         const pixels=new Uint32Array(image.data.buffer)
         for(let k=0;k<cells.length;k++)pixels[k]=0xff000000|cells[k]*0x303030
         ctx.putImageData(image,0,0)
         const ids=el.toDataURL('image/png').split(',')[1]
         return [photo,ids]
-      },topic)
-      await writeFile('public/specimens/'+topic+'-hd.webp',Buffer.from(photo,'base64'))
-      await writeFile('public/specimens/'+topic+'-ids.png',Buffer.from(ids,'base64'))
-    }
-    for(const altered of regionChange(topic)?[false,true]:[false]){
+      },{topic,altered,high})
+      await writeFile('public/specimens/'+name+'-hd.webp',Buffer.from(photo,'base64'))
+      await writeFile('public/specimens/'+name+'-ids.png',Buffer.from(ids,'base64'))
       const preview=await page.evaluate(async({topic,altered})=>{
         const {prepareOrgan}=await import('/src/microanatomy.ts')
         const {finishLayer}=await import('/src/slide.ts')
@@ -58,7 +58,7 @@ try {
         el.getContext('2d').putImageData(finishLayer(job.layer,0).image,0,0)
         return el.toDataURL('image/webp',.76).split(',')[1]
       },{topic,altered})
-      await writeFile('public/specimens/'+topic+(altered?'-alt':'')+'.webp',Buffer.from(preview,'base64'))
+      await writeFile('public/specimens/'+name+'.webp',Buffer.from(preview,'base64'))
     }
   }
 }finally{await browser.close();await server.close()}
