@@ -43,7 +43,7 @@ function stack(grid:Uint8Array,region:number,axis:number){
 function project(canvas:HTMLCanvasElement,camera:Camera,cut:Cut,open:boolean,
   faces:(Texture|undefined)[],surface?:Texture,detail?:Stack) {
   const {yaw,pitch,zoom}=camera
-  const ratio=Math.min(2,devicePixelRatio)
+  const ratio=Math.min(1.6,devicePixelRatio,Math.sqrt(1300000/Math.max(1,canvas.clientWidth*canvas.clientHeight)))
   const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
   if(!h||!w)return
   if(canvas.width!==w)canvas.width=w
@@ -118,21 +118,34 @@ export default function AtlasBlock({organ,cut,overview,stain}:{organ:OrganView;c
   const [camera,move]=useState(home)
   const [open,toggle]=useState(true)
   const [grid,set]=useState<Uint8Array>()
+  const needGrid=!!mask&&!grid
   const [faces,update]=useState<{he:Texture;pas:Texture}[]>([])
   const canvas=useRef<HTMLCanvasElement>(null)
   useEffect(()=>{
-    const worker=new Worker(new URL('./atlasWorker.ts',import.meta.url),{type:'module'})
-    update([]);set(undefined)
-    worker.onmessage=({data}:MessageEvent<Surface|Uint8Array>)=>{
-      if(data instanceof Uint8Array){set(data);worker.terminate()}
-      else {
-        const images={he:texture(data.he),pas:texture(data.pas)}
-        update(current=>{const next=current.slice();next[data.index]=images;return next})
+    // Leave the first frame to the already decoded section. Rapid tab
+    // changes cancel this callback without creating a worker or textures.
+    let worker:Worker|undefined
+    const start=window.setTimeout(()=>{
+      worker=new Worker(new URL('./atlasWorker.ts',import.meta.url),{type:'module'})
+      const surfaces:{he:Texture;pas:Texture}[]=[]
+      worker.onmessage=({data}:MessageEvent<Surface>)=>{
+        surfaces[data.index]={he:texture(data.he),pas:texture(data.pas)}
+        if(data.index===1||data.index===0)update(surfaces.slice())
+        if(data.index===0)worker?.terminate()
       }
-    }
-    worker.postMessage({topic,altered})
-    return ()=>worker.terminate()
+      worker.postMessage({topic,altered})
+    },54)
+    return ()=>{clearTimeout(start);worker?.terminate()}
   },[topic,altered])
+  // Structure isolation is optional. Avoid sampling half a million voxels
+  // on every ordinary tab change, and reuse the index for all four masks.
+  useEffect(()=>{
+    if(!needGrid)return
+    const worker=new Worker(new URL('./atlasWorker.ts',import.meta.url),{type:'module'})
+    worker.onmessage=({data}:MessageEvent<Uint8Array>)=>{set(data);worker.terminate()}
+    worker.postMessage({topic,altered,mask:1})
+    return ()=>worker.terminate()
+  },[topic,altered,needGrid])
   const textures=useMemo(()=>faces.map(f=>stain==='PAS'?f.pas:f.he),[faces,stain])
   const stacks=useMemo(()=>new Map<number,Stack>(),[grid,mask])
   const axis=dominant(camera)
@@ -158,7 +171,7 @@ export default function AtlasBlock({organ,cut,overview,stain}:{organ:OrganView;c
   return <div className="model-stage">
     <div className="viewport model">
       <canvas ref={canvas} tabIndex={0} aria-label="3D 장기 조직. 드래그하거나 방향키로 회전합니다."
-        data-quality={grid?'fine':'preview'} data-region={mask}
+        data-quality={faces.filter(Boolean).length===6&&!needGrid?'fine':'preview'} data-region={mask}
         onKeyDown={e=>{
           if(!e.key.startsWith('Arrow'))return
           e.preventDefault()

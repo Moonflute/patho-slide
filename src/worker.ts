@@ -1,3 +1,4 @@
+import {whole,extend} from './extent'
 import { prepareOrgan } from './microanatomy'
 import { section } from './anatomy'
 import { fieldWidth, finishLayer, prepareLayer, type renderSlide, sameSection, type Drawing, type Layer } from './slide'
@@ -23,24 +24,25 @@ function* draw(request: Request) {
   view.u = Math.round(view.u/step)*step
   view.v = Math.round(view.v/step)*step
   const prepare=view.topic ? prepareOrgan : prepareLayer
-  const job = prepare(view, fine ? detail : preview)
+  const sample=view.wide?whole(view):view
+  const job = prepare(sample, fine ? detail : preview)
   if (fine) {
-    for (let row=0; row<view.h; row+=12) {
-      job.rows(row,Math.min(row+12,view.h))
+    for (let row=0; row<sample.h; row+=12) {
+      job.rows(row,Math.min(row+12,sample.h))
       yield
     }
     detail = job.layer
   } else {
-    job.rows(0,view.h)
+    job.rows(0,sample.h)
     preview = job.layer
   }
-  const result = finishLayer(job.layer,view.focus)
+  const result = finishLayer(view.wide?extend(job.layer,view):job.layer,view.focus)
   self.postMessage({ ...result, ...request }, { transfer: [result.image.data.buffer, result.cells.buffer] })
   if (!lastMap || !sameSection(view,lastMap.view)) {
     yield
     const {min,max,halfWidth:W} = section(view)
     const w = 220, h = Math.max(1,Math.round(w*(max-min)/(2*W)))
-    const map = {...view, u:0,v:(min+max)/2,zoom:820/(2*W),focus:0,w,h}
+    const map = {...view, wide:false, u:0,v:(min+max)/2,zoom:820/(2*W),focus:0,w,h}
     const miniature = prepare(map,lastMap)
     miniature.rows(0,h)
     lastMap = miniature.layer

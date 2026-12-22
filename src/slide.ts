@@ -1,8 +1,8 @@
 import { cellID, cellsPerUnit, sectorCount, cryptAxis, type Axis, goblet, nuclearLevel, profile, lumenRadius, trait, type Specimen, clamp, D, glands, H, random, section, W, type Cut, type Stain, type View } from './anatomy.ts'
 
 import type { TopicCode } from './atlasCatalog.ts'
-export type OrganView = { topic:TopicCode; altered:boolean; mask:number }
-export type Drawing = Cut & View & Partial<OrganView> & { face?: Face; specimen?: Specimen; w: number; h: number; stain: Stain; focus: number }
+export type OrganView = { topic:TopicCode; altered:boolean; mask:number; disease?:number }
+export type Drawing = Cut & View & Partial<OrganView> & { wide?:boolean; face?: Face; specimen?: Specimen; w: number; h: number; stain: Stain; focus: number }
 export const fieldWidth = (zoom: number) => 820 / zoom
 
 // Value noise in specimen coordinates keeps fine detail fixed when panning or zooming.
@@ -24,7 +24,7 @@ export type Layer = {
 }
 
 function sameTissue(a: Drawing, b: Drawing) {
-  return a.topic===b.topic && a.altered===b.altered && (a.azimuth??0)===(b.azimuth??0) && a.face===b.face && a.angle === b.angle && a.position === b.position && a.specimen === b.specimen
+  return a.disease===b.disease && a.topic===b.topic && a.altered===b.altered && (a.azimuth??0)===(b.azimuth??0) && a.face===b.face && a.angle === b.angle && a.position === b.position && a.specimen === b.specimen
 }
 
 export function sameSection(a: Drawing, b: Drawing) {
@@ -306,7 +306,7 @@ export function finishLayer(layer: Layer, focus: number) {
   for (let j = 0; j < h; j += 2) {
     for (let i = 0; i < w; i += 2) {
       const kind = layer.kinds[j*w+i]
-      if (!kind) continue
+      if (!kind || kind>labels.length) continue
       const target = labels[kind-1], ux = i / w, uy = j / h
       const cost = (ux - target.tx) ** 2 + (uy - target.ty) ** 2
       if (cost < target.cost && ux > .11 && ux < .89 && uy > .19 && uy < .89) {

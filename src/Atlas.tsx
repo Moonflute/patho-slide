@@ -6,6 +6,7 @@ import { topics } from './Library'
 import type { Overview } from './worker'
 import type { OrganView } from './slide'
 import { warmOrgan } from './useSlide'
+import {organs,organIndex} from './caseCatalog'
 import { CutControls } from './Controls'
 
 const Block=lazy(()=>import('./AtlasBlock'))
@@ -24,21 +25,23 @@ const guidance:Partial<Record<TopicCode,string>>={
   'TH-03':'폐포중격을 선택해 공기 공간 사이의 얇은 벽을 분리해 보세요. 폐포를 확장하면 같은 시야에 보이는 벽의 수가 줄어듭니다.',
   'BR-01':'작은 샘꽈리가 모인 소엽과 큰 말단관을 구분하세요. 주변 지방세포의 밝은 공간과 관의 내강을 비교하세요.',
 }
-export const OrganBar=memo(function OrganBar({active,go,paired,togglePair}:{active:string;go:(id:string)=>void;paired:boolean;togglePair:()=>void}){
-  const hasScan=isOrgan(active)&&sourceKey(active)
+export const OrganBar=memo(function OrganBar({active,go,paired,togglePair,deck}:{active:string;deck:boolean;go:(id:string)=>void;paired:boolean;togglePair:()=>void}){
+  const hasScan=!deck&&isOrgan(active)&&sourceKey(active)
+  const main=organs[Math.max(0,organIndex(active))][0]
   return <div className="organ-bar" role="group" aria-label="장기 탐색">
     <label className="organ-select"><Layers/><span>장기별 실습</span><b>{items.length}</b><ChevronDown/>
       <select aria-label="장기별 실습 선택" value={active} onChange={e=>go(e.target.value)}>
         {menu}
     </select></label>
     <div className="organ-tabs">
-      {[['GI-01','대장'],...primary].map(([id,name])=><button key={id} aria-pressed={active===id||(id==='GI-01'&&active==='GI-02')}
+      {organs.map(([id,name])=><button key={id} aria-pressed={active===id||(id==='GI-01'&&active==='GI-02')}
         onPointerEnter={()=>warmOrgan(id)} onFocus={()=>warmOrgan(id)} onPointerDown={()=>warmOrgan(id)}
-        onClick={()=>go(id)}>{name}</button>)}
+        onClick={()=>go((deck?'cases/':'')+id)}>{name}</button>)}
     </div>
+    <button className="compare-button case-entry" aria-pressed={deck} onClick={()=>go(deck?main:'cases/'+main)}>{deck?'실습 복귀':'병변 비교'}</button>
     {hasScan?<button className="compare-button pair-open" onClick={togglePair} aria-pressed={paired}
       title="GTEx H&E 전장 슬라이드와 나란히 보기"><Microscope/>실제 표본</button>:
-      <small>{isOrgan(active)?'구조 관찰용 모형':'모의 절편 · 실제 표본 비교'}</small>}
+      <small>{deck?'실제 사진 · 모의 절편':isOrgan(active)?'구조 관찰용 모형':active.startsWith('GI-')?'모의 절편 · 실제 표본 비교':'기초 도식 실습'}</small>}
   </div>
 })
 
@@ -64,7 +67,7 @@ export function AtlasSidebar({organ,change,cut,onCut,stain,overview,expanded,exp
         </button>
       </header>
       <Suspense fallback={<div className="model-stage"/>}>
-        <Block key={topic} organ={organ} cut={cut} overview={overview} stain={stain}/>
+        <Block key={topic+Number(altered)} organ={organ} cut={cut} overview={overview} stain={stain}/>
       </Suspense>
       <div className="parts">
         <div><Shapes/>구조 분리<button onClick={()=>change({mask:0})} disabled={!mask}>전체 보기</button></div>

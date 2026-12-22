@@ -52,3 +52,5 @@
  .atlas-sidebar .expanded {overflow-y:auto}
  .atlas-sidebar .expanded .model-stage {min-height:240px}
 }
+.wide-switch{position:absolute;bottom:12px;right:10px;z-index:2;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--secondary);font-size:12px;padding:7px 10px}
+.wide-switch[aria-pressed=true]{background:var(--tint);color:var(--accent)}

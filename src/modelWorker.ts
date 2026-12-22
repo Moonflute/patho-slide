@@ -1,4 +1,4 @@
-import { createModel, type ModelState } from './model'
+import { contextOptions,createModel, type ModelState } from './model'
 import type { Specimen } from './anatomy'
 
 export type ModelRequest =
@@ -12,7 +12,7 @@ const canvas = new OffscreenCanvas(1,1)
 let model:ReturnType<typeof createModel>
 self.onmessage = ({data}: MessageEvent<ModelRequest>) => {
   if ('faces' in data) {
-    if (!canvas.getContext('webgl2',{alpha:true,antialias:true})) {
+    if (!canvas.getContext('webgl2',contextOptions(data.ratio))) {
       self.postMessage({fallback:true})
       return
     }

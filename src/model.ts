@@ -52,9 +52,13 @@ function wall(width: number, edge: number, specimen: Specimen) {
   return geo
 }
 
+export function contextOptions(ratio:number):WebGLContextAttributes{
+  return {alpha:true,antialias:ratio<1.5,powerPreference:'low-power'}
+}
+
 export function createModel(canvas: OffscreenCanvas, specimen: Specimen, faces: ImageBitmap[], ratio: number) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
-  const dpr=Math.min(1.7,Math.max(1.25,ratio))
+  const renderer = new THREE.WebGLRenderer({ canvas, ...contextOptions(ratio) })
+  const dpr=Math.min(1.55,Math.max(1.2,ratio))
   renderer.setPixelRatio(dpr)
   const scene = new THREE.Scene()
   const camera = new THREE.OrthographicCamera(-4, 4, 3, -3, .1, 64)
@@ -129,7 +133,8 @@ export function createModel(canvas: OffscreenCanvas, specimen: Specimen, faces: 
   let width = 0, height = 0
   function render(state: ModelState, w: number, h: number) {
     if (w < 1 || h < 1) return
-    const target=state.layers ? Math.min(dpr,Math.max(1,1050/w)) : dpr
+    const budget=state.motion?550000:state.layers?930000:1800000
+    const target=Math.min(dpr,Math.sqrt(budget/(w*h)))
     if(renderer.getPixelRatio()!==target)renderer.setPixelRatio(target)
     if (width !== w || height !== h) {
       renderer.setSize(w, h, false)

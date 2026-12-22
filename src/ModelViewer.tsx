@@ -31,7 +31,7 @@ export default function ModelViewer({ specimen, cut, selected, select, moving, c
     }
   }, [specimen])
   useLayoutEffect(() => {
-    const draw = () => engine.current?.render({ ...camera, ...cut, selected, layers, stain, motion: Math.sin(motion.current) * .006 })
+    const draw = () => engine.current?.render({ ...camera, ...cut, selected, layers, stain, motion: moving?Math.sin(motion.current)*.006:0 })
     const frame = layers ? 0 : requestAnimationFrame(draw)
     if(layers) draw()
     const timer = moving && window.setInterval(() => {

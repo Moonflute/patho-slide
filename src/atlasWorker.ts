@@ -4,9 +4,9 @@ import { field,prepareOrgan } from './microanatomy'
 import type { OrganView } from './slide'
 
 export type Surface={index:number;he:ImageData;pas:ImageData}
-self.onmessage=({data:{topic,altered}}:MessageEvent<OrganView>)=>{
+self.onmessage=({data:{topic,altered,mask}}:MessageEvent<OrganView>)=>{
   // Prepare near-side textures first and reuse both stains on rotation.
-  for(const index of [5,3,1,4,2,0]){
+  if(!mask)for(const index of [5,3,1,4,2,0]){
     const cut=walls[index]
     const {min,max,halfWidth}=section(cut)
     const w=Math.round(halfWidth*90),h=Math.round((max-min)*45)
@@ -16,6 +16,7 @@ self.onmessage=({data:{topic,altered}}:MessageEvent<OrganView>)=>{
     const pas=new ImageData(layer.pas as Uint8ClampedArray<ArrayBuffer>,w,h)
     self.postMessage({index,he,pas},{transfer:[he.data.buffer,pas.data.buffer]})
   }
+  if(!mask)return
   // One compact structure index per voxel, reused across all user selections.
   const sample=field(topic,altered)
   const [nx,ny,nz]=counts

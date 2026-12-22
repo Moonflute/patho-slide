@@ -55,15 +55,19 @@ function vesselsAndFibers(specimen:Specimen) {
       stem.push(start)
       if(j%4===2){
         const sign=rand()<.5?-1:1
-        const branch=start.clone().add(new THREE.Vector3(sign*.28,.145,.04))
+        const branch=start.clone().add(new THREE.Vector3(sign*(.19+.09*rand()),.12+.04*rand(),.03+.035*rand()))
         paths.push([start,branch,branch.clone().add(new THREE.Vector3(sign*.19,.21,.08))])
       }
       for(let i=0;i<2;i++){
         const a=rand()*Math.PI*2
-        const dx=Math.cos(a)*.15,dz=Math.sin(a)*.15
+        const radius=.1+rand()*.085,dx=Math.cos(a)*radius,dz=Math.sin(a)*radius
         const p=new THREE.Vector3(x+dx,y,z+dz)
         if(rand()>.22)lymph.push(p)
-        strands.push([p,p.clone().add(new THREE.Vector3(dx,.09,dz)),p.clone().add(new THREE.Vector3(dx*2,.14,dz*1.35))])
+        const mid=p.clone().add(new THREE.Vector3(dx,.09,dz))
+        const last=p.clone().add(new THREE.Vector3(dx*1.53,.14,dz*1.35))
+        strands.push([p,mid,last])
+        // A few close parallel fibrils share a curved trajectory and draw call.
+        strands.push([p.clone().addScalar(.014),mid.clone().addScalar(.009),last.clone().addScalar(.017)])
       }
     }
     paths.push(stem)
@@ -71,7 +75,7 @@ function vesselsAndFibers(specimen:Specimen) {
   function tubes(paths:THREE.Vector3[][],r:number,color:number) {
     const positions:number[]=[],indices:number[]=[]
     for(const path of paths){
-      const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path),path.length+1,r*(.68+rand()*.55),5,false)
+      const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path),path.length+1,r*(path.length>5?.95:.53+rand()*.26),5,false)
       const base=positions.length/3
       positions.push(...geo.attributes.position.array)
       for(const i of geo.index!.array)indices.push(base+i)

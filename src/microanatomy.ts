@@ -1,5 +1,5 @@
 import { D, H, W, clamp, random, section } from './anatomy.ts'
-import { organLabels, patterns, type TopicCode } from './atlasCatalog.ts'
+import { changeFor, organLabels, patterns, type TopicCode } from './atlasCatalog.ts'
 import { allocateLayer, noise, type Drawing, type Layer } from './slide.ts'
 
 // Teaching volumes, in the same 100 µm coordinate system as the colon.
@@ -35,7 +35,7 @@ function lobules(){
   return {sample,get r(){return nearest},get edge(){return edge},get seed(){return hash(key+444)}}
 }
 
-export function field(id:TopicCode,altered:boolean){
+export function field(id:TopicCode,altered:boolean,disease=0){
   const type=patterns[id][0]
   const variant=Number(id.split('-')[1])
   const seed=Object.keys(patterns).indexOf(id)*.947
@@ -52,7 +52,7 @@ export function field(id:TopicCode,altered:boolean){
     lob.sample(x*1.47,z*1.47)
     return lob.edge<.044?collagen:fat
   }
-  return function sample(x:number,y:number,z:number) {
+  function native(x:number,y:number,z:number) {
     const a=noise(x*2+y+seed,z*1.7-y*.72)
     const b=noise(z*6+y*4-seed,x*6+y*3)
     const n=noise(x*19+z*3,y*13+z*21)
@@ -320,6 +320,88 @@ export function field(id:TopicCode,altered:boolean){
       }
     }
   }
+  // The same coordinates govern the cut, block faces and isolated voxels.
+  const change=altered?changeFor(id):undefined
+  const longitudinal=type==='villi'||type==='gastric'||type==='crypt'
+  return function sample(x:number,y:number,z:number){
+    const code=native(x,y,z),material=code&255
+    if(change&&code>>8===change[0]){
+      const band=noise(x*2.7+y*.94+seed,z*3.1-y*1.4)+.36*noise(x*11+z*6,y*14+z*12)
+      if(band>-.07){
+        let m:number=material
+        switch(change[2]){
+          case 'inflammation':m=band>.03?lymph:plasma;break
+          case 'dense':m=chief;break
+          case 'scar':m=band>.12?capsule:collagen;break
+          case 'edema':m=band>.06?plasma:clear;break
+          case 'congestion':m=red;break
+          case 'atrophy':m=band>.08?collagen:clear;break
+          case 'injury':m=band>.14?lymph:plasma;break
+          case 'loss':m=clear;break
+          case 'fatty':m=adipose(x+.3*y,z);break
+          case 'hyaline':m=bone;break
+          case 'plug':m=id==='HPB-05'?pigment:mucus;break
+          case 'cleft':if(Math.abs(Math.sin(x*4+z*2.3+y*3)+band)<.215)m=clear;break
+        }
+        return part(change[0],m)
+      }
+    }
+    if(disease){
+      const v=longitudinal?-y:z,t=longitudinal?z:y
+      const a=noise(x*2+t*.7,v*2+t),b=noise(x*8+v,t*3+v*9)
+      const u=x+.15*Math.sin(v*3+t)+.09*a
+      const boundary=sq(u*.72)+sq(v*.87)+sq(t*.69)-a*.27
+      // Index 5 is the demonstrable finding, never a photo annotation.
+      if(disease===1){
+        if(type==='villi'){
+          if(code>>8===1||code>>8===2)return part(5,b>.09?lymph:material)
+        }else if(type==='liver'){
+          if(sq(wrap(u*4)) + sq(wrap(v*4))<.096+a*.14&&material===hep)return part(5,clear)
+          if(material===hep&&a>.238)return part(5,lymph)
+        }else if(type==='breast'){
+          lob.sample(u*1.34,v*1.34)
+          if(lob.r<.394&&boundary<1.55)return part(5,lob.r<.264?pale:lymph)
+        }else if(type==='lung'){
+          if(material===clear&&a+.38*b>-.052)return part(5,b>.018?lymph:plasma)
+        }else if(type==='kidney'){
+          if((code>>8)>2&&a+.45*b>.054)return part(5,lymph)
+        }else if(code&&(material===collagen||type==='crypt'&&material===clear)&&b+.36*a>-.14)return part(5,lymph)
+      }else if(boundary<(disease===2?1:1.27+.62*b)){
+        if(disease===2){
+          if(type==='breast'){
+            const slit=Math.abs(wrap((v+.15*Math.sin(4*u+t))/.64))
+            return slit<.15?part(5,slit<.049?clear:chief):part(3,collagen)
+          }
+          if(type==='lung'){
+            lob.sample(u*1.6,v*1.5)
+            return part(5,lob.edge<.065?lining:lob.seed>.68?adipose(u,v):cartilage)
+          }
+          if(type==='liver')return part(5,Math.abs(Math.sin(16*u+v*6+t+2*a))<.19?plasma:hep)
+          if(type==='kidney')return part(5,Math.abs(b)<.041?plasma:parietal)
+          tube(u+.055*b,v+a*.095,type==='gastric'?.83:type==='villi'?.316:.457)
+          const lumen=type==='gastric'?.31:type==='villi'?.079:.144
+          return radius<wall?part(5,radius<lumen?clear:type==='villi'?mucus:chief):part(3,collagen)
+        }
+        if(type==='gastric'){
+          tube(u+b*.021,v,.164)
+          return part(5,radius<.28?mucus:radius<.43?chief:collagen)
+        }
+        if(type==='liver')return part(5,Math.abs(Math.sin(u*5+v*4+3*a+b))<.15?red:b>.03?chief:hep)
+        lob.sample((u+.09*b)*1.78,(v-.13*a)*2.08)
+        if(type==='kidney')return part(5,lob.edge<.105?red:pale)
+        if(type==='villi')return part(5,lob.edge<.113?collagen:chief)
+        if(lob.edge<.1&&b<.14)return part(3,collagen)
+        return part(5,lob.r<.19+.21*b?type==='breast'?mucus:clear:chief)
+      }
+    }
+    // Fine vessels wind through stromal bundles in three dimensions.
+    if(material===collagen){
+      const u=x+.16*Math.sin(2*y+z*4),v=z+.17*Math.sin(y*3+2*x)
+      const d=sq(wrap(u*1.82)) + sq(wrap(v*1.82))
+      if(d<.011)return part(code>>8,d>.007?capsule:noise(y*22+u*33,v*21)>.023?red:plasma)
+    }
+    return code
+  }
 }
 
 // R, G, B, nuclear spacing, nuclear radius/spacing, elongation,
@@ -342,7 +424,7 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
   const {layer,step,reuse,dx,dy,start,end,unchanged}=allocateLayer(view,previous)
   const {data,pas,kinds,cells,depths}=layer
   const plane=section(view)
-  const sample=field(topic,!!view.altered)
+  const sample=field(topic,!!view.altered,view.disease)
   function rows(from:number,to:number) {
     if(unchanged)return
     for(let j=from;j<to;j++){
@@ -379,16 +461,21 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
         depths[k]=a+b*.4
         let nucleus=0,small=0
         if(p[3]){
-          const s=(u+.17*v+.041*a+.007*b)/p[3],t=(v-u*.23+.033*noise(u*9,v*8)-.007*b)/p[3]
+          const s=(u+.17*v+.048*a+.009*b+.012*z)/p[3],t=(v-u*.23+.037*noise(u*9,v*8)-.009*b+.017*y)/p[3]
           const gx=Math.round(s),gy=Math.round(t),q=gx+gy*183
           const angle=(hash(q+306)-.5)*2.98,cs=Math.cos(angle),sn=Math.sin(angle)
           const nx=s-gx-(hash(q)-.5)*.46,ny=t-gy-(hash(q+733)-.5)*.43
-          const d=(sq(nx*cs+ny*sn)*p[5]+sq(ny*cs-nx*sn)/p[5])/sq(p[4]+.075*(hash(q+463)-.5)+.046*c)
-          nucleus=clamp((1.14-d)*3.8)*(.74+.26*hash(q+742)+.187*c)
-          small=(clamp((2.6-d)*.62)-.38)*15
+          const atypical=view.disease===3&&kinds[k]===5
+          const axis=p[5]*(.88+.28*hash(q+102))
+          const radius=p[4]+(atypical?.24:.104)*(hash(q+463)-.5)+.052*c+(atypical?.044:0)
+          const d=(sq(nx*cs+ny*sn)*axis+sq(ny*cs-nx*sn)/axis)/sq(radius)
+          nucleus=clamp((1.14-d)*3.8)*(.76+.24*hash(q+742)+.21*c+.16*grain+(d>.69?.061:0))
+          small=(clamp((2.6-d)*.62)-.38)*15+19*(hash(q+13)-.5)
+          if(material===hep||material===parietal||material===pale)
+            small+=clamp((nx*nx+ny*ny-.168+.06*b)*12)*22
         }
         const fibres=material===collagen||material===muscle
-        const density=noise(u*(fibres?9:23),v*(fibres?111:22)+a*3.72+u*8)
+        const density=fibres?noise(x*8+y*4,(z-y*.86)*94+a*3.72+x*13):noise(u*23,v*22+a*3.72+u*8)
         const variation=small+56*a+42*b+27*c+24*grain+48*density
         const blend=1-nucleus
         const r=(p[0]+variation*.67)*blend+65*nucleus

@@ -1,0 +1,103 @@
+.case-entry {white-space:nowrap;margin-left:auto}
+.organ-bar .case-entry+.pair-open {margin-left:0}
+.organ-bar .case-entry+small {margin-left:4px}
+.ink-tools {position:absolute;z-index:4;top:11px;left:11px;display:flex;gap:1px;flex-wrap:wrap;max-width:calc(100% - 22px);background:var(--surface);border:1px solid var(--border);border-radius:7px;box-shadow:0 1px 5px #1729331a;align-items:center;color:var(--body)}
+.ink-tools button {height:30px;width:31px;border-radius:5px}
+.ink-tools button:hover,.ink-tools button[aria-pressed=true] {background:var(--tint);color:var(--accent)}
+.ink-tools button[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--edge)}
+.ink-tools output {font-size:12px;padding:4px 7px}
+.ink-tools svg {width:16px;height:16px}
+.ink-tools i {width:14px;height:14px;border-radius:50%}
+.ink-layer,.ink-layer canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.ink-layer canvas[data-mode] {pointer-events:auto;touch-action:none;cursor:crosshair}
+.slide:has(.chosen) .ink-tools {top:54px}
+.viewport:has(.ink-tools button[aria-pressed]) .navigator {visibility:hidden}
+.work-loading {display:grid;place-items:center;grid-template-columns:1fr}
+.work-lab {line-height:1.5;word-break:keep-all}
+.work-lab select {font:inherit;background:var(--surface);border:1px solid var(--border);border-radius:5px;min-width:0;padding:5px 6px;color:var(--ink);cursor:pointer;text-overflow:ellipsis}
+.work-lab small {font-size:12px;color:var(--secondary)}
+.lab-side {border-right:1px solid var(--border);background:var(--surface);padding:17px;overflow:auto;min-height:0}
+.lab-side h2 {font-size:18px;margin:3px 0 12px;gap:6px}
+.lab-side h2 span {font-size:13px;color:var(--secondary)}
+.lab-side h3 {font-size:14px;margin:19px 0 4px;display:flex;gap:6px;align-items:center}
+.lab-side p {font-size:13px;color:var(--body);line-height:1.7}
+.lab-note {background:var(--tint);border-radius:7px;padding:13px;margin:17px 0}
+.lab-note h3 {color:var(--accent);margin-top:0}
+.lab-note p+p {margin-top:7px}
+.lab-step {display:flex;gap:5px;align-items:center;margin:0 -5px 20px;font-size:13px}
+.lab-step button {height:32px;width:26px}
+.lab-step select {flex:1}
+.lab-work {min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--surface)}
+.lab-controls {display:flex;flex-wrap:wrap;align-items:center;padding:9px 14px;gap:5px;border-bottom:1px solid var(--border);font-size:13px;min-height:51px}
+.lab-controls button,.plate-choices button {padding:5px 10px;border:1px solid var(--border);border-radius:5px;gap:5px;color:var(--body);min-height:31px;font-weight:600}
+.lab-controls button:hover,.lab-controls button[aria-pressed=true],.plate-choices button[aria-pressed=true],.plate-choices button:hover,.field-list button:hover,.field-list button[aria-pressed=true] {border-color:var(--edge);color:var(--accent);background:var(--tint)}
+.lab-controls label {display:flex;gap:8px;align-items:center;margin-left:auto;font-size:12px;color:var(--body);font-variant-numeric:tabular-nums}
+.lab-controls input {width:clamp(90px,12vw,200px)}
+.work-grid {min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:2px;background:var(--border)}
+.work-grid.four {grid-template-rows:repeat(2,minmax(0,1fr))}
+.work-grid.single {grid-template-columns:1fr}
+.work-pane {display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--surface);min-width:0;min-height:0}
+.work-pane>header,.plate-choices {display:flex;align-items:center;gap:9px;padding:7px 12px;font-size:13px}
+.work-pane>header b {color:var(--accent);font-size:12px;background:var(--tint);border-radius:4px;padding:3px 7px;white-space:nowrap}
+.work-pane select {font-weight:650;flex:1;border-color:transparent}
+.work-pane select:hover {border-color:var(--border)}
+.work-pane a {margin-left:auto;color:var(--accent);white-space:nowrap;display:flex;align-items:center;font-size:12px}
+.work-pane a svg {width:14px}
+.work-pane>p {padding:9px 14px;font-size:13px;color:var(--body)}
+.work-pane>.viewport {background:#eeeced}
+.plate-choices {border-top:1px solid var(--line);flex-wrap:wrap;padding:11px;gap:6px}
+.field-list {display:grid;gap:7px}
+.field-list button {border:1px solid var(--border);border-radius:6px;text-align:left;display:flex;align-items:center;justify-content:start;padding:8px;gap:11px;font-size:13px;font-weight:660}
+.field-list img {border-radius:4px;object-fit:cover}
+.field-list small {display:block;font-weight:520;font-size:11px;margin-bottom:2px}
+.field-list svg {margin-left:auto}
+.photo-state {position:absolute;inset:0;display:grid;place-items:center}
+@media(max-width:1100px){
+  .organ-bar>.case-entry+small {display:none}
+  .lab-controls {padding:7px}
+  .lab-controls button,.plate-choices button {padding:4px 7px;font-size:12px}
+}
+@media(max-width:800px){
+  .work-lab {display:flex;flex-direction:column}
+  .work-lab .lab-side {display:contents}
+  .lab-side>small,.lab-side>h2,.lab-side>button {display:none}
+  .lab-step,.field-list {order:-1;padding:8px 12px;margin:0;background:var(--surface);border-bottom:1px solid var(--border)}
+  .field-list {grid-template-columns:repeat(4,minmax(0,1fr));padding:6px}
+  .field-list button {gap:5px;font-size:11px;word-break:normal;padding:5px}
+  .field-list img {width:28px;height:32px}
+  .field-list svg {display:none}
+  .lab-work {order:0;display:block}
+  .lab-side>h3,.lab-side>p,.lab-note {order:1;margin:10px 15px 0}
+  .lab-note {margin-bottom:16px}
+  .work-grid,.work-grid.four {grid-template-rows:auto}
+  .work-pane {min-height:clamp(310px,65vw,540px)}
+  .work-pane>header,.work-pane>p {padding:5px 9px;font-size:12px}
+  .lab-controls label {gap:4px}
+  .ink-tools {left:6px;top:6px}
+  .ink-tools button {width:28px;height:29px}
+}
+@media(max-width:610px){
+  .work-grid,.work-grid.four {grid-template-columns:1fr}
+  .work-pane {min-height:clamp(300px,40svh,500px)}
+  .plate-choices {padding:6px}
+  .plate-choices button {min-height:26px}
+  .field-list img {display:none}
+  .field-list button {align-items:start}
+  .organ-bar .case-entry {font-size:11px;padding:0 4px}
+  .work-pane>header {padding-block:3px}
+  .lab-controls {gap:4px}
+}
+@media(max-width:390px){
+  .organ-bar .organ-select {gap:0;padding-inline:5px}
+  .organ-select svg:last-of-type {display:none}
+  .organ-tabs button {font-size:11px}
+  .lab-controls input {width:70px}
+}
+.reference .view-tools .tissue-fit{width:auto;padding-inline:7px;font-size:11px;white-space:nowrap}
+.lab-work,.work-pane {grid-template-columns:minmax(0,1fr)}
+.work-pane>header {min-width:0}
+.lab-controls input[type=range] {--fill:var(--track);width:clamp(80px,11vw,180px)}
+.ink-tools output {width:auto;line-height:20px}
+@media(max-width:390px){
+  .lab-controls input[type=range] {width:70px}
+}

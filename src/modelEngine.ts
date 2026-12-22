@@ -91,7 +91,7 @@ export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:(
       clearTimeout(timer)
       timer=undefined
       if (!dirty || last?.motion) paint(bitmap)
-      if (bitmap.width*bitmap.height<=450000) {
+      if (!last?.motion && bitmap.width*bitmap.height<=450000) {
         if (cuts.size>=4) {
           const [key,old]=cuts.entries().next().value!
           old.close()

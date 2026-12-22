@@ -1,11 +1,13 @@
 import { createRoot } from 'react-dom/client'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { startTransition, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowUpRight, Bookmark, BookOpen, Box, Check, CircleHelp, History, Lightbulb,
   Link2, Link2Off, Microscope, Maximize, Minimize, GraduationCap, Pause, Play, Moon, RotateCcw, Sun, Trash2, X } from 'lucide-react'
 import { goblet, intersection, startView, type Specimen, type Cut, type Stain, type View } from './anatomy'
 import { home, type Camera } from './anatomy'
 import { cellLessons, lessons } from './lessons'
-import { Library, Finding } from './Library'
+import {isStudy,studyStart,choices,type Study} from './foundations'
+import {deckStart,organs,fields,organIndex,type Deck} from './caseCatalog'
+import { Library, Finding, topics } from './Library'
 import { measureText, type Measurement, type Tool } from './Navigation'
 import { cellStrip, type CellSite } from './cells'
 import { cases, sourceFor } from './pathology'
@@ -15,7 +17,7 @@ import { LayersPanel, CutControls, FocusControl, Toolbar } from './Controls'
 import { AtlasSidebar,OrganBar,sourceKey,topicInfo } from './Atlas'
 import { defaultAngle,isOrgan } from './atlasCatalog'
 import type { OrganView } from './slide'
-import { warmOrgan } from './useSlide'
+import { warmOrgan,type FirstView } from './useSlide'
 import type { Overview } from './worker'
 import { SlideViewer } from './Viewers'
 import '@fontsource-variable/inter'
@@ -24,14 +26,19 @@ import './style.css'
 import './lab.css'
 import './study.css'
 import './atlas.css'
+import './work.css'
 import { followModel, followScan, landmark, type Reference } from './wsi'
 
+const StudyLab=lazy(()=>import('./StudyLab'))
+const CaseLab=lazy(()=>import('./CaseLab'))
 const ReferenceSlide=lazy(()=>import('./ReferenceSlide'))
 
 const ModelViewer = lazy(()=>import('./ModelViewer'))
 const CellViewer = lazy(()=>import('./CellViewer').then(m=>({default:m.CellViewer})))
 
 type Experiment = {
+  study?:Study
+  deck?:Deck
   organ?:OrganView
   reference?: Reference | null
   layers?:Layers|null
@@ -51,7 +58,9 @@ function preset(index: number): Experiment {
   }
 }
 function fromTopic(id:string,paired=false):Experiment {
-  if(!isOrgan(id))return preset(id==='GI-02'?5:0)
+  if(isStudy(id))return {...preset(0),study:studyStart(id)}
+  if(id.startsWith('cases/'))return {...preset(0),deck:deckStart(organIndex(id.slice(6)))}
+  if(!isOrgan(id))return preset(Math.max(0,lessons.findIndex(l=>l.id===id)))
   const key=sourceKey(id)
   return {...preset(0),organ:{topic:id,mask:0,altered:false},cut:{angle:defaultAngle(id),position:50},
     reference:paired&&key?landmark(false,200,key):null}
@@ -98,13 +107,14 @@ function tip(state: Experiment) {
 
 function App() {
   const [state, set] = useState(() => fromTopic(location.hash.slice(1)))
-  const { organ,reference, layers, mark, lesson, camera, cut, frozen, view, selected, focus, stain, moving, labels, specimen, compare, cell } = state
+  const { study,deck,organ,reference, layers, mark, lesson, camera, cut, frozen, view, selected, focus, stain, moving, labels, specimen, compare, cell } = state
   const [showMap,toggleMap] = useState(true)
   const [tool,setTool] = useState<Tool>('pan')
   const coordinates = useRef<HTMLSpanElement>(null)
   const base = lessons[lesson]
   const [overview,setOverview]=useState<Overview|null>(null)
-  const item = organ ? {...base,...topicInfo(organ.topic)} : compare ? lessons[5] : specimen==='normal' ? base : {...cases[specimen], id:'GI-02',url:sourceFor(specimen)}
+  const item = study?{...base,...topics.find(t=>t.id===study.id)!}:
+    deck?{...base,id:organs[deck.index][0],name:organs[deck.index][1]+' 병변 비교',english:'Histopathology'}:organ ? {...base,...topicInfo(organ.topic)} : compare ? lessons[5] : specimen==='normal' ? base : {...cases[specimen], id:'GI-02',url:sourceFor(specimen)}
   useEffect(()=>{
     if(!organ&&!compare&&location.hash==='#GI-02')history.replaceState(null,'',location.pathname+location.search)
   },[organ,compare])
@@ -127,17 +137,26 @@ function App() {
   }
   function highlight(mask:number){updateOrgan({mask:organ?.mask===mask?0:mask})}
   const changeLab=useCallback((next:Experiment,saveRoute=true)=>{
-    const code=next.organ?.topic??(next.compare?'GI-02':'')
+    const code=next.deck?'cases/'+organs[next.deck.index][0]:next.study?.id??next.organ?.topic??(next.compare?'GI-02':next.lesson?lessons[next.lesson].id:'')
     const path=location.pathname+location.search+(code?'#'+code:'')
     if(saveRoute && location.hash.slice(1)!==code)history.pushState(null,'',path)
     setTool('pan');set(next);setLabel('');show(null);expand(null)
     if(!next.organ)setOverview(null)
-    window.scrollTo(0,0)
+    if(window.scrollY)window.scrollTo(0,0)
   },[])
   const paired=!!reference
+  const firstView=useRef<FirstView|null>(null)
   const go=useCallback((code:string)=>{
-    warmOrgan(code)
-    changeLab(fromTopic(code,paired))
+    const preview=warmOrgan(code)
+    const next=fromTopic(code,paired)
+    // Give the decoded image priority over mounting the 3D inspector.
+    // Only reuse a mounted atlas canvas, never a scan or a comparison.
+    if(next.organ&&firstView.current&&preview?.naturalWidth&&!paired){
+      startTransition(()=>{
+        firstView.current?.({...next.organ,...next.cut,...next.view,focus:0,stain:next.stain,specimen:next.specimen})
+        changeLab(next)
+      })
+    }else changeLab(next)
   },[changeLab,paired])
   useEffect(()=>{
     const route=()=>changeLab(fromTopic(location.hash.slice(1)),false)
@@ -182,7 +201,7 @@ function App() {
   }
   function reset() {
     setTool('pan')
-    set(organ?fromTopic(organ.topic):{...preset(compare ? 5 : lesson),specimen})
+    set(study?fromTopic(study.id):deck?fromTopic('cases/'+item.id):organ?fromTopic(organ.topic):{...preset(compare ? 5 : lesson),specimen})
     setLabel('')
     notify('실습 설정을 초기화했습니다.')
   }
@@ -237,7 +256,7 @@ function App() {
   const fullModel = modelTitle+(expanded==='model'?' 축소':' 전체 화면')
   const plane = frozen ?? cut
   const slide=
-          <SlideViewer key={organ?'atlas':'colon'} organ={organ} onMap={organ?setOverview:undefined}
+          <SlideViewer key={organ?'atlas':'colon'} firstView={organ?firstView:undefined} caption={item.name} organ={organ} onMap={organ?setOverview:undefined}
             specimen={specimen} cell={activeCell} pickCell={organ?highlight:pickCell} onSites={cell===null?undefined:setSites}
             cut={plane} selected={selected} select={organ?()=>highlight(0):select} stain={stain} focus={focus} view={view}
             tool={tool} mark={mark} measure={mark=>{patch({mark});setTool('pan')}} coordinates={coordinates} showMap={showMap}
@@ -262,8 +281,11 @@ function App() {
         <button className="primary" aria-label="관찰 저장" title="관찰 저장" onClick={()=>{setMemo('');show('save')}}><Bookmark/><span>관찰 저장</span></button>
       </nav>
     </header>
-    <OrganBar active={organ?.topic??(compare?'GI-02':'GI-01')} go={go} paired={!!reference} togglePair={togglePair}/>
-    <main>
+    <OrganBar active={study||deck?item.id:organ?.topic??(compare?'GI-02':'GI-01')} go={go} deck={!!deck} paired={!!reference} togglePair={togglePair}/>
+    {study||deck?<Suspense fallback={<main className="work-loading">실습 여는 중…</main>}>
+      {study?<StudyLab value={study} set={study=>patch({study})} go={go}/>:
+        <CaseLab deck={deck!} set={deck=>patch({deck})} view={view} move={view=>patch({view})} go={go}/>}
+    </Suspense>:<main>
       {organ?<AtlasSidebar organ={organ} change={updateOrgan} cut={cut} onCut={next=>patch({cut:next,view:{...view,u:0,v:0},mark:null})}
         stain={stain} overview={overview} expanded={expanded==='model'} expand={()=>expand(expanded?null:'model')}/>:
       <aside className="sidebar" aria-label="슬라이드와 절단 설정">
@@ -343,25 +365,30 @@ function App() {
           <FocusControl value={focus} change={focus=>patch({focus})}/>
         </div>
       </section>
-    </main>
+    </main>}
     <footer><span><GraduationCap/>교육용 시뮬레이션 · 실제 표본과 차이가 있으며 진단에 사용할 수 없습니다.</span>
-      <span className="hint">{compare?'드래그로 네 시야 동시 이동':tool==='pan'?'드래그로 이동 · 휠로 확대 및 축소 · 클릭으로 구조 선택':
+      <span className="hint">{study||deck?'확대 후 드래그로 이동 · 펜 버튼으로 필기 및 사진 저장':compare?'드래그로 네 시야 동시 이동':tool==='pan'?'드래그로 이동 · 휠로 확대 및 축소 · 클릭으로 구조 선택':
         tool==='length'?'두 지점 사이를 드래그해 길이를 측정하세요.':'드래그로 사각형의 면적을 측정하세요.'}</span></footer>
     {label && <Finding label={label} specimen={findingSpecimen} stain={stain} close={()=>setLabel('')}/>}
-    {modal==='lessons' ? <Library go={go} activeTopic={organ?.topic} lesson={compare||specimen!=='normal'?5:lesson} open={index=>{
+    {modal==='lessons' ? <Library go={go} activeTopic={study?.id??organ?.topic} lesson={compare||specimen!=='normal'?5:lesson} open={index=>{
       changeLab(preset(index))
     }} close={close}/> : modal && <Dialog title={titles[modal]} close={close}>
       {modal === 'guide' && <div className="guide-text">
         <h3>탐색과 측정</h3>
         <p>슬라이드를 끌거나 방향키로 움직이고 마우스 휠로 커서 주변을 확대하세요. 터치 화면에서는 두 손가락을 벌리거나 모아 배율을 바꿉니다. 오른쪽 위 지도를 누르면 해당 위치로 이동합니다. 좌표는 절편 왼쪽 위를 기준으로 합니다.</p>
         <p>자 또는 사각형 도구를 고른 뒤 드래그하면 모형 기준 길이나 면적이 표시됩니다. 마지막 측정 하나를 관찰 기록에 함께 저장할 수 있습니다. 절편을 바꾸면 표시가 지워집니다.</p>
+        <h3>필기와 이미지 저장</h3>
+        <p>화면 왼쪽 위 펜 버튼에서 자유 필기, 영역 표시, 수동 세포 계수를 선택하세요. 누른 도구를 다시 누르면 드래그로 시야를 옮길 수 있습니다. 필기는 현재 시야에만 유지됩니다. 절편이나 실습을 바꾸기 전에 다운로드 버튼으로 PNG를 저장하세요. 메모 기록에는 필기가 포함되지 않습니다.</p>
+        <p>100배 모형의 대칭 확장 영역은 같은 조직의 반복입니다. 세포 수를 셀 때는 확장을 끄세요. 실제 표본과 병변 사진은 반복되지 않습니다.</p>
+        <h3>기초 실습과 병변 비교</h3>
+        <p>학습 목록에서 기초 도식 두 개를 나란히 놓고 구조나 염색 반응을 바꾸세요. 병변 비교에서는 각 창의 표본을 따로 고르거나 장기별 기준·염증·양성·악성 예시를 한 번에 볼 수 있습니다. 사진 확대율은 각 창의 맞춤 크기에 대한 비율입니다.</p>
         <h3>장기별 실습</h3>
         <p>상단의 장기별 실습 메뉴에서 90개 주제를 고를 수 있습니다. 장기 모형에서 구조 이름이나 절편을 누르면 선택한 부분이 입체로 분리됩니다. 전체 보기로 돌아가 절단 각도와 위치를 바꿔 보세요. 각 모형은 해당 조직의 일부 구조를 단순화해 표현합니다.</p>
         <h3>대장 세포 단위 관찰</h3>
         <p>세포 모드에서 청록색으로 강조된 세포와 가운데 입체 모형의 번호를 비교하세요. 이웃 세포를 누르면 선택이 바뀝니다. 현재 모의 절편에 걸린 세포를 펼쳐 보여주는 확대 도식입니다.</p>
         <h3>실제 표본과 비교</h3>
         <p>실제 표본을 누르면 대장(CPTAC) 또는 위·회장·간·신장 겉질·폐·유방(GTEx)의 H&amp;E 스캔과 모의 절편을 함께 볼 수 있습니다. GTEx 표본의 두 관찰점 주변은 약 0.49 µm/픽셀, 전체 스캔은 약 1.98 µm/픽셀까지 제공합니다. 연동은 물리적인 시야 폭과 이동 거리를 맞춥니다. 서로 다른 조직에서 같은 세포가 대응하지는 않습니다. 전장 보기와 지도 이동은 연동을 해제합니다. 가로 샘과 세로 샘을 누르면 비교할 시야로 돌아옵니다.</p>
-        <p>염색, 초점, 절단, 측정은 모의 절편에 적용됩니다. 실제 표본의 눈금은 스캔 픽셀 간격을 기준으로 계산합니다.</p>
+        <p>염색, 초점, 절단은 모의 절편에 적용됩니다. 실제 표본에서는 펜 메뉴로 길이와 면적을 잴 수 있습니다. 표본의 눈금과 측정값은 스캔의 픽셀 간격을 기준으로 계산합니다.</p>
         <h3>병변 비교</h3>
         <p>4종 비교에서 한 화면을 드래그하면 같은 위치가 함께 이동합니다. 샘 기저부, 표면 부근, 핵 배열을 차례로 확인하세요. 모든 병변은 교육용 모형이며 진단에 사용할 수 없습니다.</p>
         <h3>3D 조직 모델과 단면</h3>
@@ -377,7 +404,9 @@ function App() {
       </div>}
       {modal === 'save' && <>
         <h3>{item.name}</h3>
-        <p>{(frozen ?? cut).angle}° · 방위 {(frozen ?? cut).azimuth??0}° · 위치 {(frozen ?? cut).position}%{reference?' · 실제 표본 비교':''} · {stain} · {view.zoom}× · 초점 {Number((focus*.02).toFixed(2))} µm{mark && ' · '+measureText(mark)}</p>
+        {study?<p>{choices(study.id)[study.left]}{study.pair&&' · '+choices(study.id)[study.right]} · {Math.round(study.zoom*100)}%</p>:
+          deck?<p>{(deck.mode==='both'?[deck.active]:deck.indices.slice(0,deck.four?4:2)).map(i=>fields[i][0]).join(' · ')}</p>:
+          <p>{(frozen ?? cut).angle}° · 방위 {(frozen ?? cut).azimuth??0}° · 위치 {(frozen ?? cut).position}%{reference?' · 실제 표본 비교':''} · {stain} · {view.zoom}× · 초점 {Number((focus*.02).toFixed(2))} µm{mark && ' · '+measureText(mark)}</p>}
         <textarea aria-label="관찰 메모" rows={4} placeholder="관찰한 내용을 기록해 보세요 (선택)" maxLength={600} value={memo} onChange={e => setMemo(e.target.value)}/>
         <div className="save-footer"><small>이 브라우저에만 저장됩니다.</small><button className="button primary" onClick={save}>저장</button></div>
       </>}
@@ -385,7 +414,8 @@ function App() {
         {!notes.length && <div className="empty"><Bookmark/><h3>아직 저장한 관찰이 없습니다.</h3><p>관찰 저장을 눌러 기록을 남겨 보세요.</p></div>}
         {notes.map(note => <div className="note" key={note.time}>
           <button onClick={() => {changeLab({...preset(note.state.lesson),...note.state,cell:note.state.cell??null})}}>
-            <b>{note.state.organ?topicInfo(note.state.organ.topic).name:note.state.compare?'대장 병변 비교':note.state.specimen&&note.state.specimen!=='normal'?cases[note.state.specimen].name:lessons[note.state.lesson].name} · {note.state.stain} · {note.state.view.zoom}×</b>
+            <b>{note.state.study?topics.find(t=>t.id===note.state.study?.id)?.name:
+              note.state.deck?organs[note.state.deck.index][1]+' 병변 비교':<>{note.state.organ?topicInfo(note.state.organ.topic).name:note.state.compare?'대장 병변 비교':note.state.specimen&&note.state.specimen!=='normal'?cases[note.state.specimen].name:lessons[note.state.lesson].name} · {note.state.stain} · {note.state.view.zoom}×</>}</b>
             {note.memo && <p>{note.memo}</p>}
             <small>{new Date(note.time).toLocaleString('ko-KR')}</small>
           </button>

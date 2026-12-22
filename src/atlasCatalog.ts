@@ -97,5 +97,38 @@ export const patterns = {
 export type TopicCode=keyof typeof patterns
 export const isOrgan=(id:string):id is TopicCode=>Object.hasOwn(patterns,id)
 export const organLabels=(id:TopicCode)=>patterns[id].slice(1,5)
-export const regionChange=(id:TopicCode):string|undefined=>patterns[id][5]
+// Structural changes made in the volume, before the cutting plane is sampled.
+// Each target retains the anatomical index used by the layer inspector.
+export const changes={
+  'GI-04':[2,'염증세포 침윤','inflammation'],'GI-09':[2,'배중심 세포 증가','dense'],
+  'GI-10':[2,'고유판 섬유화','scar'],'GI-11':[1,'국소 위축','atrophy'],'GI-12':[1,'지방 괴사','injury'],
+  'HPB-04':[3,'주름 속 염증','inflammation'],'HPB-05':[1,'담즙 정체','plug'],
+  'HPB-06':[1,'샘꽈리 위축','atrophy'],'HPB-07':[4,'췌도 유리질 침착','hyaline'],
+  'CV-03':[1,'심근 반흔','scar'],'CV-04':[3,'섬유화','scar'],'CV-05':[2,'염증세포 침윤','inflammation'],
+  'HEM-01':[2,'배중심 세포 증가','dense'],'HEM-02':[1,'적혈구 감소','loss'],
+  'HEM-03':[1,'조혈세포 감소','fatty'],'HEM-04':[3,'적색속질 혈액 감소','loss'],
+  'HEM-05':[1,'지방 대체','fatty'],'HEM-06':[2,'배중심 세포 증가','dense'],
+  'TH-01':[1,'점액 마개','plug'],'TH-02':[2,'상피 탈락','loss'],
+  'TH-05':[2,'흉막 염증','inflammation'],'TH-06':[1,'지방 대체','fatty'],
+  'ENT-01':[2,'고유판 염증','inflammation'],'ENT-02':[1,'치수 염증','inflammation'],
+  'ENT-03':[1,'샘꽈리 위축','atrophy'],'ENT-04':[2,'배중심 세포 증가','dense'],
+  'ENT-05':[2,'점막 부종','edema'],'ENT-06':[2,'성대 부종','edema'],'ENT-07':[3,'진피 염증','inflammation'],
+  'GU-04':[2,'상피 탈락','loss'],'GU-05':[2,'고유판 염증','inflammation'],'GU-06':[3,'요도염','inflammation'],
+  'AND-01':[3,'기질 염증','inflammation'],'AND-02':[3,'점막 염증','inflammation'],
+  'AND-03':[2,'생식세포 감소','atrophy'],'AND-04':[1,'내강 염증','inflammation'],'AND-05':[1,'혈액 정체','congestion'],
+  'GYN-01':[2,'자궁경부염','inflammation'],'GYN-03':[1,'유리질 변성','hyaline'],
+  'GYN-04':[3,'주름 속 염증','inflammation'],'GYN-05':[2,'과립막 위축','atrophy'],
+  'GYN-06':[2,'진피 염증','inflammation'],'GYN-07':[1,'융모 섬유화','scar'],'GYN-08':[4,'제대 염증','inflammation'],
+  'EN-01':[1,'콜로이드 감소','loss'],'EN-02':[4,'지방 감소','dense'],'EN-03':[1,'세포 밀집','dense'],
+  'EN-04':[2,'다발층 위축','atrophy'],'EN-05':[1,'세포 밀집','dense'],
+  'SK-01':[2,'진피 부종','edema'],'SK-02':[3,'털집 염증','inflammation'],
+  'MSK-01':[1,'골소주 소실','loss'],'MSK-02':[1,'기질 균열','cleft'],'MSK-03':[1,'지방 괴사','injury'],
+  'MSK-04':[1,'근육 섬유화','scar'],'NM-01':[2,'수초 소실','loss'],'NM-02':[1,'지방 대체','fatty'],
+  'CNS-01':[2,'신경세포 감소','loss'],'CNS-02':[2,'푸르키네세포 감소','loss'],
+  'CNS-03':[3,'회색질 공동','cleft'],'CNS-04':[2,'수막 염증','inflammation'],
+  'EYE-01':[3,'각막 부종','edema'],'EYE-02':[3,'기질 염증','inflammation'],
+  'EYE-03':[2,'망막층 분리','cleft'],'EYE-04':[2,'수초 소실','loss'],'EYE-05':[2,'도관 폐쇄','plug'],
+} as const satisfies Partial<Record<TopicCode,readonly [number,string,string]>>
+export const changeFor=(id:TopicCode)=>changes[id as keyof typeof changes]
+export const regionChange=(id:TopicCode)=>patterns[id][5]??changeFor(id)?.[1]
 export const defaultAngle=(id:TopicCode)=>['gastric','crypt','lining','villi','fold','skin','membrane','brain','cortex','retina','cartilage'].includes(patterns[id][0])?90:0

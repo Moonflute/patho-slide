@@ -1,14 +1,14 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { defaultAngle,isOrgan } from './atlasCatalog'
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react'
+import { defaultAngle,isOrgan,primary } from './atlasCatalog'
 import { W } from './anatomy'
 import { fieldWidth, sameSection, type Drawing } from './slide'
 import type { Frame, Overview, Request } from './worker'
 
 type Parameters = Omit<Drawing, 'w'|'h'>
+export type FirstView=(job:Parameters)=>void
 type Raster = { view: Drawing; source: HTMLCanvasElement | HTMLImageElement }
 
-// Start only the preview a pointer or keyboard user is approaching. Keep
-// decoded images separate from the per-canvas listener and frame cache.
+// Keep decoded first views separate from the per-canvas frame cache.
 const warmed=new Map<string,HTMLImageElement>()
 export function warmOrgan(topic:string,altered=false) {
   if(!isOrgan(topic))return
@@ -18,9 +18,21 @@ export function warmOrgan(topic:string,altered=false) {
   const img=new Image()
   img.src='./specimens/'+name+'.webp'
   warmed.set(name,img)
-  if(warmed.size>4)warmed.delete(warmed.keys().next().value!)
+  if(warmed.size>8)warmed.delete(warmed.keys().next().value!)
   img.decode().catch(()=>warmed.delete(name))
   return img
+}
+
+// Decode the six first views after the initial frame. On constrained
+// devices keep hover/touch prefetch only. No slide tiles or photos here.
+let scheduled=false
+function warmTabs(){
+  const network=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
+  if(scheduled||network?.saveData||/2g|3g/.test(network?.effectiveType??'')||innerWidth<800)return
+  scheduled=true
+  const warm=()=>{for(const [topic] of primary)warmOrgan(topic)}
+  if(window.requestIdleCallback)window.requestIdleCallback(warm,{timeout:1200})
+  else setTimeout(warm,320)
 }
 
 function raster(view: Drawing, image: ImageData): Raster {
@@ -34,9 +46,11 @@ function raster(view: Drawing, image: ImageData): Raster {
 function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
   map: (image: Overview) => void, compact: boolean) {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), {type:'module'})
-  const ctx = el.getContext('2d')!
+  const ctx = el.getContext('2d',{willReadFrequently:true})!
   let id = 0
   let timer: number
+  let firstFrame=0
+  let requestKey=''
   let lastInput = 0
   let view: Drawing
   let last: Frame | undefined
@@ -45,7 +59,8 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
   let shownPlane = false
   // Bound the working set even on high-DPI screens and four-up comparisons.
   // A full frame includes the cell ID buffer, at six bytes per pixel.
-  const limit = compact ? 710_000 : 3_200_000
+  const small=matchMedia('(max-width: 800px), (pointer: coarse)').matches
+  const limit = compact ? (small?390_000:710_000) : small?1_300_000:3_200_000
   const frames = new Map<string,Frame>()
   const maps: Overview[] = []
   const planes = new Map<number,HTMLImageElement>()
@@ -87,7 +102,15 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     const {view:old,source} = layer
     const scale = el.width / fieldWidth(view.zoom)
     const w = fieldWidth(old.zoom)*scale, h = w*old.h/old.w
-    ctx.drawImage(source, (el.width-w)/2 + (old.u-view.u)*scale, (el.height-h)/2 + (old.v-view.v)*scale,w,h)
+    const x=(el.width-w)/2+(old.u-view.u)*scale,y=(el.height-h)/2+(old.v-view.v)*scale
+    if(view.wide&&!old.wide){
+      for(let j=Math.floor(-y/h);j<(el.height-y)/h;j++)for(let i=Math.floor(-x/w);i<(el.width-x)/w;i++){
+        const a=i%2?-1:1,b=j%2?-1:1
+        ctx.setTransform(a,0,0,b,Math.round(x+(i+(a<0?1:0))*w),Math.round(y+(j+(b<0?1:0))*h))
+        ctx.drawImage(source,0,0,Math.ceil(w),Math.ceil(h))
+      }
+      ctx.resetTransform()
+    }else ctx.drawImage(source,x,y,w,h)
   }
   function loadPlane(angle:number) {
     if(view.topic)return warmOrgan(view.topic,view.altered)!
@@ -105,6 +128,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     return source
   }
   function previewPlane(current:number) {
+    if(view.disease)return
     if (view.topic&&(view.mask||view.angle!==defaultAngle(view.topic)))return
     if (view.azimuth || view.zoom>400 || view.position!==50 || ![0,45,90].includes(view.angle) || view.stain!=='H&E' || view.focus!==0) return
     const source = loadPlane(view.angle)
@@ -114,7 +138,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       const scale=Math.min(1,640/view.w,640/view.h)
       el.width=Math.round(view.w*scale)
       el.height=Math.round(view.h*scale)
-      paint({source,view:{...view,zoom:820/(2*W),u:0,v:0,w,h}})
+      paint({source,view:{...view,wide:false,zoom:820/(2*W),u:0,v:0,w,h}})
       last=projection=undefined
       el.dataset.quality='preview'
       shownPlane=true
@@ -125,7 +149,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
   worker.onmessage = ({data}:MessageEvent<Frame | Overview>) => {
     if ('overview' in data) {
       maps.unshift(data)
-      if (maps.length>8) maps.pop()
+      if (maps.length>(small?3:8)) maps.pop()
       if (sameSection(data.view,view)) showMap(data)
       return
     }
@@ -133,7 +157,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
       // A continuous slider drag can outpace preview generation. Show the
       // intermediate section while scrubbing, without enabling stale hit tests.
       const old = data.view
-      const sameView = old.topic===view.topic && old.altered===view.altered && old.mask===view.mask && old.specimen===view.specimen && old.stain===view.stain && old.zoom===view.zoom &&
+      const sameView = old.wide===view.wide && old.disease===view.disease && old.topic===view.topic && old.altered===view.altered && old.mask===view.mask && old.specimen===view.specimen && old.stain===view.stain && old.zoom===view.zoom &&
         Math.abs(old.u-view.u)<.01 && Math.abs(old.v-view.v)<.01
       if (!data.fine && sameView && performance.now()-lastInput<55 && el.dataset.quality==='pending') {
         last=projection=undefined
@@ -145,6 +169,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     }
     if (data.fine) {
       remember(data)
+      if(!compact)warmTabs()
       // Fetch only the other two standard cuts of the active specimen, once
       // its detailed section is on screen. Skip small screens and data saver.
       const connection=(navigator as Navigator & {connection?:{saveData:boolean}}).connection
@@ -160,17 +185,24 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
   }
   return {
     request(job: Parameters,width: number,height: number) {
-      if(view&&view.topic!==job.topic) {
-        ctx.clearRect(0,0,el.width,el.height)
+      // A tab may have already started this exact job before React commits
+      // the rest of the workspace. Keep that worker and its pending result.
+      const identity=JSON.stringify([width,height,job.topic,job.altered,job.mask,job.disease,job.angle,job.position,
+        job.azimuth,job.zoom,job.u,job.v,job.specimen,job.stain,job.focus,!!job.wide])
+      if(identity===requestKey)return
+      requestKey=identity
+      const changed=view&&(view.topic!==job.topic||view.disease!==job.disease)
+      if(changed) {
         last=projection=undefined
       }
       if(job.topic)el.dataset.topic=job.topic
-      const ratio = Math.min(Math.max(1.16, devicePixelRatio), (compact?830:1770)/width,
-        (compact?620:1320)/height, Math.sqrt((compact?350000:job.topic?1140000:1450000)/(width*height)))
+      const ratio = Math.min(Math.min(small?1.48:1.8, Math.max(1.16,devicePixelRatio)), (compact?830:1770)/width,
+        (compact?620:1320)/height, Math.sqrt((compact?(small?185000:350000):small?560000:job.topic?1080000:1450000)/(width*height)))
       view = {...job, w: Math.round(width*ratio), h: Math.round(height*ratio)}
       lastInput = performance.now()
       const current = ++id
       clearTimeout(timer)
+      cancelAnimationFrame(firstFrame)
       shownPlane=false
       const step = fieldWidth(view.zoom)/view.w
       // Match the worker's snap grid, including after fractional zoom and pan.
@@ -186,32 +218,38 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
         return
       }
       el.dataset.quality = 'pending'
-      const reuse = last && sameSection(last.view,view) && last.view.focus === job.focus
+      const reuse = last && last.view.wide===view.wide && sameSection(last.view,view) && last.view.focus === job.focus
       if (last && reuse) {
         projection ??= raster(last.view,last.image)
         ctx.clearRect(0,0,el.width,el.height)
         if (overview && sameSection(overview.view,view)) paint(overview)
         paint(projection)
-      } else previewPlane(current)
+      } else {
+        previewPlane(current)
+        if(changed&&!shownPlane)ctx.clearRect(0,0,el.width,el.height)
+      }
       update(null)
       const submit = (view:Drawing,fine:boolean) => worker.postMessage({view,fine,id:current} satisfies Request)
       if ((!shownPlane || view.topic) && (!reuse || last?.view.zoom !== view.zoom || !known || compact)) {
         const scale = Math.min(1,(compact?220:job.topic?236:306)/width,(job.topic?230:300)/height)
-        submit({...job,w: Math.round(width*scale),h: Math.round(height*scale)},false)
+        const low={...job,w: Math.round(width*scale),h: Math.round(height*scale)}
+        if(shownPlane)firstFrame=requestAnimationFrame(()=>submit(low,false))
+        else submit(low,false)
       } else {
         worker.postMessage(null)
       }
-      timer = window.setTimeout(()=>submit(view,true),55)
+      timer = window.setTimeout(()=>{cancelAnimationFrame(firstFrame);submit(view,true)},small?92:60)
     },
     dispose() {
       id++
       clearTimeout(timer)
+      cancelAnimationFrame(firstFrame)
       worker.terminate()
     },
   }
 }
 
-export function useSlide(canvas: RefObject<HTMLCanvasElement | null>, job: Parameters, compact=false) {
+export function useSlide(canvas: RefObject<HTMLCanvasElement | null>, job: Parameters, compact=false,firstView?:Ref<FirstView>) {
   const instance = useRef<ReturnType<typeof renderer> | null>(null)
   const [frame,setFrame] = useState<Frame | null>(null)
   const [overview,setOverview] = useState<Overview | null>(null)
@@ -225,9 +263,12 @@ export function useSlide(canvas: RefObject<HTMLCanvasElement | null>, job: Param
     instance.current = renderer(el,setFrame,setOverview,compact)
     return () => { observer.disconnect(); instance.current?.dispose() }
   },[compact])
-  const { angle,position,azimuth,u,v,zoom,stain,focus,specimen,topic,altered,mask } = job
+  useImperativeHandle(firstView,()=>next=>{
+    if(size.w&&size.h)instance.current?.request(next,size.w,size.h)
+  },[size])
+  const { angle,position,azimuth,u,v,zoom,stain,focus,specimen,topic,altered,mask,disease,wide } = job
   useLayoutEffect(() => {
-    if (size.w && size.h) instance.current?.request({ angle,position,azimuth,u,v,zoom,stain,focus,specimen,topic,altered,mask },size.w,size.h)
-  },[size,angle,position,azimuth,u,v,zoom,stain,focus,specimen,topic,altered,mask,compact])
+    if (size.w && size.h) instance.current?.request({ angle,position,azimuth,u,v,zoom,stain,focus,specimen,topic,altered,mask,disease,wide },size.w,size.h)
+  },[size,angle,position,azimuth,u,v,zoom,stain,focus,specimen,topic,altered,mask,disease,wide,compact])
   return { tags:frame?.labels ?? [], size, frame, overview }
 }

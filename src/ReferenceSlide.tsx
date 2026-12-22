@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { ArrowUpRight, Link2, Link2Off, Maximize, Minimize, Minus, Plus, Scan, X, RotateCw } from 'lucide-react'
+import {Ink} from './Ink'
 import { clamp } from './anatomy'
 import { bounded, nativeWidth, scanFor, tilePlan, type Reference } from './wsi'
 
@@ -10,6 +11,8 @@ function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void,scan:R
   const pending=new Map<string,HTMLImageElement>()
   const errors=new Set<string>()
   const base=new Image()
+  const small=matchMedia('(max-width:800px), (pointer:coarse)').matches
+  let capacity=small?25:56
   let raf=0,disposed=false
   let view:Reference
   function schedule(){
@@ -22,7 +25,7 @@ function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void,scan:R
     image.onload=()=>{
       pending.delete(key)
       cache.set(key,image)
-      while(cache.size>64) cache.delete(cache.keys().next().value!)
+      while(cache.size>capacity) cache.delete(cache.keys().next().value!)
       schedule()
     }
     image.onerror=()=>{pending.delete(key);errors.add(key);schedule()}
@@ -31,11 +34,12 @@ function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void,scan:R
   function paint(){
     raf=0
     if(!view || !canvas.clientWidth || !canvas.clientHeight) return
-    const ratio=Math.min(devicePixelRatio,1.7,1600/canvas.clientWidth,1480/canvas.clientHeight)
+    const ratio=Math.min(devicePixelRatio,small?1.46:1.7,(small?1030:1600)/canvas.clientWidth,(small?1080:1480)/canvas.clientHeight)
     const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
     if(canvas.width!==w) canvas.width=w
     if(canvas.height!==h) canvas.height=h
     const {left,top,scale,quality,tiles}=tilePlan(view,w,h)
+    capacity=Math.max(tiles.length+5,small?25:56)
     ctx.fillStyle='#e7e9e9'
     ctx.fillRect(0,0,w,h)
     const px=(x:number)=>Math.round((x-left)*scale)
@@ -115,8 +119,19 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
   function fit(){
     update({...value,x:scan.width/2,y:scan.height/2,zoom:0,linked:false})
   }
+  function fitTissue(){
+    // Fractions of the original scan bounds. For multi-fragment specimens,
+    // centre the fragment containing the first observation point.
+    const [x,y,w,h]={
+      colon:[.51,.44,.68,.76],stomach:[.52,.5,.83,.79],small:[.72,.79,.36,.32],
+      liver:[.26,.71,.43,.55],kidney:[.53,.78,.22,.37],lung:[.51,.5,.72,.76],breast:[.56,.5,.76,.7],
+    }[scan.key]
+    const visible=Math.max(scan.width*w,scan.height*h*size.w/size.h)
+    update({...value,x:x*scan.width,y:y*scan.height,zoom:82000/(scan.mpp*visible),linked:false})
+  }
   function zoom(factor:number,x=0,y=0) {
-    const n=clamp((value.zoom||12.5)*factor,12.5,800)
+    const n=clamp((value.zoom||12.5)*factor,value.zoom&&value.zoom<12.5?1:12.5,800)
+    if(factor<1&&value.zoom&&value.zoom<12.5)return fit()
     if(n===value.zoom && factor<1 && n===12.5) return fit()
     const distance=span-nativeWidth(n,value.organ)
     update(bounded({...value,x:value.x+x*distance,y:value.y+y*distance,zoom:n,linked:value.linked&&n>=100}))
@@ -194,6 +209,8 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
         }}
         onLostPointerCapture={e=>pointers.current.delete(e.pointerId)}
         onDoubleClick={e=>{const b=e.currentTarget.getBoundingClientRect();zoom(2,(e.clientX-b.left)/b.width-.5,(e.clientY-b.top-b.height/2)/b.width)}}/>
+      <Ink scan canvas={canvas} center={{u:value.x*scan.mpp/100,v:value.y*scan.mpp/100}} span={microns/100} scale={bar/100} caption={scan.name+' · H&E'}
+        credit={(value.organ?'GTEx':'CPTAC')+' · CC BY 4.0 · '+new URL('./wsi/source.html',location.href).href}/>
       <div className="navigator scan-map">
         <img alt="실제 표본 전체 지도" src={preview} draggable={false} onPointerDown={navigate}/>
         <i style={{left:(value.x-span/2)*100/scan.width+'%',top:(value.y-high/2)*100/scan.height+'%',
@@ -201,6 +218,7 @@ export default function ReferenceSlide({value,update,modelZoom,jump,close}:Props
       </div>
       <span className="scale"><b>{bar} µm</b><i style={{width:bar*size.w/microns}}/></span>
       <div className="view-tools">
+        <button className="tissue-fit" onClick={fitTissue} title="주요 조직 조각에 맞추기">조직 맞춤</button>
         <button onClick={fit} aria-label="실제 표본 전체 보기" title="전장 보기"><Scan/></button>
         <button onClick={()=>zoom(.5)} disabled={!value.zoom} aria-label="표본 배율 낮추기"><Minus/></button>
         <button onClick={()=>zoom(2)} disabled={value.zoom===800} aria-label="표본 배율 높이기"><Plus/></button>

@@ -3,7 +3,9 @@ import { X } from 'lucide-react'
 import { clamp, glandAt, intersection, section, inBlock, worldPoint, type Specimen, type Cut, type Stain, type View } from './anatomy'
 import type { Overview } from './worker'
 import { fieldWidth, sameSection, type OrganView } from './slide'
-import { useSlide } from './useSlide'
+import {Ink} from './Ink'
+import {fold} from './extent'
+import { useSlide,type FirstView } from './useSlide'
 import { highlightCell, visibleCells, type CellSite } from './cells'
 import { Mark, Navigator, zoomAt, type Measurement, type Tool } from './Navigation'
 
@@ -29,16 +31,18 @@ export function dragHandlers(change: (dx: number, dy: number) => void, pick: (x:
 
 export type ViewerProps = { specimen: Specimen; cut: Cut; selected: number | null; select: (id: number | null) => void }
 
-export function SlideViewer({ organ,onMap,specimen, cut, cell, pickCell, onSites, compact=false, selected, select, stain, focus, view, change, labels, pickLabel,
+export function SlideViewer({ firstView,caption,organ,onMap,specimen, cut, cell, pickCell, onSites, compact=false, selected, select, stain, focus, view, change, labels, pickLabel,
   tool='pan', showMap=false, mark, measure, coordinates }: ViewerProps & {
-  organ?:OrganView; onMap?:(map:Overview)=>void
+  firstView?:RefObject<FirstView|null>;caption?:string;organ?:OrganView; onMap?:(map:Overview)=>void
   tool?:Tool; showMap?:boolean; mark?:Measurement | null; measure?:(m:Measurement)=>void; coordinates?:RefObject<HTMLSpanElement | null>
   onSites?: (s:CellSite[])=>void; cell?:number|null; pickCell?:(id:number)=>void; compact?:boolean
   stain: Stain; focus: number; view: View; change: (v: View) => void; labels: boolean; pickLabel: (s: string, id?:number) => void
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const overlay = useRef<HTMLCanvasElement>(null)
-  const { size, tags, frame, overview } = useSlide(canvas, { ...cut, ...view, stain, focus, specimen,...organ }, compact)
+  const [extend,setExtend]=useState(true)
+  const wide=extend&&view.zoom===100
+  const { size, tags, frame, overview } = useSlide(canvas, { ...cut, ...view, stain, focus, specimen,wide,...organ }, compact,firstView)
   useEffect(()=>{if(overview)onMap?.(overview)},[overview,onMap])
   useEffect(()=>{
     if (frame?.fine && onSites) onSites(visibleCells(frame.cells,frame.image.width,frame.image.height))
@@ -55,7 +59,8 @@ export function SlideViewer({ organ,onMap,specimen, cut, cell, pickCell, onSites
     u: clamp(view.u - x*width, -W, W), v: clamp(view.v - y*width, plane.min, plane.max) })
   function pick(x:number,y:number) {
     const v = view.v + (y-.5)*height, u = view.u + (x-.5)*width
-    const point=worldPoint(plane,u,v)
+    const lookup=wide?fold(cut,u,v):{u,v}
+    const point=worldPoint(plane,lookup.u,lookup.v)
     if (!inBlock(point)) return
     if (compact) { pickLabel('대장샘'); return }
     if (frame && pickCell) {
@@ -138,7 +143,8 @@ export function SlideViewer({ organ,onMap,specimen, cut, cell, pickCell, onSites
         const box=e.currentTarget.getBoundingClientRect()
         const x=view.u+(e.clientX-box.left-box.width/2)*width/box.width
         const y=view.v+(e.clientY-box.top-box.height/2)*width/box.width
-        coordinates.current.textContent=inBlock(worldPoint(plane,x,y)) ?
+        const source=wide?fold(cut,x,y):{u:x,v:y}
+        coordinates.current.textContent=wide&&!inBlock(worldPoint(plane,x,y))&&inBlock(worldPoint(plane,source.u,source.v))?'대칭 반복 영역':inBlock(worldPoint(plane,x,y)) ?
           'X '+((x+W)*100).toFixed(1)+'   Y '+((y-plane.min)*100).toFixed(1)+' µm' : '절편 밖'
       }}
       onPointerLeave={()=>{if(coordinates?.current) coordinates.current.textContent='X —   Y — µm'}}
@@ -162,7 +168,11 @@ export function SlideViewer({ organ,onMap,specimen, cut, cell, pickCell, onSites
         const id=frame?.cells[Math.round(l.y*frame.image.height)*frame.image.width+Math.round(l.x*frame.image.width)]
         pickLabel(l.name,id)
       }} style={{ left: l.x*100+'%', top: l.y*100+'%' }}>{l.name}</button>)}
+    <Ink key={[organ?.topic,organ?.disease,organ?.altered,specimen,cut.angle,cut.azimuth,cut.position,wide].join('/')}
+      canvas={canvas} center={view} span={width} scale={bar/100} mark={mark} locked={tool!=='pan'}
+      caption={(caption??organ?.topic??specimen)+' · '+stain+' · '+view.zoom+'×'+(wide?' · 대칭 반복':'')}/>
     {drawing && <Mark mark={drawing} view={view} w={size.w} h={size.h}/>}
+    {view.zoom===100&&<button className="wide-switch" title="모형 가장자리를 대칭으로 이어 붙입니다. 반복된 영역은 같은 조직입니다." aria-pressed={wide} onClick={()=>setExtend(!extend)}>{wide?'대칭 확장 켜짐':'대칭 확장 꺼짐'}</button>}
     <span className="scale"><b>{bar} µm</b><i style={{width:bar*size.w/width/100}}/></span>
     {showMap && overview && sameSection(overview.view,{...overview.view,...cut,stain,specimen,...organ}) &&
       <Navigator image={overview} view={view} cut={cut} height={height} change={change}/>}

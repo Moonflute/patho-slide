@@ -283,3 +283,90 @@ liver https://idc-open-data.s3.amazonaws.com/03270878-f6f0-436d-90d7-58de1833da4
 kidney https://idc-open-data.s3.amazonaws.com/da29deb7-48d6-41c1-9920-cc209f9d537b/c83632d5-e033-4b7d-a082-42d782a338b5.dcm
 lung https://idc-open-data.s3.amazonaws.com/f9453794-d198-4fde-abab-3c081c583e94/aa3ff7e9-2203-4ea7-b5df-d60c9694a543.dcm
 breast https://idc-open-data.s3.amazonaws.com/01ba8f34-23f4-4127-b86e-546bc9f7f998/d8f1f063-15cb-46aa-91f6-284b6a69c6a0.dcm
+
+Tissue photographs in lesions/
+normal-0 through normal-6 are field crops of the CPTAC and GTEx tiles listed above (CC BY 4.0). Other photos were resized where needed and transcoded to WebP. Each derivative is distributed on the terms indicated below.
+
+0.webp — KGH · Ulcerative colitis (2) active.jpg
+https://commons.wikimedia.org/wiki/File:Ulcerative_colitis_(2)_active.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+1.webp — Nephron · Tubular adenoma 2 intermed mag.jpg
+https://commons.wikimedia.org/wiki/File:Tubular_adenoma_2_intermed_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+2.webp — Nephron · Colorectal adenocarcinoma - alt -- intermed mag.jpg
+https://commons.wikimedia.org/wiki/File:Colorectal_adenocarcinoma_-_alt_--_intermed_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+3.webp — Nephron · Gastritis helicobacter - high mag.jpg
+https://commons.wikimedia.org/wiki/File:Gastritis_helicobacter_-_high_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+4.webp — KGH · Fundic gland polyp (1).jpg
+https://commons.wikimedia.org/wiki/File:Fundic_gland_polyp_(1).jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+5.webp — Nephron · Signet ring cell carcinoma - very high mag.jpg
+https://commons.wikimedia.org/wiki/File:Signet_ring_cell_carcinoma_-_very_high_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+6.webp — Nephron · Celiac disease - high mag.jpg
+https://commons.wikimedia.org/wiki/File:Celiac_disease_-_high_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+7.webp — Motonobu Maruo et al. (2021) · A giant Brunner gland hamartoma successfully treated by endoscopic excision followed by transanal retrieval, Fig. 4 (panels B and C only)
+https://doi.org/10.1097/MD.0000000000025048
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+
+8.webp — Nephron · Small intestine neuroendocrine tumour intermed mag.jpg
+https://commons.wikimedia.org/wiki/File:Small_intestine_neuroendocrine_tumour_intermed_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+9.webp — Nephron · Steatohepatitis high mag.jpg
+https://commons.wikimedia.org/wiki/File:Steatohepatitis_high_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+10.webp — Nephron · Hepatic adenoma high mag.jpg
+https://commons.wikimedia.org/wiki/File:Hepatic_adenoma_high_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+11.webp — Nephron · Hepatocellular carcinoma intermed mag.jpg
+https://commons.wikimedia.org/wiki/File:Hepatocellular_carcinoma_intermed_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+12.webp — Nephron · Acute pyelonephritis - 2 - high mag.jpg
+https://commons.wikimedia.org/wiki/File:Acute_pyelonephritis_-_2_-_high_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+13.webp — Nephron · Renal oncocytoma -- intermed mag.jpg
+https://commons.wikimedia.org/wiki/File:Renal_oncocytoma_--_intermed_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+14.webp — Nephron · Clear cell renal cell carcinoma - 2 -- high mag.jpg
+https://commons.wikimedia.org/wiki/File:Clear_cell_renal_cell_carcinoma_-_2_--_high_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+15.webp — Nephron · Acute pneumonia - i -- low mag.jpg
+https://commons.wikimedia.org/wiki/File:Acute_pneumonia_-_i_--_low_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+16.webp — Nephron · Pulmonary hamartoma - intermed mag.jpg
+https://commons.wikimedia.org/wiki/File:Pulmonary_hamartoma_-_intermed_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+17.webp — Librepath · Acinar pattern adenocarcinoma of lung -- low mag.jpg
+https://commons.wikimedia.org/wiki/File:Acinar_pattern_adenocarcinoma_of_lung_--_low_mag.jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+18.webp — Lina Alsaket et al. (2023) · Granulomatous Mastitis With Breast Abscess Caused by Salmonella, Fig. 3
+https://doi.org/10.7759/cureus.39585
+CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+
+19.webp — KGH · Breast fibradenoma (1).jpg
+https://commons.wikimedia.org/wiki/File:Breast_fibradenoma_(1).jpg
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+20.webp — Mikael Häggström · Histopathology of secretory carcinoma, high magnification.jpg
+https://commons.wikimedia.org/wiki/File:Histopathology_of_secretory_carcinoma,_high_magnification.jpg
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
