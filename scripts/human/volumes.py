@@ -2,8 +2,8 @@
 
 Use the same local SEG inputs as regional.py and only de-identified,
 cropped, intrathoracic image pixels. The resulting binary streams are raw
-zlib, X-fastest. Chest HU are lossless after masking, followed by one byte
-per voxel for the dominant segment. Brain is the original UINT8 field,
+zlib, X-fastest. Chest HU are lossless after masking, followed by a 13-bit set
+per voxel in a little-endian word. Overlapping labels remain independent. Brain is the original UINT8 field,
 reoriented to LPS and losslessly differenced in scan order.
 """
 from pathlib import Path
@@ -37,12 +37,12 @@ def chest():
     assert len(slices)==77 and np.allclose(np.diff([z for z,_ in slices]),step[2],atol=.001)
     volume=np.stack([v for _,v in slices])
     assert volume.shape==(77,228,304) and volume.dtype==np.int16
-    ids=np.zeros(volume.shape,dtype='u1')
+    ids=np.zeros(volume.shape,dtype='<u2')
     region=json.loads((Path(__file__).parent/'regions.json').read_text())['lung-ct']
     keys=[12,13,14,10,11,2,3,4,46,47,57,15,1]
-    # Resolve overlap by writing airways and vessels last. Only the original
-    # labels drive this lookup. The polygon surface is separately smoothed.
-    for n in [1,2,3,4,5,9,12,10,11,8,7,6,13]:
+    # Independent segmentation sources overlap (for example pulmonary
+    # vessels and the heart). Preserve every mask including intersections.
+    for n in range(1,14):
         ko,en,*source=region['parts'][n-1]
         key=source[0] if source else region['data']
         name,o,s,a=read_part(seg/(key+'.parts')/(str(keys[n-1])+'.npz'))
@@ -53,8 +53,9 @@ def chest():
         assert x>=0 and y>=0 and x+a.shape[0]<=ids.shape[2] and y+a.shape[1]<=ids.shape[1]
         lo,hi=max(z,0),min(z+a.shape[2],len(ids))
         part=a[:,:,lo-z:hi-z].transpose(2,1,0)
-        ids[lo:hi,y:y+a.shape[1],x:x+a.shape[0]][part>0]=n
-    assert set(np.unique(ids))==set(range(14))
+        ids[lo:hi,y:y+a.shape[1],x:x+a.shape[0]][part>0]|=1<<(n-1)
+        assert ((ids>>(n-1))&1).sum()==part.sum()
+    assert np.bitwise_or.reduce(ids.ravel())==(1<<13)-1
     # A small in-plane margin keeps the periphery usable after interpolation.
     # No image headers, body surface or field outside the study is exported.
     inside=maximum_filter(ids,size=(1,7,7))>0

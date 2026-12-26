@@ -82,3 +82,11 @@
   .mp-hud {top:2px;right:2px}
   .mp-hud button {height:24px;width:24px}
 }
+.mp-segments {display:grid;gap:6px}
+.mp-segments .mp-row b {white-space:nowrap}
+.mp-segments .mp-row span {display:flex;justify-content:flex-end;flex-wrap:wrap;gap:2px}
+.mp-segments button {font-size:11px;padding:2px 4px;gap:4px;min-height:23px}
+.mp-segments button i {width:8px;height:8px;border:1px solid #191d2536}
+.mp-segments select {min-width:0;width:100%}
+.mp-spot {position:absolute;transform:translate(-50%,-50%);width:17px;height:17px;border-radius:50%;border:1.5px solid #fbd978;box-shadow:0 0 0 1px #351e13d9,inset 0 0 0 1px #351e13d9;pointer-events:none}
+.mp-ray canvas[data-quality=motion]+.mp-spot {opacity:.68}

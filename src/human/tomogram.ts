@@ -1,8 +1,8 @@
 import {grids,type Grid,type Study,type Vec} from './grid.ts'
 
-export type Data={study:Study;grid:Grid;pixels:Uint8Array|Int16Array;labels?:Uint8Array}
+export type Data={study:Study;grid:Grid;pixels:Uint8Array|Int16Array;labels?:Uint16Array}
 export type Windowing={level:number;width:number}
-export type Surface={yaw:number;pitch:number;zoom:number;cut:number;at:number;mode:number;reverse:boolean}
+export type Surface={yaw:number;pitch:number;zoom:number;cut:number;at:number;mode:number;reverse:boolean;enabled:number;win?:Windowing;palette?:number[]}
 export type RenderRequest=Surface&{w:number;h:number;fast:boolean;seq:number}
 export const missing=-32768
 export const chestWindows=[['폐',-550,1500],['종격동',45,370],['광범위',-240,2100]] as const
@@ -18,8 +18,8 @@ export function reading(study:Study,buffer:ArrayBuffer):Data{
   const grid=grids[study]
   const size=gridSize(grid)
   const ct=study==='chest'
-  if(buffer.byteLength!==size*(ct?3:1))throw Error('Invalid image grid')
-  return {study,grid,pixels:ct?new Int16Array(buffer,0,size):new Uint8Array(buffer),labels:ct?new Uint8Array(buffer,size*2,size):undefined}
+  if(buffer.byteLength!==size*(ct?4:1))throw Error('Invalid image grid')
+  return {study,grid,pixels:ct?new Int16Array(buffer,0,size):new Uint8Array(buffer),labels:ct?new Uint16Array(buffer,size*2,size):undefined}
 }
 export function physical(g:Grid,p:Vec):Vec{
   return p.map((x,k)=>g.origin[k]+x*g.step[k]) as Vec
@@ -28,11 +28,20 @@ export function indices(g:Grid,coord:Vec):Vec{
   return coord.map((x,k)=>limit((x-g.origin[k])/g.step[k],g.dims[k])) as Vec
 }
 export const offset=([w,h]:Vec,[x,y,z]:Vec)=>x+w*(y+h*z)
-export const gray=(v:number,{level,width}:Windowing)=>v===missing?0:Math.max(0,Math.min(255,((v-level)/width+.5)*255+.5|0))
+export const gray=(v:number,{level,width}:Windowing)=>v===missing?0:Math.max(0,Math.min(255,(v-level)*(255/width)+128|0))
+
+// The two IDC segmentations overlap. Only rendering chooses a top colour.
+// All thirteen independent masks remain available under the crosshair.
+export const bronchialTree=(1<<12)|(1<<5)|(1<<6)|(1<<7)
+export const allSegments=(1<<13)-1
+export const priority=new Uint8Array(allSegments+1)
+for(let bits=1;bits<=allSegments;bits++){
+  for(const id of [13,6,7,8,11,10,12,9,5,4,3,2,1])if(bits&(1<<(id-1))){priority[bits]=id;break}
+}
 
 // Pixel centres are given in left, posterior, superior coordinates. Axial
 // views have anterior at top. Coronal and sagittal views have superior at top.
-export function section(data:Data,axis:number,at:number,win:Windowing,tint?:number[]){
+export function section(data:Data,axis:number,at:number,win:Windowing,tint?:number[],enabled=allSegments){
   const {grid:{dims},pixels,labels}=data
   const [u,v]=axes(axis)
   const w=dims[u],h=dims[v],pitches=[1,dims[0],dims[0]*dims[1]]
@@ -40,15 +49,16 @@ export function section(data:Data,axis:number,at:number,win:Windowing,tint?:numb
   let row=at*pitches[axis]+(dy<0?(1-h)*dy:0)
   const rgba=new Uint32Array(w*h)
   let pos=0
-  const scale=255/win.width,add=128-win.level*scale
+  const scale=255/win.width
   for(let y=0;y<h;y++,row+=dy){
     for(let x=0,i=row;x<w;x++,i+=dx){
       const val=pixels[i]
-      const intensity=val===missing?0:Math.max(0,Math.min(255,(val*scale+add)|0))
-      const id=tint&&labels?labels[i]:0
+      const intensity=val===missing?0:Math.max(0,Math.min(255,((val-win.level)*scale+128)|0))
+      const id=tint&&labels?priority[labels[i]&enabled]:0
       if(!id)rgba[pos++]=0xff000000+intensity*65793
       else {
-        const edge=!x||x===w-1||!y||y===h-1||id!==labels![i-dx]||id!==labels![i+dx]||id!==labels![i-dy]||id!==labels![i+dy]
+        const bit=1<<(id-1)
+        const edge=!x||x===w-1||!y||y===h-1||!(bit&labels![i-dx]&labels![i+dx]&labels![i-dy]&labels![i+dy])
         const c=tint![id-1]
         const a=edge?.89:.21
         const b=intensity*(1-a)

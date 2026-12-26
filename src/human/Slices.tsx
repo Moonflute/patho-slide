@@ -6,19 +6,19 @@ import type {Vec} from './grid'
 export const planeNames=['시상','관상','가로']
 const edges=[['A','P','S','I'],['R','L','S','I'],['R','L','A','P']]
 const inks=['#dfb759','#69c29b','#73abf2']
-type SliceProps={data:Data;axis:number;cursor:Vec;win:Windowing;colors?:number[];cross:boolean;zoom:number;active:boolean;large:boolean
+type SliceProps={data:Data;axis:number;cursor:Vec;win:Windowing;colors?:number[];enabled?:number;cross:boolean;zoom:number;active:boolean;large:boolean
   onMove:(cursor:Vec)=>void;onSelect:()=>void;onExpand:()=>void;onZoom:(k:number)=>void;onWindow:(w:Windowing)=>void}
 type Drag={mode:'pan'|'window'|'locate';x:number;y:number;ox:number;oy:number;w:Windowing}
-const Layer=memo(function Layer({data,axis,at,win,colors}:{data:Data;axis:number;at:number;win:Windowing;colors?:number[]}){
+const Layer=memo(function Layer({data,axis,at,win,colors,enabled}:{data:Data;axis:number;at:number;win:Windowing;colors?:number[];enabled?:number}){
   const canvas=useRef<HTMLCanvasElement>(null)
   useLayoutEffect(()=>{
     const el=canvas.current!
-    const {w,h,rgba}=section(data,axis,at,win,colors)
+    const {w,h,rgba}=section(data,axis,at,win,colors,enabled)
     if(el.width!==w||el.height!==h){el.width=w;el.height=h}
     el.getContext('2d',{alpha:false})!.putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer),w,h),0,0)
     el.dataset.study=data.study
     el.dataset.index=String(at)
-  },[data,axis,at,win,colors])
+  },[data,axis,at,win,colors,enabled])
   return <canvas ref={canvas} aria-label={planeNames[axis]+'면 원자료'}/>
 })
 
@@ -100,7 +100,7 @@ export function SlicePanel(props:SliceProps){
         props.onMove(p)
       }} onFocus={onSelect}>
       <div className="mp-fov" style={{width:W*k,height:H*k,left:x,top:y}}>
-        <Layer data={data} axis={axis} at={at} win={win} colors={colors}/>
+        <Layer data={data} axis={axis} at={at} win={win} colors={colors} enabled={props.enabled}/>
       </div>
       {cross&&<div className="mp-cross" style={{left:px,top:py}} aria-hidden>
         <i style={{color:inks[u]}}/><i style={{color:inks[v]}}/></div>}
