@@ -89,21 +89,30 @@ export function registered(data:Data,axis:number,angle:number,cut:number,mm:numb
   const dx=a.map(x=>x*delta),dy=b.map(y=>y*delta)
   const rgba=new Uint32Array(size*size)
   const [w,h,d]=dims,stride=w*h
+  const [du,dv,dw]=dx
   for(let row=0;row<size;row++){
     let x=base[0]+dy[0]*row,y=base[1]+dy[1]*row,z=base[2]+dy[2]*row
-    for(let col=0;col<size;col++,x+=dx[0],y+=dx[1],z+=dx[2]){
+    if((du===0&&(x<0||x>=w-1))||(dv===0&&(y<0||y>=h-1))||(dw===0&&(z<0||z>=d-1)))continue
+    for(let col=0;col<size;col++,x+=du,y+=dv,z+=dw){
       if(x<0||y<0||z<0||x>=w-1||y>=h-1||z>=d-1)continue
-      const i=(x|0)+w*((y|0)+h*(z|0))
+      const i=(x|0)+w*((y|0)+h*(z|0)),j=i+stride
+      const a=pixels[i],b=pixels[i+1],c=pixels[i+w],d1=pixels[i+w+1]
+      const e=pixels[j],f=pixels[j+1],g=pixels[j+w],h1=pixels[j+w+1]
+      if(a===missing&&b===missing&&c===missing&&d1===missing&&e===missing&&f===missing&&g===missing&&h1===missing)continue
       const fx=x-(x|0),fy=y-(y|0),fz=z-(z|0)
       // Renormalise finite neighbours at the outside mask. Never mix
-      // a missing sample into a real CT intensity.
-      let sum=0,weight=0
-      for(let k=0;k<8;k++){
-        const value=pixels[i+(k&1)+(k&2?w:0)+(k&4?stride:0)]
-        if(value===missing)continue
-        const f=(k&1?fx:1-fx)*(k&2?fy:1-fy)*(k&4?fz:1-fz)
-        sum+=value*f;weight+=f
-      }
+      // a missing sample into a real CT intensity. The two z planes have
+      // identical xy weights. Preserve sample order at window thresholds.
+      const tl=(1-fx)*(1-fy),tr=fx*(1-fy),bl=(1-fx)*fy,br=fx*fy
+      let sum=0,weight=0,k
+      if(a!==missing){k=tl*(1-fz);sum+=a*k;weight+=k}
+      if(b!==missing){k=tr*(1-fz);sum+=b*k;weight+=k}
+      if(c!==missing){k=bl*(1-fz);sum+=c*k;weight+=k}
+      if(d1!==missing){k=br*(1-fz);sum+=d1*k;weight+=k}
+      if(e!==missing){k=tl*fz;sum+=e*k;weight+=k}
+      if(f!==missing){k=tr*fz;sum+=f*k;weight+=k}
+      if(g!==missing){k=bl*fz;sum+=g*k;weight+=k}
+      if(h1!==missing){k=br*fz;sum+=h1*k;weight+=k}
       if(weight>.05)rgba[row*size+col]=0xff000000+gray(sum/weight,win)*65793
     }
   }

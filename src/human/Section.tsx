@@ -3,6 +3,7 @@ import {finish,useFinish} from './cutSurface'
 import {mapAxes} from './framing'
 import {ruler} from './ruler'
 import {regions} from './loops'
+import type {SurfacePreview,CutStyle} from './cutPreview'
 import type {Outline} from '../meshSlice'
 import {project,useProjection} from './projection'
 import type {Frame,MeshData} from '../sculptGL'
@@ -12,8 +13,16 @@ import type {Anatomy} from './atlas'
 import {basis,type Data} from './tomogram'
 import {Minus,Plus} from 'lucide-react'
 
-type Section={paths:Outline[];axis:number;cut:number;angle:number;serial:number;preset:number;ct?:{size:number;span:number;rgba:Uint32Array<ArrayBuffer>}}
-export function useSection(mesh:MeshData|undefined,{axis,angle,depth}:Plane,registration:Data|undefined,mm:number,preset:number){
+type Section={preview?:SurfacePreview;paths:Outline[];axis:number;cut:number;angle:number;serial:number;preset:number;ct?:{size:number;span:number;rgba:Uint32Array<ArrayBuffer>}}
+export function useSection(mesh:MeshData|undefined,{axis,angle,depth}:Plane,registration:Data|undefined,model:Anatomy,flags:Flags,preset:number){
+  const mm=model.mm
+  const style=useMemo<CutStyle>(()=>{
+    const {hidden,choice,focus,atlas}=flags
+    return {revision:JSON.stringify([model.id,hidden,choice,focus,atlas]),original:model.parts.map(p=>p.color),
+      hidden,choice,focus,colors:pigments(model,flags)}
+  },[model,flags.hidden,flags.choice,flags.focus,flags.atlas])
+  const current=useRef(style)
+  useLayoutEffect(()=>{current.current=style},[style])
   const [slice,set]=useState<Section>()
   // One computation and one pending position. Keep displaying the last
   // complete cut while a newer request is being processed.
@@ -22,11 +31,13 @@ export function useSection(mesh:MeshData|undefined,{axis,angle,depth}:Plane,regi
   useEffect(()=>{
     if(!mesh)return
     const task=new Worker(new URL('../meshSliceWorker.ts',import.meta.url),{type:'module'})
-    let busy=false,next:PlaneRequest|undefined,serial=0
+    let busy=false,next:PlaneRequest|undefined,serial=0,last=-Infinity
     function draw(plane:PlaneRequest){
       if(busy){next=plane;return}
       busy=true
-      task.postMessage({...plane,serial:++serial})
+      const now=performance.now()
+      task.postMessage({...plane,style:now-last<185?current.current:undefined,serial:++serial})
+      last=now
     }
     task.onmessage=({data}:MessageEvent<Section>)=>{
       busy=false
@@ -41,7 +52,8 @@ export function useSection(mesh:MeshData|undefined,{axis,angle,depth}:Plane,regi
   useEffect(()=>{worker.current?.postMessage({registration})},[mesh,registration])
   const setting=registration?preset:-1
   useEffect(()=>{request.current?.({axis,angle,cut:depth,mm,preset:setting})},[mesh,depth,axis,angle,mm,setting])
-  return slice
+  return useMemo(()=>slice?.preview&&(slice.preview.revision!==style.revision||slice.preset!==setting)?
+    {...slice,preview:undefined}:slice,[slice,style,setting])
 }
 
 type PlaneRequest=Pick<Section,'axis'|'angle'|'cut'|'preset'>&{mm:number}
@@ -49,11 +61,10 @@ type Registered={el:HTMLCanvasElement;span:number}
 export function useRegistered(slice:Section|undefined,preset:number){
   return useMemo(()=>{
     if(!slice?.ct||slice.preset!==preset)return
-    const {size,span,rgba}=slice.ct
-    const el=document.createElement('canvas')
-    el.width=size;el.height=size
-    el.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer),size,size),0,0)
-    return {el,span}
+    // During scrubbing both displays normally use the pre-masked bitmap.
+    // Upload the independent CT plane only if an exact pass requests it.
+    const ct=slice.ct
+    return {span:ct.span,get el(){return imageFor(ct)}}
   },[slice,preset])
 }
 type Props={model:Anatomy;slice?:Section;flags:Flags;image?:Registered;exam?:boolean;items:Shape[]}
@@ -79,7 +90,24 @@ function geometry(slice:Section|undefined,flags:Flags):Shape[]{
   })
 }
 
-function ink(ctx:CanvasRenderingContext2D,{model,flags,image}:Props,items:Shape[],scale:number,cap:boolean,fast=false,material?:ReturnType<typeof useFinish>){
+type Bitmap=Pick<SurfacePreview,'size'|'rgba'>
+const images=new WeakMap<Bitmap,HTMLCanvasElement>()
+function imageFor(preview:Bitmap){
+  let el=images.get(preview)
+  if(!el){
+    el=document.createElement('canvas')
+    el.width=el.height=preview.size
+    el.getContext('2d',{willReadFrequently:true})!.putImageData(new ImageData(new Uint8ClampedArray(preview.rgba.buffer),el.width,el.height),0,0)
+    images.set(preview,el)
+  }
+  return el
+}
+function ink(ctx:CanvasRenderingContext2D,{model,flags,image,slice}:Props,items:Shape[],scale:number,cap:boolean,fast=false,material?:ReturnType<typeof useFinish>){
+  if(fast&&scale<260&&slice?.preview){
+    const {span}=slice.preview
+    ctx.drawImage(imageFor(slice.preview),-span/2,-span/2,span,span)
+    return
+  }
   const colors=pigments(model,flags)
   if(image){
     // Build one union of the closed, visible regions. The original CT
@@ -95,7 +123,8 @@ function ink(ctx:CanvasRenderingContext2D,{model,flags,image}:Props,items:Shape[
   const shade=cap&&!image&&!fast?finish(ctx,model,material,scale):undefined
   ctx.lineJoin='round'
   for(const item of items){
-    const {id,path,closed,shared}=item
+    const {id,closed,shared}=item
+    const path=item.path
     const color='#'+(shared?model.parts[id-1].color:colors[id-1]),hot=!shared&&flags.choice===id
     if(closed&&!image){
       ctx.fillStyle=color+(cap?'fe':'ed')
@@ -143,6 +172,7 @@ export function SectionMap(props:Props&{pin?:Pin;onPick:(id:number)=>void}){
   const shapes=useRef<Shape[]>([])
   const {model,flags,slice,onPick,image,exam}=props
   const [empty,clear]=useState(false)
+  const last=useRef(-Infinity)
   const k=Math.min(w,h)*.43*zoom
   useLayoutEffect(()=>{
     if(!w||!h)return
@@ -160,9 +190,21 @@ export function SectionMap(props:Props&{pin?:Pin;onPick:(id:number)=>void}){
     const {items}=props
     shapes.current=items
     clear(!items.length)
-    ink(ctx,props,items,k/r,false)
+    const now=performance.now(),quick=!!slice?.preview&&now-last.current<150&&k<260
+    last.current=now
+    ink(ctx,props,items,k/r,false,quick)
     el.dataset.paths=String(items.length)
     el.dataset.plane=slice?[slice.axis,slice.cut,slice.angle].join('/'):''
+    if(quick){
+      el.dataset.quality='motion'
+      const refine=window.setTimeout(()=>{
+        ctx.save();ctx.resetTransform();ctx.clearRect(0,0,w,h);ctx.restore()
+        ink(ctx,props,items,k/r,false)
+        el.dataset.quality='fine'
+      },85)
+      return ()=>clearTimeout(refine)
+    }
+    el.dataset.quality='fine'
   },[model,slice,flags,w,h,r,zoom,x,y,anchor,image])
   useLayoutEffect(()=>hover(0),[slice,flags.focus,flags.hidden,zoom])
   useEffect(()=>{

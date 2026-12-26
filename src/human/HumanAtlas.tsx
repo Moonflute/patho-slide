@@ -65,7 +65,7 @@ function Gross({model,go,openSlide,link,position}:{model:Anatomy;position:number
   const [preset,windowing]=useState(-1)
   const [pin,center]=useState<{zoom:number;pivot:[number,number,number]}>()
   const study=useStudy(model.id==='lung-ct'&&preset>=0?'chest':undefined)
-  const slice=useSection(mesh,plane,study.ready?.data,model.mm,preset)
+  const slice=useSection(mesh,plane,study.ready?.data,model,flags,preset)
   const {axis:drawAxis,angle:drawAngle,cut:drawDepth}=slice??{axis:plane.axis,angle:plane.angle,cut:plane.depth}
   const display=useMemo(()=>({choice,focus,hidden,names,clip,atlas,
     plane:{axis:drawAxis,angle:drawAngle,depth:drawDepth,reverse:plane.reverse}}),

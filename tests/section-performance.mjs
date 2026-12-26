@@ -60,7 +60,7 @@ try{
       }
       const end=performance.now(),moves=drawn.size
       while(performance.now()-end<7000){
-        if(render.dataset.quality==='fine'&&cap.dataset.exposed==='true'&&
+        if(render.dataset.quality==='fine'&&map.dataset.quality==='fine'&&cap.dataset.exposed==='true'&&
           Math.abs(+render.dataset.cut-Number(slider.value))<.0001&&
           +map.dataset.plane?.split('/')[1]===+render.dataset.cut)break
         await tick()
@@ -75,6 +75,6 @@ try{
       return {dropped:dropped.slice(0,2),ticks:medianP95(times),inputs:medianP95(inputs),waits:medianP95(waits),shown:seen.size,empty,drawn:moves,aligned,frames,wrong,slowest:Math.round(longest),duration:Math.round(end-start),settled}
     })
     console.log(id,JSON.stringify(data))
-    if(data.settled>=7000||data.wrong)throw new Error('Mismatched section')
+    if(data.settled>=7000||data.wrong||data.empty||data.dropped.length||!data.drawn)throw new Error('Mismatched section')
   }
 }finally{await close()}

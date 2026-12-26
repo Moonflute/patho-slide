@@ -58,6 +58,7 @@ export function useProjection(paint:(c:CanvasRenderingContext2D,f:Frame,scale:nu
     // superseded the weak key and its bitmap can be collected.
     const pending=new WeakMap<Frame,Layer>()
     let shown:Layer|undefined
+    let fullW=0,fullH=0,motionW=0,motionH=0
     function prepare(f:Frame){
       const next=latest.current
       if(fits(f,next.plane))pending.set(f,next)
@@ -66,7 +67,9 @@ export function useProjection(paint:(c:CanvasRenderingContext2D,f:Frame,scale:nu
       const current=latest.current
       const layer=fits(f,current.plane)?current:pending.get(f)
       if(changed&&layer!==current)return
-      const w=el.width,h=el.height
+      const w=f.motion?motionW:fullW,h=f.motion?motionH:fullH
+      if(w!==el.width)el.width=w
+      if(h!==el.height)el.height=h
       ctx.resetTransform()
       ctx.clearRect(0,0,w,h)
       shown=w&&h&&layer?.paint(ctx,f,w*f.transform[0]/2)?layer:undefined
@@ -75,9 +78,14 @@ export function useProjection(paint:(c:CanvasRenderingContext2D,f:Frame,scale:nu
     }
     function resize(){
       const dpr=Math.min(devicePixelRatio,1.65,1700/Math.max(1,el.clientWidth),1440/Math.max(1,el.clientHeight))
-      const w=Math.round(el.clientWidth*dpr),h=Math.round(el.clientHeight*dpr)
-      if(w!==el.width)el.width=w
-      if(h!==el.height)el.height=h
+      fullW=Math.round(el.clientWidth*dpr)
+      fullH=Math.round(el.clientHeight*dpr)
+      // The surface during a drag uses a smaller motion mesh. Limit the
+      // matching cap to a similar footprint, then restore exact resolution
+      // together. Picking and labels stay in the submitted camera space.
+      const ratio=Math.min(1,Math.sqrt(190000/Math.max(1,fullW*fullH)))
+      motionW=Math.round(fullW*ratio)
+      motionH=Math.round(fullH*ratio)
       if(bus.frame)draw(bus.frame)
     }
     const layer:Overlay={prepare,draw,mask:(c,f)=>!!shown?.mask(c,f),pick:(x,y)=>shown?.hit(ctx,x*el.width,y*el.height)}

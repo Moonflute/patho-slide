@@ -1,5 +1,5 @@
 import type {MeshData} from './sculptGL'
-type Point={x:number;y:number;edges:number[];material:number;out?:number}
+type Point={key:number;x:number;y:number;edges:Point[];material:number;seen:boolean;out?:Point}
 export type Outline={material:number;closed:boolean;path:number[];patches?:number[];shell?:number;inward?:boolean}
 type Segment={first:number;last:number;piece:Outline}
 
@@ -64,18 +64,25 @@ function complete(segments:Segment[],mesh:MeshData,result:Outline[]){
   }
 }
 
-// Index intersections by mesh edge, not rounded coordinates. Adjacent
-// triangles then share exactly one vertex. Do not cap an open tube or shell.
-export function contours(mesh:MeshData,axis:number,cut:number,angle=0):Outline[]{
-  const {vertices,indices}=mesh
+type Projection={
+  axis:number;angle:number;vertices:Float64Array;planes:number;pool:Point[]
+  table?:{ranges:Uint32Array;items:Uint32Array}
+}
+// Mesh buffers are immutable. Keep one oriented basis and one intersection
+// pool per active mesh. Changing the angle invalidates the interval index.
+// Returned paths contain copied numbers and cannot be changed by the pool.
+const projections=new WeakMap<MeshData,Projection>()
+const pitch=1.6/32767
+function projection(mesh:MeshData,axis:number,angle:number){
+  const old=projections.get(mesh)
+  if(old&&old.axis===axis&&old.angle===angle)return old
+  const {vertices}=mesh,n=vertices.length/12
   const shorts=new Int16Array(vertices.buffer,vertices.byteOffset,vertices.length/2)
-  const pitch=1.6/32767, n=vertices.length/12
-  const depth=cut/pitch
   const [u,v]=[[2,1],[0,2],[0,1]][axis]
   // The third coordinate is the signed projection onto the same oblique
   // plane used for GPU clipping and software depth testing.
   const rad=angle*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad)
-  const plane=new Float64Array(3*n)
+  const plane=old?.vertices??new Float64Array(3*n)
   for(let i=0;i<n;i++){
     const k=i*6,p=i*3
     const a=shorts[k+u],b=shorts[k+v],d=shorts[k+axis]
@@ -83,48 +90,97 @@ export function contours(mesh:MeshData,axis:number,cut:number,angle=0):Outline[]
     plane[p+1]=axis===1?b*c-d*s:b
     plane[p+2]=d*c+(axis===1?b:a)*s
   }
+  const data:Projection={axis,angle,vertices:plane,planes:0,pool:old?.pool??[]}
+  projections.set(mesh,data)
+  return data
+}
+
+// The same normal is shared by many consecutive depths during scrubbing.
+// Preserve the original face order inside each interval. Candidate membership
+// is conservative and all edge intersections use the original doubles.
+const divisions=32
+// Cover the central ±25,000 quantised units (±1.22 model units).
+// Overflow falls into the outer intervals, including oblique cuts.
+const bin=(z:number)=>Math.max(0,Math.min(divisions-1,Math.floor(z*(divisions/50000))+divisions/2))
+function indexByDepth(indices:Uint32Array,plane:Float64Array){
+  const ranges=new Uint32Array(divisions+1)
+  const ends=new Uint8Array(indices.length/3*2)
+  for(let i=0,p=0;i<indices.length;i+=3){
+    const a=plane[indices[i]*3+2],b=plane[indices[i+1]*3+2],c=plane[indices[i+2]*3+2]
+    const lo=ends[p++]=bin(Math.min(a,b,c)),hi=ends[p++]=bin(Math.max(a,b,c))
+    for(let k=lo;k<=hi;k++)ranges[k+1]++
+  }
+  for(let i=1;i<=divisions;i++)ranges[i]+=ranges[i-1]
+  // A pathological mesh with mostly spanning faces is cheaper to scan.
+  if(ranges[divisions]>indices.length*1.25)return
+  const items=new Uint32Array(ranges[divisions]),next=ranges.slice()
+  for(let i=0,p=0;i<indices.length;i+=3,p+=2){
+    for(let k=ends[p];k<=ends[p+1];k++)items[next[k]++]=i
+  }
+  return {ranges,items}
+}
+
+// Index intersections by mesh edge, not rounded coordinates. Adjacent
+// triangles then share exactly one vertex. Do not cap an open tube or shell.
+export function contours(mesh:MeshData,axis:number,cut:number,angle=0):Outline[]{
+  const {vertices,indices}=mesh
+  const n=vertices.length/12,depth=cut/pitch
+  const projectionData=projection(mesh,axis,angle)
+  const plane=projectionData.vertices
+  // Avoid index setup on single cuts and when continuously changing the angle.
+  if(++projectionData.planes===3&&indices.length>24000)projectionData.table=indexByDepth(indices,plane)
+  const table=projectionData.table,bucket=bin(depth)
+  const start=table?table.ranges[bucket]:0
+  const stop=table?table.ranges[bucket+1]:indices.length/3
   const nodes=new Map<number,Point>()
+  const {pool}=projectionData
   function hit(a:number,b:number){
     if(a>b){const tmp=b;b=a;a=tmp}
     const key=a*n+b
-    if(!nodes.has(key)){
-      const i=a*3,j=b*3
-      const t=(depth-plane[i+2])/(plane[j+2]-plane[i+2])
-      nodes.set(key,{material:vertices[a*12+9],edges:[],
-        x:(plane[i]*(1-t)+plane[j]*t)*pitch,
-        y:-(plane[i+1]*(1-t)+plane[j+1]*t)*pitch})
-    }
-    return key
+    const existing=nodes.get(key)
+    if(existing)return existing
+    const i=a*3,j=b*3
+    const t=(depth-plane[i+2])/(plane[j+2]-plane[i+2])
+    const p:Point=pool[nodes.size]??={key,x:0,y:0,material:0,edges:[],seen:false}
+    p.key=key
+    p.material=vertices[a*12+9]
+    p.seen=false
+    p.out=undefined
+    p.edges.length=0
+    p.x=(plane[i]*(1-t)+plane[j]*t)*pitch
+    p.y=-(plane[i+1]*(1-t)+plane[j+1]*t)*pitch
+    nodes.set(key,p)
+    return p
   }
-  for(let i=0;i<indices.length;i+=3){
+  for(let t=start;t<stop;t++){
+    const i=table?table.items[t]:3*t
     const a=indices[i],b=indices[i+1],c=indices[i+2]
     const A=plane[a*3+2]<=depth,B=plane[b*3+2]<=depth,C=plane[c*3+2]<=depth
     if(A===B&&A===C)continue
     const l=A!==B?hit(a,b):hit(a,c)
     const r=B!==C?hit(b,c):hit(c,a)
-    nodes.get(l)!.edges.push(r)
-    nodes.get(r)!.edges.push(l)
+    l.edges.push(r)
+    r.edges.push(l)
     // Orient each segment from the descending edge of the wound triangle
     // to its ascending edge. A cut through a hollow shell has opposite
     // winding on the luminal and serosal boundaries.
-    if(A!==B?!A:!C)nodes.get(l)!.out=r
-    else nodes.get(r)!.out=l
+    if(A!==B?!A:!C)l.out=r
+    else r.out=l
   }
   const result:Outline[]=[],segments:Segment[]=[]
-  function trace(first:number){
-    const point=nodes.get(first)
-    if(!point)return
+  function trace(first:Point){
+    if(first.seen)return
     const path:number[]=[]
-    let key=first,closed=false,reverse=false
-    while(nodes.has(key)){
-      const p=nodes.get(key)!
-      nodes.delete(key)
+    let p=first,closed=false,reverse=false
+    while(!p.seen){
+      p.seen=true
       path.push(p.x,p.y)
       if(p.edges.includes(first)&&path.length>4){closed=true;break}
-      const next=p.edges.find(edge=>nodes.has(edge))
-      if(next===undefined)break
+      let next:Point|undefined
+      for(let i=0;i<p.edges.length;i++)if(!p.edges[i].seen){next=p.edges[i];break}
+      if(!next)break
       if(path.length===2)reverse=p.out!==next
-      key=next
+      p=next
     }
     if(path.length>=4){
       if(reverse)for(let i=0,j=path.length-2;i<j;i+=2,j-=2){
@@ -132,13 +188,13 @@ export function contours(mesh:MeshData,axis:number,cut:number,angle=0):Outline[]
         path[i]=path[j];path[i+1]=path[j+1]
         path[j]=x;path[j+1]=y
       }
-      const piece={path,material:point.material,closed}
+      const piece={path,material:first.material,closed}
       result.push(piece)
-      if(!closed&&mesh.seams)segments.push({first:reverse?key:first,last:reverse?first:key,piece})
+      if(!closed&&mesh.seams)segments.push({first:reverse?p.key:first.key,last:reverse?first.key:p.key,piece})
     }
   }
-  for(const [key,p] of nodes)if(p.edges.length===1)trace(key)
-  for(const key of nodes.keys())trace(key)
+  for(let i=0;i<nodes.size;i++)if(pool[i].edges.length===1)trace(pool[i])
+  for(let i=0;i<nodes.size;i++)trace(pool[i])
   complete(segments,mesh,result)
   if(mesh.seams)for(const line of result){
     if(!line.closed)continue

@@ -208,3 +208,17 @@ test('targeted cuts meet each selected label including thin and discontinuous su
   }
   assert.equal(total,648*(full?6:1))
 })
+
+test('indexed cuts and fresh scans have the same exact open chains, holes and seam joins',()=>{
+  const mesh=read('lung-ct')
+  const first=contours(mesh,2,0,19)
+  const saved=structuredClone(first)
+  for(const [axis,angle] of [[2,19],[1,-41],[0,0],[2,19]]){
+    // Include tied quantisation boundaries and both sides of a bin edge.
+    const edge=1562.5*(1.6/32767)
+    for(const d of [0,.5,edge,-edge,.32,0,edge+1e-11,edge-1e-11,-.875,1.5]){
+      assert.deepEqual(contours(mesh,axis,d,angle),contours({...mesh},axis,d,angle))
+    }
+  }
+  assert.deepEqual(first,saved)
+})
