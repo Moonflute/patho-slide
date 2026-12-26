@@ -11,7 +11,7 @@ const routes=[
   ['start/slides/kidney','.sh-item',2],
   ['start/mol/lab','.sh-item[data-id=cases-her2-blocks] img'],
   ['start/models','.sh-item[data-id=models-gross-heart]'],
-  ['start/models/measured','.sh-gallery .sh-item',18],
+  ['start/models/measured','.sh-gallery .sh-item',22],
   ['start/pairs/read','[data-id=read-adenoma] .sh-half img',2],
   ['start/hem/cells','.sh-item[data-id=hem-segmented_neutrophil] img'],
   ['start/mol/3d','.sh-item[data-id=mol-1M17] img'],
@@ -33,6 +33,11 @@ const routes=[
   ['anatomy/tissue/acinus','.gb-work[data-level=acinus] .gb-solid canvas[data-quality=fine]'],
   ['anatomy/tissue/acinus/stains','.td-field[data-state=ready]',2],
   ['anatomy/barrier/wall','.gb-volume canvas[data-quality=fine]'],
+  ['anatomy/crypt/straight','.cr-desk[data-type=straight] canvas[data-quality=fine]',2],
+  ['anatomy/crypt/cryptitis/he-41','.cr-desk[data-type=cryptitis] canvas[data-quality=fine]',2],
+  ['anatomy/crypt/abscess/plane-31-2','.cr-desk[data-type=abscess] canvas[data-quality=fine]',2],
+  ['anatomy/crypt/cryptitis/stains-15-1','.cr-desk[data-type=cryptitis][data-paired=true] canvas[data-quality=fine]',2],
+  ['anatomy/crypt/twist','.cr-desk[data-type=twist] canvas[data-quality=fine]',2],
   ['anatomy/series/colon','.ss-right canvas[data-quality=fine]'],
   ['anatomy/volume/chest','.mp-panels[data-study=chest] .mp-ray canvas[data-quality=fine]'],
   ['anatomy/volume/brain','.mp-panels[data-study=brain] .mp-ray canvas[data-quality=fine]'],
@@ -93,6 +98,13 @@ try{
       await page.locator('.tg-all').click()
       await page.locator('.tg-status.ok').waitFor()
     }
+    if(route.includes('/crypt/abscess/')){
+      assert.equal(await page.locator('.cr-turn input').inputValue(),'31')
+      assert.equal(await page.locator('.cr-segment button[aria-pressed=true]').innerText(),'282 μm')
+      await page.getByRole('button',{name:'PAS',exact:true}).click()
+      await page.locator('.cr-plate canvas[data-quality=fine]').waitFor()
+      assert.match(await page.locator('.cr-plate .cr-describe').innerText(),/인접 조직/)
+    }
     if(route==='anatomy/volume/brain'){
       await page.getByRole('button',{name:'0.4 mm · 14.4 MB'}).click()
       await page.locator('.mp-panels[data-study=detail] .mp-ray canvas[data-quality=fine]').waitFor()
@@ -113,6 +125,9 @@ try{
   assert.ok((await page.goto(url+'specimens/cases.html')).ok())
   assert.equal(await page.locator('article[id]').count(),33)
   assert.equal(await page.locator('article li[id]').count(),197)
+  assert.ok((await page.goto(url+'specimens/crypt.html')).ok())
+  assert.equal(await page.locator('article[id]').count(),4)
+  assert.equal(await page.locator('article li[id]').count(),17)
   assert.ok((await page.goto(url+'specimens/tissue.html')).ok())
   assert.equal(await page.locator('article[id]').count(),3)
   assert.match(await page.locator('#tubule').innerText(),/2.461632/)
@@ -138,6 +153,8 @@ try{
   await page.locator('#case-6854277').waitFor()
   await search.fill('tissue-insulin.webp')
   await page.locator('#tissue-acinus').waitFor()
+  await search.fill('abscess-0.webp')
+  await page.locator('#colon-3d').waitFor()
   await search.fill('barrier-slit.vol')
   await page.locator('#barrier').waitFor()
   await search.fill('10.18632/oncotarget.10291')

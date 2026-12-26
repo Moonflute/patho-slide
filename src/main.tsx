@@ -153,6 +153,7 @@ if(entry){
   view.prepare()
   // On direct entry, fetch the selected workspace with its index. No
   // case or protein code is preloaded by the primary slide viewer.
+  if(entry.startsWith('crypt/'))void import('./crypt/CryptDesk').catch(()=>{})
   if(entry.startsWith('atlas/cases'))void import('./cases/CaseViewer').catch(()=>{})
   if(entry.startsWith('atlas/mol/'))void import('./Protein').catch(()=>{})
 }else if(!location.hash||/^#start(?:$|\/)/.test(location.hash))Start.prepare()

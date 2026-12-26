@@ -61,6 +61,7 @@ export default function Tours({id,go}:{id?:string;go:(path:string)=>void}){
         {done?<span>확인 완료　정답 {data.answers.filter(Boolean).length} / {steps.length}</span>:<span>확인한 문항　{total} / {steps.length}</span>}
         <button onClick={()=>go(selected.more[1])}>{selected.more[0]}<ArrowRight/></button>
       </div>
+      {selected.id==='colon'&&<div className="tg-additional"><button onClick={()=>go('anatomy/crypt/straight')}>실제 대장샘 회전 영상 · 샘염과 샘농양 비교<ArrowRight/></button></div>}
       <div className="tg-note">
         <p>각 단계는 별도 자료를 사용합니다. 직접 연결된 절편과 검사에는 같은 표본인지 표시합니다.</p>
         <div><p>{failed?'저장 공간을 사용할 수 없습니다.':'이어 볼 단계와 최근 정오만 이 브라우저에 저장합니다.'}</p>

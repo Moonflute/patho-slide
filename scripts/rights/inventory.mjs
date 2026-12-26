@@ -117,6 +117,13 @@ export function inventory(){
     '원본 JPEG 조각, 관찰 지점 축소본과 선정·번역한 주석',groups.filter(f=>f.startsWith(p+'bm-')))
   add('serial','연속 단면','대장·췌장 연속 절편','B. Roy, M. Gupta, B. Goswami',cc,'specimens/serial.html',doi('10.17632/fzskwpzs5j.1'),
     '절편 일부 선별·축소·정합 · 대장샘 윤곽 보간',groups.filter(f=>f.startsWith(p+'seq-')))
+  const colon3d=json('scripts/crypt/source.json')
+  assert.equal(colon3d.license,'https://creativecommons.org/licenses/by/4.0/')
+  const sourcePanels=Object.keys(json('scripts/crypt/fields.json'))
+  const visuals=colon3d.views.flatMap(({id})=>[id+'-thumb',id+'-preview',...Array.from({length:12},(_,i)=>id+'-'+i)])
+  add('colon-3d','인체 조직 3D','대장샘 · 샘염, 샘농양과 구조 왜곡',colon3d.authors.join(', '),cc,'specimens/crypt.html',
+    doi(colon3d.doi),'그림 3·5·8과 보충 영상 1–4 · 발췌, 시점 선택, 축소본과 WebP 변환 · '+colon3d.copyright,
+    series([...visuals,...sourcePanels].map(k=>'crypt/'+k+'.webp')),[colon3d.title,colon3d.pmc,'궤양성 대장염 PAFhy-3D cryptitis abscess'])
   const tissues=json('scripts/sections/sources.json')
   for(const {id,name,method,search} of tissueSeries){
     const study=tissues[id],prefix='tissue-'+id

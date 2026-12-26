@@ -17,6 +17,8 @@ import {cellFields,cellField} from './cellLinks'
 import {getSet,isColon} from '../serial/library'
 import {StudyNav} from '../sections/StudyNav'
 import {describe,tissueFor,tissueTitle,series as studies} from '../sections/directory'
+import {cryptFor,cryptTitle} from '../crypt/directory'
+const CryptDesk=lazy(()=>import('../crypt/CryptDesk'))
 const TissueDesk=lazy(()=>import('../sections/TissueDesk'))
 const Barrier=lazy(()=>import('../barrier/Barrier'))
 const SerialDesk=lazy(()=>import('../serial/SerialDesk'))
@@ -52,6 +54,7 @@ function Shelf({close,select,plates=false,entry=false}:{plates?:boolean;entry?:b
       <span role="status">{plates?'조직 도해':'장기 해부'}　{items.length} / {entries.length}</span></div>
     {!plates&&!section&&!q&&<nav className="ha-specimens" aria-label="인체 조직 3D 바로가기">
       <b>실제 조직 3D</b>
+      <button onClick={()=>select('crypt/straight')} title="대장샘 · 논문 회전 영상과 광학 단면"><Microscope/>대장<span> · 샘 구조</span></button>
       {studies.map(s=><button key={s.id} onClick={()=>select('tissue/'+s.id)} title={s.name+' · '+s.method}>
         <Microscope/>{s.short}<span> · {s.method}</span>
       </button>)}
@@ -291,6 +294,7 @@ function Gross({model,go,openSlide,link,position}:{model:Anatomy;position:number
       <div className="ha-head"><b><Microscope/>관련 실습</b></div>
       <div className="ha-actions">
         {(model.id==='large-intestine'||model.id==='pancreas')&&<button onClick={()=>link('series/'+(model.id==='pancreas'?'pancreas':'colon'))}><Columns2/>연속 절편 · 광학현미경<ChevronRight/></button>}
+        {model.id==='large-intestine'&&<button onClick={()=>link('crypt/straight')}><Microscope/>대장샘 3D · 샘염과 샘농양<ChevronRight/></button>}
         {material&&<button onClick={()=>link('tissue/'+material.id)}><Microscope/>{material.name} · 실제 조직 3D<ChevronRight/></button>}
         {model.id==='kidney'&&<button onClick={()=>link('barrier')}><Microscope/>사구체 여과장벽 · 전자현미경<ChevronRight/></button>}
         {model.id==='lung-ct'&&<button onClick={()=>link('volume/chest')}><Scan/>흉부 CT · 연속 단면<ChevronRight/></button>}
@@ -314,44 +318,47 @@ export default function HumanAtlas(props:Props){
   const cell=id==='cell'||id==='cells'?cellField(slug):undefined
   const unit=id==='unit'?(unitFor(slug)??units[0]):undefined
   const barrier=id==='barrier'
+  const crypt=id==='crypt'?cryptFor(slug):undefined
   const tissue=id==='tissue'?describe(slug):undefined
   const staining=tissue?.id==='acinus'&&start?.split('-')[0]==='stains'
   const plates=id==='units',volume=id==='volume',chest=slug!=='brain'
-  const model=gross(tissue?tissue.organ:barrier?'kidney':series?(isColon(series.id)?'large-intestine':'pancreas'):volume?(chest?'lung-ct':'brain'):unit?.organ??(id==='list'||plates?slug:id))
+  const model=gross(crypt?'large-intestine':tissue?tissue.organ:barrier?'kidney':series?(isColon(series.id)?'large-intestine':'pancreas'):volume?(chest?'lung-ct':'brain'):unit?.organ??(id==='list'||plates?slug:id))
   const ref=useRef<HTMLDialogElement>(null)
   const list=id==='list'||plates
   useEffect(()=>{
     const previous=document.title
-    document.title=(staining?'췌장 코어 · H&E, 인슐린, Ki-67':tissue?tissue.name+' · '+tissueTitle:barrier?'사구체 여과장벽 · FIB-SEM':series?series.title+' · 연속 절편':cell?cell[1]+' · 전자현미경':volume?(chest?'흉부 CT':'뇌 HiP-CT')+' · 다평면 재구성':list?grossTitle:unit?unit.ko+' · 조직 단위':model.name+' · 장기 해부')+' — Patho Slide'
+    document.title=(crypt?crypt.name+' · '+cryptTitle:staining?'췌장 코어 · H&E, 인슐린, Ki-67':tissue?tissue.name+' · '+tissueTitle:barrier?'사구체 여과장벽 · FIB-SEM':series?series.title+' · 연속 절편':cell?cell[1]+' · 전자현미경':volume?(chest?'흉부 CT':'뇌 HiP-CT')+' · 다평면 재구성':list?grossTitle:unit?unit.ko+' · 조직 단위':model.name+' · 장기 해부')+' — Patho Slide'
     return ()=>{document.title=previous}
-  },[model,list,unit,volume,chest,cell,series,barrier,tissue,staining])
+  },[model,list,unit,volume,chest,cell,series,barrier,crypt,tissue,staining])
   useEffect(()=>{
     const el=ref.current!
     el.showModal()
     return ()=>el.close()
   },[])
-  return <dialog ref={ref} className={'ha-atlas'+(unit?' hu-view':'')} aria-label={staining?'췌장 코어 염색':tissue?.name??grossTitle} onCancel={close}>
+  return <dialog ref={ref} className={'ha-atlas'+(unit?' hu-view':'')} aria-label={crypt?cryptTitle:staining?'췌장 코어 염색':tissue?.name??grossTitle} onCancel={e=>{e.preventDefault();close()}}>
     <StepSlot/>
     <div className="ha-top" data-shelf={list}>
-      <h2><Box/>{tissue?tissueTitle:barrier?'조직 미세구조':cell?"세포 미세구조":grossTitle}</h2>
+      <h2><Box/>{crypt?cryptTitle:tissue?tissueTitle:barrier?'조직 미세구조':cell?"세포 미세구조":grossTitle}</h2>
       <button className="ha-collection" title="장기 모형 전체 목록" aria-pressed={list&&!plates} onClick={()=>link(id==='list'?model.id:'list/'+model.id)}><Grid2X2/>장기 {organs3d.length}</button>
       <button className="ha-collection" title="기능적 조직 단위 전체 목록" aria-pressed={plates} onClick={()=>link(plates?model.id:'units/'+model.id)}>
         <Layers/><span className="ha-long">조직 </span>도해 {units.length}</button>
       <button className="ha-collection" title="세포 전자현미경과 3D" aria-pressed={!!cell} onClick={()=>link('cell/33')}><Microscope/>세포<span className="ha-long"> EM</span> {cellFields.length}</button>
       <StudyNav {...{link,path}} model={model.id}/>
-      {tissue?<button onClick={()=>link(tissue.organ)} title={tissue.short+' 해부 모형'}><Box/>{tissue.short}</button>:
+      {crypt?<button onClick={()=>link('large-intestine')} title="대장 해부 모형"><Box/>대장</button>:tissue?<button onClick={()=>link(tissue.organ)} title={tissue.short+' 해부 모형'}><Box/>{tissue.short}</button>:
         barrier?<button onClick={()=>link('kidney')}><Box/>신장</button>:series||cell||volume?null:unit?<UnitOptions unit={unit} select={link}/>:!list&&<Options id={model.id} select={link}/>}
       <button title="닫기" aria-label="장기 해부 닫기" onClick={close}><X/></button>
     </div>
-    {tissue?<Suspense fallback={<p>인체 조직 여는 중…</p>}>
+    {crypt?<Suspense fallback={<p>대장샘 여는 중…</p>}>
+      <CryptDesk key={crypt.id+'-'+start} id={crypt.id} start={start} link={link} go={props.go}/>
+    </Suspense>:tissue?<Suspense fallback={<p>인체 조직 여는 중…</p>}>
       <TissueDesk id={tissue.id} start={start} link={link} go={props.go}/>
     </Suspense>:barrier?<Suspense fallback={<p>사구체 여는 중…</p>}><Barrier slug={slug} start={start} link={link} go={props.go}/></Suspense>:series?<Suspense fallback={<p>연속 절편 여는 중…</p>}>
       <SerialDesk key={series.id+'-'+start} id={series.id} start={start} go={props.go} link={link}/>
     </Suspense>:cell?<Suspense fallback={<p>세포 단면 읽는 중…</p>}><EMDesk key={cell[0]+(start??'')} id={cell[0]} start={start} go={props.go} link={link}/></Suspense>:volume?<Suspense fallback={<p>연속 단면 여는 중…</p>}><MultiPlanar key={slug} chest={chest} {...props}/></Suspense>:unit?<UnitDesk key={unit.key+'/'+start} unit={unit} start={start} {...props}/>:list?<Shelf key={id} plates={plates} entry={!slug} close={slug?()=>link(model.id):close} select={link}/>:<Gross key={model.id} model={model} position={guides[model.id][Number(slug)-1]?Number(slug):0} {...props}/>}
     <div className="ha-source">
-      {tissue?<span>{staining?'기증 췌장 · 같은 코어의 H&E, 인슐린, Ki-67 · 위치 대응 없음':tissue.id==='tubule'?'사람 신장 · 깊이 간격 미확정 · XY 거리만 표시':'인체 조직 · 단면은 실측 영상의 발췌본 · 3D는 명암으로 추정한 표면'}</span>:barrier?<span>생쥐 · 원본 단면과 명암 기반 추정 표면<span className="gb-source-extra"> · 세포 경계와 다를 수 있습니다.</span></span>:series?<span>광학현미경 연속 절편 · 번호 순서로 선별 · 절편 간격과 염색명 미제공</span>:cell?<span>배양 세포주 일부 · 주석에서 재구성한 교육용 표면과 실제 전자현미경 단면</span>:volume?<span>{chest?'연구용 CT · 같은 증례의 H&E와 채취 위치를 맞출 수 없습니다.':'기증 뇌 평균 참조 영상 · H&E와 해부 모형은 별도 자료입니다.'}</span>:unit?<span>HRA 조직 도해 · {unit.parts.length}종 선택 가능</span>:<span>{list?'교육용 해부 자료 · 구조 이름으로 검색할 수 있습니다.':disclaimer(model)}</span>}
-      {!tissue&&!barrier&&!series&&!cell&&!volume&&!list&&!unit&&<span>{model.size.map(n=>n.toFixed(1)).join(' × ')} mm</span>}
-      <a href={tissue?'./specimens/tissue.html#'+tissue.id:barrier?'./specimens/barrier.html':series?'./specimens/serial.html#'+series.id:cell?"./specimens/em.html#em-"+cell[0]:volume&&!chest?'./specimens/human.html#srb':unit?'./specimens/human.html#'+unit.key:list?'./specimens/human.html':modelSource(model)} target="_blank" rel="noreferrer">{tissue?'BioImage Archive':series?'Roy et al.':cell||barrier?'Janelia CellMap':list?'출처':volume&&!chest?'UCL':unit?'HuBMAP':origin(model)} · CC BY 4.0<ArrowUpRight/></a>
+      {crypt?<span>사람 대장 · 회전 영상 96시점<span className="cr-extra"> · 저자가 재구성한 영상에서 발췌 · 임의 절단은 모의 절단에서 실습합니다.</span></span>:tissue?<span>{staining?'기증 췌장 · 같은 코어의 H&E, 인슐린, Ki-67 · 위치 대응 없음':tissue.id==='tubule'?'사람 신장 · 깊이 간격 미확정 · XY 거리만 표시':'인체 조직 · 단면은 실측 영상의 발췌본 · 3D는 명암으로 추정한 표면'}</span>:barrier?<span>생쥐 · 원본 단면과 명암 기반 추정 표면<span className="gb-source-extra"> · 세포 경계와 다를 수 있습니다.</span></span>:series?<span>광학현미경 연속 절편 · 번호 순서로 선별 · 절편 간격과 염색명 미제공</span>:cell?<span>배양 세포주 일부 · 주석에서 재구성한 교육용 표면과 실제 전자현미경 단면</span>:volume?<span>{chest?'연구용 CT · 같은 증례의 H&E와 채취 위치를 맞출 수 없습니다.':'기증 뇌 평균 참조 영상 · H&E와 해부 모형은 별도 자료입니다.'}</span>:unit?<span>HRA 조직 도해 · {unit.parts.length}종 선택 가능</span>:<span>{list?'교육용 해부 자료 · 구조 이름으로 검색할 수 있습니다.':disclaimer(model)}</span>}
+      {!crypt&&!tissue&&!barrier&&!series&&!cell&&!volume&&!list&&!unit&&<span>{model.size.map(n=>n.toFixed(1)).join(' × ')} mm</span>}
+      <a href={crypt?'./specimens/crypt.html#'+crypt.id:tissue?'./specimens/tissue.html#'+tissue.id:barrier?'./specimens/barrier.html':series?'./specimens/serial.html#'+series.id:cell?"./specimens/em.html#em-"+cell[0]:volume&&!chest?'./specimens/human.html#srb':unit?'./specimens/human.html#'+unit.key:list?'./specimens/human.html':modelSource(model)} target="_blank" rel="noreferrer">{crypt?'Nojima et al.':tissue?'BioImage Archive':series?'Roy et al.':cell||barrier?'Janelia CellMap':list?'출처':volume&&!chest?'UCL':unit?'HuBMAP':origin(model)} · CC BY 4.0<ArrowUpRight/></a>
     </div>
   </dialog>
 }

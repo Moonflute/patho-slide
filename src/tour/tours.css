@@ -83,3 +83,6 @@
  .tg-row>span+span{font-size:12.5px}
  .tg-steps button>.lucide{display:none}
 }
+.tg-additional{border-bottom:var(--rule);padding:7px clamp(10px,2.5vw,40px);display:flex;justify-content:flex-end}
+.sh-home .tg-additional button{font-size:13px;white-space:normal;padding:6px 0;color:var(--hot);font-weight:600;gap:6px}
+@media(max-width:600px){.sh-home .tg-additional button{font-size:12px}}

@@ -96,6 +96,7 @@ function Organs({go:leave,initial}:{go:Go;initial:Selection}){
       </div>
       <div className="sh-stack sh-anatomy">
         {o.gross&&<button onClick={()=>go('anatomy/'+o.gross)} title={o.name+' 3D 해부'}><Box/>3D 해부</button>}
+        {o.key==='colon'&&<button className="sh-real" title="사람 대장샘 회전 영상과 광학 단면 · 샘염·샘농양" onClick={()=>go('anatomy/crypt/straight')}>대장샘 3D</button>}
         {o.tissue&&<button className="sh-real" title={o.name+' 실측 조직의 단면과 3D'} onClick={()=>go(tissuePath(o.tissue!))}>실제 조직 3D</button>}
         <button onClick={()=>go(o.model)} title={o.name+' 조직의 모의 절편'}>모의 절단</button>
       </div>

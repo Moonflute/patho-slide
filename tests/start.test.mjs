@@ -87,7 +87,7 @@ test('photographic and molecular navigation previews retain the actual study ref
   const {modelGroup,groups}=await import('../src/start/groups.ts')
   const {normalForReading}=await import('../src/wsi.ts')
   const list=catalogue(parsePlan(readFileSync('PLAN.md','utf8')))
-  assert.deepEqual(groups.models.map(g=>list.filter(m=>modelGroup(m.type)===g).length),[48,18,7,157,8,30])
+  assert.deepEqual(groups.models.map(g=>list.filter(m=>modelGroup(m.type)===g).length),[48,22,7,157,8,30])
   const names=[...Object.keys(scans).map(k=>'slide-'+k),...molecules.map(r=>'pdb-'+r.pdb),
     ...bloodTerms.filter(r=>!r.id.startsWith('pbc-')).map(r=>'bm-guide-'+r.id)]
   assert.equal(new Set(names).size,117)

@@ -494,6 +494,14 @@ image. Unmodified source archives are linked from the per-dataset pages.
   Native JPEG fragments, selected and translated annotation data and 58
   cropped and resized navigation thumbnails in bm-guide-*.webp, CC BY 4.0.
   See specimens/marrow.html for all authors and details of changes.
+- specimens/crypt/*.webp. Satoshi Nojima et al. © 2022 The Authors.
+  Three-dimensional imaging of colonic crypts. Extracts of Figures 3, 5
+  and 8 and video-only frames from Supplementary Videos 1 to 4.
+  https://doi.org/10.1016/j.jcmgh.2022.07.001 (PMC9500441.1)
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/.
+  Cropped, sampled, resized, tiled and re-encoded as WebP. For the paper
+  title, all authors and frame and panel references see specimens/crypt.html.
+
 - specimens/tissue-*.vol and tissue-*.webp. Human tissue volumes, signal
   examples, surface previews and whole-core histology excerpts. CC BY 4.0
   from the BioImage Archive. See specimens/tissue.html for file names,

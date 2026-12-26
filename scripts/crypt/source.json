@@ -1,0 +1,78 @@
+{
+  "title": "A Novel Three-Dimensional Imaging System Based on Polysaccharide Staining for Accurate Histopathological Diagnosis of Inflammatory Bowel Diseases",
+  "authors": [
+    "Satoshi Nojima",
+    "Shoichi Ishida",
+    "Kei Terayama",
+    "Katsuhiko Matsumoto",
+    "Takahiro Matsui",
+    "Shinichiro Tahara",
+    "Kenji Ohshima",
+    "Hiroki Kiyokawa",
+    "Kansuke Kido",
+    "Koto Ukon",
+    "Shota Y. Yoshida",
+    "Tomoki T. Mitani",
+    "Yuichiro Doki",
+    "Tsunekazu Mizushima",
+    "Yasushi Okuno",
+    "Etsuo A. Susaki",
+    "Hiroki R. Ueda",
+    "Eiichi Morii"
+  ],
+  "journal": "Cellular and Molecular Gastroenterology and Hepatology",
+  "citation": "2022, 14(4), 905–924",
+  "doi": "10.1016/j.jcmgh.2022.07.001",
+  "pmc": "PMC9500441.1",
+  "copyright": "© 2022 The Authors",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "sha256": {
+    "PMC9500441.1.pdf": "2c85d24f38c34aac2b9d0b811f20154e76ec74dd76429a7187d877300026aa91",
+    "mmc1.mp4": "2851ecc5bab1d0f0108af7cd634b026d30b6a76dafc9d0c297361ef5a948da74",
+    "mmc2.mp4": "438c022e4bd60bc633edc3f55adbf7ddae32d70e0e6173ad9fcc2b911a961755",
+    "mmc3.mp4": "cf455bf5c81024ed1e8de371d2cecb7e0cb50dbaca7accf49ad0a68ccdef8b2a",
+    "mmc4.mp4": "c60041e88b982ca9d6af9fb426a3b02102252e1fe9d832331c5a21ed0a8a1408"
+  },
+  "views": [
+    {
+      "id": "straight",
+      "supplement": 1,
+      "crop": [
+        472,
+        64,
+        336,
+        624
+      ]
+    },
+    {
+      "id": "cryptitis",
+      "supplement": 2,
+      "crop": [
+        336,
+        88,
+        608,
+        568
+      ]
+    },
+    {
+      "id": "abscess",
+      "supplement": 3,
+      "crop": [
+        464,
+        72,
+        352,
+        600
+      ]
+    },
+    {
+      "id": "twist",
+      "supplement": 4,
+      "crop": [
+        424,
+        88,
+        432,
+        576
+      ]
+    }
+  ]
+}

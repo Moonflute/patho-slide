@@ -75,7 +75,7 @@ async function shelves(){
 
 try{
   await shelves()
-  await get('.ha-specimens button').first().click()
+  await get('.ha-specimens button').filter({hasText:'유방'}).click()
   await settle('lobule')
   await point('2-115-162-56')
   assert.deepEqual(vols(),['tissue-lobule.vol'])

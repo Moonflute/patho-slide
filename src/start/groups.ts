@@ -1,10 +1,11 @@
 import type {Mode} from './index.ts'
+import {rotationTitle} from '../crypt/directory.ts'
 import {tissueTitle} from '../sections/directory.ts'
 
 export const interpretation='검사 판독',structure='분자 3D',retry='다시 풀기'
 export const lesions='병변 전체',starred='즐겨찾기'
 export const reference='정상 참고'
-export const imaging='실제 단면',simulated='모의 절단',precision='정밀 모형'
+export const imaging='실제 영상·단면',simulated='모의 절단',precision='정밀 모형'
 export const organStudy='장기별 비교',singleStain='염색 원리',followUp='같은 증례의 검사'
 export const marrowCase='골수 증례',marrowFeature='골수 소견'
 export const readPair='정상과 병변',compare='증례 비교'
@@ -29,13 +30,13 @@ export const routes:Partial<Record<Mode,Record<string,string>>>={
   slides:{normal:reference,lesion:lesions,stars:starred}
 }
 export function modelGroup(type:string){
-  if(type===tissueTitle||type==='연속 단면'||type==='세포 EM')return imaging
+  if(type===rotationTitle||type===tissueTitle||type==='연속 단면'||type==='세포 EM')return imaging
   if(type==='정밀 해부')return precision
   if(type==='대장 기초'||type==='장기·병변'||type==='세포·조직')return simulated
   return type
 }
 export const hints:Record<string,string>={
-  [imaging]:'실제 영상의 단면을 넘겨 보세요. 각 자료에 촬영법과 복원 범위가 표시됩니다.',
+  [imaging]:'단면을 넘기거나 공개된 3D 영상을 돌려 보세요. 각 자료에 촬영법과 복원 범위가 표시됩니다.',
   [precision]:'장기와 세포의 미세 구조를 입체 모형에서 분리해 보세요.',
   [simulated]:'모형의 절단 방향과 깊이를 바꾸면서 모의 절편을 비교하세요.',
   '장기 해부':'장기를 돌리고 구조를 선택하거나 단면을 옮겨 보세요.',
