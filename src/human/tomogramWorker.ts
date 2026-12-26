@@ -1,3 +1,4 @@
+import {restoreGrid} from './predict'
 import {grids,type Study} from './grid'
 import {gridSize,reading,type RenderRequest} from './tomogram'
 import {cast,prepare} from './volumeRays'
@@ -21,6 +22,7 @@ channel.port1.onmessage=()=>{
 async function fetchStudy(study:Study,project:boolean,url:string){
   const res=await fetch(url)
   if(!res.ok||!res.body)throw Error('Volume unavailable')
+  const [width,height]=grids[study].dims
   const count=gridSize(grids[study])*(study==='chest'?4:1)
   const data=new Uint8Array(count)
   const stream=res.body.pipeThrough(new DecompressionStream('deflate')).getReader()
@@ -29,6 +31,7 @@ async function fetchStudy(study:Study,project:boolean,url:string){
     const {done,value}=await stream.read()
     if(done)break
     data.set(value,offset)
+    if(study!=='chest')restoreGrid(data,width,height,offset,offset+value.length)
     offset+=value.length
     if(offset/count>=progress+.055){
       progress=offset/count
@@ -36,7 +39,6 @@ async function fetchStudy(study:Study,project:boolean,url:string){
     }
   }
   if(offset!==count)throw Error('Incomplete volume')
-  if(study!=='chest')for(let i=1;i<data.length;i++)data[i]+=data[i-1]
   if(project)field=prepare(reading(study,data.buffer))
   self.postMessage({buffer:data.buffer},{transfer:[data.buffer]})
 }

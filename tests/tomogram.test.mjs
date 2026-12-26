@@ -2,13 +2,28 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
+import {createHash} from 'node:crypto'
+import {restoreGrid} from '../src/human/predict.ts'
+import {grids} from '../src/human/grid.ts'
 import {gross} from '../src/human/atlas.ts'
 import {unpackMesh} from '../src/meshData.ts'
 import {basis,gray,indices,offset,physical,reading,registered,section,windowAt,missing} from '../src/human/tomogram.ts'
 
 const load=name=>{
-  const raw=new Uint8Array(inflateSync(readFileSync('public/specimens/'+name+'.vol')))
-  if(name==='study-brain'||name==='study-detail')for(let i=1;i<raw.length;i++)raw[i]+=raw[i-1]
+  const brain=name==='study-brain'||name==='study-detail'
+  const bytes=readFileSync('public/specimens/'+name+(brain?'-p2':'')+'.vol')
+  const raw=new Uint8Array(inflateSync(bytes))
+  if(brain){
+    const grid=grids[name.slice(6)]
+    assert.equal(bytes.length,grid.bytes)
+    const [width,height]=grid.dims
+    // Exercise chunk boundaries that cut across rows, including a short first chunk.
+    for(let i=0;i<raw.length;i+=16379)restoreGrid(raw,width,height,i,Math.min(i+16379,raw.length))
+    const digest=createHash('sha256').update(raw).digest('hex')
+    assert.equal(digest,name==='study-brain'
+      ?'190605af8e4b16e2df0dfb5cf7d4b0484b4735eaf51ecf24d553474fa80e19b4'
+      :'6a9ba7397f14268559643e0c2a75e396c7045874ce74e6c49519f4ab72067334')
+  }
   return raw.buffer
 }
 const chest=reading('chest',load('study-chest'))

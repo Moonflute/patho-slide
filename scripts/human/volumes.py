@@ -4,13 +4,14 @@ Use the same local SEG inputs as regional.py and only de-identified,
 cropped, intrathoracic image pixels. The resulting binary streams are raw
 zlib, X-fastest. Chest HU are lossless after masking, followed by a 13-bit set
 per voxel in a little-endian word. Overlapping labels remain independent. Brain is the original UINT8 field,
-reoriented to LPS and losslessly differenced in scan order.
+reoriented to LPS and losslessly predicted from seven earlier neighbours.
 """
 from pathlib import Path
 import gzip,json,struct,sys,zlib
 import numpy as np
 from scipy.ndimage import maximum_filter
 from segments import read_part
+from predict import encode
 
 root=Path(__file__).resolve().parents[2]
 work=Path(sys.argv[1])
@@ -20,7 +21,8 @@ index={}
 def save(key,shape,spacing,origin,payload,center=None):
     stored=zlib.compress(payload,9)
     assert zlib.decompress(stored)==payload
-    (root/'public/specimens'/('study-'+key+'.vol')).write_bytes(stored)
+    suffix='' if key=='chest' else '-p2'
+    (root/'public/specimens'/('study-'+key+suffix+'.vol')).write_bytes(stored)
     row=dict(dims=list(shape[::-1]),step=np.round(spacing,6).tolist(),
              origin=np.round(origin,6).tolist(),bytes=len(stored))
     if center is not None:row['mesh']=np.round(center,6).tolist()
@@ -79,10 +81,7 @@ def brain(label,key):
     bounds=[np.where(a.max(axis=axes)>0)[0][[0,-1]] for axes in [(1,2),(0,2),(0,1)]]
     origin+=step*np.array([lo for lo,hi in bounds[::-1]])
     field=np.ascontiguousarray(a[tuple(slice(lo,hi+1) for lo,hi in bounds)])
-    payload=field.ravel().copy()
-    payload[1:]-=payload[:-1]
-    assert np.array_equal(np.cumsum(payload,dtype='u1'),field.ravel())
-    save(key,field.shape,step,origin,payload.tobytes())
+    save(key,field.shape,step,origin,encode(field))
 
 if __name__=='__main__':
     chest()

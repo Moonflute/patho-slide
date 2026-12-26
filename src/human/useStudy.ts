@@ -19,7 +19,8 @@ export function useStudy(study?:Study,project=false){
         catch{fail(true)}
       }
     }
-    worker.postMessage({study,project,url:new URL('./specimens/study-'+study+'.vol',document.baseURI).href})
+    const suffix=study==='chest'?'':'-p2'
+    worker.postMessage({study,project,url:new URL('./specimens/study-'+study+suffix+'.vol',document.baseURI).href})
     return ()=>worker.terminate()
   },[study,project,version])
   const ready=loaded?.data.study===study?loaded:undefined
