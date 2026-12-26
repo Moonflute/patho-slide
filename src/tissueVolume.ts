@@ -52,12 +52,37 @@ function materialTable(src:Source,mask:number){
   return table
 }
 
-// One rate byte precedes a DEFLATE stream containing the uncut grid
-// and one visibility bit per sample for the initial dissection.
-export function unpackVolume(src:Source,rate:number,bytes:Uint8Array<ArrayBuffer>):Volume{
-  const [nx,ny,nz]=dimensions(rate),size=nx*ny*nz
-  if(!size||bytes.length!==size+Math.ceil(size/8))throw Error('Unexpected sample size')
-  const grid=bytes.subarray(0,size),visible=new Uint8Array(size),lookup=materialTable(src,0)
+// Inner, middle and outer loop axis for a packed volume. Each palette
+// entry carries the original uncut code and the dissection visibility bit.
+export const volumeOrders=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]
+export function unpackVolume(src:Source,tag:number,bytes:Uint8Array<ArrayBuffer>):Volume{
+  const rate=tag&127
+  const n=dimensions(rate),size=n[0]*n[1]*n[2]
+  if(!size)throw Error('Invalid tissue dimensions')
+  const lookup=materialTable(src,0)
+  if(tag&128){
+    if(bytes.length!==size+513||!volumeOrders[bytes[512]])throw Error('Invalid tissue palette')
+    const visible=new Uint8Array(size),grid=new Uint8Array(size)
+    const color=new Uint8Array(256)
+    for(let i=0;i<256;i++)if(bytes[i+256])color[i]=lookup[bytes[i]]
+    // Read in source order within each row while keeping both output
+    // writes sequential even for a z-major or y-major compressed volume.
+    const [x,y,z]=volumeOrders[bytes[512]],stride=[0,0,0]
+    stride[x]=1;stride[y]=n[x];stride[z]=n[x]*n[y]
+    const [dx,dy,dz]=stride,[width,height,depth]=n
+    let p=0
+    for(let k=0;k<depth;k++)for(let j=0;j<height;j++){
+      let offset=513+k*dz+j*dy
+      for(let i=0;i<width;i++,offset+=dx,p++){
+        const id=bytes[offset]
+        grid[p]=bytes[id];visible[p]=color[id]
+      }
+    }
+    return {grid,rate,visible}
+  }
+  // Older cached assets store the dissection bit mask after the grid.
+  if(bytes.length!==size+Math.ceil(size/8))throw Error('Unexpected sample size')
+  const grid=bytes.subarray(0,size),visible=new Uint8Array(size)
   for(let i=0;i<size;i++)if(bytes[size+(i>>3)]&(1<<(i&7)))visible[i]=lookup[grid[i]]
   return {grid,rate,visible}
 }

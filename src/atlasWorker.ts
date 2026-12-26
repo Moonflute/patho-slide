@@ -1,5 +1,5 @@
 import {bandRenderer} from './volumeBands'
-import {bakedName,sampleRate,sampleVolume,type Source,type Volume} from './volumeData'
+import {bakedName,dimensions,sampleRate,sampleVolume,type Source,type Volume} from './volumeData'
 import {unpackVolume,tissueRenderer,type Render,type ViewFrame} from './tissueVolume'
 
 export type Init={source:Source;base:string}
@@ -15,7 +15,19 @@ async function load({source,base}:Init):Promise<Volume>{
       const file=await res.blob()
       const rate=new Uint8Array(await file.slice(0,1).arrayBuffer())[0]
       const stream=file.slice(1).stream().pipeThrough(new DecompressionStream('deflate'))
-      const bytes=new Uint8Array(await new Response(stream).arrayBuffer())
+      const [x,y,z]=dimensions(rate&127)
+      const size=x*y*z
+      if(!size||size>10000000)throw Error('Invalid volume dimensions')
+      const bytes=new Uint8Array(size+(rate&128?513:Math.ceil(size/8)))
+      const reader=stream.getReader()
+      let offset=0
+      for(;;){
+        const {done,value}=await reader.read()
+        if(done)break
+        bytes.set(value,offset)
+        offset+=value.length
+      }
+      if(offset!==bytes.length)throw Error('Incomplete volume')
       return unpackVolume(source,rate,bytes)
     }catch{ /* Compute the same anatomy locally if the static asset is unavailable. */ }
   }

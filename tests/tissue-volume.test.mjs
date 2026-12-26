@@ -82,3 +82,19 @@ test('labels point into visible tissue and track rotations, sections and isolate
     }
   }
 })
+
+test('packed tissue samples restore every uncut code and visibility bit',async()=>{
+  const {packVolume}=await import('../scripts/tissue-encoding.mjs')
+  const {prepareDissection}=await import('../src/tissueVolume.ts')
+  for(const src of [{topic:'GI-05',altered:true},{specimen:'normal'}]){
+    const sample=sampleVolume(src,12)
+    const visible=prepareDissection(src,sample)
+    const bytes=packVolume(sample.rate,sample.grid,visible)
+    const body=inflateSync(bytes.subarray(1))
+    const decoded=unpackVolume(src,bytes[0],body)
+    assert.equal(decoded.rate,sample.rate)
+    assert.deepEqual(decoded.grid,sample.grid)
+    assert.deepEqual(decoded.visible,visible)
+    assert.throws(()=>unpackVolume(src,bytes[0],body.subarray(1)),/palette/)
+  }
+})
