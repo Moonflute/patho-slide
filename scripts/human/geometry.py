@@ -12,6 +12,8 @@ import fast_simplification
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'sculpt'))
 from mesh import pack
 from variants import appendages,haustra
+from boundaries import shared,locked,link_indices,welding
+stitched=set('pancreas spleen kidney liver lung large-intestine small-intestine ureter urinary-bladder uterus fallopian-tube placenta-full-term pelvis mammary-gland knee mouth'.split())
 src=Path(sys.argv[1])
 dest=Path(__file__).resolve().parents[2]/'public/specimens'
 ambient=ctypes.CDLL(os.environ['HRA_VISIBILITY']).visible
@@ -110,6 +112,14 @@ def build(path):
    p=p[use];t=t.reshape(-1,3)
    label='skin of hand and wrist'
   if name=='mammary-gland' and any(s in label for s in ('nipple','areola')):continue
+  # The two lung hila appear in full and again as the identical disjoint
+  # subsets for each lobe. Using both creates 3-way boundary intersections.
+  # Retain the complete originals without changing their structure IDs.
+  if name=='lung' and label.endswith('lung hilus') and any(v[0]==label for v in pieces):
+   from scipy.spatial import cKDTree
+   orig=next(v for v in pieces if v[0]==label)
+   assert cKDTree(orig[2][orig[3]].mean(axis=1)).query(p[t].mean(axis=1))[0].max()<.00012
+   continue
   if not len(t):continue
   pieces.append((label,code,p,t))
  additional=appendages(src,name,decode,metadata)
@@ -120,14 +130,25 @@ def emit(name,source,pieces,additional=(),limit=None):
  maxfaces=limit or {'heart':94000,'brain':158000,'lung':112000,'kidney':84000,'mouth':97000,'eye':82000,'lymph-node':92000,'mammary-gland':90000}.get(name,72000)
  factor=min(1,maxfaces/total)
  a=[];b=[];parts=[];uids={};groups=[];gains=[];size=0
+ slots={};protected=set()
+ if name in stitched:
+  raw=[simplify(p,t,len(t)) for _,_,p,t in pieces]
+  pairs=shared(raw)
+  protected=set(pairs[:,[0,3]].ravel().tolist())
  for j,(label,code,p,t) in enumerate([*pieces,*additional]):
   extra=j>=len(pieces)
-  p,t=simplify(p,t,max(200,round(len(t)*(.64 if extra else factor))))
+  target=max(200,round(len(t)*(.64 if extra else factor)))
+  if j in protected:p,t=locked(*raw[j],target)
+  else:p,t=simplify(p,t,target)
   if not len(t):continue
   if not extra and total<=21000 and not limit:
    for _ in range(1 if total>5500 else 2):
-    p,t=subdivide(p,t);p=smooth(p,t,.49)
-  elif name not in ('brain','spinal-cord'):p=smooth(p,t,.16)
+    p,t=subdivide(p,t)
+    if j in protected:slots[size]=(p,t)
+    p=smooth(p,t,.49)
+  elif name not in ('brain','spinal-cord'):
+   if j in protected:slots[size]=(p,t)
+   p=smooth(p,t,.16)
   gain=np.zeros(len(p))
   if name=='large-intestine' and not extra and label not in ('ileocecal valve','rectum','vermiform appendix'):
    p,gain=haustra(p,label)
@@ -140,19 +161,46 @@ def emit(name,source,pieces,additional=(),limit=None):
   b.append(t+size);size+=len(p);a.append(p)
  assert len(parts)<=255,(name,len(parts))
  p=np.concatenate(a)
+ links=link_indices(slots)
+ average=welding(size,links)
+ average(p)
+ if links is not None:
+  print('seams',name,len(pairs),len(links),flush=True)
  t=np.ascontiguousarray(np.concatenate(b),dtype='<u4')
- high=p.max(axis=0);low=p.min(axis=0);diam=max(high-low)
- ppm=diam/2
- p=np.ascontiguousarray((p-(high+low)/2)/ppm,dtype='<f4')
+ # Unreferenced points and zero-area islands are never visible, but a
+ # distant outlier can still distort the field of view and reported extents.
+ group=np.concatenate(groups)
+ gain=np.concatenate(gains)
+ while True:
+  high=p.max(axis=0);low=p.min(axis=0);diam=max(high-low)
+  ppm=diam/2
+  surface=np.ascontiguousarray((p-(high+low)/2)/ppm,dtype='<f4')
+  xyz=np.rint(surface*(32767/1.6)).astype('i8')
+  vectors=xyz[t[:,1:]]-xyz[t[:,0,None]]
+  areas=np.cross(vectors[:,0],vectors[:,1])
+  alive=np.zeros(len(p),dtype=bool)
+  alive[t[np.any(areas!=0,axis=1)]]=True
+  if alive.all():break
+  mapping=alive.cumsum()-1
+  if links is not None:
+   assert alive[links].all()
+   links=mapping[links]
+  t=np.ascontiguousarray(mapping[t[alive[t].all(axis=1)]],dtype='<u4')
+  p=p[alive];group=group[alive];gain=gain[alive]
+  average=welding(len(p),links)
+ p=surface
  n=np.ascontiguousarray(normals(p,t),dtype='<f4')
+ average(n)
+ n/=np.maximum(1e-8,np.linalg.norm(n,axis=1,keepdims=True))
  ao=np.zeros(len(p),'f4')
  ambient(p.ctypes.data,n.ctypes.data,t.ctypes.data,len(p),len(t),ao.ctypes.data)
+ average(ao)
  v=np.empty(len(p),dtype=[('point','<i2',3),('normal','i1',3),('part','u1'),('ao','u1'),('gain','u1')])
  v['point']=np.rint(p*(32767/1.6));v['normal']=np.rint(n*127)
- v['part']=np.concatenate(groups);v['ao']=np.rint(255*np.clip(ao,0,1));v['gain']=np.clip(128+np.concatenate(gains),0,255)
+ v['part']=group;v['ao']=np.rint(255*np.clip(ao,0,1));v['gain']=np.clip(128+gain,0,255)
  assert np.isfinite(p).all() and np.isfinite(n).all() and t.max()<len(p)
  # Reuse the section and hit-test format of the teaching specimens.
- data=pack(v,t)
+ data=pack(v,t,links)
  (dest/('human-'+name+'.vol')).write_bytes(data)
  spec={'key':name,'source':source,'parts':parts,'size':np.round(high-low,2).tolist(),'mm':round(ppm,4),'layers':len(set(r[0] for r in additional)),'verts':len(p),'tri':len(t)}
  (src/(name+'.meta')).write_text(json.dumps(spec,ensure_ascii=False))

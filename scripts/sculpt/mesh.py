@@ -5,7 +5,7 @@ import zlib
 import numpy as np
 
 
-def pack(vertices, triangles):
+def pack(vertices, triangles, links=None):
     """Renumber vertices in first-use order, keeping every triangle in order.
 
     Within each draw call the original vertex bytes, winding, and primitive
@@ -29,8 +29,11 @@ def pack(vertices, triangles):
     ix = remap[f]
     ix[1:] -= ix[:-1]
     ix = ((ix << 1) ^ (ix >> 31)).astype('<u4')
-    header = struct.pack('<II', n | 0x80000000, m)
-    return zlib.compress(header + d.T.tobytes() + ix.view('u1').reshape(-1, 4).T.tobytes(), 7)
+    # Bit 31 of the triangle index count adds a trailer of original
+    # material-boundary edge pairs. No indices in the surface are merged.
+    appendix = b'' if links is None else remap[links].astype('<u4').tobytes()
+    header = struct.pack('<II', n | 0x80000000, m | (0x80000000 if appendix else 0))
+    return zlib.compress(header + d.T.tobytes() + ix.view('u1').reshape(-1, 4).T.tobytes() + appendix, 7)
 
 
 def migrate(path):

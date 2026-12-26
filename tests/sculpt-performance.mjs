@@ -6,7 +6,9 @@ try{
   await page.setViewportSize({width:1440,height:900})
   for(const path of process.argv.length>2?process.argv.slice(2):['model/GU-01','volume/L-06']){
     await page.goto(url+'#'+path)
-    const canvas=page.locator('.micro-stage canvas[data-quality=fine]')
+    const anatomy=path.startsWith('anatomy/')
+    const selector=anatomy?'.ha-viewport .ha-render[data-model="'+path.slice(8)+'"] canvas':'.micro-stage canvas'
+    const canvas=page.locator(selector+'[data-quality=fine]')
     await canvas.waitFor()
     const stats=await canvas.evaluate(async el=>{
       const records=[]
@@ -26,7 +28,7 @@ try{
       const shown=records.filter(t=>t<=end)
       const gaps=shown.slice(1).map((t,i)=>t-shown[i]).sort((a,b)=>a-b)
       if(gaps.length<2||el.dataset.quality!=='fine')throw new Error('Incomplete orbit')
-      return {model:el.dataset.id,engine:el.dataset.engine,frames:shown.length,inputMs:Math.round(end-begin),
+      return {model:el.dataset.id??el.closest('[data-model]')?.dataset.model,engine:el.dataset.engine,frames:shown.length,inputMs:Math.round(end-begin),
         medianGapMs:+gaps[Math.floor(gaps.length/2)].toFixed(1),p95GapMs:+gaps[Math.floor(.95*gaps.length)].toFixed(1),
         submissionsPerSecond:+(shown.length*1000/(end-begin)).toFixed(1),settledMs:Math.round(performance.now()-end)}
     })

@@ -44,8 +44,9 @@ export function AnatomyView({ref,model,flags,onPick,onData,onPose,small=false,ac
     show([])
     const el=canvas.current!
     const viewer=orbit(el,model.id,model.spec,{
-      url:meshFile(model.id),motion:()=>{el.dataset.quality='motion'},zoom:()=>{},labels:l=>{if(!small)show(l)},status:set,
-      mesh:small?undefined:m=>cb.current.onData?.(m),
+      url:meshFile(model.id),preview:'./specimens/turn-'+model.id+'.vol',small,
+      motion:()=>{el.dataset.quality='motion'},zoom:()=>{},labels:l=>{if(!small)show(l)},status:set,
+      mesh:small||!onData?undefined:m=>cb.current.onData?.(m),
       pick:i=>cb.current.onPick(i),onPose:p=>cb.current.onPose?.(p)
     })
     camera.current=viewer

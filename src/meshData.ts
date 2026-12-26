@@ -3,9 +3,12 @@
 // Always return a single buffer, transferable to the software renderer.
 export function unpackMesh(buffer:ArrayBuffer){
   if(buffer.byteLength<8)throw new Error('Truncated mesh')
-  const [tag,m]=new Uint32Array(buffer,0,2)
+  const [tag,faces]=new Uint32Array(buffer,0,2)
+  const m=faces&0x7fffffff
   const n=tag&0x7fffffff
-  if(!n||!m||m%3||8+n*12+m*4!==buffer.byteLength)throw new Error('Invalid mesh')
+  const end=8+n*12+m*4
+  const extra=buffer.byteLength-end
+  if(!n||!m||m%3||(faces===m?extra!==0:extra<=0||extra%16))throw new Error('Invalid mesh')
   const plain=tag===n
   const out=plain?buffer:new ArrayBuffer(buffer.byteLength)
   const vertices=new Uint8Array(out,8,n*12),indices=new Uint32Array(out,8+n*12,m)
@@ -32,6 +35,14 @@ export function unpackMesh(buffer:ArrayBuffer){
       if(last<0||last>=n)throw new Error('Invalid face index')
       indices[i]=last
     }
+  }
+  if(extra){
+    // Optional pairs of adjacent edges from different patches of an organ.
+    // The source builder recorded both endpoints before local smoothing.
+    if(!plain)new Uint8Array(out,end).set(new Uint8Array(buffer,end))
+    const seams=new Uint32Array(out,end,extra/4)
+    if(seams.some(i=>i>=n))throw new Error('Invalid edge pair')
+    return {vertices,indices,seams}
   }
   return {vertices,indices}
 }

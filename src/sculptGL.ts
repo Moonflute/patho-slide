@@ -113,9 +113,21 @@ function grain(gl:GL){
 // handles both resolutions. Closing a viewer aborts its in-flight requests.
 function meshReader(signal:AbortSignal){
   const decoder=new Worker(new URL('./meshDecodeWorker.ts',import.meta.url),{type:'module'})
-  let cancel:(()=>void)|undefined
+  type Call={resolve:(mesh:MeshData)=>void;reject:(err:Error)=>void}
+  const tasks=new Map<string,Call>()
+  decoder.onmessage=({data:{key,mesh}}:MessageEvent<{key:string;mesh?:MeshData}>)=>{
+    const call=tasks.get(key)
+    if(mesh)call?.resolve(mesh)
+    else call?.reject(new Error('Mesh unavailable'))
+    tasks.delete(key)
+  }
+  function cancelAll(){
+    for(const call of tasks.values())call.reject(new Error('Mesh interrupted'))
+    tasks.clear()
+  }
+  decoder.onerror=cancelAll
   function dispose(){
-    cancel?.()
+    cancelAll()
     decoder.terminate()
     signal.removeEventListener('abort',dispose)
   }
@@ -123,14 +135,9 @@ function meshReader(signal:AbortSignal){
   function read(url:string){
     return new Promise<MeshData>((resolve,reject)=>{
       if(signal.aborted){reject(signal.reason);return}
-      cancel=()=>reject(new Error('Mesh interrupted'))
-      decoder.onmessage=({data}:MessageEvent<MeshData|null>)=>{
-        cancel=undefined
-        if(data)resolve(data)
-        else reject(new Error('Mesh unavailable'))
-      }
-      decoder.onerror=()=>{cancel=undefined;reject(new Error('Mesh worker'))}
-      decoder.postMessage(new URL(url,document.baseURI).href)
+      const key=new URL(url,document.baseURI).href
+      tasks.set(key,{resolve,reject})
+      decoder.postMessage(key)
     })
   }
   return {read,dispose}
@@ -164,6 +171,8 @@ export type Display={group:number;cut:number|null;axis:number;separation?:number
 export type Pose={yaw:number;pitch:number;zoom:number;x:number;y:number}
 type Hooks={
   url?:string
+  preview?:string
+  small?:boolean
   onPose?:(p:Pose)=>void
   motion?:()=>void
   pose?:Pose
@@ -389,7 +398,38 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
   }
   const prefix='./specimens/'+id+'-sculpt'
   const reader=meshReader(signal)
+  // Workstation thumbnails request only the protected low-detail surface.
+  // A full anatomy viewport streams both resolutions concurrently. Microscopy
+  // overlays and plane contours always receive the full-resolution surface.
+  async function loadHuman(){
+    const mini=hooks.preview!
+    if(hooks.small){
+      try{
+        const m=await reader.read(mini)
+        if(signal.aborted)return
+        detail=renderer.make(m,true);request()
+        return
+      }catch{if(signal.aborted)return} // retry via the full reference mesh
+    }
+    const lightweight=async()=>{
+      if(hooks.small)return
+      const m=await reader.read(mini)
+      if(signal.aborted)return
+      draft=renderer.make(m,false)
+      if(!detail&&!dragging)request()
+    }
+    const reference=async()=>{
+      const m=await reader.read(hooks.url!)
+      if(signal.aborted)return
+      if(hooks.mesh)hooks.mesh(gl?m:structuredClone(m))
+      detail=renderer.make(m,true)
+      if(!dragging)request()
+    }
+    await Promise.allSettled([lightweight(),reference()])
+    if(!signal.aborted&&!detail)hooks.status(draft?'partial':'failed')
+  }
   async function load(){
+    if(hooks.preview)return loadHuman()
     if(!hooks.url)try{
       const data=await reader.read(prefix+'-draft.vol')
       if(signal.aborted)return

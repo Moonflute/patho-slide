@@ -1,4 +1,5 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type PointerEvent} from 'react'
+import {regions} from './loops'
 import type {Outline} from '../meshSlice'
 import {camera,type MeshData,type Pose} from '../sculptGL'
 import {clamp} from '../anatomy'
@@ -38,40 +39,27 @@ export function useRegistered(data:Data|undefined,slice:Section|undefined,mm:num
   },[data,slice,mm,preset])
 }
 type Props={model:Anatomy;slice?:Section;flags:Flags;image?:Registered;exam?:boolean}
-type Shape={path:Path2D;id:number;closed:boolean;area:number}
+type Shape={path:Path2D;id:number;closed:boolean;area:number;shared?:boolean}
 
-// Open intersections stay as strokes. Nested loops of the same structure
-// share an even-odd fill, so a lumen is not painted over by its own wall.
 function geometry({slice,flags}:Props):Shape[]{
-  const shapes:Shape[]=[]
-  if(!slice)return shapes
-  const closed=new Map<number,Shape>()
-  for(const outline of slice.paths){
-    const id=outline.material+1
-    if(flags.hidden.includes(id)||(flags.focus&&flags.choice&&id!==flags.choice))continue
-    const existing=outline.closed?closed.get(id):undefined
-    const shape=existing??{id,path:new Path2D(),closed:outline.closed,area:0}
-    const a=outline.path
-    shape.path.moveTo(a[0],a[1])
-    let area=0
-    for(let j=2;j<a.length;j+=2){
-      shape.path.lineTo(a[j],a[j+1])
-      area+=a[j-2]*a[j+1]-a[j]*a[j-1]
+  if(!slice)return []
+  const visible=(id:number)=>!flags.hidden.includes(id)&&(!flags.focus||!flags.choice||id===flags.choice)
+  return regions(slice.paths,visible).map(({arcs,...item})=>{
+    const path=new Path2D()
+    for(const outline of arcs){
+      const a=outline.path
+      path.moveTo(a[0],a[1])
+      for(let j=2;j<a.length;j+=2)path.lineTo(a[j],a[j+1])
+      if(outline.closed)path.closePath()
     }
-    if(outline.closed){
-      shape.path.closePath()
-      shape.area+=Math.abs(area+a[a.length-2]*a[1]-a[a.length-1]*a[0])
-      closed.set(id,shape)
-    }
-    if(!existing)shapes.push(shape)
-  }
-  return shapes.sort((a,b)=>b.area-a.area)
+    return {...item,path}
+  })
 }
 
 function ink(ctx:CanvasRenderingContext2D,{model,flags,image}:Props,items:Shape[],scale:number,cap:boolean){
   const colors=pigments(model,flags)
-  for(const {id,path,closed} of items){
-    const color='#'+colors[id-1],hot=flags.choice===id
+  for(const {id,path,closed,shared} of items){
+    const color='#'+(shared?model.parts[id-1].color:colors[id-1]),hot=!shared&&flags.choice===id
     if(closed){
       if(image){
         ctx.save()
@@ -148,7 +136,7 @@ export function SectionMap(props:Props&{onPick:(id:number)=>void}){
     const x=(e.clientX-b.left)*r,y=(e.clientY-b.top)*r
     for(let i=shapes.current.length-1;i>=0;i--){
       const item=shapes.current[i]
-      if(item.closed&&ctx.isPointInPath(item.path,x,y,'evenodd')||ctx.isPointInStroke(item.path,x,y))return item.id
+      if(item.closed&&ctx.isPointInPath(item.path,x,y,'evenodd')||ctx.isPointInStroke(item.path,x,y))return item.shared?-1:item.id
     }
     return 0
   }
@@ -165,14 +153,17 @@ export function SectionMap(props:Props&{onPick:(id:number)=>void}){
       onPointerLeave={()=>hover(0)}
       onPointerUp={e=>{
         const d=drag.current
-        if(d&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<4)onPick(pick(e))
+        if(d&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<4){
+          const id=pick(e)
+          if(id>=0)onPick(id)
+        }
         drag.current=null
       }}/>
     {slice&&empty&&<span>현재 면을 지나는 구조가 없습니다.</span>}
     {!slice&&<span>단면 계산 중…</span>}
     <output><i style={{width:mm*k/(model.mm*r)}}/>{mm} mm</output>
     <button title="단면도 맞춤" onClick={()=>{set(1);pan([0,0])}}>{Math.round(zoom*100)}%</button>
-    {!exam&&!!over&&<strong>{model.parts[over-1]?.ko}</strong>}
+    {!exam&&!!over&&<strong>{over<0?'여러 부위의 외곽을 이은 면':model.parts[over-1]?.ko}</strong>}
   </div>
 }
 
