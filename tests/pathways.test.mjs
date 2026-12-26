@@ -14,8 +14,8 @@ const file=readFileSync('public/specimens/pathways.vol')
 const table=JSON.parse(inflateSync(file))
 const library=materials(table)
 const keys=Object.keys(stories)
-test('all 12 structures have a two-condition story and source links',()=>{
-  assert.equal(keys.length,10)
+test('all 14 structures have a two-condition story and source links',()=>{
+  assert.equal(keys.length,11)
   assert.deepEqual([...new Set(Object.values(routes))].sort(),[...keys].sort())
   assert.deepEqual(Object.keys(routes).sort(),molecules.map(m=>m.pdb).sort())
   for(const story of Object.values(stories)){
@@ -26,8 +26,10 @@ test('all 12 structures have a two-condition story and source links',()=>{
     assert.ok(story.answer.length>30)
     for(const [,key] of story.sources)assert.match(key,/^[A-Z0-9]{6}$/)
   }
-  assert.equal(Object.keys(table).length,17)
+  assert.equal(Object.keys(table).length,19)
   assert.equal(table.p53.length,837)
+  assert.equal(table.bcr.length,267)
+  assert.equal(table.abl.length,263)
   assert.equal(table.egfr.length,1322)
   assert.ok(file.length<65000)
   const references=readFileSync('public/specimens/sculpt.html','utf8')
@@ -42,14 +44,18 @@ test('the displayed signal and position of the illustrative structures change wi
     const a=pathway(key,3,false),b=pathway(key,3,true)
     assert.notDeepEqual(a.instances,b.instances,key)
     assert.deepEqual(pathway(key,1,false),pathway(key,1,false))
-    if(['ras','egfr','kit','her','braf'].includes(key)){
-      assert.ok(label(b,'ERK').at[1]<-3.5)
-      assert.ok(label(a,'ERK').at[1]>-3.5)
+    if(['ras','egfr','kit','her','braf','abl'].includes(key)){
+      const membrane=b.instances.find(x=>x.id==='nuclear').at[1]
+      assert.ok(label(b,'ERK').at[1]<membrane-1)
+      assert.ok(label(a,'ERK').at[1]>membrane+1)
       assert.ok(label(a,'세포막')&&label(a,'핵막'))
       assert.equal(count(a,'transcript'),0)
       assert.equal(count(b,'transcript'),1)
     }
   }
+  assert.equal(count(pathway('abl',0,true),'der22'),1)
+  assert.equal(count(pathway('abl',0,false),'chr22'),1)
+  assert.equal(count(pathway('abl',1,true),'bcr'),1)
   for(const key of ['wnt','vhl']){
     assert.equal(count(pathway(key,3,false),'core'),1)
     assert.equal(count(pathway(key,3,true),'transcript'),1)
@@ -61,7 +67,7 @@ test('the displayed signal and position of the illustrative structures change wi
   assert.ok(count(pathway('idh',3,true),'mark')>count(pathway('idh',3,false),'mark'))
 })
 
-test('all 260 sampled scenes have valid topology, finite positions and bounded geometry',()=>{
+test('all 286 sampled scenes have valid topology, finite positions and bounded geometry',()=>{
   const pool={balls:[],rods:[]}
   let samples=0
   for(const key of keys)for(const alt of [false,true])for(let i=0;i<=12;i++){
@@ -72,7 +78,7 @@ test('all 260 sampled scenes have valid topology, finite positions and bounded g
     for(const {xyz,r,color} of mesh.balls)assert.ok(xyz.every(Number.isFinite)&&r>0&&color>=1)
     samples++
   }
-  assert.equal(samples,260)
+  assert.equal(samples,286)
 })
 test('fast depth ordering retains the appearance of the full-order renderer',()=>{
   const native=accelerated(new WebAssembly.Module(readFileSync('src/molecular/spheres.wasm')))

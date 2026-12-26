@@ -11,4 +11,4 @@ export const hasUnit=(id:string)=>['large-intestine','small-intestine','liver','
   'spleen','kidney','thymus','prostate','lung','lung-ct'].includes(id)
 export const grossTitle='장기 해부 아틀라스'
 export const humanPath=()=>location.hash.startsWith('#anatomy/')?location.hash.slice(9):
-  /^#panel(?:$|\/)/.test(location.hash)?location.hash.slice(1):''
+  /^#(?:panel|marrow|blood)(?:$|\/)/.test(location.hash)?location.hash.slice(1):''

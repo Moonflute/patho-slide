@@ -4,7 +4,7 @@ import {inkTypes,colors,toolName,type Tool} from './marks'
 import {powers,powerText,type SlidePose} from './optics'
 type Entry=[string,()=>void,LucideIcon?,string?,boolean?,boolean?]
 export type Menu=[string,(Entry|null)[]]
-export function Menubar({items,dark,toggle,openBook,library,screen,full,files,lab,help}:{items:Menu[];dark:boolean;toggle:()=>void;openBook:(s:string)=>void;library:()=>void;screen:()=>void;full:boolean;files:()=>void;lab:()=>void;help:()=>void}){
+export function Menubar({items,dark,toggle,openBook,library,screen,full,files,lab,blood,help}:{items:Menu[];dark:boolean;toggle:()=>void;openBook:(s:string)=>void;library:()=>void;screen:()=>void;full:boolean;files:()=>void;lab:()=>void;blood:()=>void;help:()=>void}){
   const [menu,show]=useState(-1)
   const root=useRef<HTMLDivElement>(null)
   const sub=useRef<HTMLDivElement>(null)
@@ -45,6 +45,7 @@ export function Menubar({items,dark,toggle,openBook,library,screen,full,files,la
       <button title="전장 표본 보관함 (O)" aria-label="전장 표본" onClick={files}><FolderOpen/><span>전장 표본</span></button>
       <button title="3D 절단 실습" aria-label="3D 절단 실습" onClick={lab}><Box/><span>절단 실습</span></button>
       <button title="병리 사전 (D)" aria-label="병리 사전" onClick={()=>openBook('read')}><BookOpenText/><span>병리 사전</span></button>
+      <button title="혈액도말 · 사진 320장과 입체 단면" aria-label="혈액도말" className="ps-nav-blood" onClick={blood}><Microscope/><span>혈액도말</span></button>
       <button title="학습 목록" aria-label="학습 목록" onClick={library}><BookOpen/><span>학습 목록</span></button>
       <i/>
       <button title={dark?'밝은 테마':'어두운 테마'} aria-label={dark?'라이트 모드':'다크 모드'} onClick={toggle}>{dark?<Sun/>:<Moon/>}</button>

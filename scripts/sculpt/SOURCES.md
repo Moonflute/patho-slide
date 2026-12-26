@@ -44,19 +44,21 @@ blender -b -t 3 --factory-startup --python-exit-code 1 --python scripts/sculpt/u
 
 ### 신호 경로 모식도
 
-세포막·핵막과 핵공·DNA·RNA·프로테아솜 중심부는 직접 그린 3차원 모식도다. 주요 분자의 윤곽은 아래에서 설명하는 12건 중 11건과 [추가 좌표 6건](../molecular/components.json)을 가공한 것이다. p53 모식도는 2AC0의 DNA 결합 도메인 네 개를, 원자 화면은 1TUP에서 선택한 사슬 하나를 사용한다. 각 도메인의 상대 크기, 생략된 연결부, 포즈와 색 변화는 경로의 순서를 설명하기 위해 배치했다. 추가 자료의 저자 및 DOI는 [신호 경로 출처](../../public/specimens/sculpt.html#pathway)에서 확인할 수 있다.
+세포막·핵막과 핵공·DNA·RNA·프로테아솜 중심부는 직접 그린 3차원 모식도다. 주요 분자의 윤곽은 아래에서 설명하는 14건 중 12건과 [추가 좌표 7건](../molecular/components.json)을 가공한 것이다. p53 모식도는 2AC0의 DNA 결합 도메인 네 개를, 원자 화면은 1TUP에서 선택한 사슬 하나를 사용한다. 각 도메인의 상대 크기, 생략된 연결부, 포즈와 색 변화는 경로의 순서를 설명하기 위해 배치했다. 추가 자료의 저자 및 DOI는 [신호 경로 출처](../../public/specimens/sculpt.html#pathway)에서 확인할 수 있다.
 
 단백질별 설명은 [UniProtKB](https://www.uniprot.org/)의 검토된 기능 기록을 대조하여 따로 작성했다. 화면에 표시하는 모식도의 조건과 각 단계의 참고 항목은 [stories](../../src/molecular/pathways.ts)에 있다. 사용한 공개 구조의 대체 위치·배향·사슬을 처리하는 방법은 [데이터 생성 코드](../molecular/motifs.py)에 표시한다. 모식도의 구는 원자 위치 측정에 사용할 수 없다.
 
 ### 분자 좌표와 관찰 지점
 
-[wwPDB 아카이브 사용 정책](https://www.wwpdb.org/about/usage-policies)에 따른 CC0 1.0 자료다. [선택 범위·원저자·논문·해상도](../../public/specimens/sculpt.html#pdb)를 공개한다. 원본 12건의 SHA-256과 선택 사슬·저분자·이온은 [source.json](../molecular/source.json), 36개 관찰 지점의 PDB 원자 일련번호는 [landmarks.json](../molecular/landmarks.json)에 있다. 재생성 시 파일 지문이 달라지면 변경 내용을 먼저 대조해야 한다.
+[wwPDB 아카이브 사용 정책](https://www.wwpdb.org/about/usage-policies)에 따른 CC0 1.0 자료다. [선택 범위·원저자·논문·해상도](../../public/specimens/sculpt.html#pdb)를 공개한다. 원본 14건의 SHA-256과 선택 사슬·저분자·이온은 [source.json](../molecular/source.json), 42개 관찰 지점의 PDB 원자 일련번호는 [landmarks.json](../molecular/landmarks.json)에 있다. 재생성 시 파일 지문이 달라지면 변경 내용을 먼저 대조해야 한다.
 
 - 좌표는 수소와 중수소, 물, 점유율 0인 원자와 선택 범위 밖의 성분을 제외했다. 대체 좌표는 점유율이 높은 위치, 동률이면 기록 순으로 선택한다. 잔기마다 선택한 대체 위치가 일관적인지 점검한다.
 - 리본은 Cα 또는 DNA C4′를 따라 만들고 사슬 단절을 건너뛰지 않는다. HELIX와 SHEET 레코드를 이용해 폭과 방향을 정한다. 고리 원판과 굵기는 도식이다. 전체 구조에서 관찰점은 두 원자 중간을 투영한 위치이므로 표면에 가려진 부위를 가리킬 수 있다.
 - 원자 파일은 zlib으로 압축한 JSON이다. PDB의 0.001 Å 기록 단위를 정수로 유지한다. 표시는 0.01 Å 단위로 반올림한다. 표기 정밀도는 결정의 해상도나 좌표의 정확도를 보장하지 않는다. 좌표를 통해 결합 차수·세기·기능적 영향을 추정하지 않는다.
 - 저분자는 CONECT, 고분자는 근사 공유 반경과 서열 연속성, 이황화 결합은 명시된 기록을 사용한다. 1N8Z의 C 사슬 Cys578–Cys601은 SSBOND 27에 2.90 Å로 실려 있다. 이온과의 접촉은 공유 결합으로 그리지 않는다. 주변 반경이 잔기 중간을 가를 때 바로 연결된 이웃을 한 번 더 표시한다.
 - KRAS 두 표본은 공통 Cα 중 166번 이내에서 30–38과 59–76을 제외한 139곳을 최소제곱 강체 정렬했다. 해당 집합 RMSD는 0.4269 Å이다. 표시하는 두 상태는 독립적인 결정 구조다. Switch II의 거리는 GDP β 인산 및 GppNHp γ 인산을 각각 사용한다.
+- ABL1은 이매티닙 결합 2HYY와 다사티닙 결합 2GQG의 A 사슬을 232개 공통 Cα로 정렬했다. 인산 결합 고리와 활성화 분절은 맞춤에서 제외했다. RMSD는 1.0542 Å이다. 2GQG PTR393의 산소 넷은 REMARK 470에서 누락으로 표시되어 복원하지 않았고 인 원자에 가상의 결합을 그리지 않는다.
+- BCR::ABL1 모식도는 1K1F A–D 사슬과 2HYY A 사슬을 이용한다. 염색체의 상대적 길이와 전좌 위치, 단백질의 간격과 결합 방식, 신호의 시간은 설명을 위해 단순화했다. 두 억제제의 결합 구조는 각각 분리된 ABL1 키나아제 도메인이다.
 
 ```sh
 python scripts/molecular/export.py /tmp/patho-pdb --download

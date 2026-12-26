@@ -2,7 +2,7 @@ import type {Pdb} from './structures.ts'
 
 export const routes={
   '4OBE':'ras','6GOD':'ras','1JPW':'wnt','1TUP':'p53','1LM8':'vhl','1N8Z':'her',
-  '3NJP':'egfr','1M17':'egfr','1UWH':'braf','1T46':'kit','1T5Z':'ar','3INM':'idh',
+  '3NJP':'egfr','1M17':'egfr','1UWH':'braf','1T46':'kit','1T5Z':'ar','3INM':'idh','2HYY':'abl','2GQG':'abl',
 } as const satisfies Record<Pdb,string>
 export type Pathway=typeof routes[Pdb]
 type Step=readonly [name:string,location:string,control:string,alternate?:string]
@@ -14,6 +14,22 @@ export type Story={
   sources:[string,string][]
 }
 export const stories:Record<Pathway,Story>={
+  abl:{
+    compare:['융합 없음','BCR::ABL1'],
+    steps:[
+      ['염색체 9와 22','핵 · 위치도','9번 염색체의 ABL1과 22번 염색체의 BCR을 표시합니다. 각 쌍 중 하나만 그렸고, 길이와 띠는 모식적입니다.',
+        '전형적인 t(9;22)에서는 22번 유래 염색체에 BCR::ABL1이 위치합니다. 이 짧아진 der(22)가 필라델피아 염색체입니다.'],
+      ['단백질 배열','세포질','BCR과 ABL1은 각각 별개의 단백질입니다. ABL1의 활성은 세포 내 신호에 따라 조절됩니다.',
+        '융합 유전자에서 하나의 단백질이 만들어집니다. BCR의 올리고머 형성 부위와 ABL1 키나아제가 이어지는 관계를 단순화했습니다.'],
+      ['성장 신호','세포질','자극이 낮은 시점입니다. 이 그림에서는 RAS와 MAPK로 전달되는 신호가 낮습니다.',
+        '지속적인 티로신 키나아제 활성은 매개 단백질을 통해 RAS–MAPK 신호를 높일 수 있습니다. 중간 단계와 STAT5 등 다른 경로는 생략했습니다.'],
+      ['골수계 증식','핵 · 전사','전사 반응은 세포 상태에 따라 달라집니다. 자극이 낮아도 모든 세포 활동이 멈추는 것은 아닙니다.',
+        '증식과 생존에 관여하는 신호가 이어집니다. CML 만성기 골수에서 과립구계 세포가 다양한 성숙 단계로 섞여 보이는 소견과 연결하세요.'],
+    ],
+    question:'BCR::ABL1 융합이 확인되면 모두 CML인가요?',
+    answer:'B림프모구백혈병 등에서도 관찰됩니다. 질환 분류에는 선행 병력, 혈액과 골수의 형태, 면역표현형과 유전 소견을 함께 평가해야 합니다.',
+    sources:[['BCR','P11274'],['ABL1','P00519'],['KRAS','P01116']],
+  },
   ras:{
     compare:['정상 조절','가수분해 저하'],
     steps:[

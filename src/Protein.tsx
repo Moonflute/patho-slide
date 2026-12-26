@@ -6,16 +6,16 @@ import {orbit,type Orbit,type Frame} from './sculptGL'
 import {palette,pockets} from './molecular/pockets'
 import {structures,type Pdb} from './molecular/structures'
 import {Details,Provenance,SiteList,Zoom,type Mode,type ModeLink} from './molecular/Controls'
+import {comparison} from './molecular/comparison'
 import {lengthStep} from './molecular/marks'
 import './molecular/workbench.css'
 
 const Pathway=lazy(()=>import('./molecular/Pathway'))
 const Atoms=lazy(()=>import('./molecular/Atoms'))
-const kras=(id:Pdb)=>id==='4OBE'||id==='6GOD'
 export function moleculePath(pdb:Pdb,tail:string){
   const [mode,n,kind]=tail.split('/')
   if(mode==='pathway')return 'pathway/'+(/^[1234]$/.test(n)?n:'1')+(kind==='variant'?'/variant':'')
-  if(mode!=='ribbon'&&mode!=='atoms'&&!(mode==='compare'&&kras(pdb)))return ''
+  if(mode!=='ribbon'&&mode!=='atoms'&&!(mode==='compare'&&comparison(pdb)))return ''
   return mode+'/'+(/^[123]$/.test(n)?n:mode==='compare'?'2':'1')
 }
 
@@ -119,7 +119,7 @@ export function Protein({data,tail,link}:{data:Mechanism;tail:string;link:(tail:
   const site=Number(n)-1
   const open:ModeLink=(next,i)=>link(next+'/'+(i+1))
   const views:[Mode,string,typeof Atom][]=[['ribbon','전체 구조',OrbitIcon],['atoms','원자·거리',Atom]]
-  if(kras(id))views.push(['compare','두 상태 비교',GitCompareArrows])
+  if(comparison(id))views.push(['compare','두 상태 비교',GitCompareArrows])
   views.push(['pathway','신호 경로',Waypoints])
   return <>
     <div className="ma-tools">

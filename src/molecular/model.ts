@@ -1,4 +1,5 @@
-import {alignment,structures,type Pdb} from './structures.ts'
+import type {Registration} from './comparison.ts'
+import {structures,type Pdb} from './structures.ts'
 import {caption} from './pockets.ts'
 
 export type Atom=[serial:number,residueIndex:number,element:string,name:string,x:number,y:number,z:number,neighbors:number,occupancy:number,alt:string]
@@ -30,9 +31,9 @@ export const diff=(a:Vec,b:Vec):Vec=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]]
 export const plus=(a:Vec,b:Vec):Vec=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]]
 export const times=([x,y,z]:Vec,k:number):Vec=>[x*k,y*k,z*k]
 export const mid=(a:Vec,b:Vec)=>times(plus(a,b),.5)
-export function position(atom:Atom,registered=false):Vec{
+export function position(atom:Atom,alignment?:Registration):Vec{
   const p:Vec=[atom[4]/1000,atom[5]/1000,atom[6]/1000]
-  if(!registered)return p
+  if(!alignment)return p
   const q=transform(alignment.rotate,p)
   return [q[0]+alignment.translate[0],q[1]+alignment.translate[1],q[2]+alignment.translate[2]]
 }
@@ -80,7 +81,7 @@ export type SiteScene=Shapes&{
   center:Vec
   span:number
 }
-export function localScene(model:Model,index:number,scope:Scope,style:RenderStyle,registered=false):SiteScene{
+export function localScene(model:Model,index:number,scope:Scope,style:RenderStyle,registered?:Registration):SiteScene{
   const {atoms,bonds}=model
   const pair=sitePair(model,index)
   const a=atoms[pair[0]],b=atoms[pair[1]]

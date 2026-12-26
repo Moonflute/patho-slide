@@ -28,5 +28,11 @@
     "title": "AR·DNA",
     "chains": "ABCD",
     "sha256": "9b28f5f094e4da648112c1bd609c0429418fe436c6641c837b65895b7202251c"
+  },
+  "1K1F": {
+    "title": "BCR · oligomerization domain",
+    "chains": "ABCD",
+    "doi": "10.1038/nsb747",
+    "sha256": "2026dd4801f08a448bdaac8fe35fb78dda55c691418ea1c4fc1fc20ee530a77e"
   }
 }

@@ -1,5 +1,6 @@
-import {useEffect,useImperativeHandle,useLayoutEffect,useRef,useState,type PointerEvent,type Ref} from 'react'
+import {useEffect,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState,type PointerEvent,type Ref} from 'react'
 import {ChevronDown,ChevronUp,RotateCcw,X} from 'lucide-react'
+import {updateInk,type InkFrame} from './ink'
 import {clamp} from '../anatomy.ts'
 import {scanFor,scans} from '../wsi.ts'
 import {tileRoot,tileViewer,type TileState} from '../tiles.ts'
@@ -69,7 +70,7 @@ export default function Stage({ref,view,idx,active,dual,lock,masked,map,bar,acti
   const current=useRef(view),zoom=useRef(update),space=useRef(false)
   const {key}=view,mpp=scans[key].mpp,world=oriented(box,view.angle)
   const w=Math.ceil(world.w-1e-6),h=Math.ceil(world.h-1e-6),scale=scaleBar(view.k,box.w)
-  const list=visible?marks.filter(m=>m.key===key&&m.id!==draft?.id):[]
+  const list=useMemo(()=>visible?marks.filter(m=>m.key===key&&m.id!==draft?.id):[],[visible,marks,key,draft?.id])
   const info=resolution(view,state.level,state.sample)
   const surface=filter(adjust)
   function setDraft(m?:Mark){shape.current=m;sketch(m)}
@@ -96,7 +97,10 @@ export default function Stage({ref,view,idx,active,dual,lock,masked,map,bar,acti
   })
   useLayoutEffect(()=>{
     const el=area.current!
-    const measure=()=>resize({w:Math.max(1,el.clientWidth),h:Math.max(1,el.clientHeight)})
+    const measure=()=>{
+      const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight)
+      resize(o=>o.w===w&&o.h===h?o:{w,h})
+    }
     measure()
     const ro=new ResizeObserver(measure)
     ro.observe(el)
@@ -130,20 +134,10 @@ export default function Stage({ref,view,idx,active,dual,lock,masked,map,bar,acti
   },[view,w,h,mpp,key])
   useEffect(()=>{cancel()},[key,tool])
   useEffect(()=>{if(!active)cancel()},[active])
-  useLayoutEffect(()=>{
-    const c=overlay.current!
-    if(!list.length&&!draft){
-      if(c.width||c.height){c.width=0;c.height=0}
-      return
-    }
-    const ctx=c.getContext('2d')!,r=Math.min(devicePixelRatio,2)
-    const dx=Math.round(box.w*r),dy=Math.round(box.h*r)
-    if(c.width!==dx)c.width=dx
-    if(c.height!==dy)c.height=dy
-    ctx.setTransform(r,0,0,r,0,0)
-    ctx.clearRect(0,0,box.w,box.h)
-    drawMarks(ctx,view,box,list,selected,draft?.type==='polygon'&&hover?{...draft,path:[...draft.path,hover]}:draft)
-  },[box,view,marks,visible,selected,draft,hover,key])
+  const cache=useRef<InkFrame|undefined>(undefined)
+  useLayoutEffect(()=>updateInk(overlay.current!,cache,view,box,list,selected,
+    draft?.type==='polygon'&&hover?{...draft,path:[...draft.path,hover]}:draft),
+    [box,view,list,selected,draft,hover])
   useImperativeHandle(ref,()=>({
     size:()=>box,cancel,finish,
     export(){
@@ -255,7 +249,8 @@ export default function Stage({ref,view,idx,active,dual,lock,masked,map,bar,acti
       <span>{stainFor(key)}</span><strong>{powerText(view)}</strong><button title="이 창 닫기" onClick={onClose}><X/></button></div>}
     <div className="ps-field" ref={area}>
       <canvas className="ps-plate" ref={canvas} style={{filter:surface}} aria-hidden/>
-      <canvas ref={overlay} tabIndex={0} className={'ps-draw '+tool+(dragging?' moving':'')}
+      <canvas ref={overlay} className="ps-ink" aria-hidden/>
+      <canvas width={0} height={0} tabIndex={0} className={'ps-draw '+tool+(dragging?' moving':'')}
         aria-label={(masked?'가림 표본':slideName(key))+' '+stainFor(key)+' 슬라이드. 휠로 확대, 드래그로 이동, Shift와 휠로 회전'}
         onFocus={activate} onPointerDown={down} onPointerMove={travel} onPointerUp={up}
         onPointerCancel={cancel} onContextMenu={e=>e.preventDefault()} onPointerLeave={()=>pointer(null)}

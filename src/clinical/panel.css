@@ -112,3 +112,23 @@ dialog.lp-panel[open] {display:grid;grid-template-rows:43px 36px minmax(0,1fr) 2
   .lp-bottom,.lp-bottom a {padding:0 4px;font-size:10.5px}
   .lp-tools>button:last-child {position:sticky;right:0;background:var(--steel);border-left:1px solid var(--hairline)}
 }
+.lp-copy {position:absolute;bottom:37px;left:50%;transform:translate(-50%);background:#1d2633ec;color:#fff;padding:5px 12px;font-size:13px;white-space:nowrap;pointer-events:none}
+@media(max-width:390px){
+  .lp-title>b {font-size:10px;margin-left:1px;padding-left:4px}
+  .lp-title button:first-of-type {padding:4px}
+  .lp-board[data-count="4"] .lp-tab select {width:0;flex:1}
+}
+.lp-break {display:none}
+@media(max-width:720px){
+  dialog.lp-panel[open] {grid-template-rows:41px auto minmax(0,1fr) 24px}
+  .lp-panel .lp-tools {flex-wrap:wrap;justify-content:space-between;gap:1px;padding:2px 4px;overflow:visible}
+  .lp-tools .lp-break {display:block;flex-basis:100%;height:0}
+  .lp-tools>i,.lp-tools>div {display:none}
+  .lp-tools button {height:29px;padding:0 5px}
+  .lp-tools>button:last-child {position:static}
+  .lp-tools>button:nth-child(7),.lp-tools>button:nth-child(13) {border-right:1px solid var(--hairline)}
+}
+@media(max-width:360px){
+  .lp-tools button {padding:0 4px;gap:3px}
+  .lp-tools>button:last-child svg {display:none}
+}

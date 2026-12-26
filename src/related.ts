@@ -68,6 +68,10 @@ export function related(topic:string,topics:Topic[]){
     add('anatomy/series/colon','대장샘 · 연속 절편','10× / 40× 촬영과 샘 재구성','./specimens/seq-c1-19-s.webp')
   if(['HPB-06','HPB-07','L-03','E-10','S-01','S-02'].includes(topic))
     add('anatomy/series/pancreas','췌장 · 연속 절편','10× / 40× 촬영과 절편 배열','./specimens/seq-p1-22-s.webp')
+  const smear:Record<string,string>={'L-06':'neutrophil','L-07':'lymphocyte','L-08':'monocyte','L-09':'basophil','L-10':'platelet','HEM-01':'lymphocyte','HEM-02':'ig','HEM-03':'erythroblast','I-06':'eosinophil'}
+  if(smear[topic])add('blood/'+smear[topic]+'/model','혈액도말 · 사진과 3D','8개 군 320장 · 단면과 분류 연습','./specimens/smear-'+smear[topic]+'.webp')
+  if(smear[topic]||topic==='T-08')
+    add('marrow','골수도말 · 백혈병','23개 시야 · 성숙 단계와 판독 차이','./specimens/bm-myeloid-0.jpg')
   const em=emFor(topic)
   if(em){
     const [key,name,,line]=cellField(em.split('/')[2])

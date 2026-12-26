@@ -1,0 +1,1254 @@
+{
+  "doi": "10.5281/zenodo.14933087",
+  "base": "https://idc-open-data.s3.amazonaws.com/",
+  "source": "bonemarrowwsi_pediatricleukemia",
+  "slides": [
+    {
+      "index": 0,
+      "slide": "a0e25203-1c6a-4915-88f0-37bfe0cf78bc/cc462182-1aa4-4acd-ba0c-09aa054b7fab.dcm",
+      "header": 364976,
+      "sha256": "5322675500fc21b2bdb50af9e7c4d07c2e15a7f5476e9336e40a56de16b7992f",
+      "annotations": [
+        {
+          "key": "aa0c4a3e-0e16-45bf-a5e2-ac52f98a84c9/6cc55172-90e9-4d75-a7c1-927293f62256.dcm",
+          "sha256": "9372cb8207d5ed13ee3cebb57b8b142ac0c6567f00d8e2c639be2f8d8637eab8"
+        },
+        {
+          "key": "d8d5304d-b58c-4a71-90aa-43d5065826cb/f27c24e5-0032-49f3-9259-cd6ea9f5a1cb.dcm",
+          "sha256": "6fe7e82c2ae6d3af371e3c19c6a8aa78f004b12996405fa2fa08f97c74df48c1"
+        },
+        {
+          "key": "d4437dee-bef2-4215-a94d-1515352c3186/ab2c6df5-b23c-45ea-b05b-4d457628abf5.dcm",
+          "sha256": "d4ae1e29b2a8451b7c3c1a5bdf81963ea91cd9b1d05bd6934f3590b7a0d645bf"
+        },
+        {
+          "key": "7a319197-4e9b-4a4d-a151-e0fcb316493f/52f5f828-5a5f-4539-9e55-4b44e674b9e5.dcm",
+          "sha256": "cf03735a313f960b3b86548aafcf502750677a62957543a01e87e00b6ec5093b"
+        },
+        {
+          "key": "c02ad8e9-77fe-457c-8452-753472f27edd/c047c0ef-a65b-4ee1-8c51-e3bacc041b5d.dcm",
+          "sha256": "83052297c6f020a05e2c4482aece03c5b4a116970f9697ed72418eb1f421c9e4"
+        },
+        {
+          "key": "12f3bd14-f9d5-4659-a380-91f2f4c83212/83cf2a9b-616f-4350-a01f-17c2b0d76490.dcm",
+          "sha256": "a4bebc744919790eafe63bd70f334f6e9977d6596eb7635f53e089cb599f579d"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "slide": "128d6dd1-944d-4192-8966-8fb69ed4460c/4e629abf-d9ad-47a7-8b5e-4d39f2c26a46.dcm",
+      "header": 380576,
+      "sha256": "aeecd9c072b58b82f7e5f49e1a9bbfa6984a9e9064ec7ff0727b86579a2a2a6b",
+      "annotations": [
+        {
+          "key": "8190a116-525c-46fc-9a31-c1c54a512895/ddb6e4ec-a79d-44e9-8073-b51dfa49be8c.dcm",
+          "sha256": "a86b08f428f3ff5bc19f5f5a7116a377283181a8c4106fb655a53459d31abdc6"
+        },
+        {
+          "key": "5e05c5e2-5bf2-4876-a076-51301c77e2ae/de569c28-922a-46d9-ae24-b7385ee22dc5.dcm",
+          "sha256": "cb558cca9d2705b30b02f8d7f48c9616f402c27b19d65e411dbc260de10ddb90"
+        },
+        {
+          "key": "f37d2760-9731-4703-aee7-793ee5682fb4/dd916ce5-8cb4-48a9-b4de-0cf45f87f994.dcm",
+          "sha256": "ce98e6a15201f2382de40f58e2104a638eaa2f87211c51f18565f55f5f1b4b57"
+        },
+        {
+          "key": "1b8f1500-949b-4e53-ac60-fa178a96fdac/9ae8e111-464d-4433-a283-5f77fa53c4ee.dcm",
+          "sha256": "fc755615ec07f8a68b56ec197f6027fd2f83434d3c76173f12800f1d5599cad5"
+        },
+        {
+          "key": "44ef11a2-c333-4fbc-8584-1361d7b6f0bc/de94e503-7970-4601-8951-7305fdda2155.dcm",
+          "sha256": "6e46fc11ad9a1762bfa664404a37c5300ce8fb40ae9422ee72e2b2c4bd80434a"
+        },
+        {
+          "key": "a141caa6-e98d-4dbc-9362-361c17700090/a94b60e3-a681-4968-aed7-81119ba6a90c.dcm",
+          "sha256": "8946e648d639e8af1f8412c629218b55fea57c483a4b20c6077926b9af8b8f76"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "slide": "d6b62c78-f52d-48b6-a8fe-d27b73ed850f/30e290bb-a0ad-492f-b8a8-c55edd84a38e.dcm",
+      "header": 1342144,
+      "sha256": "44623c399dece9b5f56999265d6e97fd32abff9f03efd43e1dee09e67f46f632",
+      "annotations": [
+        {
+          "key": "db2abbb6-8659-4778-9ec3-a0c68edff7ab/cc9937c7-843f-4dc0-82f6-e0db69b99584.dcm",
+          "sha256": "a331eccc4763fe3c5040278709a9a7f1cc32c629d62f5d1b3c672c90cce6dc33"
+        },
+        {
+          "key": "28b20cf3-8da2-44b9-a8a6-978a48223f4b/1088da72-5917-43ab-8918-979ced95778b.dcm",
+          "sha256": "987ce83d7f48fa557b91c5cbbbea13cd7d44ffddf6a61137a15c02527dd8ab3b"
+        },
+        {
+          "key": "1593168a-3153-4b3e-9943-2f5dfe4a3e09/b0015fde-7c9b-4550-9816-8374728320b5.dcm",
+          "sha256": "70630c375e21b73556246bafd542362d168c632de62d03926b87f1dd64ed9074"
+        },
+        {
+          "key": "c17e6913-5cd0-4864-a63a-82b3a6273a3e/e20a4f52-aad1-44f9-86cb-beaa3717e3cd.dcm",
+          "sha256": "93aa1e29ee96f3c05e5b090a22227f4d2f177f2f29eb01fc90c6675374c7f4a0"
+        },
+        {
+          "key": "8944656c-c236-4392-9597-b24839c06ac2/6440e2a2-43ac-4d00-a6c6-c21973606be0.dcm",
+          "sha256": "cc647e3f7765e0cc93f3788e3a6e95f3a6ed6c9d2d43de4d5a4c1bf95772ab22"
+        },
+        {
+          "key": "ddad30eb-07a4-4f57-b3a8-c0db0710cd15/f106c127-3b71-4e6d-abdc-f8e8683b9bce.dcm",
+          "sha256": "0808d48fbcfaddbb0b10703d2c61d48cb86a39670f9b62f30872f9440dcea98e"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "slide": "d5b04d4d-7dc6-47a9-8c0b-9c9fbb09d6b9/7b73b550-e6ad-48e9-bd75-840531b26b14.dcm",
+      "header": 1335168,
+      "sha256": "84e4ab8b8ad1dc5e1676a7f672b4c04718a34ef37b9527250b20fb0b0990f79b",
+      "annotations": [
+        {
+          "key": "3414d74a-1f1a-4b5e-810d-7ba14833ed29/37596d92-f35c-4fca-a216-689079a3c66b.dcm",
+          "sha256": "6fa26602e8b49031453faed88b3f056656662dc1e6e96db6be664d52ddd18332"
+        },
+        {
+          "key": "f96743f7-9ebe-4697-a98f-6a4faade78a2/e744880d-29e9-4829-b2e4-ed60b3c46755.dcm",
+          "sha256": "0767a854a4d0f3cb76490649aa3388d2fe9a166d8df43c5277d713f25973ee36"
+        },
+        {
+          "key": "62cea3c8-2d83-48e5-8157-0967a83fc700/e6ac236c-7564-44fc-b895-6607ca364139.dcm",
+          "sha256": "85698f5d2624a0e6340d5bed6213bbb86ee91433c2c2910cfa0033b3d43c4bd6"
+        },
+        {
+          "key": "8f4ce5f4-3334-4bd7-9af3-cade1cf1e6dd/aaf1b290-801c-4409-8715-1cbaf6973f0e.dcm",
+          "sha256": "f117edaab1246aca20a84e92a0cd5a338ca8bbfe5b2d59af27ebb84b54affc05"
+        },
+        {
+          "key": "26ce8fda-592d-4a2b-af29-bbeddc8c0cdc/4e58dfdb-fac4-4ff5-8801-d220c477ebfe.dcm",
+          "sha256": "4f3c9fb52bc199b8bb9139dd2ffbd6be5e8149770e59996dd4502aed4eb564d1"
+        },
+        {
+          "key": "1c6b4b77-1daf-4584-b860-45ff72768853/44314a72-1e5f-44eb-af7d-4f203a76d188.dcm",
+          "sha256": "2add0bfbc2e7f862d25597c3a2f1f8666acdbae5e425d41aa648653fc2dce06a"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "slide": "833887d1-5fee-4171-a0b8-e43c9e1d41ce/79fa9b5f-28b8-4d14-83eb-14b5adf561ad.dcm",
+      "header": 1355008,
+      "sha256": "bcb4424f6f0f953a045ed68fc8330421f5d62bf1b3f905fd16c059c1406cd8b4",
+      "annotations": [
+        {
+          "key": "db7c2552-7b97-460d-8e2a-776993a9065b/6da14bc5-cd7f-42c9-a18b-80aad7980e50.dcm",
+          "sha256": "886b63cca36b408c6f2195e16785de64f990c454fc6be6763ace3d9ae202863a"
+        },
+        {
+          "key": "8a09b892-d5bd-4bd9-b560-824763850380/c6a5b1b8-ceef-475a-bda3-46ecd5ae7cb9.dcm",
+          "sha256": "9906c4556a2376cf0be9e9c23e1dc1a1590088b04fdf2e83bb1142e0727d2065"
+        },
+        {
+          "key": "8881f80f-0221-43d2-b650-3eee4e39d034/2de33cc8-ca6c-405f-9adb-20c2b0ff9a99.dcm",
+          "sha256": "76e444e4d66d2e76769a043b4048c18e3bb28546ed85eacc932e306dbce4c4b1"
+        },
+        {
+          "key": "b36e9168-f2d4-4373-bc92-98dc856cc4cb/58019435-3856-41e5-ba36-40a2eb503447.dcm",
+          "sha256": "87945ad2ec7bd8fa3d2687a66e35bff93f1020c236b9a3710842150809583892"
+        },
+        {
+          "key": "0a6c4bfc-0e27-485b-9233-1b464ce18458/3a2303b2-9e49-44fd-b68c-5b5097661903.dcm",
+          "sha256": "2673dea90010c40fca4182f34548ae0f678382a3908738931c6075f48006ac5d"
+        },
+        {
+          "key": "e2f8d100-8647-4207-9cc5-c8d5dbc1e426/f29fdc84-3fe0-4d2c-bf15-c3432313a0a3.dcm",
+          "sha256": "3cb410083cf516bd6699e61f6956ee62c0ee8eb6670f7688f151167fb5cf8d6a"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "slide": "ab624160-149d-4a02-80d4-ed0b32ce33a7/aa8ab6c9-9396-4f09-b261-af06b9de3c97.dcm",
+      "header": 928496,
+      "sha256": "a25a53a98a67f34bb3da421981dc7fb2970d37baa41784a215872797f67a5fb5",
+      "annotations": [
+        {
+          "key": "4dfde0cd-10b3-4722-ab4b-14900ce9fd24/4807a7e4-b4d7-4e6f-a931-0977429867a5.dcm",
+          "sha256": "f8f168f402eef7970b7e5d0303d1e33541b5ba11c02feb9180a629433b7d2d80"
+        },
+        {
+          "key": "5a176a15-3ec7-4893-a2b0-a8b22bb7f2e8/bdf704e2-502d-4e88-b28d-041e854e248f.dcm",
+          "sha256": "3f608b59ff520b7d637d86e51a2b6a002035fa056b179e1655bb609405fc2f9f"
+        },
+        {
+          "key": "d675e096-be22-4034-a407-2ca16f457c98/b411eebe-1bf3-4bf9-8e23-cf9b8a35c223.dcm",
+          "sha256": "5c7cb3b06633e1b5c0aaec2b2e5992205930ea942088847568e4ae62ae85764e"
+        },
+        {
+          "key": "5fa6ab87-60af-413f-b24f-d4cee0d72796/e94f8f70-7c13-4f9a-9d78-61e98f92f0e5.dcm",
+          "sha256": "3c9189aeeaec461fe46a8116bb146ac2f70c4331173387c411a401803f588f67"
+        },
+        {
+          "key": "d5455859-d2cf-4967-bc35-510a7a32a8c5/afba03f2-38b5-4934-aa49-80747c9971d8.dcm",
+          "sha256": "0e08fd442c816307dcb39fa4994e4bb351eeb6b7cf03988333c71ac6a8e426a7"
+        },
+        {
+          "key": "fe69dce1-21f5-442f-9b6d-d865e6ce0910/3f6a464f-6124-4996-8a69-630fc151405a.dcm",
+          "sha256": "289b63eac8cc1885dce3fbd8eddcb51fe5b205f7e2aa900a301b3541772e7e58"
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "slide": "f8e88b59-4f91-474b-9865-473b0c02be50/1a6fc4d9-2577-48ad-a650-7d6eb7e90e79.dcm",
+      "header": 1350928,
+      "sha256": "5b5e80a4828c9b72e4e3e8a08da4c84d9d0e4439e983c51204c5ddcdf5984ec8",
+      "annotations": [
+        {
+          "key": "b00e0644-9e6a-426d-9b51-b7658323622a/332bab4b-e499-4270-a23a-ac81f707028d.dcm",
+          "sha256": "d7c588ebeaeceb70aa119dac283634d0235761ca00a61665b5816690b728c0c4"
+        },
+        {
+          "key": "4ebec8a0-4e80-4a16-acf8-1000f3fb2c99/59ff3e01-a5cf-4fa0-a644-16a85161bd22.dcm",
+          "sha256": "cd107e87b8dfed7066639241f5f75c0d14e39357ad48a328e11537d46175c5d3"
+        },
+        {
+          "key": "8f23aa80-a11f-4c8d-8f66-4710a4f668c5/323978a4-af14-4ead-8f20-6213996b0867.dcm",
+          "sha256": "d631914d930372493684df6ac5541723426b94af658a0f0aedcac8afa1a0fc18"
+        },
+        {
+          "key": "1110f5e7-6253-41a8-a7e8-a4eeec04376b/cd7ff292-3df7-4b34-8f85-b0bf28581c00.dcm",
+          "sha256": "ab2b40c6b9bf71106e99c3b4b25b3360fd1d3edbad466be11229a23c704b9a1e"
+        },
+        {
+          "key": "9ae47571-18a8-491d-9d33-b92fc6875647/661c51db-a1d9-4aa1-833c-e3201ffbd99b.dcm",
+          "sha256": "f06294e8d5d741afb2fe78cb4e204098a2e3939a0d5f538dfd99ebc47903bb83"
+        },
+        {
+          "key": "385acb25-3c00-453a-868a-7f60253571f3/3357d76f-6adc-4eec-95d9-1a8a31ccc10f.dcm",
+          "sha256": "bf8bfab7a459f943f4fe4d2e7327074de0b68f59fcf74ef44bf1b192a327a113"
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "slide": "9b3c7aa9-a998-4a27-9b16-2b92c0ecb886/8bbfed76-e4c1-4187-98e9-c146cc2c8b8c.dcm",
+      "header": 1362016,
+      "sha256": "9417d3dba60400cdd56bb62b19777e52d49eb9b7bb2bc428abe021274fe28811",
+      "annotations": [
+        {
+          "key": "20993e88-71ff-46d7-b10e-726ea3ef56af/abb5026e-0e1f-4a42-a465-71b824f6627d.dcm",
+          "sha256": "5654afdc01a5e1c7f48508e8893d814812b28eb1e489aca4f464ba06074d9ef2"
+        },
+        {
+          "key": "98c7cc89-2224-4a64-8cfa-6f3a34617f5b/e0467d58-f771-4389-a4a4-ffe088ae3697.dcm",
+          "sha256": "fee4d67ebb5286f852f04cb88740e8ace09f0bda7ace0fb1d0ae10b7933844bd"
+        },
+        {
+          "key": "db2aef40-532b-454c-beb3-92af851052a5/5844dbc5-6159-4c26-91b2-b12ecf686354.dcm",
+          "sha256": "ca30b35834cc026eb276bdec0d4280fb057e8ad957f96775e17cf1c876c944b7"
+        },
+        {
+          "key": "61121fea-c40a-48a0-b9f4-50387867255e/c0a96034-2faf-4e60-8460-9960be1b1ca7.dcm",
+          "sha256": "dfbdd16dbbaaf0bde5764a8a1b96a14567e34a50d6fe6a83a662f20741905365"
+        },
+        {
+          "key": "9aa04764-edca-4fd0-9303-58754b0ed2d1/4b499640-3de3-41ae-b7eb-f08c534afc0c.dcm",
+          "sha256": "0634ff411e9e6ed34bc40d1682dfae36228b2d2d5f2b3771d36a79a20c0b4455"
+        },
+        {
+          "key": "523f85ab-dafe-40d3-8a07-4f1e825785aa/704e7875-59b4-4d20-b78d-310d3912adf8.dcm",
+          "sha256": "50690b0dcd29716d7158c2f77aae2f1f4a1818e682ddfdbffd1f3a4fcd51bdad"
+        }
+      ]
+    },
+    {
+      "index": 42,
+      "slide": "846d2a82-8997-49cb-a350-1738f13b5f16/efd6303c-7c0a-4aee-9896-984f61d22f14.dcm",
+      "header": 1362016,
+      "sha256": "3d28e55d2b318374b36dd527dcfbde76bbb41887f61ba24464873fde4b384743",
+      "annotations": [
+        {
+          "key": "4e000bdc-4226-4e6b-8bc7-f35d1a052a70/01ac5658-53db-4467-b9b3-ab639273d0ad.dcm",
+          "sha256": "c1a420905607da6111b1003d54892f80b40d65abb9a0a3ea07c3ef0826e7e60e"
+        },
+        {
+          "key": "55f5ad85-b487-4230-855e-38af3af3ec21/9039d011-5642-46f8-8f7b-ab51403f5a68.dcm",
+          "sha256": "47551858ca139976924a87a8a957612fe38456caab1b1ce16cea0950931d0deb"
+        },
+        {
+          "key": "185e8ebd-2b97-409e-b48f-0d8beb3e796c/1e3840a6-eab3-4295-a537-15ed551334dc.dcm",
+          "sha256": "9ff00eec6f8af2c0494f8a1a40f616c1c537b035ae840732501aef233a035da2"
+        },
+        {
+          "key": "c1f32eab-057c-45e5-87d7-3d39af37d74d/7b1f1dc9-7bb9-41f5-8d86-bd8ad16f734f.dcm",
+          "sha256": "713c5422b08a2c567674d5a48869caff5ee9d6f9e6e7633233a83807a56030e0"
+        },
+        {
+          "key": "f9fc2e5e-5c24-44a0-8d74-11993ae018ed/e2c9e81b-b361-4bf5-a27a-750781fb4495.dcm",
+          "sha256": "9a5fb8e7583ea9df8046fa0e749e0647aca65330c09eddcb710f321ee66a82da"
+        },
+        {
+          "key": "a256dc62-8d61-4ee4-a868-dec83386b19c/ccb21f31-a63f-4571-ab90-ae9e016f48bf.dcm",
+          "sha256": "c645071a62e3d2c954641d1cc523149fcb171d1711819f203108c562c1ea6409"
+        }
+      ]
+    },
+    {
+      "index": 45,
+      "slide": "779d3ef7-072e-45a4-ae77-2f2f797202c1/32e37ded-7a88-4c6e-af8f-3022296a613a.dcm",
+      "header": 1338080,
+      "sha256": "de2c9dc501c98449bd636e74828f7496ea0cab81039e112523108974f8924acc",
+      "annotations": [
+        {
+          "key": "32acae48-fb62-400c-a7d7-552100a94049/c114aebf-7e92-4fa3-9e03-25b93d23824f.dcm",
+          "sha256": "68608d803994afb48cbb77ebcdef13ea69cb345420849a37d53b9a01e44f93ef"
+        },
+        {
+          "key": "7c0b9d70-643a-45a7-b664-b034e679f8e6/4f0c6a97-973d-4564-a28c-aef82980d1b8.dcm",
+          "sha256": "c396632fc37ac6a99262c890f7170841c33e1e0f237f2a3797f0cfb5b8661a68"
+        },
+        {
+          "key": "b08b7a7d-42da-450c-8941-0f6df0e87133/122a2440-7d9c-467d-afbe-ae1437068894.dcm",
+          "sha256": "e506d986c4b799a64e6ece4e84d5c7e63cfc2b5c847b25e8f1f433b214763f74"
+        },
+        {
+          "key": "00678ef5-fae6-4b98-b08f-b1b832d022d7/190fef1d-6f31-4c90-9d21-9f8ed03dd45e.dcm",
+          "sha256": "f1f9119f23a75a2f41946da99eb5abe1eb8f4bb02867b189bb52f7f8c287e0d1"
+        },
+        {
+          "key": "5bccb613-cd0b-443f-bf40-ccde2579e46b/054fef47-fd96-4022-91c5-569b12bbf287.dcm",
+          "sha256": "b6200e1f3a62cee1edce5e412c9c04636f9c44af820fea63e7862a15f56eb1f0"
+        },
+        {
+          "key": "242235df-6a3c-4fa3-86ee-256b3d66f2ea/2b624bad-c3ab-433b-80b3-16fb800f739d.dcm",
+          "sha256": "37362cfbf83d5fb78f22d466fc9b06deb61809d4450faac9ad79bd0b5213ad2a"
+        }
+      ]
+    },
+    {
+      "index": 49,
+      "slide": "621bcdfa-9036-4208-b183-af51c0be22ad/1444b546-c2d4-4294-acb1-07471bf105bb.dcm",
+      "header": 1362016,
+      "sha256": "89542619002e61d4471f886e67ebc3726e43071bcc2b2b9f71b2fc7caa6d124e",
+      "annotations": [
+        {
+          "key": "1bf5c794-fc15-47d9-8d1f-24fa68c6fd71/d916a922-00ce-43d7-b407-d5e77d473cc4.dcm",
+          "sha256": "7f317e734d5c372afc4db5ab8837c051b8615aa5ecedb49e6c7df9a8dcf97f3f"
+        },
+        {
+          "key": "d24ac27f-d551-43dd-9f1f-a9f97c99f921/e5573ea0-27f9-4040-a061-d5eed95ca78c.dcm",
+          "sha256": "ef16b05390af739268f0bb44a2beb706bffc3f49b8d5a589212e197e646e9268"
+        },
+        {
+          "key": "e91b9ad4-2d09-441d-9f49-fb02af92d748/583fa2a0-180e-45ea-be17-7a20d92f0a48.dcm",
+          "sha256": "1d568365945abb646669e4d04fee8b95e4f220b9f17c43bd46a7bc46515b2d1c"
+        },
+        {
+          "key": "21205e5f-8596-4306-ac1c-05557afc122c/2804f039-0a43-4d8b-85a3-e68dcdb29489.dcm",
+          "sha256": "7f924bdfe44d6c32e9bca603cc2d82a7ae44fefc8f2eb3385eeb21357a6c5f28"
+        },
+        {
+          "key": "6d846830-9fac-4b56-90cb-ae26b8a25ebd/9fb923b6-eb10-43c0-81b3-c87280f9b1dd.dcm",
+          "sha256": "34aff21f38216b35cc6f132fb96254c76a85a788366470b518a0490d2cbdcf8f"
+        },
+        {
+          "key": "3929c274-6144-4471-a661-9eb6a8393032/827dab23-5d1b-4808-9e5f-bed73522f1e9.dcm",
+          "sha256": "1bb64966ddfd67b5a176c70b91840a74d177d5b4f47847c54b04846039079c37"
+        }
+      ]
+    },
+    {
+      "index": 62,
+      "slide": "e51065fe-f8df-4936-8ab4-f69d047ffe3b/ab668591-134d-4b41-9637-9ff548eaebf2.dcm",
+      "header": 1338080,
+      "sha256": "db10baefdc4f72cd5f05de4680af8ffd5dff341180d0c025caed0f4e4707539b",
+      "annotations": [
+        {
+          "key": "748f9b47-d34c-4075-8977-35209b0927c0/e9e22c46-8ead-426f-81cc-ca0ee1d67360.dcm",
+          "sha256": "8997820faf07694e86df0f8da24ae7cb6000b75dd3483b31c8598549fdca6810"
+        },
+        {
+          "key": "766ff6ce-e8e8-4580-a9ef-1746a6910cb7/1724c506-e10a-4130-b911-5c76ce912a05.dcm",
+          "sha256": "d21543a4d939696b4b796e34b23fe15694517278799265b38eee9f60d5d9775d"
+        },
+        {
+          "key": "38644b71-84ee-4a6b-be1d-34a5c3d84d22/fb59e3fa-0509-4671-bdbb-1a151e79050a.dcm",
+          "sha256": "c4a5ebedb51a2f6dddcfd466bde9a2cbba56b7de78d7ead4ba4e8e3ff6e6a852"
+        },
+        {
+          "key": "2002ac3d-d018-4769-9c20-22d1cd13d142/6b265800-c745-478d-8f39-b999ab979b3b.dcm",
+          "sha256": "f9da91c1bd7b6e7acc303f51f99c633a21b512aa77e595ab7adf55e484a45631"
+        },
+        {
+          "key": "a16dff57-8afd-4207-a898-5a540ffb043b/e46a85cd-5c42-4666-87e8-68a99a0ac166.dcm",
+          "sha256": "899fe4acfc5e8976108a543b136e3f2c53e9a7f409f020b5fab6426d05843a61"
+        },
+        {
+          "key": "b8a8703c-642a-467b-ba79-016d7e5b2cb7/e4119a76-164c-4ac3-b491-4557fb875593.dcm",
+          "sha256": "500816176a6c6cc13d23f78cee52454ab8b8cb3c762468d84f39f73b94343003"
+        },
+        {
+          "key": "4d2b3d25-fd39-4cb9-96b6-183dcffdb254/4cdfd7d1-add1-49d0-89fc-ea2b8a623161.dcm",
+          "sha256": "0a8de4ae2e224eb0adbac01ba1fbdcb95ff74e08cfa2821020a8fb9f68cc4f6a"
+        }
+      ]
+    },
+    {
+      "index": 65,
+      "slide": "b67dbcf3-b438-4047-b78d-e7f45dcdd788/2a151424-5769-41b3-b89a-3bece0dae860.dcm",
+      "header": 1345072,
+      "sha256": "a8f28af2f3b9ea3c2027b1ea03d158ee4c372028471abcfb4e3730539c42ce06",
+      "annotations": [
+        {
+          "key": "5ae257d2-3317-4793-aeca-5a02661f6b21/26d8377f-1c5b-47f7-bee5-b2e9f618009e.dcm",
+          "sha256": "97059946e09a64931bc50685e48c51f7cb2631405691b43338d16fd4f483ba04"
+        },
+        {
+          "key": "233cf458-9aaf-4255-bb81-2baca07eae8b/1a2f0a7c-1061-43fe-8c12-bafc4f82599b.dcm",
+          "sha256": "ec5639a143d9d50b0e4dffa9eacef8e09fe58b34f9cdc6fd0b6b7f648b108113"
+        },
+        {
+          "key": "ad4a195f-8674-4de7-9e31-52a82b91ddf0/01a4c83e-f9cf-48ec-9d62-a6122be2be1a.dcm",
+          "sha256": "3a983bfaea6dd9f4401c06a2dc5c825a1efe2649239f3319d338f9b23800c770"
+        },
+        {
+          "key": "3bbb045e-4868-43f8-868a-ffa68f4f872d/da5d1b07-53a1-4ef0-a4dd-f633f5a1efcf.dcm",
+          "sha256": "3d8180dcf7f8cdf030087db807baf93d72ad862110131bbdc382d5dabc4b3587"
+        },
+        {
+          "key": "b6c70c4f-7ca3-44fb-a6fa-3871b0c3016a/bc0d9025-0429-4517-b289-0dba61f8ee24.dcm",
+          "sha256": "2ed6c904ade197c15a18ee424043b973b6e900e13d83231050fc7f58bc2b0288"
+        },
+        {
+          "key": "9921f944-c8d2-4e32-8023-23f070f50eea/26dd373d-a199-4723-b7d7-031172e831b7.dcm",
+          "sha256": "d34ea6291231272dea7a30ba9efcc99a60d0e2efb0267b6b85f8c516efa90ea2"
+        }
+      ]
+    },
+    {
+      "index": 66,
+      "slide": "39e6517f-cc7c-4c01-b769-5c5c4be686c4/d6d0910e-7d8d-4bd5-b430-38cb0e652977.dcm",
+      "header": 1338080,
+      "sha256": "d34ef693105f6f1816d33687aaaae12fa38fa0ce015578667719c904b47ad823",
+      "annotations": [
+        {
+          "key": "ab3dde05-5da2-4f08-907f-416b522c5663/828e99ca-46cb-4604-b1a8-c3229c49ea1c.dcm",
+          "sha256": "ef45d2014593a385427959e955b051d81acff9654e907cc7a30cf6f08bfa6742"
+        },
+        {
+          "key": "b653004c-10ef-4293-ace3-140a961bf22f/470d73a8-8024-49c1-b7c2-4b26dd8685c6.dcm",
+          "sha256": "b8353de2839a8a24024dda8d3f2d1264f87b60a03273adc695af6196872bb7e8"
+        },
+        {
+          "key": "69f33012-93e4-4a4d-831e-7fa13cc3aa14/8c59da30-3020-4568-998a-72969c7fdbab.dcm",
+          "sha256": "2f39a1155addc3c6bad5c882f4fd451a12543a306b2b4730f3a5ae483a08ece1"
+        },
+        {
+          "key": "52a3ae84-47d5-4960-9430-8f80b7bbdb15/e75d5509-5184-4e35-964c-df257ee0578f.dcm",
+          "sha256": "36aa440e662b0f58029cf5166870ddd65a6d109bceef4246e31ecd31dac18891"
+        },
+        {
+          "key": "5f39b9fc-84dd-4398-aa87-e7b7e36f8da1/fec455a8-2ace-4fa0-854f-8bc0d851a033.dcm",
+          "sha256": "d204237040977245eb2d0c17b962420a9b384222e010cf8430bfee413d283ede"
+        },
+        {
+          "key": "23196b91-a880-4039-954f-6cecc95936ec/1ae382e6-957e-425e-ab2d-09445e246075.dcm",
+          "sha256": "177ad259df43f185c3db327dd74e1f161706539330fc58bf39c4ea4f09b3424d"
+        }
+      ]
+    },
+    {
+      "index": 68,
+      "slide": "697e7cdc-e58c-4509-a25f-d087601d09d5/f46a8058-0b1c-4928-88fe-fd75ee4dd923.dcm",
+      "header": 1338080,
+      "sha256": "3c477185cfa3bfb68ebf31b387bfd9e2afaa059f6ffeb3dad7eae62f215e858a",
+      "annotations": [
+        {
+          "key": "2f962158-967a-4d29-a254-e22a293da0a3/6704cbe9-4d5a-47e4-a311-e51f5a21dc48.dcm",
+          "sha256": "342fb6c33ca493e109b5ca275fa29cd4c28f66a279989a732f683f767e6e0c0d"
+        },
+        {
+          "key": "1df5cdd0-504e-46cb-a9f0-034390abec46/746d1177-4dfd-4068-bced-983b4adc8468.dcm",
+          "sha256": "5ba4034473a461a31d0ac7e53a5d50f1e5eeb7b0c093f7624043d2705d2ba878"
+        },
+        {
+          "key": "80fecd43-e8d7-471b-922c-a1a117d2756d/0f9baace-04df-4048-9cf2-2308742074db.dcm",
+          "sha256": "bada3b36bdb440313f136ce2320a5aae6369f1776e8256383d2cd88409a7da5f"
+        },
+        {
+          "key": "fa0e0699-ec4e-41ed-bdf4-1095508b0b95/3a0b2b6c-2070-4ce4-a012-0c042c13fdd8.dcm",
+          "sha256": "3fafa0be5f8deacaadb23618557b9f7ca7c824bd86bb265a7309cc6fa353425b"
+        },
+        {
+          "key": "3b4d10a4-e86f-4c49-9742-73507433663d/1708547f-987b-418c-88d7-3980e756e8ca.dcm",
+          "sha256": "c3f6dd104a7058fa5a3b300ac56cc8cf9ef567a006b940897c458b7fdcfb3776"
+        },
+        {
+          "key": "2a9de665-ab64-48fd-bbfc-8c15637dd1ed/23f4a4f4-ae33-440e-a559-ed0bc104d297.dcm",
+          "sha256": "be5d2a7b16abd9273449200678f77456455e1788656aee4f021efa0bf5cec7ee"
+        }
+      ]
+    },
+    {
+      "index": 84,
+      "slide": "edf78e15-667b-4b1a-b664-3e4d8261fd30/9793f465-d790-43c3-8aab-2170df286011.dcm",
+      "header": 1338080,
+      "sha256": "456f6dae658de415cd401dcc6c31160b87c084c56ad5cfdc33b0a94c13997259",
+      "annotations": [
+        {
+          "key": "a4c0525d-7c0c-410a-9a30-e04677cdf6e5/e6043713-24d7-4b33-883a-2c6cdc1f8bdc.dcm",
+          "sha256": "5bc8b7e910ad7a54fa93d9acba2ebda3ad3c3e60be3b6770b5992c52539379dd"
+        },
+        {
+          "key": "3834fa1d-b0b3-44d2-b156-a17bdc0116e0/c6844519-359d-42b3-a4f2-6906bbd48b2c.dcm",
+          "sha256": "35424fe2ab174ec5560c68a2e385082c65a656ff9d2dc2f3a9254a15485a3c89"
+        },
+        {
+          "key": "5c429931-778e-407a-b33c-bbc64a706b0f/8ae7c4b6-aea8-4a02-bedf-f054e1efb37e.dcm",
+          "sha256": "e73defe73462ec501cc58a71d2edac4566c1a376bb3a0316d3577f06e5efd9dd"
+        },
+        {
+          "key": "df7c6c30-e5a1-4bd4-8cbd-b7a9e475995f/228575cf-f0c4-49d1-b28b-486e46d8cc87.dcm",
+          "sha256": "4d8ea3454c9f25dee5f408c4752620530140cb5ff62193d0593cc651311d085f"
+        },
+        {
+          "key": "fde8838e-39fd-46fd-b2a8-e5b366929d53/bf5acf48-cbf8-4383-a630-7342bccfc920.dcm",
+          "sha256": "354d99439a2e1afe6f4d61313b21ea4c7c0b27692bdd00a21abe382346351047"
+        },
+        {
+          "key": "1e915b20-866f-4e5a-a9dc-be38b440a1fa/09a61a51-d320-48fc-a7ce-9d12a9b81bca.dcm",
+          "sha256": "4f2b5fd84b65ecab8d8a4f7f13064e43182aef7fd37ed856deefc08f0d6872df"
+        },
+        {
+          "key": "f37587c0-291e-4dee-a160-f50ad6b535aa/b934b03d-6657-4a2a-9ba2-d85210e0127c.dcm",
+          "sha256": "d2dfeda4db9e2a96a077449d946b7c81609e70d699d014c2debdb797cf1593ab"
+        }
+      ]
+    },
+    {
+      "index": 93,
+      "slide": "202b24f6-7c9e-4559-9f8b-a8dc61f67aa1/7e689f79-1a8c-4cd6-b92c-a8bf15daeaf4.dcm",
+      "header": 1345072,
+      "sha256": "50ab3a8cad28cb113553068edc9cc13923baebb509abe39480fca66105d9e03b",
+      "annotations": [
+        {
+          "key": "cf249afa-ab82-4755-8d04-9ee62b6d5a52/54320cfc-b8ab-4add-b040-208f2ea5076d.dcm",
+          "sha256": "2aee026ebdf13ee5e91ca770f772ff6ffecbc80b9b5f3b8f11509f563c42c852"
+        },
+        {
+          "key": "4eaba54b-0d0e-4b72-83d5-ca766f63c8de/2a28de31-0fd1-4a31-a17a-199ab1f0b1ca.dcm",
+          "sha256": "fe67bbbbe83d41a8a1dca85a7d6483279deafbf7508f4ad508cd99c243649e15"
+        },
+        {
+          "key": "34ed418a-fb50-4b80-b483-ec5c11eb88e7/7e12b91c-b228-44ed-89a4-92e06e069845.dcm",
+          "sha256": "a46460ede5ecb8f6a169ec20e576cd70bc7ddaaeede83a14049c52af38bf1b49"
+        },
+        {
+          "key": "e96c49e4-4110-4e1f-aa68-8318a631b0dd/a8d245f5-f69f-4791-965e-c4ce660b8837.dcm",
+          "sha256": "e867f0f424a6d54c4e1e220ba4e2de1194c2b6654494356adec5f099c2700f19"
+        },
+        {
+          "key": "c22ca522-28ee-4bb6-ae4a-fd742736a588/809a5ab7-c320-480c-a95b-45075e9d4976.dcm",
+          "sha256": "967ce1046ce7483ed23215f50c12e3f0bd37eef46b827184dd96947c0b99abd7"
+        },
+        {
+          "key": "3d8c8d57-e28e-4edb-8a31-2fc5781183c1/4a11466d-d144-482b-9c9f-ef7a6bce91a4.dcm",
+          "sha256": "9167f99b6f03aaaf7935a78b17719a13f95ce33d6af736f099bdf57d51c02c9d"
+        }
+      ]
+    },
+    {
+      "index": 98,
+      "slide": "687f6a3c-7933-4afa-9de6-09100edf38b5/9894a00b-bd5c-4367-aa8a-ff0684807d46.dcm",
+      "header": 1364976,
+      "sha256": "5309ed76d165bce0dcc3de637c4d2bfcee39af446027cceef233735a50525818",
+      "annotations": [
+        {
+          "key": "444028f8-8df2-4370-a512-ab81eaa9a359/cba51ba7-d2f6-49f9-bc2a-35e5bebced69.dcm",
+          "sha256": "814e6f45f3be082107a3c450737910c236cca40052ad00ad039ae4d93f584975"
+        },
+        {
+          "key": "8413f9c8-abf4-4d7e-83ac-c735b2e12163/e091681f-f8e7-4db3-9577-94f547bf2e19.dcm",
+          "sha256": "d76471a893d3506810f1adfbbc0682a83a190d0c175a3ace0e9540cf3497c1fa"
+        },
+        {
+          "key": "dfea95ba-4463-46c2-883a-5a7445ab3b02/e7473230-59bc-4f26-abfc-69e2d85187e4.dcm",
+          "sha256": "71982055cf6b17de906697e177b2bf8990a829fb8a52c54a236f4b95e0be0d76"
+        },
+        {
+          "key": "26826349-8a32-476d-b933-25e9c22f5672/4f4dfde3-c540-4297-afe5-41d311985f30.dcm",
+          "sha256": "e0f6601627b8765406a66b086a38feae755ac438a9f28586be74b1b8b4837491"
+        },
+        {
+          "key": "6b20fbac-4a72-4a0f-8998-5a249e7f2c41/39e54a62-1413-400a-bb93-0446c36fa6ea.dcm",
+          "sha256": "d88a713da32aea2bcee50a7d092543d356fdc8cd61d375767df86bd362b00756"
+        },
+        {
+          "key": "a4cb1e14-1a93-495a-889f-32c92f55e4df/e536f82a-8df3-4579-9756-79e4129e42bc.dcm",
+          "sha256": "53101ef7f3aa6e4b8512faa0c655998d1a87b383ceab9585cbae07805dfff3c4"
+        }
+      ]
+    },
+    {
+      "index": 105,
+      "slide": "3e734bc0-6331-4813-ada7-57c4e972a7a8/f0bc9077-21c6-4343-8891-7f26dc6dbb92.dcm",
+      "header": 1362016,
+      "sha256": "a234ebeee87775cf7e31d8020b0e8d9c293eb5a62b5f7a0968c8544f2cce7a15",
+      "annotations": [
+        {
+          "key": "a6e93c2e-3128-442e-a2af-295c3a926ed2/a8f77334-0610-4996-9062-9d4161935bb3.dcm",
+          "sha256": "28afd7ea2d39591b368bf68f64c23fb819c0aa79e94dcc0f8f953b7966b1317b"
+        },
+        {
+          "key": "730df13e-6413-4b4a-85b7-78172dbab95f/b15f8c57-43bf-4c30-ae4a-d263aa58484c.dcm",
+          "sha256": "bf4e2ea4392825b7eb3ad9151224c4794085b182918889fba734e39433f71964"
+        },
+        {
+          "key": "709c819c-24cc-48c4-978a-007ced6f1760/4b0a2e03-f072-4ebd-9dbc-8aabcaa8f3a3.dcm",
+          "sha256": "2367409dc498fcbeaf5b747d791cfbc544dad9eafc120f9f682dbe9d6a6efa78"
+        },
+        {
+          "key": "0817f09d-e5ab-401b-8e13-2b9eb6a1ecce/fcc267e3-7504-43b1-af91-7fd66436a6a9.dcm",
+          "sha256": "ea6de2304abce200fad51b2327652136f3549dd39d45f90e76b710477afc69fc"
+        },
+        {
+          "key": "b7aa526c-857e-4be0-9040-9eb78ecc002e/a84d770e-68d4-4d63-a756-1589a929a477.dcm",
+          "sha256": "9bb7442f216542513d5c69e21fa8489c1f2b49520eb22d62b72be2f46fac88a2"
+        },
+        {
+          "key": "b6736c18-4819-43f6-813c-dc9db60500c9/991de123-9a65-4055-8e01-a9ad450395e4.dcm",
+          "sha256": "ce65d831488db8b33257741503518aa59bc24eb0dd8cf4372bf45d2d31805427"
+        }
+      ]
+    },
+    {
+      "index": 109,
+      "slide": "075e2008-b7cd-499a-89ed-0c3833b25659/70260f1d-9e3c-4a35-9057-e9534d75cfcc.dcm",
+      "header": 1345072,
+      "sha256": "21cc284c1f1c076718a334b991d8f3608b92592abe0faccaee9652758d31915b",
+      "annotations": [
+        {
+          "key": "1287a054-69f1-4349-9dc5-780c04db228e/8e68a76a-fd3a-42cf-bf74-099661be933d.dcm",
+          "sha256": "ddf5871ce0420e3fbfd72d7e76c53b66b1b5b9e7b13b88cf33b9d4c2050d2761"
+        },
+        {
+          "key": "13874a01-5c6b-4f1b-b777-6a9693151847/2bb26ee3-078c-4cfd-b4e9-21b0e6d13c12.dcm",
+          "sha256": "2229662355d08681de5c9b9d637387f239b52ccae0697638fe32f403092f934d"
+        },
+        {
+          "key": "b75eecfa-ab30-4ad4-bc4d-be1553eb82c8/16f2878f-4baa-41d8-b2f3-63b09d0d6c84.dcm",
+          "sha256": "b7fc20d13d924d79803c030ac4f1906fca529e35c6acc4909a39eee32281eaf8"
+        },
+        {
+          "key": "21b4fdfd-a485-41e3-a524-fdf4eb834314/8b9341ce-c14b-4d8e-b1ee-63a85bffb731.dcm",
+          "sha256": "a27c4157784804bd34fd469f5f80c3675704899095568ee4d7a675e7a0dd09d9"
+        },
+        {
+          "key": "07eb972d-eb7e-4bc2-be67-f22577ab7d23/c983fff5-1ac3-4fa3-be7b-89bb73707a83.dcm",
+          "sha256": "405d0dab078c7876f493e8af628bbc4a6b44c86a2b04c6ce6ed35af202822323"
+        },
+        {
+          "key": "40591f54-86bf-4bb1-be5d-a03e63a7f749/b9efdc2a-311b-4f7f-9ea4-42a0f04fea14.dcm",
+          "sha256": "d44fb85b91978a05e80f1f7673b6261cdf3045fe71f57109d99a2ab0d19ea0d1"
+        }
+      ]
+    }
+  ],
+  "fields": [
+    [
+      "cml",
+      0,
+      81,
+      93,
+      2,
+      2
+    ],
+    [
+      "granules",
+      2,
+      79,
+      44,
+      2,
+      2
+    ],
+    [
+      "band",
+      3,
+      103,
+      264,
+      1,
+      1
+    ],
+    [
+      "micro",
+      4,
+      27,
+      192,
+      1,
+      2
+    ],
+    [
+      "giants",
+      19,
+      29,
+      74,
+      1,
+      1
+    ],
+    [
+      "phagocyte",
+      19,
+      130,
+      253,
+      1,
+      1
+    ],
+    [
+      "precursor",
+      30,
+      136,
+      213,
+      1,
+      1
+    ],
+    [
+      "myeloid",
+      32,
+      84,
+      185,
+      1,
+      1
+    ],
+    [
+      "spicule",
+      30,
+      77,
+      183,
+      1,
+      1
+    ],
+    [
+      "lymphoid",
+      30,
+      45,
+      183,
+      1,
+      1
+    ],
+    [
+      "advanced",
+      17,
+      139,
+      263,
+      2,
+      2
+    ],
+    [
+      "ball",
+      109,
+      7,
+      91,
+      1,
+      1
+    ],
+    [
+      "plasma",
+      45,
+      93,
+      128,
+      1,
+      2
+    ],
+    [
+      "bcell",
+      42,
+      32,
+      170,
+      2,
+      1
+    ],
+    [
+      "tall",
+      49,
+      144,
+      218,
+      1,
+      1
+    ],
+    [
+      "erythroid",
+      93,
+      153,
+      99,
+      1,
+      2
+    ],
+    [
+      "mixed",
+      98,
+      87,
+      78,
+      1,
+      1
+    ],
+    [
+      "aml",
+      62,
+      71,
+      114,
+      2,
+      1
+    ],
+    [
+      "monoblast",
+      65,
+      135,
+      116,
+      1,
+      2
+    ],
+    [
+      "histiocyte",
+      66,
+      91,
+      69,
+      1,
+      2
+    ],
+    [
+      "discordant",
+      68,
+      100,
+      66,
+      1,
+      1
+    ],
+    [
+      "monocytic",
+      84,
+      87,
+      82,
+      2,
+      2
+    ],
+    [
+      "apl",
+      105,
+      56,
+      100,
+      2,
+      2
+    ]
+  ],
+  "frames": [
+    {
+      "case": 0,
+      "x": 81,
+      "y": 93,
+      "start": 1427189946,
+      "size": 206352,
+      "sha256": "75d6a4c2c36f098ff5dca814987c584ab496ae8043f3b6bdceda1b549a4443fe"
+    },
+    {
+      "case": 0,
+      "x": 82,
+      "y": 93,
+      "start": 1427396306,
+      "size": 195712,
+      "sha256": "4575ca29474f0642a95bc655d3f01737aefc1c2bbbe28428007a320b5eb0037d"
+    },
+    {
+      "case": 0,
+      "x": 81,
+      "y": 94,
+      "start": 1445776168,
+      "size": 198060,
+      "sha256": "c824f40ca465f3c3be7b0e51a7a2061870e5c016ffd0046696bded6f5f0f20c5"
+    },
+    {
+      "case": 0,
+      "x": 82,
+      "y": 94,
+      "start": 1445974236,
+      "size": 196538,
+      "sha256": "5abb32540994eebfbe24585ec343fb4afedef7897c81b1d0c539fa0b4194308b"
+    },
+    {
+      "case": 2,
+      "x": 79,
+      "y": 44,
+      "start": 476476984,
+      "size": 226234,
+      "sha256": "4b4d67ff681cb3caade727845554be5110e84e3de71344cd7f8694b2e1b5ade8"
+    },
+    {
+      "case": 2,
+      "x": 80,
+      "y": 44,
+      "start": 476703226,
+      "size": 221452,
+      "sha256": "6d86c52b69caeb8f5a214197e6c2dcda81cd3cff8018423cade59aab0afeeb14"
+    },
+    {
+      "case": 2,
+      "x": 79,
+      "y": 45,
+      "start": 495205320,
+      "size": 218972,
+      "sha256": "c41573b92cf614ebf6dcb4ad4172ff352b60bc0e0c24937655fddaeee67bcb60"
+    },
+    {
+      "case": 2,
+      "x": 80,
+      "y": 45,
+      "start": 495424300,
+      "size": 212108,
+      "sha256": "87a1241b7b59ae10251705a0c10083b1dc5acfa7a42723b96b1f040dba1dd5ec"
+    },
+    {
+      "case": 3,
+      "x": 103,
+      "y": 264,
+      "start": 1396960596,
+      "size": 179214,
+      "sha256": "c67777f20aa248fda190e646be84a100ecf436604b2d1fce7a1d4a863fc25f8b"
+    },
+    {
+      "case": 4,
+      "x": 27,
+      "y": 192,
+      "start": 3732683652,
+      "size": 175572,
+      "sha256": "f84a254cc031fba9e5f48dd32e77a54c797cb27202d9bfd66386f36631fda789"
+    },
+    {
+      "case": 4,
+      "x": 27,
+      "y": 193,
+      "start": 3749026378,
+      "size": 176318,
+      "sha256": "cac2f88b024998fa785bdadcd0b6f7c281164c2b52426e313b93dc65284160f8"
+    },
+    {
+      "case": 19,
+      "x": 29,
+      "y": 74,
+      "start": 710584032,
+      "size": 155894,
+      "sha256": "3a4f7c45bbebf49da990c3608a3f9af5d1218c28cc0e8ba1bac27ba74ce345dd"
+    },
+    {
+      "case": 19,
+      "x": 130,
+      "y": 253,
+      "start": 5010547852,
+      "size": 192380,
+      "sha256": "cf2a6fc0560c6fddb1a48a5848529d89f91cc727fefdd585cc68e3af0526f2ef"
+    },
+    {
+      "case": 30,
+      "x": 136,
+      "y": 213,
+      "start": 3065264036,
+      "size": 176428,
+      "sha256": "ced245659cd6ca05ff8655faaace5521cc20f6f7c7a25cdd012ee9b580ae7c46"
+    },
+    {
+      "case": 32,
+      "x": 84,
+      "y": 185,
+      "start": 4235434330,
+      "size": 186844,
+      "sha256": "07fb1cc57c4f86f84e29aaabc3ed9732a74a2c38edf2d1954481924700775cc8"
+    },
+    {
+      "case": 30,
+      "x": 77,
+      "y": 183,
+      "start": 2255176754,
+      "size": 144672,
+      "sha256": "9071a0d97618760848fbf21c9d054657244498325b7019c563d9b27ac4ebf7cb"
+    },
+    {
+      "case": 30,
+      "x": 45,
+      "y": 183,
+      "start": 2249741844,
+      "size": 194136,
+      "sha256": "5296bbd0478f66871b94cc10873ffa972401b3f0cf99f8fcb3aa4ee8f2aed190"
+    },
+    {
+      "case": 17,
+      "x": 139,
+      "y": 263,
+      "start": 2460140984,
+      "size": 154222,
+      "sha256": "4d3d3c26f0906831e19e8dacdd8bbd36823a97e0d10d932f45991049c888a217"
+    },
+    {
+      "case": 17,
+      "x": 140,
+      "y": 263,
+      "start": 2460295214,
+      "size": 154372,
+      "sha256": "4769874fdb931f6c80144dc1986a1e1f21f801babf59dce6499fc1ca036414db"
+    },
+    {
+      "case": 17,
+      "x": 139,
+      "y": 264,
+      "start": 2480692278,
+      "size": 153862,
+      "sha256": "e5e5de389b516bf32ba97e5262bcd6a7349d6cbe7379c08b64b8336682d77cb7"
+    },
+    {
+      "case": 17,
+      "x": 140,
+      "y": 264,
+      "start": 2480846148,
+      "size": 163402,
+      "sha256": "4d3762eea96c8f8c23f967dafc9513242cbc9268cd2878773af212d10007ec95"
+    },
+    {
+      "case": 109,
+      "x": 7,
+      "y": 91,
+      "start": 2031222378,
+      "size": 156962,
+      "sha256": "f7cb2a5a2ab0351dab1f3b572b91a7da7636671f98e5d82be4ae5ac83b9da702"
+    },
+    {
+      "case": 45,
+      "x": 93,
+      "y": 128,
+      "start": 1622875566,
+      "size": 160504,
+      "sha256": "a4543477515298424f7b5cf2b5d882fd28d8890e2820ef8365c1d419be08c641"
+    },
+    {
+      "case": 45,
+      "x": 93,
+      "y": 129,
+      "start": 1643313184,
+      "size": 162306,
+      "sha256": "4992b195185612814c9c2f3bbfc0e708c63b5885e39daf9148a6a24f28ad7483"
+    },
+    {
+      "case": 42,
+      "x": 32,
+      "y": 170,
+      "start": 2349340160,
+      "size": 165386,
+      "sha256": "087687be59a1ca14aa97bca8d484ff02a72d5a63274cae1f36cde2a76f2ef570"
+    },
+    {
+      "case": 42,
+      "x": 33,
+      "y": 170,
+      "start": 2349505554,
+      "size": 167628,
+      "sha256": "db81f2de013923b38e0e053c15e7be2611169fbe709b7b763d6e906df6f88d91"
+    },
+    {
+      "case": 49,
+      "x": 144,
+      "y": 218,
+      "start": 2816774306,
+      "size": 150586,
+      "sha256": "a99999bab50a4959b189ff10e61db33541d0a09753c4b57182ccf505540af6aa"
+    },
+    {
+      "case": 93,
+      "x": 153,
+      "y": 99,
+      "start": 1493549282,
+      "size": 155128,
+      "sha256": "c880d9a56e5253322ac1b19c44633d7b3e40eab4c1a3ac24ed5b3d56449c5c28"
+    },
+    {
+      "case": 93,
+      "x": 153,
+      "y": 100,
+      "start": 1518444212,
+      "size": 152846,
+      "sha256": "7054883c325d9890abeac042eb388898f4ee7d2d859b45bcb546801bdd9c74fe"
+    },
+    {
+      "case": 98,
+      "x": 87,
+      "y": 78,
+      "start": 1415893044,
+      "size": 160856,
+      "sha256": "73dd9172f912ffd3a75aecac3d48e660ed767a12df54adf4a4fc60271ffd8637"
+    },
+    {
+      "case": 62,
+      "x": 71,
+      "y": 114,
+      "start": 2183886130,
+      "size": 149666,
+      "sha256": "75d186c43e852fd2319ccf59a328c8b36727023bf79b59cc566c08ea18607638"
+    },
+    {
+      "case": 62,
+      "x": 72,
+      "y": 114,
+      "start": 2184035804,
+      "size": 143820,
+      "sha256": "633d391ca0d37784f462cf78a391fbd23bb0cda726c5e6709559799343b987c7"
+    },
+    {
+      "case": 65,
+      "x": 135,
+      "y": 116,
+      "start": 1206598830,
+      "size": 157716,
+      "sha256": "b7f21cff51833d8c6c38f07172bff4687abba0538f590c9e99235aac02d47a6f"
+    },
+    {
+      "case": 65,
+      "x": 135,
+      "y": 117,
+      "start": 1226469344,
+      "size": 161920,
+      "sha256": "f7c2366368f0906ab28012c28b8639f57905dcc3e242dbcbadce2e95e204bbcd"
+    },
+    {
+      "case": 66,
+      "x": 91,
+      "y": 69,
+      "start": 895694910,
+      "size": 149690,
+      "sha256": "588d1d84285abe03b18b10c096845c8b2c94bf5e5d081b3b172db06cc1e81bcd"
+    },
+    {
+      "case": 66,
+      "x": 91,
+      "y": 70,
+      "start": 913981538,
+      "size": 161764,
+      "sha256": "214accf9e4e5cdd7d3aac0153b6069bc41ae42b6b0544bc4a5ad797b17fd632a"
+    },
+    {
+      "case": 68,
+      "x": 100,
+      "y": 66,
+      "start": 1053383044,
+      "size": 155030,
+      "sha256": "ed99190922af897f21bf51ea0a410a31910972917c18751fe223d699b4398468"
+    },
+    {
+      "case": 84,
+      "x": 87,
+      "y": 82,
+      "start": 1342036568,
+      "size": 164730,
+      "sha256": "a75b0d213728f2ef719d7bfc7bea69741d13c76bba5bd01f78da68ba5eaaa104"
+    },
+    {
+      "case": 84,
+      "x": 88,
+      "y": 82,
+      "start": 1342201306,
+      "size": 151900,
+      "sha256": "8466c4fd443728d56e2105e228db8ae4d4c07b220931393679870b75328d4776"
+    },
+    {
+      "case": 84,
+      "x": 87,
+      "y": 83,
+      "start": 1364410742,
+      "size": 158128,
+      "sha256": "49292520c192c286eac50e726a554cdc735f22452f055790e3837aa31c9bf438"
+    },
+    {
+      "case": 84,
+      "x": 88,
+      "y": 83,
+      "start": 1364568878,
+      "size": 162722,
+      "sha256": "e3863d7495534a6d064c141345c4f720f04f6cb4162474bfd23efb3f133771c7"
+    },
+    {
+      "case": 105,
+      "x": 56,
+      "y": 100,
+      "start": 1754116994,
+      "size": 150264,
+      "sha256": "68a196e7d8b824899ff8a51bd5f11c1547032f0337893dec5b60a27d51eb3833"
+    },
+    {
+      "case": 105,
+      "x": 57,
+      "y": 100,
+      "start": 1754267266,
+      "size": 150160,
+      "sha256": "add68e9f17b22cb346c5b26607a16464b7333a37d39eed4f9353270cf1a8940e"
+    },
+    {
+      "case": 105,
+      "x": 56,
+      "y": 101,
+      "start": 1779384404,
+      "size": 150404,
+      "sha256": "7eb6c3417ca80c82854bafb581bfd8304a84c96200d9183bf100633ea455dc18"
+    },
+    {
+      "case": 105,
+      "x": 57,
+      "y": 101,
+      "start": 1779534816,
+      "size": 155676,
+      "sha256": "2acfe3d980cce79a2394312d853e24bce82568f0fcecb6cbd2b281758795db00"
+    }
+  ],
+  "labels": [
+    "myelocytic_blast",
+    "myeloid_precursor_cell",
+    "promyelocyte",
+    "neutrophilic_myelocyte",
+    "degranulated_neutrophilic_myelocyte",
+    "neutrophilic_metamyelocyte",
+    "degranulated_neutrophilic_metamyelocyte",
+    "neutrophilic_band",
+    "segmented_neutrophil",
+    "neutrophil_extracellular_trap",
+    "eosinophilic_myelocyte",
+    "eosinophilic_metamyelocyte",
+    "eosinophilic_band",
+    "segmented_eosinophil",
+    "basophilic_myelocyte",
+    "basophilic_metamyelocyte",
+    "basophilic_band",
+    "segmented_basophil",
+    "monocytic_blast",
+    "promonocyte",
+    "monocyte",
+    "macrophage",
+    "pseudo_gaucher_cell",
+    "phagocytosis",
+    "lymphocytic_blast",
+    "lymphoid_precursor_cell",
+    "lymphoidocyte",
+    "prolymphocyte",
+    "lymphocyte",
+    "plasma_cell",
+    "proerythroblast",
+    "basophilic_erythroblast",
+    "polychromatic_erythroblast",
+    "orthochromatic_erythroblast",
+    "erythrocyte",
+    "promegakaryocyte",
+    "megakaryocyte",
+    "micromegakaryocyte",
+    "thrombocyte",
+    "giant_platelet",
+    "thrombocyte_aggregate",
+    "unknown_blast",
+    "mitosis",
+    "spicule",
+    "smudge_cell",
+    "damaged_cell",
+    "artifact",
+    "technically_unfit",
+    "no_consensus_found"
+  ]
+}

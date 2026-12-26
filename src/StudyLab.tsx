@@ -53,6 +53,8 @@ export default function StudyLab({value,set,go,back}:{back?:()=>void;value:Study
   const change=(patch:Partial<Study>)=>set({...value,...patch})
   const props={id,zoom,setZoom:(zoom:number)=>change({zoom})}
   const target=emFor(id)
+  const pbc=id==='L-06'?['neutrophil','eosinophil','basophil'][left]:
+    id==='L-07'?'lymphocyte':id==='L-08'?'monocyte':id==='L-10'?(left===2?'platelet':'erythroblast'):undefined
   const {mode}=value
   const [linked,setLinked]=useState(false)
   const [blend,wipe]=useState(.5)
@@ -84,6 +86,7 @@ export default function StudyLab({value,set,go,back}:{back?:()=>void;value:Study
         {hasVolume(id)&&<button aria-pressed={volume} onClick={()=>change({mode:'volume',zoom:1})}>입체 관찰</button>}
         {id.startsWith('H-')&&<button aria-pressed={photo} onClick={()=>change({mode:'photo',zoom:1,left:stains[stainId][4]===id?stains[stainId][5]:left})}>실제 사진</button>}
 
+        {pbc&&<button title="말초혈액 도말 320장과 3D 단면" onClick={()=>go('blood/'+pbc+'/model')}>혈액도말 · 3D</button>}
         <button aria-label="도식 맞바꾸기" disabled={!pair||volume||photo||!!microscope} onClick={()=>change({left:right,right:left})}><ArrowLeftRight/></button>
         {volume&&id==='L-06'&&<div className="anatomy-switch">
           <button aria-pressed={!linked} onClick={()=>setLinked(false)}>정밀 해부</button>

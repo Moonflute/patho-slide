@@ -1,9 +1,10 @@
+import {dialogBack} from '../dialogBack'
 import {memo,useEffect,useMemo,useRef,useState} from 'react'
-import {ArrowUpRight,BookOpenText,ChevronLeft,ChevronRight,Columns2,FlaskConical,GraduationCap,Grid2X2,Info,Link2,Link2Off,Map,Minus,PanelLeft,Plus,RotateCcw,RotateCw,Square,X} from 'lucide-react'
-import {clamp} from '../anatomy'
-import {markers,marker,technique,label,notes,sets,imageFile,review} from './notes'
+import {ArrowUpRight,BookOpenText,ChevronLeft,ChevronRight,Columns2,FlaskConical,GraduationCap,Grid2X2,Info,Link2,Link2Off,Map,Minus,PanelLeft,Plus,RotateCcw,RotateCw,Share2,Square,X} from 'lucide-react'
+import {initialView,bounded,readPanel,panelPath,type Lens} from './route'
+import {markers,technique,label,notes,sets,imageFile,review} from './notes'
 import type {Marker} from './fields'
-import {FieldView,initialView,type Lens} from './FieldView'
+import {FieldView} from './FieldView'
 import './panel.css'
 
 const Topic=memo(function Topic({id,choose,go}:{id:Marker;choose:(k:Marker)=>void;go:(s:string)=>void}){
@@ -41,50 +42,89 @@ function Question({index,move}:{index:number;move:(i:number)=>void}){
   </div>
 }
 type Props={route:string;close:()=>void;go:(s:string)=>void}
-const start=(id:Marker):Marker[]=>id==='he'?['cd20','he']:['he',id]
 export default function Panel({route,close,go}:Props){
   const modal=useRef<HTMLDialogElement>(null)
-  const first=marker(route.split('/')[1])
-  const [ids,list]=useState<Marker[]>(()=>start(first))
-  const [active,select]=useState(1),[field,area]=useState(0),[only,expand]=useState(-1)
-  const [sync,link]=useState(true),[aligned,align]=useState(true)
-  const [poses,orient]=useState<Lens[]>(Array(4).fill(initialView))
-  const [side,drawer]=useState<'left'|'right'|'none'>('none')
-  const [q,ask]=useState(-1)
+  const [first]=useState(()=>readPanel(route))
+  const [ids,list]=useState(first.ids)
+  const [active,select]=useState(first.active),[field,area]=useState(first.field),[only,expand]=useState(first.only)
+  const [sync,link]=useState(first.sync),[aligned,align]=useState(first.aligned)
+  const [poses,orient]=useState(first.poses)
+  const [side,drawer]=useState<'left'|'right'|'none'>(()=>first.q>=0&&matchMedia('(max-width: 990px)').matches?'right':'none')
+  const [q,ask]=useState(first.q)
+  const [copied,feedback]=useState('')
   const [hideLeft,left]=useState(false),[hideRight,right]=useState(false)
   const id=ids[active],v=poses[active],map=field<0
   useEffect(()=>{
     const el=modal.current!
     const title=document.title
-    document.title='대형 B세포림프종 · 실제 염색 비교 — Patho Slide'
     el.showModal()
     return ()=>{el.close();document.title=title}
   },[])
+  useEffect(()=>{
+    document.title=label(id)+' · '+(map?'전체 위치도':'시야 '+(field+1))+' · DLBCL 염색 비교 — Patho Slide'
+  },[id,field])
+  function path(){return panelPath({ids,active,field,only,sync,aligned,q,poses})}
+  useEffect(()=>{
+    const before=location.hash
+    const timer=window.setTimeout(()=>{
+      const hash='#'+path()
+      if(location.hash===before&&before!==hash&&!(before==='#panel'&&hash==='#panel/cd20'))
+        history.replaceState(history.state,'',hash)
+    },115)
+    return ()=>clearTimeout(timer)
+  },[ids,active,field,only,sync,aligned,q,poses])
+  useEffect(()=>{
+    if(!copied)return
+    const t=window.setTimeout(()=>feedback(''),3000)
+    return ()=>clearTimeout(t)
+  },[copied])
+  async function share(){
+    const url=new URL(location.href)
+    url.hash=path()
+    try{
+      await navigator.clipboard.writeText(url.href)
+      feedback('비교 시야 링크를 복사했습니다.')
+    }catch{
+      window.prompt('비교 시야 링크 복사',url.href)
+    }
+  }
   function target(i:number){
     select(i)
     if(only!==-1)expand(i)
   }
-  function pose(i:number,v:Lens){orient(old=>old.map((p,k)=>sync||k===i?v:p))}
+  function pose(i:number,view:Lens){
+    const v=bounded(view,sync?ids:[ids[i]],aligned)
+    orient(old=>old.map((p,k)=>sync||k===i?v:p))
+    return v
+  }
+  function group(next:Marker[],keepById=false){
+    const common=bounded(v,next,aligned)
+    orient(old=>Array.from({length:4},(_,i)=>{
+      if(sync)return common
+      const k=next[i]
+      return k?bounded(old[keepById?ids.indexOf(k):i]??v,[k],aligned):initialView
+    }))
+    list(next)
+  }
   function replace(k:Marker,i=active){
     const prev=ids.indexOf(k)
     if(prev!==-1&&i===active){target(prev)}
     else{
       const next=[...ids]
       if(prev!==-1)next[prev]=next[i]
-      next[i]=k;list(next);target(i)
+      next[i]=k;group(next);target(i)
     }
     drawer('none')
   }
-  function openGroup(next:Marker[],index=1){
-    list(next);select(index);expand(-1);drawer('none')
+  function openGroup(next:Marker[],index=1,keepById=false){
+    group(next,keepById);select(index);expand(-1);drawer('none')
   }
   function layout(n:number){
     if(n===ids.length&&only<0)return
     const next=n===1?[id]:[...ids.slice(0,n)]
     if(!next.includes(id))next[n-1]=id
     for(const k of markers)if(next.length<n&&!next.includes(k))next.push(k)
-    orient(old=>[...next.map(k=>old[ids.indexOf(k)]??v),...Array(4-next.length).fill(v)])
-    openGroup(next,next.indexOf(id))
+    openGroup(next,next.indexOf(id),true)
   }
   function changeField(i:number){area(i);orient(Array(4).fill(initialView))}
   function reset(){changeField(0);align(true);link(true);expand(-1)}
@@ -103,15 +143,14 @@ export default function Panel({route,close,go}:Props){
     active={active===i} large={only===i} lens={poses[i]} onPick={()=>target(i)} onSelect={id=>{
       const prev=ids.indexOf(id),next=[...ids]
       if(prev!==-1)next[prev]=next[i]
-      next[i]=id;list(next);target(i)
+      next[i]=id;group(next);target(i)
     }} onLarge={()=>{select(i);expand(only===i?-1:i)}} onField={changeField} onChange={p=>pose(i,p)}/>),
     [ids,field,aligned,active,only,poses,sync])
-  return <dialog ref={modal} className="lp-panel" aria-label="림프종 염색 비교" onCancel={e=>{
-    e.preventDefault()
+  return <dialog ref={modal} className="lp-panel" aria-label="림프종 염색 비교" {...dialogBack(()=>{
     if(side!=='none')drawer('none')
     else if(only!==-1)expand(-1)
     else close()
-  }}>
+  },close)}>
     <div className="lp-title"><FlaskConical/><h2>염색 비교</h2><b>DLBCL, NOS</b>
       <span>동일 증례　·　H&E 1　IHC 9　ISH 1</span>
       <button aria-pressed={q>=0} onClick={()=>quiz(q>=0?-1:0)}><GraduationCap/>{q>=0?'설명 보기':'판독 연습'}</button>
@@ -124,17 +163,19 @@ export default function Panel({route,close,go}:Props){
         const Icon=[Square,Columns2,Grid2X2][i]
         return <button key={n} aria-pressed={(only===-1?ids.length:1)===n} title={n+'개 화면'} onClick={()=>layout(n)}><Icon/></button>
       })}
-      <button title="배율과 상대 이동 연동" disabled={ids.length===1} aria-pressed={sync} onClick={()=>{if(!sync)orient(Array(4).fill(v));link(!sync)}}>{sync?<Link2/>:<Link2Off/>}<span>연동</span></button>
+      <button title="배율과 상대 이동 연동" disabled={ids.length===1} aria-pressed={sync} onClick={()=>{if(!sync)orient(Array(4).fill(bounded(v,ids,aligned)));link(!sync)}}>{sync?<Link2/>:<Link2Off/>}<span>연동</span></button>
       <i/>
       <button disabled={map} title="표본 축소" onClick={()=>pose(active,{...v,scale:Math.max(.12,v.scale/1.25)})}><Minus/></button>
       <button title="원본 픽셀 크기로" disabled={map} onClick={()=>pose(active,{...v,scale:1})}>{map?'전체':Math.round(v.scale*100)+'%'}</button>
       <button disabled={map} title="표본 확대" onClick={()=>pose(active,{...v,scale:Math.min(4,v.scale*1.25)})}><Plus/></button>
       <button disabled={map} title="시계 방향으로 회전" onClick={()=>pose(active,{...v,turn:(v.turn+90)%360})}><RotateCw/></button>
+      <span className="lp-break"/>
       <button aria-pressed={aligned} title="조직 윤곽에 맞게 화면 방향 보정" onClick={()=>{align(!aligned);orient(Array(4).fill(initialView))}}>방향 보정</button>
       <i/>
       <button title="전체 조직에서 시야 찾기" aria-pressed={map} onClick={()=>changeField(map?0:-1)}><Map/><span>위치도</span></button>
       {[0,1,2].map(i=><button aria-pressed={field===i} key={i} onClick={()=>changeField(i)}>시야 {i+1}</button>)}
       <div/>
+      <button title="비교 시야 링크 복사" onClick={share}><Share2/></button>
       <button title="판독 도움말" onClick={()=>toggle('right')}><Info/>설명</button>
     </div>
     <div className={classes}>
@@ -159,6 +200,7 @@ export default function Panel({route,close,go}:Props){
         {q<0?<Topic key={id} id={id} choose={k=>openGroup([id,k],0)} go={go}/>:<Question index={q} key={q} move={quiz}/>}
       </aside>
     </div>
+    {copied&&<output className="lp-copy">{copied}</output>}
     <div className="lp-bottom">
       <span>별도 절편 · 비슷한 구역의 상대 위치를 비교합니다. 개별 세포는 대응하지 않습니다.</span>
       <span>원본 0.2525 µm/px　·　휠 확대　·　Shift + 휠 회전</span>

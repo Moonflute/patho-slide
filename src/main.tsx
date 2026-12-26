@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client'
-import {lazy,Suspense,useEffect,useRef,useState} from 'react'
+import {Suspense,useEffect,useRef,useState} from 'react'
 import {readLocal,writeLocal} from './plane'
 import {humanPath} from './human/route'
 import {scans,type ScanKey} from './wsi'
@@ -8,14 +8,17 @@ import type {Stain} from './anatomy'
 import './style.css'
 import './chrome.css'
 import Studio from './studio/Studio'
+import {loadView} from './loadView'
 
 // A deep link should fetch only the material it shows. Keep an existing
 // workstation mounted under an atlas so it retains its camera and annotations.
-const Panel=lazy(()=>import('./clinical/Panel'))
-const HumanAtlas=lazy(()=>import('./human/HumanAtlas'))
-const Resident=lazy(()=>import('./Resident'))
-const Laboratory=lazy(()=>import('./Laboratory'))
-const Catalogue=lazy(()=>import('./Library').then(m=>({default:m.Catalogue})))
+const Marrow=loadView(()=>import('./marrow/Marrow'))
+const Blood=loadView(()=>import('./blood/Blood'))
+const Panel=loadView(()=>import('./clinical/Panel'))
+const HumanAtlas=loadView(()=>import('./human/HumanAtlas'))
+const Resident=loadView(()=>import('./Resident'))
+const Laboratory=loadView(()=>import('./Laboratory'),<div className="work-loading">실습 자료 읽는 중…</div>)
+const Catalogue=loadView(async()=>({default:(await import('./Library')).Catalogue}))
 
 type Desk={view:string}
 type Page=Desk|LabRoute
@@ -43,7 +46,7 @@ function App(){
       display(entry)
       if(entry){
         const prev=new URL(event.oldURL).hash
-        if(!/^#(?:atlas|panel|anatomy)(?:\/|$)/.test(prev))back.current=prev
+        if(!/^#(?:atlas|panel|marrow|blood|anatomy)(?:\/|$)/.test(prev))back.current=prev
       }else update(currentPage())
     }
     window.addEventListener('hashchange',route)
@@ -51,7 +54,7 @@ function App(){
   },[])
   function open(id:string){
     if(!overlay)back.current=location.hash
-    if(id!=='lessons')url((/^(?:panel|atlas)(?:\/|$)/.test(id)?'#':'#anatomy/')+id,!!overlay)
+    if(id!=='lessons')url((/^(?:panel|marrow|blood|atlas)(?:\/|$)/.test(id)?'#':'#anatomy/')+id,!!overlay)
     display(id)
   }
   function close(){
@@ -66,7 +69,7 @@ function App(){
   }
   function go(code:string,dye?:Stain,field?:LabRoute['field']){
     if(code.startsWith('anatomy/')){open(code.slice(8));return}
-    if(/^(?:panel|atlas)(?:\/|$)/.test(code)){open(code);return}
+    if(/^(?:panel|marrow|blood|atlas)(?:\/|$)/.test(code)){open(code);return}
     if(code.startsWith('wsi/')&&Object.hasOwn(scans,code.slice(4))){
       const key=code.slice(4) as ScanKey,scan=scans[key]
       if(!field){showSlide(key);return}
@@ -90,10 +93,18 @@ function App(){
     {overlay&&<Suspense fallback={<div className="toast" role="status">학습 자료 읽는 중…</div>}>
       {overlay==='lessons'?<Catalogue go={go} close={close}/>:
         overlay.startsWith('atlas')?<Resident key={overlay} path={overlay} close={close} go={go}/>:
+        overlay.startsWith('marrow')?<Marrow key={overlay} route={overlay} close={close} go={go}/>:
+        overlay.startsWith('blood')?<Blood key={overlay} route={overlay} close={close} go={go}/>:
         overlay.startsWith('panel')?<Panel key={overlay} route={overlay} close={close} go={go}/>:
         <HumanAtlas path={overlay} close={close} link={open} go={go} openSlide={showSlide}/>}
     </Suspense>}
   </div>
 }
 
+const entry=overlayPath()
+if(entry){
+  const view=entry.startsWith('blood')?Blood:entry.startsWith('marrow')?Marrow:
+    entry.startsWith('panel')?Panel:entry.startsWith('atlas')?Resident:HumanAtlas
+  view.prepare()
+}else if(location.hash&&!location.hash.startsWith('#slide/'))Laboratory.prepare()
 createRoot(document.getElementById('root')!).render(<App/>)

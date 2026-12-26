@@ -87,6 +87,14 @@ export function read<T>(key:string,initial:T,guard:(x:unknown)=>x is T):T{
 export function save(key:string,content:unknown){
   try{localStorage.setItem(deskStore+key,JSON.stringify(content));return true}catch{return false}
 }
+export type SavedView=SlidePose&{id:string;label:string}
+export function validViews(x:unknown):x is SavedView[]{
+  return Array.isArray(x)&&x.length<=500&&x.every(s=>
+    s&&isScan(s.key)&&typeof s.id==='string'&&s.id.length>0&&s.id.length<=80
+    &&typeof s.label==='string'&&s.label.length<=80&&inScan(s.key,s)
+    &&Number.isFinite(s.k)&&s.k>=.1&&s.k<10000&&Number.isFinite(s.angle))
+    &&new Set(x.map(s=>s.id)).size===x.length
+}
 export function isMark(m:unknown):m is Mark{
   if(!m||typeof m!=='object')return false
   const a=m as Mark

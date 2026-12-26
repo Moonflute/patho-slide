@@ -103,5 +103,21 @@
       "NA"
     ],
     "sha256": "84812edcd06269ca095fa3eb0fc1712c54f795409a2b220d6b9e028a2304f6af"
+  },
+  "2HYY": {
+    "first": "A",
+    "partners": "",
+    "ligand": "STI",
+    "cofactor": "",
+    "ions": [],
+    "sha256": "a1ec29a9e9e93e5332849061d6db0bb4a987fba15de11a984081e8ee0f34c244"
+  },
+  "2GQG": {
+    "first": "A",
+    "partners": "",
+    "ligand": "1N1",
+    "cofactor": "",
+    "ions": [],
+    "sha256": "c1d78a38d0c51d33c76169aca85c0c23fdc3f75141f50d2bbab3a1b99154c4b7"
   }
 }

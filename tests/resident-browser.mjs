@@ -79,7 +79,7 @@ try{
   assert.equal(await get('.rb-index button[aria-current]').count(),1)
   await btn('복습')
   await tab('3D 모델')
-  assert.equal(await get('.rb-cards button').count(),256)
+  assert.equal(await get('.rb-cards button').count(),264)
   assert.ok((await get('.rb-cards img').first().boundingBox()).height>=80)
   await btn('정밀 해부')
   assert.equal(await get('.rb-cards button').count(),7)

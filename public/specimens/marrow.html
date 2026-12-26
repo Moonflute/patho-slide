@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>골수도말의 출처와 주석 · Patho Slide</title>
+<style>
+body{font:16px/1.68 system-ui,sans-serif;max-width:53rem;margin:0 auto;padding:1.4rem;color:#182632;word-break:keep-all;overflow-wrap:anywhere}
+a{color:#155887}h1{font-size:1.42rem}h2{font-size:1.14rem;border-top:1px solid #bec6cf;padding-top:1.2rem}
+dd{margin-bottom:1rem;margin-left:1.6rem}dt{font-weight:650}
+</style>
+<main>
+<a href="../#marrow">← 골수도말</a>
+<h1>소아 백혈병 골수 흡인 도말</h1>
+<p lang="en">Henning Höfener, Farina Kock, Martina Ayelén Pontones, Tabita Ghete,
+David Pfrang, Nicholas Dickel, Meik Kunz, Daniela Schacherer, David A. Clunie,
+Andrey Fedorov, Max Westphal and Markus Metzler (2026).
+<cite>BoneMarrowWSI-PediatricLeukemia: A Comprehensive Dataset of Bone Marrow Aspirate Smear Whole Slide Images with Expert Annotations and Clinical Data in Pediatric Leukemia</cite>.
+Zenodo · <a href="https://doi.org/10.5281/zenodo.14933087">10.5281/zenodo.14933087</a>.
+DICOM data from the <a href="https://portal.imaging.datacommons.cancer.gov/">NCI Imaging Data Commons</a>.
+<a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>.</p>
+<p><a href="https://doi.org/10.48550/arXiv.2509.15895">연구진의 데이터와 판독 방법 설명</a>은 사전공개 논문입니다.
+자료는 진단 당시의 Pappenheim 염색 도말로, 자료 설명의 스캔 배율은 40×입니다. 화면의 %는 원본 가로 픽셀에 대한 표시 비율입니다.</p>
+<h2>사진과 자료를 사용한 범위</h2>
+<p>Patho Slide는 20표본에서 23개 시야를 선택했습니다. 사진 45개는 원본 해상도 DICOM SM에서 추출한 JPEG 조각과 바이트 단위로 같습니다.
+나란히 붙어 있는 프레임을 화면에서 이어 보고, 선택과 계측 표지를 별도로 그립니다. 서버에 원본 DICOM 헤더나 환자 식별 정보는 올리지 않습니다.</p>
+<p>해당 시야 안에 경계 상자가 온전히 들어오는 주석 1,375개를 사용합니다. 합의 주석과 개별 판독 세션 102개의 위치와 연구용 세포 번호를 대조했습니다.
+화면 번호는 각 시야에서 따로 매겼습니다. 원본 용어의 한국어 번역, 선택한 시야, 좌표 변환, 집계, 성숙 단계 배열, 관찰 해설과 연습 문제는 Patho Slide가 추가했습니다.
+출처 자료를 바탕으로 가공한 주석과 시야 구성은 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>으로 공개합니다.
+원저자와 IDC의 보증이나 검수를 받지 않았습니다.</p>
+<p><a href="https://github.com/Moonflute/patho-slide/tree/main/scripts/marrow">대상 프레임·출처 목록과 검증 코드</a></p>
+<h2>표시를 읽는 법</h2>
+<dl>
+<dt>주석과 세포 수</dt><dd>원래 주석은 일부 관심영역과 선택한 세포에 한정됩니다.
+화면의 수는 전체 혈구 감별 계수, 세포 충실도, 모구 비율 또는 질환 빈도로 사용할 수 없습니다. 상자는 연구용 관심영역이며 정밀한 세포막 윤곽이 아닙니다.</dd>
+<dt>판독 기록</dt><dd>개별 판독은 검증과 재검토를 포함합니다. 집계 숫자로 독립 관찰자 수나 진단 확률을 추정할 수 없습니다.
+최종 분류는 원자료의 합의 레이어를 따릅니다. 회의를 거쳐 확정된 예도 있어 개별 표지와 다를 수 있습니다.
+합의 미도달 43곳은 빈도와 관계없이 그대로 둡니다. 이 자료의 49개 표지는 연구에서 모델 학습에 쓴 통합 33개 범주와 구분됩니다.</dd>
+<dt>성숙 단계와 연습</dt><dd>성숙 단계는 서로 다른 세포와 서로 다른 표본에서 골랐습니다.
+사진은 계열별로 같은 물리 폭으로 보입니다. 한 세포의 시간 경과나 건강한 골수의 분포를 나타내지 않습니다.
+연습에는 형태 비교가 가능한 일부 분류 중 판독 세션과 합의 기록이 모두 일치하고 선택 영역의 가장자리에 닿지 않는 예를 사용합니다.</dd>
+<dt>거리</dt><dd>가로와 세로에 해당 프레임의 DICOM Pixel Spacing 값을 각각 사용합니다.
+일부 스캔의 간격은 약 0.1945 µm/px이고 다른 스캔에서는 약 0.1105 × 0.1107 µm/px입니다.
+표시 자릿수는 측정 정확도를 보증하지 않습니다. 도말 과정의 변형과 스캔 보정 오차가 있습니다.</dd>
+<dt>증례와 세포</dt><dd>질환명은 원자료의 증례 단위 분류입니다. 세포의 모양과 일대일로 대응하지 않습니다.
+질환과 연관된 유전 변이는 해당 예의 검사 소견으로 명시된 경우에만 그 표본의 정보입니다. 교육용 자료이며 환자 진단과 치료 결정에 사용할 수 없습니다.</dd>
+</dl>
+<h2>분류와 해석의 참고 문헌</h2>
+<ul>
+<li><a href="https://doi.org/10.1038/s41375-022-01613-1">WHO-HAEM5 · 골수계와 조직구·수지상세포 종양</a></li>
+<li><a href="https://doi.org/10.1038/s41375-022-01620-2">WHO-HAEM5 · 림프계 종양</a></li>
+<li><a href="https://doi.org/10.1182/blood.2022015850">ICC · 골수계 신생물과 급성백혈병</a></li>
+<li><a href="https://doi.org/10.1111/j.1751-553X.2008.01100.x">ICSH · 골수 표본과 보고</a></li>
+<li><a href="https://doi.org/10.1111/ijlh.12327">ICSH · 말초혈액 형태 기술</a></li>
+</ul>
+<a href="../#marrow">골수도말로 돌아가기</a>　<a href="blood.html">말초혈액 출처 보기</a>
+</main></html>

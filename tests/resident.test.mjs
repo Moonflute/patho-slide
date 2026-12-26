@@ -80,7 +80,7 @@ function mesh(name){
   return data
 }
 test('assembled PDBs have indexed triangles for every selectable structure at both resolutions',()=>{
-  assert.equal(new Set(molecules.map(m=>m.pdb)).size,12)
+  assert.equal(new Set(molecules.map(m=>m.pdb)).size,14)
   for(const m of molecules){
     if(m.pair)assert.ok(readings.some(r=>r.key===m.pair))
     if(m.related)assert.ok(molecules.some(r=>r.pdb===m.related))

@@ -26,16 +26,23 @@
 
 [장기·CT 출처](public/specimens/human.html) · [전자현미경 출처](public/specimens/em.html) · [해부 자료 준비](scripts/human/README.md) · [연속 절편 출처](public/specimens/serial.html) · [절편 정합 절차](scripts/serial/README.md)
 
+## 말초혈액에서 골수까지
+
+1. [호중구와 호산구](https://moonflute.github.io/patho-slide/#blood/neutrophil/1/vs/eosinophil/3)에서 두 사진을 확대해 핵 분엽과 세포질의 과립을 비교합니다. [도말과 3D](https://moonflute.github.io/patho-slide/#blood/neutrophil/model)를 겹쳐 보고 [호염기구 단면](https://moonflute.github.io/patho-slide/#blood/basophil/section/y/12/23)의 깊이를 움직여 보세요. 320장 중 8개 군의 첫 사진을 참고해 만든 모형입니다. 뒷면과 내부의 배치는 교육용 가정입니다. [3D 화면](docs/blood.jpg) · [원본과 제작 방법](scripts/blood/README.md)
+2. [골수도말](https://moonflute.github.io/patho-slide/#marrow/cml/274)에서 세포와 주변을 보고, [판독 차이](https://moonflute.github.io/patho-slide/#marrow/discordant)에서 각 세션과 최종 합의를 비교합니다. 소아 백혈병 20표본에서 23개 시야와 1,375개 연구 주석을 선별했습니다. [골수 화면](docs/marrow.jpg) · [원본과 준비 과정](scripts/marrow/README.md)
+3. [혈액·골수 사전 66항목](https://moonflute.github.io/patho-slide/#atlas/hem/cml-cp)에서 원래 시야를 찾아가거나 [BCR::ABL1 경로](https://moonflute.github.io/patho-slide/#atlas/mol/2HYY/pathway/1/variant)를 따라가고, [두 가지 억제제가 결합한 ABL1](https://moonflute.github.io/patho-slide/#atlas/mol/2HYY/compare/2)을 함께 돌려 봅니다. [기전 화면](docs/bcr-abl1.jpg) · [결정 구조 비교](docs/abl1.jpg)
+4. [말초혈액 16문항](https://moonflute.github.io/patho-slide/#blood/practice)과 [골수 12문항](https://moonflute.github.io/patho-slide/#marrow/practice)에서 표지 없이 분류합니다. 골수 연습에는 합의에 이르지 못한 43곳과 판독이 엇갈린 세포를 출제하지 않습니다.
+
 ## 병리 사전
 
 상단 **병리 사전**을 엽니다. 항목을 열지 않고 닫으면 기존 시야가 유지됩니다. 작은 화면에서는 책 아이콘을 누르세요. 모든 판독 설명은 교육용 초안이며 전문의 검토 전입니다.
 
 - [소견 비교 23항목](https://moonflute.github.io/patho-slide/#atlas/read/coad)에서 H&E 표본 두 장을 같은 물리적 폭으로 비교합니다. 시야 1·2와 구조·세포 버튼을 전환해 보고, 해설을 가린 뒤 정상 기준과 감별점을 떠올려 보세요. 별표로 복습할 항목을 이 브라우저에 저장합니다.
-- [3D 모델](https://moonflute.github.io/patho-slide/#atlas/models)의 [미리보기](docs/models.jpg)에서 모형·도해·단면 실습 256개를 찾습니다. 하나의 모델을 사용하는 여러 실습이 포함됩니다.
+- [3D 모델](https://moonflute.github.io/patho-slide/#atlas/models)의 [미리보기](docs/models.jpg)에서 모형·도해·단면 실습 264개를 찾습니다. 하나의 모델을 사용하는 여러 실습이 포함됩니다.
 - [염색·검사](https://moonflute.github.io/patho-slide/#atlas/stain/her)에서는 실제 사진 14장과 판독 주의점을 확인합니다. 모의 조직에는 H&E, PAS, Alcian blue, AB–PAS, mucicarmine, Masson trichrome을 적용합니다. 후자의 네 종류는 도구막대의 **특수**에서 고릅니다. 조직 성분의 분포를 단순화한 교육용 표현입니다.
-- [분자기전](https://moonflute.github.io/patho-slide/#atlas/mol/1N8Z)에서 wwPDB 좌표로 만든 구조 12개를 회전·분리합니다. 결합 상태는 실험 좌표를 따르며 재생은 접촉면을 보여 주는 모식 이동입니다. 실제 생체 반응이나 해당 스캔의 유전자 검사를 나타내지 않습니다.
+- [분자기전](https://moonflute.github.io/patho-slide/#atlas/mol/1N8Z)에서 wwPDB 좌표로 만든 구조 14개를 회전·분리합니다. 결합 상태는 실험 좌표를 따르며 재생은 접촉면을 보여 주는 모식 이동입니다. 실제 생체 반응이나 해당 스캔의 유전자 검사를 나타내지 않습니다.
 - [EGFR의 관찰 지점](https://moonflute.github.io/patho-slide/#atlas/mol/1M17/atoms/2)에서 원자 두 개를 선택해 3차원 거리를 측정합니다. [KRAS 비교](https://moonflute.github.io/patho-slide/#atlas/mol/4OBE/compare/2)에서는 두 결정을 같은 방향과 배율로 돌려 볼 수 있습니다.
-- [신호 경로](https://moonflute.github.io/patho-slide/#atlas/mol/4OBE/pathway/3/variant)에서 10개 경로의 두 조건을 전환하고 네 단계를 따라가며 판독 질문에 답합니다. 분자를 누르면 역할이 표시됩니다. 단백질의 이동과 막 구조는 교육을 위해 단순화했습니다.
+- [신호 경로](https://moonflute.github.io/patho-slide/#atlas/mol/4OBE/pathway/3/variant)에서 11개 경로의 두 조건을 전환하고 네 단계를 따라가며 판독 질문에 답합니다. 분자를 누르면 역할이 표시됩니다. 단백질의 이동과 막 구조는 교육을 위해 단순화했습니다.
 - [검토 기록과 남은 한계](docs/resident-review.md) · [실험 구조 출처](https://moonflute.github.io/patho-slide/specimens/sculpt.html#pdb)
 
 ## 모의 절단 실습과 정밀 해부
@@ -154,6 +161,10 @@ npm ci
 npm run dev
 npm test
 npm run test:browser
+npm run test:studio
+npm run test:clinical
+npm run test:blood
+npm run test:marrow
 npm run test:human
 npm run test:sections
 npm run test:serial
@@ -169,7 +180,9 @@ npm run test:practical
 npm run test:release
 ```
 
-`npm run test:published`는 첫 화면부터 11개 주요 경로와 비교 패널의 출처를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
+`npm run test:published`는 첫 화면부터 18개 주요 경로와 출처 페이지를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
+
+`npm run bench:annotations`는 480개와 2,000개 주석이 쌓인 표본을 움직여 보고, `npm run bench:hematology`는 도말 사진·입체·단면과 골수 시야의 입력 지연과 화면 갱신을 측정합니다.
 
 브라우저 테스트는 실제 빌드를 임시 HTTP 서버의 `/patho-slide/` 경로에서 실행합니다. 시스템 Chromium이 없으면 `npx playwright install chromium`으로 설치하거나 `CHROMIUM_PATH`로 경로를 지정합니다. 별도 서버 없이 빌드만 하려면 `npm run build`를 사용합니다.
 

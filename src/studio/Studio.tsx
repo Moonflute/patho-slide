@@ -1,11 +1,11 @@
-import {createRef,useEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
+import {createRef,useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
 import {ArrowDownToLine,ChevronDown,Crosshair,Expand,FileImage,GraduationCap,Link2,Link2Off,Map as MapIcon,PanelLeft,Plus,Star,X} from 'lucide-react'
 import {scanNotes,pairFor,scans,type ScanKey} from '../wsi'
 import {clamp} from '../anatomy'
 import {alternative,at,begin,constrain,fields,fit,hashPose,isScan,linked,panBy,poseHash,powerText,powers,scanKeys,scanNumber,scanTopic,slideName,stainFor,type Position,type SlidePose} from './optics'
-import {center,change,colors,download,empty,inkTypes,isMarks,read,redo,save,toCSV,toolName,undo,type History,type Mark,type Tool} from './marks'
+import {center,change,colors,download,empty,inkTypes,isMarks,validViews,type SavedView,read,redo,save,toCSV,toolName,undo,type History,type Mark,type Tool} from './marks'
 import Stage,{original,peer,type Adjustment,type Pane,type StageRef} from './Stage'
-import Dock,{organName,readingFor,type DockTab,type SavedView} from './Dock'
+import Dock,{organName,readingFor,type DockTab} from './Dock'
 import {Display,Files,Guide,Help} from './Panels'
 import Toolbar,{menuIcons as I,Menubar,toolItems,type Menu} from './Toolbar'
 import './studio.css'
@@ -24,7 +24,6 @@ const initial=(route:string):State=>{
 }
 const compact=()=>matchMedia('(max-width: 800px)').matches
 const isCodes=(x:unknown):x is ScanKey[]=>Array.isArray(x)&&x.every(isScan)&&new Set(x).size===x.length
-const validViews=(x:unknown):x is SavedView[]=>Array.isArray(x)&&x.length<=500&&x.every(s=>s&&isScan(s.key)&&typeof s.id==='string'&&typeof s.label==='string'&&[s.x,s.y,s.k,s.angle].every(Number.isFinite))
 const remember=(keys:ScanKey[],key:ScanKey)=>keys.includes(key)?keys:[...keys.slice(-11),key]
 const hints:Record<Tool,string>={
   pan:'드래그로 이동  ·  휠로 확대  ·  Shift + 휠로 회전',select:'주석 선택 후 드래그로 이동  ·  Delete로 삭제',
@@ -33,6 +32,34 @@ const hints:Record<Tool,string>={
   pen:'드래그로 자유선 그리기',point:'지점을 찍고 주석 패널에 설명 입력',count:'세포를 클릭해 계수  ·  Ctrl + Z로 취소'
 }
 const toShare=(views:SlidePose[])=>location.origin+location.pathname+location.search+'#slide/'+views.map(poseHash).join('~')
+
+// Dragging a splitter or editing text shouldn't serialize the entire collection
+// on every input event. Only flush dirty data, including on a last-frame exit.
+function useDeferredSave(key:string,value:unknown,failed:()=>void){
+  const current=useRef({value,dirty:false})
+  useLayoutEffect(()=>{
+    const entry=current.current
+    if(entry.value===value)return
+    entry.value=value
+    entry.dirty=true
+    const t=window.setTimeout(()=>{
+      if(!entry.dirty)return
+      entry.dirty=!save(key,entry.value)
+      if(entry.dirty)failed()
+    },140)
+    return ()=>clearTimeout(t)
+  },[key,value])
+  useLayoutEffect(()=>{
+    const flush=()=>{
+      const entry=current.current
+      if(entry.dirty)entry.dirty=!save(key,entry.value)
+    }
+    const hide=()=>{if(document.visibilityState==='hidden')flush()}
+    window.addEventListener('pagehide',flush)
+    document.addEventListener('visibilitychange',hide)
+    return ()=>{window.removeEventListener('pagehide',flush);document.removeEventListener('visibilitychange',hide);flush()}
+  },[key])
+}
 
 export default function Studio({route,dark,toggle,go,library,book,covered}:Props){
   const [{views,active,lock},set]=useState(()=>initial(route.view))
@@ -57,7 +84,7 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
   const stages=useMemo(()=>[createRef<StageRef>(),createRef<StageRef>()],[])
   const view=views[active],key=view.key,other=views[peer(active)]?.key,dual=!!other
   const marks=history.list
-  const count=marks.filter(m=>m.key===key&&m.type==='count').length
+  const count=useMemo(()=>marks.filter(m=>m.key===key&&m.type==='count').length,[marks,key])
   const fileProps={current:key,other,stars,masked,open,toggleStar:(k:ScanKey)=>fav(old=>old.includes(k)?old.filter(x=>x!==k):[...old,k])}
   const initialRoute=useRef(route)
   useEffect(()=>{
@@ -99,14 +126,9 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
   function failed(){notify('브라우저 저장 공간이 부족합니다. 파일 메뉴에서 내보내세요.')}
   useEffect(()=>{if(!save('tabs',tabs))failed()},[tabs])
   useEffect(()=>{if(!save('stars',stars))failed()},[stars])
-  useEffect(()=>{if(!save('width',size))failed()},[size])
-  useEffect(()=>{if(!save('positions',saved))failed()},[saved])
-  useEffect(()=>{
-    const flush=()=>{if(!save('marks',marks))failed()}
-    const t=setTimeout(flush,140)
-    window.addEventListener('pagehide',flush)
-    return ()=>{clearTimeout(t);window.removeEventListener('pagehide',flush);save('marks',marks)}
-  },[marks])
+  useDeferredSave('width',size,failed)
+  useDeferredSave('positions',saved,failed)
+  useDeferredSave('marks',marks,failed)
   function pointer(p:Position|null){
     if(coords.current)coords.current.textContent=p?'X  '+p.x.toFixed(1)+'    Y  '+p.y.toFixed(1)+' µm':'X  —     Y  — µm'
   }
@@ -241,7 +263,7 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
   function spot(){
     if(masked){blocked();return}
     if(saved.length>=500){notify('관찰점을 500개까지 저장할 수 있습니다.');return}
-    pin(old=>[{...constrain(view),id:String(Date.now()),label:slideName(key)+' '+(old.filter(x=>x.key===key).length+1)},...old])
+    pin(old=>[{...constrain(view),id:String(Date.now()),label:(slideName(key)+' '+(old.filter(x=>x.key===key).length+1)).slice(0,80)},...old])
     revealDock('관찰점');notify('현재 위치와 배율, 회전각을 저장했습니다.')
   }
   async function share(){
@@ -263,8 +285,9 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
     try{
       const x=JSON.parse(await file.text())
       if(x.format!=='patho-slide-1'||!isMarks(x.marks)||!validViews(x.spots))throw new Error()
-      const fresh=x.marks.filter((m:Mark)=>!marks.some(prev=>m.id===prev.id))
-      const extra=x.spots.filter((s:SavedView)=>!saved.some(prev=>prev.id===s.id))
+      const known=new Set(marks.map(m=>m.id)),positions=new Set(saved.map(s=>s.id))
+      const fresh=x.marks.filter((m:Mark)=>!known.has(m.id))
+      const extra=x.spots.filter((s:SavedView)=>!positions.has(s.id))
       if(extra.length+saved.length>500||fresh.length+marks.length>4000)throw new Error()
       if(fresh.length)record(old=>change(old,[...old.list,...fresh]))
       if(extra.length)pin([...extra,...saved])
@@ -298,7 +321,7 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
     ]],
     ['학습',[
       ['판독 가이드',showGuide,I.PanelRight,'',inspector],['표본 분류 연습',quiz,I.Microscope],['병리 사전',()=>book('read'),I.BookOpenText,'D'],['학습 목록',library,I.BookOpen],null,
-      ['장기 해부 아틀라스',()=>go('anatomy/list'),I.Box],['세포 전자현미경',()=>go('anatomy/cell/33'),I.Microscope],['연속 절편 · 광학현미경',()=>go('anatomy/series/'+(topic==='HPB-06'?'pancreas':'colon')),I.Microscope],['연속 단면 · CT',()=>go('anatomy/volume/chest'),I.Scan],['절단면 실습',lab,I.Box],['3D 모델 목록',()=>book('models/'+topic),I.Box],['실제 염색 비교',()=>go('panel'),I.FlaskConical],['염색·검사',()=>book('stain'),I.FlaskConical],['분자기전',()=>book('mol'),I.Dna]
+      ['장기 해부 아틀라스',()=>go('anatomy/list'),I.Box],['세포 전자현미경',()=>go('anatomy/cell/33'),I.Microscope],['연속 절편 · 광학현미경',()=>go('anatomy/series/'+(topic==='HPB-06'?'pancreas':'colon')),I.Microscope],['연속 단면 · CT',()=>go('anatomy/volume/chest'),I.Scan],['절단면 실습',lab,I.Box],['3D 모델 목록',()=>book('models/'+topic),I.Box],['실제 염색 비교',()=>go('panel'),I.FlaskConical],['말초혈액 · 사진과 3D',()=>go('blood'),I.Microscope],['골수도말 · 백혈병',()=>go('marrow'),I.Microscope],['혈액·골수 사전',()=>book('hem'),I.BookOpenText],['염색·검사',()=>book('stain'),I.FlaskConical],['분자기전',()=>book('mol'),I.Dna]
     ]],
     ['도움말',[
       ['사용 가이드',help,I.CircleHelp,'?'],['현재 표본 출처',()=>window.open(pairFor(key).link,'_blank','noopener,noreferrer'),I.ArrowUpRight]
@@ -344,13 +367,13 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
     window.addEventListener('keydown',keypress)
     return ()=>window.removeEventListener('keydown',keypress)
   })
-  const dockProps={...fileProps,tab,choose,hide:()=>side(false),reveal:()=>mask(false),files,view,marks,spots:saved,selected,showLabels:visible,labels:labelsToggle,spot,
+  const dockProps={...fileProps,tab,choose,hide:()=>side(false),reveal:()=>mask(false),files,marks,spots:saved,selected,showLabels:visible,labels:labelsToggle,spot,
     edit,remove,locate,visit,recall:(v:SlidePose)=>open(v.key,false,v),
     rename:(id:string,label:string)=>pin(old=>old.map(s=>s.id===id?{...s,label}:s)),discard:(id:string)=>pin(old=>old.filter(s=>s.id!==id)),
     go,book,anatomy:(id:string)=>go('anatomy/'+id)}
   const currentTabs=masked?[key]:tabs
   return <div className={'ps-desktop'+(dark?' dark':'')+(full?' ps-full':'')+(sidebar?' ps-sidebar':'')+(inspector?' ps-guide-open':'')} style={{'--desk-rail':size+'px'} as CSSProperties}>
-    <Menubar items={menus} dark={dark} toggle={toggle} openBook={book} library={library} screen={screen} full={full} files={files} lab={lab} help={help}/>
+    <Menubar items={menus} dark={dark} toggle={toggle} openBook={book} library={library} screen={screen} full={full} files={files} lab={lab} blood={()=>go('blood')} help={help}/>
     <Toolbar pan={sidebar} toggle={toggleDock} view={view} tool={tool} set={markTool} ink={ink}
       color={s=>{setInk(s);const m=marks.find(m=>m.id===selected);if(m&&tool==='select')commit({...m,stroke:s})}} marks={visible} labels={labelsToggle}
       undo={!masked&&history.past.length?back:undefined} redo={!masked&&history.future.length?forward:undefined}

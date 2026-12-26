@@ -72,7 +72,7 @@ def model(directory, code, download=False):
             el, atom = r[76:78].strip(), r[12:16].strip()
             if ch not in first + second or el in ('H', 'D'):
                 continue
-            if r.startswith('HETATM') and name not in cfg['ions'] + [cfg['ligand'], cfg['cofactor'], 'HYP']:
+            if r.startswith('HETATM') and name not in cfg['ions'] + [cfg['ligand'], cfg['cofactor'], 'HYP', 'PTR']:
                 continue
             assert not r[26].strip(), 'Insertion codes require an explicit mapping'
             occupancy = float(r[54:60])

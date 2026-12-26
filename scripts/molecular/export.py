@@ -90,16 +90,19 @@ def unit(code, directory, dest, download):
                 omitted=zero,other=dup,scale=round(float(scale),10),targets=marks,labels=sites)
 
 
-def align(directory,download):
-    # Least-squares superposition of shared core Cα positions. Exclude
-    # switches I and II and the disordered C-terminal region. This is a
-    # spatial comparison, not an inferred transition trajectory.
+def align(directory,download,abl=False):
+    # Least-squares Cα superposition. Exclude KRAS switches I & II or
+    # the ABL1 phosphate-binding loop and activation segment. No morphing.
     tables=[]
-    for code in ('4OBE','6GOD'):
+    codes=('2HYY','2GQG') if abl else ('4OBE','6GOD')
+    for code in codes:
         atoms,*_=model(directory,code,download)
         tables.append({p.number:np.array(p.xyz) for p in atoms if p.atom=='CA' and p.element=='C'})
     common=sorted(tables[0].keys()&tables[1].keys())
-    core=[i for i in common if i<=166 and not (30<=i<=38 or 59<=i<=76)]
+    if abl:
+        core=[i for i in common if 229<=i<=500 and not (248<=i<=256 or 381<=i<=402)]
+    else:
+        core=[i for i in common if i<=166 and not (30<=i<=38 or 59<=i<=76)]
     a,b=[np.array([t[i] for i in core]) for t in tables]
     ac,bc=a.mean(0),b.mean(0)
     u,_,v=np.linalg.svd((b-bc).T@(a-ac))
@@ -125,5 +128,6 @@ if __name__ == '__main__':
     out.write_text('// Generated from wwPDB by scripts/molecular/export.py.\nexport const structures={\n'+
                    ''.join('  '+compact(code)+':'+compact(row)+',\n' for code,row in data.items())+
                    '} as const\nexport type Pdb=keyof typeof structures\n'+
-                   'export const alignment='+compact(align(a.directory,a.download))+' as const\n')
+                   'export const alignment='+compact(align(a.directory,a.download))+' as const\n'+
+                   'export const ablAlignment='+compact(align(a.directory,a.download,True))+' as const\n')
     print('Total',sum(v['count'] for v in data.values()),'atoms', sum(v['size'] for v in data.values()), 'bytes')

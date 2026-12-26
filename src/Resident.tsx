@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react'
-import {ArrowUpRight,BookOpenText,Box,ChevronLeft,ChevronRight,Dna,ExternalLink,Eye,EyeOff,FlaskConical,Microscope,Search,Star,X} from 'lucide-react'
+import {ArrowUpRight,BookOpenText,Box,Droplet,ChevronLeft,ChevronRight,Dna,ExternalLink,Eye,EyeOff,FlaskConical,Microscope,Search,Star,X} from 'lucide-react'
 import {topics} from './Library'
 import {readLocal,writeLocal} from './plane'
 import {pairFor,scans,scanNotes,type ScanKey} from './wsi'
@@ -14,7 +14,12 @@ import {molecules,sources} from './molecules'
 import {Protein,moleculePath} from './Protein'
 import {pockets} from './molecular/pockets'
 import type {Stain} from './anatomy'
+import {bloodTerms} from './marrow/dictionary'
 import './resident.css'
+
+import {loadView} from './loadView'
+const Hematology=loadView(()=>import('./marrow/Hematology'),<p>혈액·골수 자료 불러오는 중…</p>)
+if(/^#atlas\/hem(?:$|\/)/.test(location.hash))Hematology.prepare()
 
 const models=catalogue(topics)
 const normalize=(s:string)=>s.toLowerCase().replaceAll('β','beta').replaceAll('α','alpha').replaceAll('µ','u').replace(/[\s·–\-/]/g,'').replaceAll('갑상선','갑상샘').replaceAll('전립선','전립샘').replaceAll('샘암','선암')
@@ -25,6 +30,7 @@ const sections=[
     id:m.id,title:m.name,sub:m.description,tags:[m.type,m.search,m.source].join(' ')}))},
   {id:'stain',label:'염색·검사',icon:FlaskConical,rows:stains.map(([id,title,,note,topic])=>({
     id,title,sub:staining[id][0],tags:topic+' '+note+' '+staining[id][1]}))},
+  {id:'hem',label:'혈액·골수',icon:Droplet,rows:bloodTerms},
   {id:'mol',label:'분자기전',icon:Dna,rows:molecules.map(m=>({
     id:m.pdb,title:m.title,sub:m.subtitle,tags:[m.pdb,m.parts.join(' '),m.biology,m.reading,pockets[m.pdb].labels.join(' '),pockets[m.pdb].notes.join(' ')].join(' ')}))},
 ]
@@ -139,7 +145,7 @@ function Staining({id,go,jump}:{id:string;go:Props['go'];jump:Jump}){
       <button key={s} onClick={()=>go('GI-01',s)} title={dyes[s][1]}>{dyes[s][0]}</button>)}</div>
   </>
 }
-function Molecular({id,jump,tail,setTail}:{id:string;jump:Jump;tail:string;setTail:(t:string)=>void}){
+function Molecular({id,jump,go,tail,setTail}:{id:string;go:Props['go'];jump:Jump;tail:string;setTail:(t:string)=>void}){
   const data=molecules.find(m=>m.pdb===id)!
   const pair=readings.find(r=>r.key===data.pair)
   return <>
@@ -149,6 +155,11 @@ function Molecular({id,jump,tail,setTail}:{id:string;jump:Jump;tail:string;setTa
     <Protein key={data.pdb} data={data} tail={tail} link={setTail}/>
     <Notes rows={[[ '결합 부위',data.interaction],['분자기전',data.biology],['판독 연결',data.reading]]}/>
     <div className="rb-buttons">{pair&&<button onClick={()=>jump('read',pair.key)}><Microscope/>{pair.title} 소견 비교</button>}
+      {(id==='2HYY'||id==='2GQG')&&<>
+        <button onClick={()=>jump('hem','cml-cp')}><BookOpenText/>CML 만성기 소견</button>
+        <button onClick={()=>jump('hem','cml-bp')}>CML 모세포기 소견</button>
+        <button onClick={()=>go('marrow/cml')}><Microscope/>골수도말 보기</button>
+      </>}
       {id==='1N8Z'&&<button onClick={()=>jump('stain','her')}>HER2 IHC</button>}</div>
     <div className="rb-links"><Source href={data.url}>관련 자료</Source><Source href="./specimens/sculpt.html#pdb">실험 구조 · 원저와 모델 범위</Source></div>
   </>
@@ -246,7 +257,8 @@ export default function Resident({path,close,go}:Props){
         {current?<div className="rb-article" key={section.id+current.id}>
           <button className="rb-back" onClick={()=>open(false)}><ChevronLeft/>목록으로</button>
           {section.id==='read'?<Compare entry={readings.find(r=>r.key===current.id)!} jump={switchSection} go={go}/>:
-            section.id==='mol'?<Molecular id={current.id} jump={switchSection} tail={current.id===item?tail:''} setTail={next=>{select(current.id);setTail(next);open(true)}}/>:<Staining id={current.id} jump={switchSection} go={go}/>}
+            section.id==='hem'?<Hematology id={current.id} go={go} jump={id=>switchSection('hem',id)}/>:
+            section.id==='mol'?<Molecular id={current.id} jump={switchSection} go={go} tail={current.id===item?tail:''} setTail={next=>{select(current.id);setTail(next);open(true)}}/>:<Staining id={current.id} jump={switchSection} go={go}/>}
         </div>:<div className="rb-buttons">{sections.map((s,i)=>!!results[i].length&&s!==section&&
           <button key={s.id} onClick={()=>switchSection(s.id)}>{s.label} {results[i].length}건<ChevronRight/></button>)}</div>}
       </div>

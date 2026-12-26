@@ -218,7 +218,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
   const paired=!!reference
   const firstView=useRef<FirstView|null>(null)
   const go=useCallback((code:string)=>{
-    if(/^(?:anatomy|panel|atlas|slide)(?:\/|$)/.test(code)){showAtlas(code);return}
+    if(/^(?:anatomy|panel|marrow|blood|atlas|slide)(?:\/|$)/.test(code)){showAtlas(code);return}
     const preview=warmOrgan(code)
     const next=fromTopic(code,paired)
     // Give the decoded image priority over mounting the 3D inspector.

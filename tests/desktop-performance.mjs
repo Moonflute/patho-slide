@@ -1,3 +1,5 @@
+import {begin,limits} from '../src/studio/optics.ts'
+import {colors,deskStore} from '../src/studio/marks.ts'
 import {localSite} from './localSite.mjs'
 import assert from 'node:assert/strict'
 const {page,url,close}=await localSite()
@@ -44,6 +46,27 @@ async function bench(op){
   await stable()
   return stats
 }
+async function marked(count){
+  const {x,y}=begin('mucosa'),{w,h}=limits('mucosa')
+  const list=Array.from({length:count},(_,n)=>({
+    key:'mucosa',type:n%5?'count':'point',id:String(n+1),stroke:colors[n%colors.length],
+    path:[{x:Math.max(0,Math.min(w,x+n*83%1699-849)),y:Math.max(0,Math.min(h,y+n*97%1301-650))}],
+    label:n%5?'':'관찰 지점 '+(n+1),k:1,angle:0
+  }))
+  const seed=async route=>{
+    await route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>fixture</title>'})
+  }
+  await page.route(url+'fixture',seed,{times:1})
+  await page.goto(url+'fixture')
+  await page.evaluate(([key,list])=>localStorage.setItem(key,JSON.stringify(list)),[deskStore+'marks',list])
+  await page.goto(url+'#slide/mucosa')
+  await stable()
+  await page.locator('.ps-dock-head button').nth(2).click()
+  await page.locator('.ps-line').first().waitFor()
+  assert.ok((await page.locator('.ps-notes .ps-strip strong').first().textContent()).includes('주석 '+count+'개'))
+  const rows=await page.locator('.ps-notes .ps-line').count()
+  console.log(count,'annotations',JSON.stringify({rows,...await bench('drag')}))
+}
 try{
   await page.addInitScript(()=>{
     performance.setResourceTimingBufferSize(3000)
@@ -68,6 +91,10 @@ try{
     })
     console.log(width,'first view',JSON.stringify(start))
     assert.equal(start.modelBytes,0)
+    if(process.env.MARKS==='1'&&width>800&&!process.env.VERIFY_PAGES){
+      for(const n of [480,2000])await marked(n)
+      continue
+    }
     for(const op of ['drag','zoom','turn'])console.log(width,op,JSON.stringify(await bench(op)))
     await jump('slide/mucosa~coad')
     console.log(width,'pair',JSON.stringify(await bench('drag')))

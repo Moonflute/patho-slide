@@ -311,9 +311,60 @@ function nucleus(s:Stage){
     if(late>.4)label([4.56,-4.08,.75],.83,'메틸화 표지','점의 수는 상대적 경향을 나타냅니다. 특정 유전자의 메틸화 수치를 뜻하지 않습니다.',v,-1,1)
   }
 }
+function fusion(s:Stage){
+  const {add,label,arrow,dot,shell,v,t,dna,rna}=s
+  const expression=ease((t-.16)*1.25)
+  const signal=v?ease((t-1.08)*1.7):0
+  const mapk=v?ease((t-1.5)*1.56):0
+  const enter=v?ease((t-2.04)*1.32):0
+  const response=v?ease((t-2.59)*2.42):0
+  shell(5.85,true)
+  shell(-1.12)
+  const nine:Vec=[-5.74,-3.41,0],ph:Vec=[-2.69,-4.11,.2]
+  const bands=[gold,blue,blue,gold]
+  add(v?'der9':'chr9',nine,1,bands,.22+.21*t,-.12,-.08)
+  add(v?'der22':'chr22',ph,1.29,bands,-.34-.2*t,.09,.04)
+  label(nine,.8,v?'der(9)':'9 · ABL1','9q34에 ABL1이 있습니다. 파란색은 9번 유래 구역을 나타냅니다.',t<.9,1,-1)
+  label(ph,.83,v?'Ph · der(22)':'22 · BCR',v?'금색 BCR 쪽과 파란색 ABL1 쪽이 이어지는 유도염색체입니다. 핵형의 축약 위치도입니다.':'22q11.2에 BCR이 위치합니다. 금색은 22번 유래 구역입니다.',t<.9,1,1)
+  const bcr:Vec=[-6.4,2.57,0],abl:Vec=[v?-3.65:-2.68,2.61,.08]
+  const bcrColor=tint(faint,gold,expression)
+  const sub=tint(muted,teal,expression)
+  add('bcr',bcr,1.47,[bcrColor,tint(faint,0xdb913a,expression),bcrColor,tint(faint,0xe6a163,expression)],t*.17,.18,1.39)
+  add('abl',abl,1.34,tint(faint,blue,expression),.12*t,-.06,.78)
+  if(v){
+    add('linker',[-4.91,2.68,.03],1.54,tint(faint,mint,expression))
+    dot(plus(abl,[.43,.52,.94]),.23*expression)
+    label([-4.96,2.61,.1],1.33,'BCR::ABL1','BCR의 올리고머 형성 부위(1K1F)와 ABL1 키나아제(2HYY)의 관계를 간략히 그렸습니다. 연결부와 소단위 수는 모식적입니다.',t>.45,-1)
+  }else{
+    label(bcr,1.14,'BCR','BCR 단백질에서 올리고머 형성에 관여하는 아미노 말단입니다.',t>.73,-1)
+    label(abl,1.09,'ABL1','세포 안에서 조절을 받는 티로신 키나아제입니다. 조절 도메인들은 생략했습니다.',t>.73,1)
+  }
+  const ras:Vec=[.45,4.02,.03],raf:Vec=[4.19,3.49,.09],mek:Vec=[6.27,1.04,.18]
+  add('tm',[.45,5.27,0],.77,muted)
+  add(signal>.5?'rasG':'ras',ras,1.26,tint(muted,teal,signal),.41*t,.22)
+  add('raf',raf,1.2,tint(muted,magenta,signal),.31,-.19*t,.76)
+  add('mek',mek,1.21,tint(muted,aqua,mapk),.11*t,.42,.41)
+  const erk=mix(mix([2.53,.96,.33],[0,-.95,-.4],ease(2*enter)),[2.14,-3.5,.17],ease(2*enter-1))
+  add('erk',erk,1.22,tint(muted,sub,mapk),.45*t,.11,-.48)
+  if(signal>.1)dot(plus(mek,[.43,.36,.68]),.19*mapk)
+  if(mapk>.1)dot(plus(erk,[.3,.38,.67]),.19*mapk)
+  label(ras,1.07,signal>.5?'RAS · GTP':'RAS · GDP','막 안쪽의 스위치 단백질입니다. 융합 키나아제와 RAS 사이의 어댑터 등은 생략했습니다.',signal>.44,-1)
+  label(raf,1,'RAF','RAS에서 MEK로 이어지는 키나아제입니다.',signal>.54,-1)
+  label(mek,1,'MEK','활성화된 MEK가 ERK를 인산화합니다.',mapk>.48,-1,1)
+  label(erk,.93,'ERK','활성 ERK 일부는 핵 안으로 이동해 전사인자를 조절합니다.',mapk>.67,enter>.5?-1:1)
+  arrow(abl,ras,signal,1.16,1.23)
+  arrow(ras,raf,signal,1.1,1.09)
+  arrow(raf,mek,mapk,1.11,.94)
+  if(enter<.29)arrow(mek,erk,mapk,1.01,1.1)
+  dna([4.47,-5.49,-.3],response>.35,.89)
+  rna([3.81,-4.55,.46],response)
+  if(response>.45)label([5.8,-4.38,.38],.76,'전사 반응','이 신호는 세포 증식과 생존의 조절에 기여합니다. 골수도말로 분자 활성의 크기를 측정할 수는 없습니다.',true,1)
+}
+
 export function pathway(id:Pathway,t:number,v:boolean):Diagram{
   const stage=diagram(id,t,v)
   switch(id){
+    case 'abl':fusion(stage);break
     case 'wnt':case 'vhl':degradation(stage);break
     case 'p53':case 'idh':case 'ar':nucleus(stage);break
     default:cascade(stage)

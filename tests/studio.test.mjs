@@ -7,6 +7,7 @@ import {readings} from '../src/reading.ts'
 import {organs3d} from '../src/human/atlas.ts'
 import {cellFields} from '../src/human/cellLinks.ts'
 import {units} from '../src/human/unitIndex.ts'
+import {families} from '../src/blood/directory.ts'
 import {related} from '../src/related.ts'
 import {stains} from '../src/gallery.ts'
 import {cellNotes,cellFocus} from '../src/cellNotes.ts'
@@ -99,7 +100,7 @@ test('annotations retain units, reject malformed geometry and keep bounded edit 
 })
 
 test('context menu reaches a real destination for every topic without mistaken fallback',()=>{
-  const valid=new Set([...ids,'panel','anatomy/series/colon','anatomy/series/pancreas','anatomy/volume/brain','anatomy/volume/chest','anatomy/cell/37/lyso',
+  const valid=new Set([...ids,'panel','marrow',...families.map(k=>'blood/'+k+'/model'),'anatomy/series/colon','anatomy/series/pancreas','anatomy/volume/brain','anatomy/volume/chest','anatomy/cell/37/lyso',
     ...scanKeys.map(k=>'slide/'+k),...readings.map(r=>'atlas/read/'+r.key),...units.map(u=>'anatomy/unit/'+u.key),
     ...stains.map(([k])=>'atlas/stain/'+k),...organs3d.map(o=>'anatomy/'+o.id),...cellFields.map(([id])=>'anatomy/cell/'+id)])
   const set=new Set()
@@ -130,4 +131,35 @@ test('every illustrated cell structure has a focus and bilingual caption',()=>{
     }
   }
   assert.equal(count,33)
+})
+
+import {validViews} from '../src/studio/marks.ts'
+import {inkPosition} from '../src/studio/ink.ts'
+import {rotate} from '../src/studio/optics.ts'
+
+test('saved observations reject duplicate IDs, non-finite or off-slide locations and invalid scales',()=>{
+  const view={...begin('mucosa'),id:'1',label:'저배율'}
+  assert.ok(validViews([view]))
+  assert.ok(!validViews([view,view]))
+  for(const patch of [{x:-1},{key:'constructor'},{y:NaN},{k:0},{angle:Infinity},{id:''},{label:'a'.repeat(81)}])
+    assert.equal(validViews([{...view,...patch}]),false)
+})
+test('cached ink follows the camera in native slide coordinates, including ±180° crossings',()=>{
+  const area={w:1456,h:1092},viewport={w:1060,h:702}
+  const from={...begin('mucosa'),k:.51,angle:177}
+  for(const angle of [177,178,-179,-174]){
+    for(const mag of [.48,.51,.56]){
+      const view={...from,x:from.x+10,y:from.y-17,k:mag,angle}
+      const reuse=inkPosition(from,area,view,viewport)
+      assert.ok(reuse)
+      for(const x of [0,105,917,1060])for(const y of [0,300,702]){
+        const p=project(from,area,at(view,viewport,{x,y}))
+        const d=rotate({x:(p.x-area.w/2)*reuse.k,y:(p.y-area.h/2)*reuse.k},reuse.angle)
+        approx(reuse.x+d.x,x)
+        approx(reuse.y+d.y,y)
+      }
+    }
+  }
+  for(const patch of [{x:from.x-150},{angle:68},{k:2},{k:.2}])
+    assert.equal(inkPosition(from,area,{...from,...patch},viewport),undefined)
 })

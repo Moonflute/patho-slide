@@ -22,6 +22,7 @@ templates={
     'vhl':('1LM8','V','BC','H'), 'ub':('1UBQ','A'),
     'ctn':('1JPW','A','D'), 'p53':('2AC0','AB','CD','EFGH'),
     'ar':('1T5Z','A','B'), 'are':('8RM6','A','B','CD'), 'idh':('3INM','A','B'),
+    'abl':('2HYY','A'), 'bcr':('1K1F','A','B','C','D'),
 }
 
 
@@ -88,7 +89,7 @@ def attribution(directory,download):
     for code,cfg in extra.items():
         ls=source(directory,code,download)
         authors=' '.join(t[19:].strip() for t in ls if t.startswith('JRNL        AUTH'))
-        doi=next(t[19:].strip() for t in ls if t.startswith('JRNL        DOI'))
+        doi=cfg.get('doi') or next(t[19:].strip() for t in ls if t.startswith('JRNL        DOI'))
         assert doi.startswith('10.')
         chains='/'.join(cfg['chains'])
         out.append(f'<li><a href="https://www.rcsb.org/structure/{code}">{code} · {cfg["title"]}</a> · {chains}<br>'

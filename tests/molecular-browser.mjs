@@ -130,7 +130,14 @@ try{
     await page.reload()
     await atoms('4OBE',1)
     route('4OBE/atoms/2')
-    console.log('Linked KRAS, fit, saved site',width,height)
+    await go('2HYY/compare/2')
+    await get('.ma-two canvas[data-id="2GQG"][data-quality=fine]').waitFor()
+    assert.deepEqual(await get('.ma-corner').allTextContents(),['2HYY · 이매티닙','2GQG · 다사티닙'])
+    assert.equal(await get('.ma-index button[aria-pressed=true] output').textContent(),'13.97 / 8.78 Å')
+    await sizeCheck()
+    const [u,v]=await poses()
+    assert.equal(u,v)
+    console.log('Linked KRAS and ABL1, fit, saved site',width,height)
   }
   if(!live){
     await page.setViewportSize({width:1200,height:810})

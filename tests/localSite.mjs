@@ -14,7 +14,7 @@ export async function localSite(root=process.env.TEST_ROOT||'dist') {
     const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:1440,height:900}})
     return {page,url:'https://moonflute.github.io/patho-slide/',close:()=>browser.close()}
   }
-  const types = { '.vol':'application/octet-stream', '.png':'image/png', '.webp':'image/webp', '.js':'text/javascript', '.css':'text/css', '.html':'text/html', '.woff2':'font/woff2', '.svg':'image/svg+xml' }
+  const types = { '.vol':'application/octet-stream', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.js':'text/javascript', '.css':'text/css', '.html':'text/html', '.woff2':'font/woff2', '.svg':'image/svg+xml' }
   const server = createServer(async (req,res) => {
     const match = /^\/patho-slide\/((?:(?:assets|specimens|lesions|wsi|wsi\/[a-z]+\/(?:[0-6]|detail)\/[0-9]+)\/)?[A-Za-z0-9_.-]*)$/.exec(req.url)
     const file = match?.[1] || 'index.html'

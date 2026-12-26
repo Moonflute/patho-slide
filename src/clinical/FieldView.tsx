@@ -4,12 +4,11 @@ import {clamp} from '../anatomy'
 import {markerImages,markerMpp,markerSize,type Marker} from './fields'
 import {imageFile,label,markers,technique} from './notes'
 
-export type Lens={x:number;y:number;scale:number;turn:number}
+import {initialView,type Lens} from './route'
 type Point={x:number;y:number}
 type Props={id:Marker;idx:number;active:boolean;field:number;aligned:boolean;large:boolean;lens:Lens
-  onPick:()=>void;onChange:(v:Lens)=>void;onSelect:(id:Marker)=>void;onLarge:()=>void;onField:(i:number)=>void}
+  onPick:()=>void;onChange:(v:Lens)=>Lens;onSelect:(id:Marker)=>void;onLarge:()=>void;onField:(i:number)=>void}
 
-export const initialView:Lens={x:0,y:0,turn:0,scale:.59}
 const rotate=(x:number,y:number,r:number)=>({x:x*Math.cos(r)-y*Math.sin(r),y:x*Math.sin(r)+y*Math.cos(r)})
 const radians=Math.PI/180
 const middle=(a:Point,b:Point)=>({x:(a.x+b.x)*.5,y:(a.y+b.y)*.5})
@@ -49,7 +48,10 @@ export function FieldView(props:Props){
   useLayoutEffect(()=>{latest.current=props})
   useLayoutEffect(()=>{
     const el=view.current!
-    const update=()=>resize({w:el.clientWidth,h:el.clientHeight})
+    const update=()=>{
+      const w=el.clientWidth,h=el.clientHeight
+      resize(b=>b.w===w&&b.h===h?b:{w,h})
+    }
     const obs=new ResizeObserver(update)
     obs.observe(el);update()
     return ()=>obs.disconnect()
@@ -59,19 +61,16 @@ export function FieldView(props:Props){
     return {x:e.clientX-b.left-b.width/2,y:e.clientY-b.top-b.height/2}
   }
   function emit(v:Lens){
-    const {aligned,id,onChange}=latest.current
-    const r=aligned?markerImages[id].angle*radians:0
-    const p=rotate(v.x,v.y,-r)
-    const bound=markerSize*.49
-    const c=rotate(clamp(p.x,-bound,bound),clamp(p.y,-bound,bound),r)
-    onChange({...v,...c})
+    // Accumulate events between React commits, including touch and trackpad bursts.
+    const props=latest.current
+    latest.current={...props,lens:props.onChange(v)}
   }
   useEffect(()=>{
     const el=view.current!
     function wheel(e:WheelEvent){
       if(latest.current.field<0)return
       e.preventDefault()
-      latest.current.onPick()
+      if(!latest.current.active)latest.current.onPick()
       const p=relative(e),v=latest.current.lens
       const d=e.deltaY*(e.deltaMode?24:1)
       emit(transformed(v,e.shiftKey?v.scale:v.scale*Math.exp(-d*.0019),e.shiftKey?v.turn+d*.19:v.turn,p,p))
@@ -89,6 +88,7 @@ export function FieldView(props:Props){
     if(!p||map)return
     const q=relative(e)
     const pair=[...points].find(([id])=>id!==e.pointerId)?.[1]
+    const {lens}=latest.current
     points.set(e.pointerId,q)
     if(pair)emit(transformed(lens,lens.scale*dist(q,pair)/dist(p,pair),lens.turn,middle(p,pair),middle(q,pair)))
     else emit(transformed(lens,lens.scale,lens.turn,p,q))
@@ -113,14 +113,15 @@ export function FieldView(props:Props){
     <div className={'lp-view'+(map?' lp-whole':'')} tabIndex={0} ref={view} aria-label={label(id)+' 표본 영상'}
       onPointerDown={start} onPointerMove={move} onLostPointerCapture={e=>touch.current.delete(e.pointerId)}
       onDoubleClick={e=>{
-        if(map)return
-        const p=relative(e)
+        if(map||e.target instanceof HTMLButtonElement)return
+        const p=relative(e),{lens}=latest.current
         emit(transformed(lens,lens.scale*1.6,lens.turn,p,{x:0,y:0}))
       }}
       onKeyDown={e=>{
         if(e.key==='Enter'&&e.target===e.currentTarget)onLarge()
         if(map||!e.key.startsWith('Arrow'))return
         e.preventDefault()
+        const {lens}=latest.current
         const dx=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,dy=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0
         emit(transformed(lens,lens.scale,lens.turn,{x:dx*43,y:dy*43},{x:0,y:0}))
       }}>

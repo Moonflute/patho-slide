@@ -7,7 +7,9 @@ import {units} from './human/unitIndex.ts'
 import {cellFields} from './human/cellLinks.ts'
 import {gridFor,labels} from './human/em.ts'
 
-export const categories=['전체','장기 해부','세포 EM','연속 단면','조직 도해','정밀 해부','장기·병변','세포·조직','대장 기초']
+import {families,directory,poster as smear} from './blood/directory.ts'
+
+export const categories=['전체','장기 해부','세포 EM','혈액도말','연속 단면','조직 도해','정밀 해부','장기·병변','세포·조직','대장 기초']
 export type ModelEntry={id:string;name:string;type:string;source:string;poster:string;path:string;description:string;search:string;topic:string}
 
 const grossModels:ModelEntry[]=organs3d.map(m=>({
@@ -15,6 +17,11 @@ const grossModels:ModelEntry[]=organs3d.map(m=>({
   path:'anatomy/'+m.id,poster:poster(m.id),description:m.english+' · '+m.parts.length+'개 구조',
   search:[m.section,m.topic,m.id,m.english,...m.parts.flatMap(p=>[p.label,p.ko,p.code])].join(' '),topic:m.topic
 }))
+const blood:ModelEntry[]=families.map(key=>{
+  const {ko,en,lab,brief,keywords}=directory[key]
+  return {id:'blood-'+key,type:'혈액도말',name:ko,source:'PBC · 실사 40장과 모형',topic:lab,poster:smear(key),
+    description:brief,path:'blood/'+key+'/model',search:[lab,en,'말초혈액 혈구 MGG May–Grünwald–Giemsa 혈액도말 blood smear',keywords].join(' ')}
+})
 const cells:ModelEntry[]=cellFields.map(([key,title,topic,line])=>{
   const g=gridFor(key)
   return {id:g.key,name:title,path:'anatomy/cell/'+key,topic,type:'세포 EM',source:'FIB-SEM · '+line,poster:'./specimens/'+g.key+'.webp',
@@ -48,8 +55,8 @@ export function catalogue(topics:Topic[]):ModelEntry[]{
         m.id==='L-06'?'neutrophil eosinophil basophil 호중구 호산구 호염기구':'' ].join(' ')}
   })
   // Give each imaging scale a visible entry without duplicating any model.
-  const all=[...grossModels,...cells,...slices,...optical,...diagrams,...lab]
-  const pick=['gross-heart','em-33','series-colon','gross-large-intestine','unit-kidney-renal-corpuscle','chest','L-06','gross-kidney','em-37','gross-lung-ct','brain','em-16','gross-brain']
+  const all=[...grossModels,...cells,...blood,...slices,...optical,...diagrams,...lab]
+  const pick=['gross-heart','em-33','series-colon','blood-neutrophil','gross-large-intestine','unit-kidney-renal-corpuscle','chest','L-06','gross-kidney','em-37','gross-lung-ct','brain','em-16','gross-brain']
   const priority=(id:string)=>{const i=pick.indexOf(id);return i<0?pick.length:i}
   return all.sort((a,b)=>priority(a.id)-priority(b.id))
 }

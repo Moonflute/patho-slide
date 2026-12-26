@@ -2,8 +2,9 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
-import {structures,alignment} from '../src/molecular/structures.ts'
+import {structures,alignment,ablAlignment} from '../src/molecular/structures.ts'
 import {colors,diff,identify,localScene,measure,mid,position,ribbonPoint,sceneTargets} from '../src/molecular/model.ts'
+import {comparison} from '../src/molecular/comparison.ts'
 import {caption,pockets} from '../src/molecular/pockets.ts'
 import {framing,identity,lens,project,rotate,window3D,zoomTo} from '../src/molecular/camera.ts'
 import {raster} from '../src/molecular/raster.ts'
@@ -19,7 +20,7 @@ const close=(a,b,e=1e-5)=>assert.ok(Math.abs(a-b)<e,a+' vs '+b)
 test('the coordinate files are bounded, unique and in the frame of the ribbon models',()=>{
   assert.deepEqual(Object.keys(files).sort(),molecules.map(m=>m.pdb).sort())
   assert.deepEqual(Object.keys(pockets).sort(),Object.keys(files).sort())
-  assert.ok(Object.values(files).reduce((n,b)=>n+b.length,0)<900000)
+  assert.ok(Object.values(files).reduce((n,b)=>n+b.length,0)<960000)
   let count=0
   for(const m of models){
     const {code,atoms,pairs,residues,bonds}=m,meta=structures[code]
@@ -35,7 +36,10 @@ test('the coordinate files are bounded, unique and in the frame of the ribbon mo
       assert.ok(colors[a[2]])
       assert.ok(residues[a[1]])
       if(a[9]){assert.ok(!alt.has(a[1])||alt.get(a[1])===a[9]);alt.set(a[1],a[9])}
-      assert.equal(bonded.has(i),!['MG','CA','NA','ZN'].includes(a[2]),code+' '+i)
+      // REMARK 470 omits OH/O1P/O2P/O3P at PTR 393 in 2GQG chain A.
+      // Never infer a direct P–C link in place of the missing oxygen.
+      const isolated=code==='2GQG'&&a[0]===1381
+      assert.equal(bonded.has(i),!isolated&&!['MG','CA','NA','ZN'].includes(a[2]),code+' '+i)
       ids.add(a[0])
       names.add([a[1],a[3]].join('-'))
     }
@@ -64,14 +68,14 @@ test('the coordinate files are bounded, unique and in the frame of the ribbon mo
     }
     count+=atoms.length
   }
-  assert.equal(count,42461)
+  assert.equal(count,46860)
   assert.equal(structures['1M17'].omitted,37)
 })
 
 test('KRAS co-registration reproduces the published local fit from the saved atom positions',()=>{
   const tables=['4OBE','6GOD'].map((id,i)=>{
     const m=byID.get(id)
-    return new Map(m.atoms.filter(p=>p[3]==='CA'&&p[2]==='C').map(p=>[m.residues[p[1]][1],position(p,i>0)]))
+    return new Map(m.atoms.filter(p=>p[3]==='CA'&&p[2]==='C').map(p=>[m.residues[p[1]][1],position(p,i>0?alignment:undefined)]))
   })
   const [reference,target]=tables
   const core=[...reference.keys()].filter(j=>target.has(j)&&j<=166&&!(j>=30&&j<=38||j>=59&&j<=76))
@@ -82,9 +86,9 @@ test('KRAS co-registration reproduces the published local fit from the saved ato
 })
 
 test('every guided atom pair stays in view on desktop and mobile, also when registered',()=>{
-  const groups=models.map(m=>[m]).concat([['4OBE','6GOD'].map(s=>byID.get(s))])
+  const groups=models.map(m=>[m]).concat(['4OBE','2HYY'].map(code=>comparison(code).codes.map(s=>byID.get(s))))
   for(const group of groups)for(let i=0;i<3;i++){
-    const scenes=group.map(m=>localScene(m,i,'near','ball',group.length===2&&m.code==='6GOD'))
+    const scenes=group.map((m,j)=>localScene(m,i,'near','ball',j?comparison(m.code).fit:undefined))
     for(const [w,h] of [[750,421],[428,485],[350,328],[296,215]]){
       const pose=framing(scenes,w/h),cam=window3D(pose,w,h)
       for(const scene of scenes){
@@ -155,4 +159,20 @@ test('bundled renderer matches the portable renderer through repeated resizes',a
       assert.equal(first,-1,m.code+' '+i+' '+style+' byte '+first)
     }
   }
+})
+
+test('both ABL1 states use a common 232-site frame with deposited, incomplete PTR retained',()=>{
+  const pairs=comparison('2HYY')
+  assert.equal(comparison('2GQG'),pairs)
+  const [left,right]=pairs.codes.map((code,i)=>{
+    const m=byID.get(code)
+    return new Map(m.atoms.filter(p=>p[3]==='CA'&&p[2]==='C')
+      .map(a=>[m.residues[a[1]][1],position(a,i?ablAlignment:undefined)]))
+  })
+  const ids=[...left.keys()].filter(j=>right.has(j)&&j>=229&&j<=500&&!(j>=248&&j<=256||j>=381&&j<=402))
+  assert.equal(ids.length,232)
+  assert.equal(ids.length,ablAlignment.core)
+  close(Math.sqrt(ids.reduce((sum,i)=>sum+n(diff(left.get(i),right.get(i)))**2,0)/ids.length),ablAlignment.rmse,.000051)
+  assert.deepEqual(pairs.codes.map(id=>structures[id].targets[1][3]),[13.97,8.78])
+  assert.equal(byID.get('2GQG').residues.some(r=>r[1]===393&&r[2]==='PTR'),true)
 })

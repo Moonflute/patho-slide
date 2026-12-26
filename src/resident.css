@@ -140,3 +140,16 @@ dialog.resident[open]{
   .rb-parts button,.rb-motion button{font-size:12px;padding:6px 8px}
 }
 @media(max-width:365px){.rb-tabs button{font-size:11px}.rb-tabs span{font-size:10px;padding:2px}.rb-optics{padding:5px 0}}
+@media(max-width:720px){
+  .rb-tabs button{gap:3px;padding-inline:3px;font-size:12.5px}
+  .rb-tabs button .lucide{display:none}
+}
+@media(max-width:560px){
+  .rb-tabs button{white-space:nowrap;font-size:12px}
+  .rb-tabs button span{display:none}
+}
+@media(max-width:390px){
+  .rb-tabs{padding-inline:1px;gap:0}
+  .rb-tabs button{font-size:11.5px;padding-inline:2px}
+}
+@media(max-width:346px){.rb-tabs button{font-size:10.75px;padding-inline:1px}}

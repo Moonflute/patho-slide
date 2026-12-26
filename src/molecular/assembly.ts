@@ -1,8 +1,8 @@
 import {plus,times,type Ball,type Rod,type Shapes,type Vec} from './model.ts'
 
-export type OutlineName='ras'|'rasG'|'raf'|'mek'|'erk'|'egfr'|'egfrK'|'her'|'kit'|'kitK'|'vhl'|'ub'|'ctn'|'p53'|'ar'|'are'|'idh'
+export type OutlineName='ras'|'rasG'|'raf'|'mek'|'erk'|'egfr'|'egfrK'|'her'|'kit'|'kitK'|'vhl'|'ub'|'ctn'|'p53'|'ar'|'are'|'idh'|'bcr'|'abl'
 export type OutlineTable=Record<OutlineName,number[][]>
-type Module=OutlineName|'bilayer'|'nuclear'|'strand'|'tm'|'core'|'mark'|'metabolite'|'transcript'|'switch'|'linker'|'ligand'
+type Module=OutlineName|'chr9'|'chr22'|'der9'|'der22'|'bilayer'|'nuclear'|'strand'|'tm'|'core'|'mark'|'metabolite'|'transcript'|'switch'|'linker'|'ligand'
 type Template={points:number[][];links:Rod[]}
 type Materials=Record<Module,Template>
 export type Instance={
@@ -84,6 +84,28 @@ function barrel(){
   }
   return {points,links}
 }
+// Schematic chromosome positions. The distal q-arm colours track the origin
+// of the segment. The light/dark turns are texture, not cytogenetic bands.
+function chromosome(nine:boolean,derivative:boolean):Template{
+  const {points,links,bead,bond}=canvas()
+  const p=nine?1.39:.41,breakpoint=nine?1.91:.44
+  const q=breakpoint+(nine!==derivative?.33:1.44)
+  const steps=Math.round((p+q)*13)
+  for(const side of [-1,1]){
+    for(let i=0;i<=steps;i++){
+      const d=i*(p+q)/steps-p
+      const width=.145+.105*(1-Math.exp(-12*d*d))
+      const angle=d*1.5
+      const shift=side*(width+.045)+.05*Math.sin(2*d)
+      const x=shift*Math.cos(angle*.35),z=shift*Math.sin(angle*.35)
+      const tone=Number(nine)+2*Number(derivative&&d>=breakpoint)
+      const k=bead([x,-d,z],width*(1+.033*Math.sin(11*d)),tone,.87+.1*Math.sin(14*d))
+      if(i)bond(k-1,k,width*.88)
+    }
+  }
+  return {points,links}
+}
+
 function motifs(){
   const tm=canvas(),transcript=canvas(),sw=canvas(),linker=canvas(),ligand=canvas()
   for(let i=0;i<=26;i++){
@@ -114,7 +136,8 @@ export function materials(table:OutlineTable):Materials{
     [-.21,0,0,.21,1,0],[.01,.12,.05,.235,1,0],[.21,-.04,.03,.216,1,0],
     [.35,.12,.04,.16,1,1],[-.33,.1,.06,.164,1,1],[0,-.09,.14,.157,1,1],
   ],links:[]}
-  const components:Partial<Materials>={core:barrel(),bilayer:membrane(false),nuclear:membrane(true),strand:dna(),...simple,mark,metabolite}
+  const components:Partial<Materials>={chr9:chromosome(true,false),chr22:chromosome(false,false),
+    der9:chromosome(true,true),der22:chromosome(false,true),core:barrel(),bilayer:membrane(false),nuclear:membrane(true),strand:dna(),...simple,mark,metabolite}
   for(const [id,points] of Object.entries(table)){
     components[id as OutlineName]={points:points.map(([x,y,z,r,s,t])=>[x/1000,y/1000,z/1000,r/1000,s/100,t]),links:[]}
   }

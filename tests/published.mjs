@@ -9,6 +9,13 @@ const routes=[
   ['slide/adenoma~mucosa','.ps-plate[data-quality=fine]',2],
   ['anatomy/kidney','.ha-render[data-model=kidney] canvas[data-quality=fine]'],
   ['panel','.lp-image[data-state=ok]',2],
+  ['panel/he~ki67~bcl2~tp53/2/2/sq3','.lp-board[data-count="4"] .lp-image[data-state=ok]',4],
+  ['blood/neutrophil/1/vs/eosinophil/3','.bf-original img[data-state=ok]',2],
+  ['blood/basophil/section/y/12/23','.bf-spatial[data-cell=basophil] canvas[data-quality=fine]',2],
+  ['marrow/cml/274','.mr-negative[data-state=ready]'],
+  ['atlas/hem/cml-cp','.rb-hem-row .mr-crop',3],
+  ['atlas/mol/2HYY/compare/2','.ma-two canvas[data-quality=fine]',2],
+  ['atlas/mol/2GQG/pathway/4/variant','.mc-stage canvas[data-stage="4"][data-condition=alternate][data-quality=fine]'],
   ['anatomy/cell/33','.ha-render[data-model=em-33] canvas[data-quality=fine]'],
   ['anatomy/series/colon','.ss-right canvas[data-quality=fine]'],
   ['anatomy/volume/chest','.mp-panels[data-study=chest] .mp-ray canvas[data-quality=fine]'],
@@ -39,6 +46,11 @@ try{
   const link=url+'specimens/markers.html'
   assert.ok((await page.goto(link)).ok())
   assert.equal(await page.locator('article[id]').count(),11)
+  for(const doc of ['blood','marrow','sculpt']){
+    const source=await page.goto(url+'specimens/'+doc+'.html')
+    assert.ok(source.ok())
+    assert.match(await page.locator('body').textContent(),doc==='blood'?/snkd93bnjr/:doc==='marrow'?/14933087/:/2HYY/)
+  }
   assert.deepEqual(errors,[])
 }finally{
   if(errors.length||failed.length)console.log({errors:errors.slice(-9),failed:failed.slice(-5)})
