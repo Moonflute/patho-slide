@@ -7,7 +7,7 @@ import { cellGland, clamp, goblet, nuclearLevel, trait, type Specimen, type Stai
 type Props = { ids:number[]; specimen:Specimen; stain:Stain; moving:boolean; pick:(id:number)=>void }
 const home = { yaw: .22, pitch: .17, zoom: 1 }
 
-function epithelium(id:number, specimen:Specimen, pas:boolean, active:boolean) {
+function epithelium(id:number, specimen:Specimen, stain:Stain, active:boolean) {
   const group = new THREE.Group()
   const secretory = goblet(id, specimen)
   const adenoma = specimen === 'adenoma'
@@ -78,8 +78,10 @@ function epithelium(id:number, specimen:Specimen, pas:boolean, active:boolean) {
     const top=height*.44
     const bottom=Math.max(nucleusY+ry+.022,-.31)
     const center=(top+bottom)/2, half=(top-bottom)/2
-    ellipsoid(0,center,0,.337,half,.337,pas ? 0xbc2765 : 0xf7dfea)
-    clusters(96,pas ? 0xd13377 : 0xfff2f7,i=>{
+    const mucin={PAS:0xbc2765,AB:0x1688ca,'AB-PAS':0x6667af,MC:0xb93457,MT:0xf7dfea,'H&E':0xf7dfea}[stain]
+    const vesicle={PAS:0xd13377,AB:0x389ccc,'AB-PAS':0x407eb3,MC:0xda4765,MT:0xfff2f7,'H&E':0xfff2f7}[stain]
+    ellipsoid(0,center,0,.337,half,.337,mucin)
+    clusters(96,vesicle,i=>{
       const phi = i*2.4+.5*rand(i+603), y = (i+rand(i+705))/48-1
       const r=(.32+.029*rand(i+404))*Math.sqrt(1-y*y)
       const radius=.035+.053*rand(i+512)
@@ -128,7 +130,7 @@ function makeScene(canvas:HTMLCanvasElement) {
   function update(ids:number[], specimen:Specimen, stain:Stain) {
     clearStrip()
     strip = ids.map((id,i)=>{
-      const cell = epithelium(id,specimen,stain==='PAS',i===0)
+      const cell = epithelium(id,specimen,stain,i===0)
       const col = Math.ceil(i/2) * (i%2 ? 1 : -1)
       cell.position.set(col*1.03,0,-.13*col**2)
       cell.rotation.z = col*.047+(trait(id,27)-.5)*.038

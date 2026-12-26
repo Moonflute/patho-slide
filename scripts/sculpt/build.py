@@ -1,4 +1,4 @@
-"""Build the seven educational micro-anatomy models in Blender (see SOURCES.md)."""
+"""Build the original educational micro-anatomy models in Blender (see SOURCES.md)."""
 import sys, struct, zlib, random, math
 from functools import lru_cache
 from pathlib import Path
@@ -213,19 +213,40 @@ def villi():
         def surface(t,a,scale):
             r=width(t)*scale
             return center(t)+r*V([cos(a),0,sin(a)])
+        # A continuous, scalloped brush border over the packed cells.
+        # The foreground window exposes the lateral faces of enterocytes.
+        n=26 if draft else 74
+        levels=31 if draft else 73
+        rings=[]
+        for v in np.linspace(0,1.25,levels):
+            t=min(1,v)
+            lat=max(0,v-1)*tau
+            a=np.arange(n)*tau/n
+            relief=.0039*np.cos(17*a+4*sin(t*26+j))+.0043*np.sin(53*t-8*a)
+            relief+=.0071*np.sin(6*a-17*t+j)*np.cos(t*28+4*a)+.006*np.cos(a*8+t*18)
+            r=width(t)+(h/(24 if not j else 18))*.63*1.801+relief*cos(lat)
+            rings.append(center(t)+np.stack((r*np.cos(a)*cos(lat),r*sin(lat),r*np.sin(a)*cos(lat)),axis=1))
+        skin=np.vstack(rings)
+        faces=quads(n,levels)[:,::-1]
+        if j==0:
+            ay=np.arange(n*levels)%n*tau/n
+            tv=np.arange(n*levels)//n*1.25/(levels-1)
+            notch=(np.sin(ay)>.192+.12*np.sin(tv*7))&(tv>.023)&(tv<1.156)
+            faces=faces[~notch[faces].any(axis=1)]
+        add(skin,faces,0,7)
         def enterocyte(p,normal,side,r):
             up=np.cross(normal,side)
-            goblet=U(0,1)<.079
+            goblet=U(0,1)<.06
             hue=U(-85,85)
             b=V([side,up,normal])
-            ball(p,(r,r*1.04,r*1.78),1 if goblet else 0,2,hue,.07,b,.61)
+            ball(p,(r,r*1.04,r*1.677),1 if goblet else 0,2,hue,.055,b,.68)
             if goblet:
-                ball(p+normal*r*1.34,(r*.92,r*.95,r*.91),1,2,96,.053,b)
+                ball(p+normal*r*1.23,(r*.79,r*.91,r*.848),1,2,96,.053,b)
             elif not j or not draft:
-                ball(p-normal*r*.79,(r*.785,r*.811,r*1.03),5,2,hue,0,b)
+                ball(p-normal*r*.79,(r*.56,r*.64,r*.84),5,2,hue,0,b)
             if not j and not draft:
                 for a in [-.45,0,.45]:
-                    ball(p+normal*r*1.54+side*a*r,(r*.31,r*.68,r*.41),6,2,hue,0,b)
+                    ball(p+normal*r*1.58+side*a*r,(r*.31,r*.69,r*.282),6,2,hue,0,b)
         rows=24 if not j else 18
         s=h/rows*.63
         for row in range(rows+6):
@@ -237,8 +258,8 @@ def villi():
                 if not j and sin(a)>.24+.13*sin(t*7) and 0<row<rows+3:
                     continue
                 d=V([cos(a)*cos(lat),sin(lat),sin(a)*cos(lat)])
-                p=center(t)+d*width(t)+V([0,U(-.011,.011),0])
-                enterocyte(p,d,V([sin(a),0,-cos(a)]),s*U(.966,1.14))
+                p=center(t)+d*width(t)+V([0,U(-.009,.009),0])
+                enterocyte(p,d,V([sin(a),0,-cos(a)]),s*U(.979,1.108))
         if j:
             tube([center(t) for t in np.linspace(0,1,14)],w*.71,0,16)
             continue
@@ -316,12 +337,15 @@ def liver():
                 for h in range(s):
                     az=a0+pi/9*(h+.5)/s+U(-.026,.026)
                     ctr=spoke(az,t,y)+V([0,U(-.024,.024),0])
-                    size=V([.078,.084,min(.091,(.15+.86*t)*.167/s)])*U(.914,1.124)
+                    size=V([.087,.087,min(.101,(.15+.86*t)*.187/s)])*U(.922,1.125)
                     b=V([[cos(az),0,sin(az)],[0,1,0],[-sin(az),0,cos(az)]])
-                    ball(ctr,size,1,3 if layer==3 else 2,U(-110,110),.134,b,.50)
-                    # The superficial plates are fenestrated to expose nuclei.
-                    if layer==3 or (layer==2 and 1<=i<=6):
-                        ball(ctr+[U(-.028,.028),.072,U(-.017,.017)],(.029,.024,.027),7,2,U(-90,90),.08)
+                    # Irregular, tightly apposed polyhedra. A superficial cut
+                    # exposes a subset of the nuclei rather than every cell.
+                    theta=U(-.35,.35)
+                    b=V([[cos(theta),-sin(theta),0],[sin(theta),cos(theta),0],[0,0,1]])@b
+                    ball(ctr,size,1,3 if layer==3 else 2,U(-110,110),.089,b,U(.555,.812))
+                    offset=U(.036,.078) if layer==3 or (layer==2 and 1<=i<=6) else U(-.022,.022)
+                    ball(ctr+[U(-.031,.031),offset,U(-.022,.022)],(.028,.023,.028),7,2,U(-90,90),.09)
             for _ in range(5):
                 t=U(.05,.975)
                 ball(spoke(a0,t,y)+V([0,.028,0]),(.017,.008,.016),9,2,0,.03)
@@ -332,6 +356,12 @@ def liver():
             start=spoke(a,.96,.12)
             tube([start*(1-t)+dest*t+[0,.022*sin(t*tau),0] for t in np.linspace(0,1,17)],.022,2,10)
 
+    # Deform cords and vessels together, preserving their contacts.
+    for p,_,_,_ in pieces:
+        x,y,z=p.copy().T
+        p[:,0]+=.045*np.sin(z*7+y*5)+.026*np.cos(x*13-z*7)
+        p[:,1]+=.032*np.sin(x*8-z*5)+.019*np.sin(z*18+y*13)
+        p[:,2]+=.053*np.cos(x*5+z*4)+.024*np.sin(z*9+y*9)
 generate({'HPB-01':liver})
 
 

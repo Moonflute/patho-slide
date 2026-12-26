@@ -7,17 +7,19 @@ layout(location=0) in vec3 point;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec3 attr;
 uniform mat3 camera;
+uniform float offsetX;
 uniform vec4 transform;
 uniform vec4 palette[16];
 out vec3 pos, surface;
 out vec2 shades;
 flat out vec4 pigment;
 void main(){
-  pos=point*1.6;
+  pigment=palette[int(attr.x)];
+  float shift=offsetX*(pigment.a==2.? .72 : -.28);
+  pos=point*1.6+vec3(shift,0.,shift*.51);
   vec3 eye=camera*pos;
   gl_Position=vec4(eye.xy*transform.xy+transform.zw,-eye.z*.34,1.);
   surface=camera*normal;
-  pigment=palette[int(attr.x)];
   shades=attr.yz/255.;
 }`
 
@@ -75,7 +77,6 @@ void main(){
 }`
 
 type GL=WebGL2RenderingContext
-type Pose={yaw:number;pitch:number;zoom:number;x:number;y:number}
 function program(gl:GL,stage:string){
   const p=gl.createProgram()!
   for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]] as const){
@@ -89,7 +90,7 @@ function program(gl:GL,stage:string){
   gl.linkProgram(p)
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p)||'shader link')
   const loc=(name:string)=>gl.getUniformLocation(p,name)
-  return {p,camera:loc('camera'),transform:loc('transform'),palette:loc('palette[0]'),
+  return {p,offset:loc('offsetX'),camera:loc('camera'),transform:loc('transform'),palette:loc('palette[0]'),
     isolate:loc('isolate'),plane:loc('plane'),axis:loc('axis')}
 }
 
@@ -140,8 +141,11 @@ function camera({yaw,pitch}:Pose){
   const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch)
   return [c,-s*b,s*a, 0,a,b, -s,-c*b,c*a]
 }
-export type Display={group:number;cut:number|null;axis:number}
+export type Display={group:number;cut:number|null;axis:number;separation?:number}
+export type Pose={yaw:number;pitch:number;zoom:number;x:number;y:number}
 type Hooks={
+  pose?:Pose
+  mesh?:(data:MeshData)=>void
   labels:(anchors:Anchor[])=>void;pick:(group:number)=>void
   status:(state:'ready'|'failed'|'partial')=>void
   zoom:(value:number)=>void
@@ -221,6 +225,7 @@ function hardware(gl:GL,colors:Float32Array,out:Output){
       gl.uniformMatrix3fv(shader.camera,false,f.matrix)
       gl.uniform4f(shader.transform,...f.transform)
       gl.uniform4fv(shader.palette,colors)
+      gl.uniform1f(shader.offset,f.separation??0)
       gl.uniform1f(shader.isolate,f.group)
       gl.uniform1f(shader.plane,f.cut??3)
       gl.uniform3fv(shader.axis,[[1,0,0],[0,1,0],[0,0,1]][f.axis])
@@ -307,6 +312,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
       canvas.dataset.pose=f.pose
       canvas.dataset.group=String(f.group)
       canvas.dataset.cut=String(f.cut)
+      if(f.separation!==undefined)canvas.dataset.separation=f.separation.toFixed(3)
       if(f.fine&&!f.motion)hooks.status('ready')
     },
     points(f,data,w,h){
@@ -321,7 +327,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
   }
   const renderer=gl?hardware(gl,colors,output):software(colors,output)
   const initial=()=>({yaw:spec.view[0],pitch:spec.view[1],zoom:1,x:0,y:0})
-  let pose=initial()
+  let pose=hooks.pose?{...hooks.pose}:initial()
   let display:Display={group:0,cut:null,axis:2}
   let draft:Drawable|undefined,detail:typeof draft
   let frame=0,settle=0,dragging=false,valid=false
@@ -334,7 +340,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     if(gl)adaptBudget(dragging)
     const dpr=Math.min(devicePixelRatio*(dragging?1:1.16),Math.sqrt((dragging?budget:1760000)/(w*h)))
     const width=Math.round(w*dpr),height=Math.round(h*dpr)
-    const scale=Math.min(w*.91,h*.926)*pose.zoom*spec.view[2]
+    const scale=Math.min(w*.91,h*.926)*pose.zoom*spec.view[2]/(1+.37*(display.separation??0))
     mesh.paint({...display,width,height,matrix:camera(pose),transform:[scale/w,scale/h,pose.x,pose.y],
       motion:dragging,fine:mesh===detail,serial:generation,
       pose:[pose.yaw,pose.pitch,pose.zoom,pose.x,pose.y].map(x=>x.toFixed(4)).join(',')})
@@ -368,6 +374,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     try{
       const data=await readMesh(prefix+'.vol',signal)
       if(signal.aborted)return
+      if(hooks.mesh)hooks.mesh(gl?data:structuredClone(data))
       detail=renderer.make(data,true)
       if(!dragging)request()
     }catch{if(!signal.aborted)hooks.status(draft?'partial':'failed')}
@@ -449,8 +456,8 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
   },{signal})
   const observer=new ResizeObserver(()=>request())
   observer.observe(canvas)
-  return {zoom,reset,set(next:Display){
-    const moving=display.cut!==null&&next.cut!==null&&next.cut!==display.cut
+  return {zoom,reset,pose:()=>({...pose}),set(next:Display){
+    const moving=display.separation!==next.separation||display.cut!==null&&next.cut!==null&&next.cut!==display.cut
     display=next
     request(moving)
   },dispose(){

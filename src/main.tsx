@@ -3,6 +3,7 @@ import { startTransition, lazy, Suspense, useCallback, useEffect, useMemo, useRe
 import {readLocal,writeLocal} from './plane'
 import { Star,PanelsTopLeft, ArrowUpRight, Bookmark, BookOpen, Box, Check, CircleHelp, History, Lightbulb,
   Link2, Link2Off, Microscope, Maximize, Minimize, GraduationCap, Pause, Play, Moon, RotateCcw, Sun, Trash2, X } from 'lucide-react'
+import {dyes} from './stainLab'
 import { goblet, intersection, startView, type Specimen, type Cut, type Stain, type View } from './anatomy'
 import { home, type Camera } from './anatomy'
 import { cellLessons, lessons } from './lessons'
@@ -29,9 +30,12 @@ import './study.css'
 import './atlas.css'
 import './work.css'
 import {descriptions,isLibraryKey} from './scanLibrary'
-import { Images } from 'lucide-react'
+import {stains} from './gallery'
+import { BookOpenText, Images } from 'lucide-react'
 import { followModel, followScan, landmark, pairFor,scans,type ScanKey, type Reference } from './wsi'
 
+const Resident=lazy(()=>import('./Resident'))
+const atlasPath=()=>/^#atlas(?:$|\/)/.test(location.hash)?location.hash.slice(1):''
 const StudyLab=lazy(()=>import('./StudyLab'))
 const CaseLab=lazy(()=>import('./CaseLab'))
 const ScanGallery=lazy(()=>import('./ScanGallery'))
@@ -66,6 +70,13 @@ function fromTopic(id:string,paired=false):Experiment {
     const key=id.slice(4) as ScanKey
     const topic=isLibraryKey(key)?descriptions[key].topic:organs.find(o=>o[2]===pairFor(key).first)![0]
     return {...fromTopic(topic),reference:landmark(false,200,key==='colon'?undefined:key)}
+  }
+  if(id.startsWith('stain/')){
+    const stainIndex=stains.findIndex(row=>row[0]===id.slice(6))
+    if(stainIndex>=0){
+      const [,,,,topic,left]=stains[stainIndex]
+      return {...preset(0),study:{...studyStart(topic),mode:'photo',left,stainIndex}}
+    }
   }
   const volume=id.startsWith('volume/')?id.slice(7):''
   if(isStudy(volume)&&hasVolume(volume))return {...preset(0),study:{...studyStart(volume),mode:'volume'}}
@@ -109,6 +120,7 @@ function tip(state: Experiment) {
   if (state.specimen !== 'normal') return cases[state.specimen].hint
   if (state.cell!==null && lesson===0) return '청록색으로 표시된 세포가 3D 세포 모형 가운데에 있습니다. 양쪽에서 이웃 세포를 눌러 같은 번호가 선택되는지 확인하세요.'
   if (lesson !== 0) return lessons[lesson].description
+  if(stain!=='H&E'&&stain!=='PAS')return dyes[stain].join(' · ')
   if (stain === 'PAS') return lessons[2].description
   if (cut.angle === 0 && cut.position < 15) return '점막의 깊은 쪽입니다. 절단 위치를 올려 샘의 막힌 바닥에서 내강이 나타나는 지점을 찾아보세요.'
   if (cut.angle === 0) return '대장샘을 가로로 자르면 둥근 고리 모양이 보입니다. 절단 각도를 바꿔 같은 샘이 어떻게 달라지는지 살펴보세요.'
@@ -169,6 +181,7 @@ function App() {
     const topic=modelLink()
     if(topic&&!expanded)history.replaceState(null,'',location.pathname+location.search+'#'+topic)
   },[expanded])
+  const [book,openBook]=useState(atlasPath)
   const [modal, show] = useState<Modal | null>(null)
   const [label, setLabel] = useState('')
   const [findingSpecimen, setFinding] = useState<Specimen>('normal')
@@ -208,6 +221,9 @@ function App() {
   },[changeLab,paired])
   useEffect(()=>{
     const route=()=>{
+      const path=atlasPath()
+      openBook(path)
+      if(path){show(null);return}
       const topic=modelLink()
       changeLab(fromTopic(topic??location.hash.slice(1)),false)
       if(topic)expand('model')
@@ -297,10 +313,25 @@ function App() {
     return () => clearTimeout(timer)
   }, [toast])
   useEffect(() => {
-    function key(e: KeyboardEvent) { if (!modal && e.key === 'Escape') { if(label) setLabel(''); else if (tool!=='pan') setTool('pan'); else expand(null) } }
+    function key(e: KeyboardEvent) { if (!modal && !book && e.key === 'Escape') { if(label) setLabel(''); else if (tool!=='pan') setTool('pan'); else expand(null) } }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [modal,label,tool])
+  }, [modal,book,label,tool])
+  const closeBook=()=>{
+    openBook('')
+    if(atlasPath())history.replaceState(null,'',location.pathname+location.search)
+  }
+  const fromBook=(code:string,dye?:Stain,field?:{point:number;um:number})=>{
+    openBook('')
+    const topic=code.startsWith('model/')?code.slice(6):code
+    const next=fromTopic(topic)
+    if(field&&next.reference){
+      next.reference={...landmark(!!field.point,field.um===800?100:400,next.reference.organ),linked:false}
+    }
+    if(location.hash!=='#'+code)history.pushState(null,'',location.pathname+location.search+'#'+code)
+    changeLab(dye?{...next,stain:dye}:next,false)
+    if(topic!==code)expand('model')
+  }
   const close = () => { show(null); setError(false) }
   function write(records: Note[]) {
     try {
@@ -360,6 +391,7 @@ function App() {
         <span className="code">{item.id}</span><h1>{item.name}</h1><span className="english" lang="en">{item.english}</span>
       </div>
       <nav aria-label="메인">
+        <button aria-label="병리 사전" className="dictionary-key" title="병리 사전 · 소견, 3D 모델, 염색, 분자기전" onClick={()=>openBook('atlas')}><BookOpenText/><span>병리 사전</span></button>
         <button aria-label="학습 목록" title="학습 목록" onClick={()=>show('lessons')}><BookOpen/><span>학습 목록</span></button>
         <button aria-label="전장 표본" title="전장 표본 보관함" onClick={()=>show('scans')}><Images/><span>전장 표본 {Object.keys(scans).length}</span></button>
         <button aria-label="슬라이드 탭" title="슬라이드 탭과 즐겨찾기" onClick={()=>show('tabs')}><PanelsTopLeft/></button>
@@ -469,6 +501,7 @@ function App() {
       <span className="hint">{study||deck?'확대 후 드래그로 이동 · 펜 버튼으로 필기 및 사진 저장':compare?'드래그로 네 시야 동시 이동':tool==='pan'?'드래그로 이동 · 휠로 확대 및 축소 · 클릭으로 구조 선택':
         tool==='length'?'두 지점 사이를 드래그해 길이를 측정하세요.':'드래그로 사각형의 면적을 측정하세요.'}</span></footer>
     {label && <Finding label={label} specimen={findingSpecimen} stain={stain} close={()=>setLabel('')}/>}
+    {book&&<Suspense fallback={<div className="toast">병리 사전 여는 중…</div>}><Resident key={book} path={book} close={closeBook} go={fromBook}/></Suspense>}
     {modal==='lessons' ? <Library go={go} activeTopic={study?.id??organ?.topic} lesson={compare||specimen!=='normal'?5:lesson} open={index=>{
       changeLab(preset(index))
     }} close={close}/> : modal && <Dialog title={titles[modal]} close={close}>
@@ -495,6 +528,8 @@ function App() {
         <h3>필기와 이미지 저장</h3>
         <p>화면 왼쪽 위 펜 버튼에서 자유 필기, 영역 표시, 수동 세포 계수를 선택하세요. 누른 도구를 다시 누르면 드래그로 시야를 옮길 수 있습니다. 필기, 계수, 측정은 이 브라우저에 저장됩니다. 사이트 데이터를 지우면 사라집니다. 같은 표본이나 절단면을 열면 필기가 다시 보입니다. 펜 옆 버튼으로 90° 회전과 색상 조절이 가능하며 PNG 저장에도 적용됩니다. 상단 탭 메뉴에서 이전 실습을 열거나 별표를 눌러 고정하세요.</p>
         <p>100배 넓은 시야는 3D 블록 주변까지 조직을 생성합니다. 세포 추적은 원래 블록 안에서만 가능합니다. 실제 표본은 원본 범위를 유지합니다.</p>
+        <h3>병리 사전</h3>
+        <p>소견 비교에서 정상과 병변의 같은 폭을 보며 시야를 전환하세요. 해설을 가리고 관찰한 뒤 복습 별표를 남길 수 있습니다. 3D 모델은 표지 그림으로 고를 수 있습니다. 정밀 해부의 단면 대조는 현재 절단면의 구조도를 표시합니다. 염색·검사와 분자기전에서 실제 사진 및 실험 구조를 볼 수 있습니다. 사전을 닫으면 관찰 중인 화면으로 돌아옵니다.</p>
         <h3>기초 실습과 병변 비교</h3>
         <p>학습 목록에서 기초 도식 두 개를 나란히 놓고 구조나 염색 반응을 바꾸세요. 밀어서 비교로 경계를 움직이고, 입체 관찰에서 모형을 돌려 보세요. 방향과 위치를 바꾸면 같은 모형의 단면이 갱신됩니다. H-03~12에서는 실제 사진을 고를 수 있습니다. 병변 비교에서는 각 창의 표본을 따로 고르거나 장기별 기준·염증·양성·악성 예시를 한 번에 볼 수 있습니다. 사진 확대율은 각 창의 맞춤 크기에 대한 비율입니다.</p>
         <h3>장기별 실습</h3>

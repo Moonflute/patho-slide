@@ -1167,6 +1167,7 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
       if(copy){
         const dest=j*w+start,src=(j+dy)*w+start+dx,stop=src+end-start
         data.set(reuse.data.subarray(4*src,4*stop),4*dest)
+        layer.affinity.set(reuse.affinity.subarray(src,stop),dest)
         pas.set(reuse.pas.subarray(4*src,4*stop),4*dest)
         cells.set(reuse.cells.subarray(src,stop),dest)
         kinds.set(reuse.kinds.subarray(src,stop),dest)
@@ -1245,6 +1246,11 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
         const g=(p[1]+dg+variation)*blend+36*nucleus
         const blue=(p[2]+db+variation*.78)*blend+108*nucleus
         data[at]=r;data[at+1]=g;data[at+2]=blue
+        if(material===collagen||material===capsule)
+          layer.affinity[k]=128+Math.round(127*clamp((.78+density*.38+b*.22)*blend))
+        else if(material===cartilage)layer.affinity[k]=128
+        else if(material===mucus||material===lining&&type==='villi'&&small>18)
+          layer.affinity[k]=Math.round(127*clamp((.78+a*.33+b*.28)*blend))
         const signal=p[6]*(1-b*.7)*blend
         pas[at]=r-27*signal-28*nucleus
         pas[at+1]=g-148*signal+8*nucleus

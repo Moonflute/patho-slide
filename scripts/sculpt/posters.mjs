@@ -17,7 +17,10 @@ try{
     if(id.startsWith('L-06')){
       if(!page.url().endsWith('volume/L-06'))await page.goto(url+'#volume/L-06')
       await page.locator('.micro-types button').nth(+id.at(-1)).evaluate(button=>button.click())
-    }else await page.goto(url+'#model/'+id)
+    }else {
+      await page.goto(url+'#model/'+id.split('-change')[0])
+      if(id.endsWith('-change'))await page.locator('.micro-types button').last().evaluate(button=>button.click())
+    }
     const canvas=page.locator('.micro-stage canvas[data-quality=fine][data-id="'+id+'"]')
     await canvas.waitFor({timeout:45000})
     await page.waitForFunction(id=>{

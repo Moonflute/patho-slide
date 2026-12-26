@@ -3,7 +3,7 @@ import {Box,ChevronDown} from 'lucide-react'
 const tours=[
   ['model/GU-01','신장 사구체'],['model/HPB-01','간 소엽'],
   ['model/GI-08','소장 융모'],['model/CNS-02','소뇌 푸르키네세포'],
-  ['volume/L-06','과립구'],
+  ['model/EN-01','갑상샘 소포'],['model/TH-03','폐포와 중격'],['volume/L-06','과립구'],
 ]
 export const hasSculpt=(id:string)=>tours.some(([path])=>path==='model/'+id)
 

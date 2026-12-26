@@ -5,7 +5,7 @@ export type Specimen={
   view:[number,number,number] // yaw, elevation, fit
   parts:string[]
   materials:[string,number][] // pigment and 1-based structure
-  scan?:'kidney'|'liver'|'small'|'cerebellum'
+  scan?:'kidney'|'liver'|'small'|'cerebellum'|'lung'|'thyroid'|'goiter'
   smear?:string
 }
 export const bloodTypes=['호중구','호산구','호염기구']
@@ -17,7 +17,22 @@ function granulocyte(i:number,latin:string,hint:string,granule:string,secondary:
     smear:['neutrophil','eosinophil','basophil'][i]
   }
 }
+function tissueUnit(thyroid:boolean,variant:boolean):Specimen{
+  return thyroid?{
+    title:'갑상샘 소포',latin:'Thyroid follicles',scan:variant?'goiter':'thyroid',view:[-.36,.22,.923],
+    hint:variant?'콜로이드가 차서 넓어진 소포와 납작해진 상피를 보세요. 이 변화만으로 결절의 성격을 정할 수 없습니다.':'소포 안쪽의 콜로이드와 이를 두른 한 층의 상피, 소포 사이 혈관의 위치를 비교하세요.',
+    parts:['소포상피','콜로이드','모세혈관','상피핵'],
+    materials:[['db8c8b',1],['efa669',2],['b73a59',3],['634172',4]]
+  }:{
+    title:'폐포와 중격',latin:'Alveolar septa',scan:variant?undefined:'lung',view:[.29,.205,.92],
+    hint:variant?'중격이 소실된 공간이 서로 이어집니다. 동일한 위치의 기본형과 비교하세요.':'공기 공간을 가르는 얇은 중격에 모세혈관이 분포합니다. 폐포대식세포는 내강 쪽에 놓입니다.',
+    parts:['폐포중격','모세혈관','중격의 핵','폐포대식세포'],
+    materials:[['e4a49a',1],['cb4354',2],['824775',3],['d5af62',4]]
+  }
+}
 export const specimens:Record<string,Specimen>={
+  'EN-01':tissueUnit(true,false),'EN-01-change':tissueUnit(true,true),
+  'TH-03':tissueUnit(false,false),'TH-03-change':tissueUnit(false,true),
   'L-06-0':granulocyte(0,'Neutrophil','얇은 핵사로 이어진 네 개의 핵엽과 옅은 과립을 관찰하세요.','e5abb8','a25888'),
   'L-06-1':granulocyte(1,'Eosinophil','굵고 붉은 주황색 과립 사이로 두 개의 핵엽이 보입니다.','ff754a','df483c'),
   'L-06-2':granulocyte(2,'Basophil','진한 자주색 과립이 굽은 핵의 윤곽을 가립니다. 핵만 분리해 살펴보세요.','693990','9e58ad'),

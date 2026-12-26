@@ -31,3 +31,32 @@ npm run test:sculpt
 그래픽 가속을 쓸 수 있으면 WebGL 2가 렌더링합니다. 나머지 환경에서는 워커 두 개가 저해상도 조작과 정지 시 정밀 표시를 나눠 맡습니다. `SCULPT_GL=1 npm run test:sculpt`는 가속 없는 로컬 Chromium에서 WebGL 2 경로를 별도로 확인합니다.
 
 `npm run bench:sculpt`는 1440×900 Chromium에서 사구체와 호중구를 방향키로 회전시킵니다. 준비 프레임 20개 이후 98회 입력하는 동안 캔버스에 제출한 프레임 수, 갱신 간격의 중앙값과 95백분위수, 정지 후 정밀 표시까지의 시간을 기록합니다. GPU가 디스플레이에 최종 출력한 프레임 수와는 다를 수 있습니다.
+
+## 추가 모형과 병리 사전
+
+폐포와 갑상샘은 스캔의 관찰점을 참고해 직접 만든 모의 조직이다. 불규칙한 3차원 거리장으로 소포·중격과 내강 경계를 만들고, 등치면에서 추출한 삼각형을 단순화해 핵과 모세혈관 등을 추가했다. 콜로이드성 확장 모형은 같은 난수 계열로 소포 크기와 상피 두께를 조절한 예시다. 폐포중격 소실은 같은 공기 공간 사이의 벽을 일부 제거한 예시다. 해당 모형의 조직 색은 관찰용이다.
+
+```sh
+python -m pip install numpy==2.3.5 scipy==1.17.0 scikit-image==0.26.0 fast-simplification==0.2.0
+python scripts/sculpt/fields.py /tmp/patho-fields
+blender -b -t 3 --factory-startup --python-exit-code 1 --python scripts/sculpt/units.py -- /tmp/patho-fields
+```
+
+분자 구조는 [wwPDB 아카이브 사용 정책](https://www.wwpdb.org/about/usage-policies)에 따라 CC0 1.0 좌표 파일을 사용한다. [재가공 범위·원저자·논문·해상도](../../public/specimens/sculpt.html#pdb)를 공개한다. 원본 PDB에 포함된 사슬 하나 또는 특정 복합체의 일부를 선택했다. 단백질의 Cα와 핵산의 C4′를 추적하고 좌표가 끊긴 곳은 연결하지 않는다. 리본 폭에는 HELIX와 SHEET 레코드를 사용한다. 저분자 연결선은 원자 사이 거리를 활용한 단순화다. 물·이온·곁사슬 일부는 생략된다. 지형의 상대적 위치만 해석하며 화학 결합 차수나 결합 에너지를 읽는 도구가 아니다.
+
+```sh
+mkdir -p /tmp/patho-pdb
+for id in 4OBE 6GOD 1JPW 1TUP 1LM8 1N8Z 3NJP 1M17 1UWH 1T46 1T5Z 3INM
+do
+  curl --fail --location "https://files.rcsb.org/download/$id.pdb" --output "/tmp/patho-pdb/$id.pdb"
+done
+blender -b -t 3 --factory-startup --python-exit-code 1 --python scripts/sculpt/proteins.py -- /tmp/patho-pdb
+npm run build
+npm run sculpt-posters
+npm run build
+node scripts/sculpt/cards.mjs
+npm run build
+npm run test:resident
+```
+
+`cards.mjs`는 기존 정밀 모형 표지와 일반 조직 모형 표지를 축소하고 세포·조직 실습은 각 3D 화면을 직접 렌더링한다. 한 개를 바꿀 때는 끝에 주제 ID를 지정할 수 있다. 임상 이미지 원본은 변경하지 않는다.

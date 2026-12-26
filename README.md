@@ -2,16 +2,27 @@
 
 [**Patho Slide 실습실 열기**](https://moonflute.github.io/patho-slide/)
 
-조직을 여러 방향으로 자르고 실제 H&E 스캔과 모의 절편을 함께 보는 병리학 학습용 웹 앱입니다. [기획서](PLAN.md)의 186개 주제를 모두 열어 실습할 수 있습니다. 장기·병변 실습 90개, 대장 모형을 활용하는 기초 실습 11개, 기초 비교 실습 85개로 구성합니다. 모든 시각화와 측정은 학습용입니다.
+병리과 1년차 전공의가 실제 H&E 표본과 3D 모델을 비교하며 공부하는 대화형 병리 사전입니다. 디지털 슬라이드 뷰어에서 조직을 여러 방향으로 자르고 정상 구조와 병적 변화를 비교할 수 있습니다. [기획서](PLAN.md)의 186개 주제를 모두 열어 실습할 수 있습니다. 장기·병변 실습 90개, 대장 모형을 활용하는 기초 실습 11개, 기초 비교 실습 85개로 구성합니다. 모든 시각화와 측정은 학습용입니다.
+
+## 병리 사전
+
+상단 **병리 사전**을 엽니다. 항목을 열지 않고 닫으면 기존 시야가 유지됩니다. 작은 화면에서는 책 아이콘을 누르세요. 모든 판독 설명은 교육용 초안이며 전문의 검토 전입니다.
+
+- [소견 비교 23항목](https://moonflute.github.io/patho-slide/#atlas/read/coad)에서 H&E 표본 두 장을 같은 물리적 폭으로 비교합니다. 시야 1·2와 구조·세포 버튼을 전환해 보고, 해설을 가린 뒤 정상 기준과 감별점을 떠올려 보세요. 별표로 복습할 항목을 이 브라우저에 저장합니다.
+- [3D 모델](https://moonflute.github.io/patho-slide/#atlas/models)에서 미리보기로 입체 실습 164개를 찾습니다. 하나의 모델을 사용하는 여러 실습이 포함됩니다.
+- [염색·검사](https://moonflute.github.io/patho-slide/#atlas/stain/her)에서는 실제 사진 14장과 판독 주의점을 확인합니다. 모의 조직에는 H&E, PAS, Alcian blue, AB–PAS, mucicarmine, Masson trichrome을 적용합니다. 후자의 네 종류는 도구막대의 **특수**에서 고릅니다. 조직 성분의 분포를 단순화한 교육용 표현입니다.
+- [분자기전](https://moonflute.github.io/patho-slide/#atlas/mol/1N8Z)에서 wwPDB 좌표로 만든 구조 12개를 회전·분리합니다. 결합 상태는 실험 좌표를 따르며 재생은 접촉면을 보여 주는 모식 이동입니다. 실제 생체 반응이나 해당 스캔의 유전자 검사를 나타내지 않습니다.
+- [검토 기록과 남은 한계](docs/resident-review.md) · [실험 구조 출처](https://moonflute.github.io/patho-slide/specimens/sculpt.html#pdb)
 
 ## 정밀 해부
 
-[신장 사구체](https://moonflute.github.io/patho-slide/#model/GU-01) · [간 소엽](https://moonflute.github.io/patho-slide/#model/HPB-01) · [소장 융모](https://moonflute.github.io/patho-slide/#model/GI-08) · [소뇌 푸르키네세포](https://moonflute.github.io/patho-slide/#model/CNS-02) · [호중구·호산구·호염기구](https://moonflute.github.io/patho-slide/#volume/L-06)
+[신장 사구체](https://moonflute.github.io/patho-slide/#model/GU-01) · [간 소엽](https://moonflute.github.io/patho-slide/#model/HPB-01) · [소장 융모](https://moonflute.github.io/patho-slide/#model/GI-08) · [소뇌 푸르키네세포](https://moonflute.github.io/patho-slide/#model/CNS-02) · [갑상샘 소포](https://moonflute.github.io/patho-slide/#model/EN-01) · [폐포중격](https://moonflute.github.io/patho-slide/#model/TH-03) · [호중구·호산구·호염기구](https://moonflute.github.io/patho-slide/#volume/L-06)
 
-- 위 다섯 주제는 정밀 해부로 바로 열립니다. 왼쪽 위 모형 이름을 누르면 다른 주제로 이동합니다. **표본 대조**를 누르면 관련 H&E 절편 또는 혈액 도말 사진을 나란히 볼 수 있습니다. 별도 표본이므로 모형과 같은 위치나 배율에 해당하지 않습니다.
+- 위 일곱 주제는 정밀 해부로 바로 열립니다. 왼쪽 위 모형 이름을 누르면 다른 주제로 이동합니다. **표본 대조**를 누르면 관련 H&E 절편 또는 혈액 도말 사진을 나란히 볼 수 있습니다. 별도 표본이므로 모형과 같은 위치나 배율에 해당하지 않습니다.
 - 드래그와 방향키로 회전합니다. 휠이나 두 손가락으로 확대하고, Shift를 누른 채 드래그하거나 두 손가락으로 끌어 이동합니다. 화면의 구조나 아래 구조 이름을 눌러 분리하고 **전체**로 돌아옵니다. **절단**은 X, Y, Z 방향의 평면 앞에 있는 부분을 숨깁니다.
+- **단면 대조**를 누르면 같은 메시에서 절단 평면이 만나는 구조를 그립니다. 열린 표면은 선으로 남습니다. 갑상샘에서 콜로이드성 확장, 폐에서 중격 소실 모형으로 전환해 같은 깊이를 비교할 수 있습니다.
 - **절편 연동**을 누르면 모의 절편과 좌표를 공유하는 기존 조직 모형을 볼 수 있습니다. 정밀 해부의 회전, 절단, 분리 상태는 기존 실습과 독립적입니다. [두 화면 비교](docs/sculpt.jpg)
-- 사구체는 Heidi Schlehlein, HuBMAP Human Reference Atlas의 [3D Glomerulus FTU v1.0](https://doi.org/10.48539/HBM523.RDFD.869) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))의 형상을 단순화하고 색상, 음영과 표면 질감을 적용했습니다. 나머지 6개는 직접 제작한 교육용 3D 모형입니다. [출처와 제작 방법](scripts/sculpt/SOURCES.md)
+- 사구체는 Heidi Schlehlein, HuBMAP Human Reference Atlas의 [3D Glomerulus FTU v1.0](https://doi.org/10.48539/HBM523.RDFD.869) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))의 형상을 단순화하고 색상, 음영과 표면 질감을 적용했습니다. 두 변화형을 포함한 나머지 10개는 직접 제작한 교육용 3D 모형입니다. [출처와 제작 방법](scripts/sculpt/SOURCES.md)
 - 현재 모형의 미리보기와 두 단계의 형상만 요청합니다. 그래픽 가속이 있는 환경에서는 WebGL 2, 그 외에는 별도 워커에서 삼각형을 그립니다. 회전 중에는 경량 형상을 쓰고 조작이 끝나면 정밀 형상으로 돌아옵니다.
 
 ## 넓게 보기와 관찰 기록

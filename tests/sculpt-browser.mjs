@@ -86,7 +86,7 @@ try{
   console.log('Renderer',engine)
   assert.ok(files.includes('GU-01-sculpt.vol'))
   assert.ok(!files.some(name=>name.includes('-sculpt')&&!name.startsWith('GU-01')))
-  const order=process.env.SCULPT_GL?['GU-01']:['GU-01','GI-08','HPB-01','CNS-02','L-06-0','L-06-1','L-06-2']
+  const order=process.env.SCULPT_GL?['GU-01']:['GU-01','GI-08','HPB-01','CNS-02','EN-01','TH-03','L-06-0','L-06-1','L-06-2']
   for(const id of order){
     const spec=specimens[id]
     if(id==='L-06-0')await page.getByLabel('다른 정밀 모델 선택').selectOption('volume/L-06')

@@ -451,6 +451,15 @@ export function tissueRenderer(src:Source,volume:Volume){
             r+=(d[0]-base[0])*.113;green+=(d[1]-base[1])*.113;blue+=(d[2]-base[2])*.113
           }
         }
+        // Preview the same material classes as the optical section.
+        if(stain==='MT'){
+          if(m===2||m===11){r-=130;green-=40;blue+=23}
+          else if(m===3||m===1||m===8){green-=45;blue-=58}
+        }else if(m===7||m===18){
+          if(stain==='AB'||stain==='AB-PAS'){
+            r-=stain==='AB'?164:119;green-=stain==='AB'?47:95;blue+=9
+          }else if(m===7&&stain==='MC'){r-=28;green-=135;blue-=79}
+        }
         if(type==='lung'&&!mask){
           const blood=m===6?.73:.12
           r=.6*r+87-17*blood

@@ -5,6 +5,7 @@ import type {Specimen} from './anatomy'
 import { AngleGlyph, PlaneGlyph } from './Icons'
 import { Compass, Eye, EyeOff, Focus, Layers, ScanLine, Plus, Minus, Scan, Hand, Ruler, SquareDashed, Maximize, Minimize, Map, Trash2, Tags, Link2, type LucideIcon } from 'lucide-react'
 import type { Tool } from './Navigation'
+import {additional,dyes} from './stainLab'
 import type { Cut, Stain } from './anatomy'
 
 import {initialLayers,layerNames,type Part,type Layers as LayerState} from './layers'
@@ -85,6 +86,12 @@ export function Toolbar({tool,setTool,clear,hasMark,center,compare,stain,zoom,on
       <div className="options stains" role="group" aria-label="염색 방법">
         {(['H&E','PAS'] as const).map(s=><button key={s} aria-pressed={s===stain} onClick={()=>onStain(s)}>
           <span className={'swatch '+(s==='PAS'?'pas':'he')}/>{s}</button>)}
+        <label className="special-dye" data-active={stain!=='H&E'&&stain!=='PAS'} title={dyes[stain].join(' · ')}>
+          {stain==='H&E'||stain==='PAS'?'특수':stain} ▾
+          <select value={stain} aria-label="모의 특수염색" onChange={e=>onStain(e.target.value as Stain)}>
+            {(['H&E','PAS',...additional] as const).map(s=><option value={s} key={s}>{dyes[s][0]} · 모의</option>)}
+          </select>
+        </label>
       </div>
     </div>
     <div className="display-tools">

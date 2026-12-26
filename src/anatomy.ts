@@ -3,7 +3,7 @@ export const W = 2.5, D = 2, H = 1.65
 export const base = -0.93
 export const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(x, hi))
 export type Cut = { angle: number; position: number; azimuth?: number }
-export type Stain = 'H&E' | 'PAS'
+export type Stain = 'H&E' | 'PAS' | 'AB' | 'AB-PAS' | 'MC' | 'MT'
 export const home = { yaw: .54, pitch: .46, zoom: .94 }
 export type Camera = typeof home
 export type View = { zoom: number; u: number; v: number }

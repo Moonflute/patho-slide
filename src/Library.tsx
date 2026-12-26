@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Search, X } from 'lucide-react'
 import plan from '../PLAN.md?raw'
+import {dyes} from './stainLab'
 import { parsePlan } from './catalog'
 import { lessons } from './lessons'
 import { cases, micrographs, references, sourceFor, structures } from './pathology'
@@ -55,8 +56,7 @@ export function Finding({ label, specimen, stain, close }:{label:string;specimen
   const item=structures[label]
   const info=cases[specimen]
   const isNormal=specimen==='normal'
-  const stainInfo = stain==='H&E' ? '핵은 청자색, 세포질과 섬유는 분홍색으로 나타납니다. 점액은 옅게 보입니다.' :
-    '점액과 기저막을 자홍색으로 표시합니다. PAS 양성만으로 세포나 병변의 종류를 판별할 수 없습니다.'
+  const stainInfo=dyes[stain][1]
   return <aside className={'finding'+(tall?' tall':'')} role="dialog" aria-label="구조 설명">
     <header><span>대장 · {info.short}</span>
       <button className="icon-button resize" aria-label="패널 높이 변경" onClick={()=>resize(!tall)}>{tall?<ChevronDown/>:<ChevronUp/>}</button>
@@ -64,7 +64,7 @@ export function Finding({ label, specimen, stain, close }:{label:string;specimen
     <div className="finding-scroll" key={label+specimen}>
       <h2>{label}</h2><span>{item.english}</span>
       <h3>위치와 구조</h3><p>{item.location}</p><p>{item.detail}</p>
-      <h3>{stain} 염색</h3><p>{stainInfo}</p>
+      <h3>{dyes[stain][0]} · 모의 염색</h3><p>{stainInfo}</p>
       <h3>{info.feature}</h3><p>{info.hint}</p>
       <div className="caution">{item.limit} {!isNormal && info.difference}</div>
       <h3>실제 표본과 비교</h3>
@@ -79,9 +79,10 @@ export function Finding({ label, specimen, stain, close }:{label:string;specimen
         <a href={references.official} target="_blank" rel="noreferrer">공식 업데이트와 요약<ArrowUpRight/></a>
       </>}
       <a href={references.normal} target="_blank" rel="noreferrer">Human Protein Atlas · 정상 대장<ArrowUpRight/></a>
-      <a href={stain==='PAS'?references.pas:references.slide} target="_blank" rel="noreferrer">
+      {stain!=='H&E'&&stain!=='PAS'?<a href="https://webpath.med.utah.edu/HISTHTML/STAINS/STAINS.html" target="_blank" rel="noreferrer">
+        WebPath · 특수염색<ArrowUpRight/></a>:<a href={stain==='PAS'?references.pas:references.slide} target="_blank" rel="noreferrer">
         {stain==='PAS'?'정상 대장 PAS · 그림 1C':'Histology Guide · 정상 대장 H&E'}<ArrowUpRight/>
-      </a>
+      </a>}
     </div>
   </aside>
 }

@@ -1,3 +1,4 @@
+import {specialStain} from './stainLab.ts'
 import { cellID, cellsPerUnit, sectorCount, cryptAxis, type Axis, goblet, nuclearLevel, profile, lumenRadius, trait, type Specimen, clamp, D, glands, H, random, section, W, type Cut, type Stain, type View } from './anatomy.ts'
 
 import type { TopicCode } from './atlasCatalog.ts'
@@ -20,7 +21,7 @@ export function noise(x: number, y: number) {
 // Keep the unblurred section separate from the optical pass. Both buffers
 // have the same world-to-pixel transform, including when a drag reuses rows.
 export type Layer = {
-  names?:readonly string[]; view: Drawing; data: Uint8ClampedArray; pas: Uint8ClampedArray; cells: Uint16Array; depths: Float32Array; kinds: Uint8Array
+  affinity: Uint8Array; names?:readonly string[]; view: Drawing; data: Uint8ClampedArray; pas: Uint8ClampedArray; cells: Uint16Array; depths: Float32Array; kinds: Uint8Array
 }
 
 function sameTissue(a: Drawing, b: Drawing) {
@@ -95,7 +96,7 @@ export function allocateLayer(view: Drawing, previous?: Layer) {
   const unchanged = reuse && !dx && !dy
   const layer = unchanged ? {...reuse,view} : {
     view, data: new Uint8ClampedArray(w*h*4), pas: new Uint8ClampedArray(w*h*4), cells: new Uint16Array(w*h),
-    depths: new Float32Array(w*h), kinds: new Uint8Array(w*h),
+    affinity:new Uint8Array(w*h), depths: new Float32Array(w*h), kinds: new Uint8Array(w*h),
   }
   return { layer, step, unchanged, start, end, reuse, dx, dy }
 }
@@ -121,6 +122,7 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
       if (shared) {
         const dst = j*w + start, src = (j+dy)*w + start+dx, stop = src + end-start
         data.set(reuse.data.subarray(src*4, stop*4), dst*4)
+        layer.affinity.set(reuse.affinity.subarray(src,stop),dst)
         pas.set(reuse.pas.subarray(src*4, stop*4), dst*4)
         cells.set(reuse.cells.subarray(src, stop), dst)
         depths.set(reuse.depths.subarray(src, stop), dst)
@@ -141,8 +143,8 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
         const a=noise(x*9,v*9), b=noise(x*34,v*34), c=noise(x*84,v*84)
         const grain=noise(x*185,v*185)
         const drift=noise(x*3.1,v*3.1)
-        const dx=.064*drift+.032*a+.011*b+.004*c+.0016*grain
-        const dv=.058*noise(v*3.8,x*4.3)+.03*noise(x*12,v*11)-.01*b+.003*c
+        const dx=.09*drift+.039*a+.014*b+.005*c+.0016*grain
+        const dv=.083*noise(v*3.8,x*4.3)+.035*noise(x*12,v*11)-.012*b+.004*c
         const px=x+dx, pv=v+dv
         const level=y-dv*plane.sin, across=z+dv*plane.cos
         const tissueX=side?across:ca*px+sa*across
@@ -161,7 +163,7 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
           else if(d<second) second=d
         }
         // Flatten adjacent walls where two packed crypts would otherwise overlap.
-        const r=Math.max(Math.sqrt(first)+.042*a+.013*b,1.043-.57*(second-first))
+        const r=Math.max(Math.sqrt(first)+.066*a+.022*b,1.058-.58*(second-first))
         let hema=0, eosin=0, magenta=0
         let label=-1, depth=a+b/3
         if(y>H){
@@ -169,11 +171,12 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
           const mucus=clamp(1-(y-H)*3+drift+b*.3)
           eosin=.02+mucus*(.14+.24*b)
           magenta=mucus*.31
+          layer.affinity[k]=Math.round(82*mucus)
           hema=.012+mucus*.035
         } else if (r<1 && best>=0) {
           const axis=index.axes[best], g=axis.g
           const theta=Math.atan2(radialZ,radialX)
-          const bore=axis.bore + .036*a + .026*b
+          const bore=axis.bore + .075*a + .039*b + .054*drift
           const lumen=lumenRadius(level,theta,g.phase,axis.folds,axis.dilation,dysplasia?bore*.89:bore)
           const t=(r-lumen)/(1-lumen)
           if (t>0) {
@@ -195,28 +198,29 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
             const transverse=plane.cos**2
             const sideDist=tangent*tangent*(.24+.76*transverse)+along*along*(1-.79*transverse)
             const nucleusY=nuclearLevel(cell,specimen)
-            const distance=t-nucleusY
-            const length=(dysplasia ? .194 : .074)+trait(cell,2)*(dysplasia ? .129 : .079)
-            const width=(dysplasia ? 3.7 : 3.52)+trait(cell)*2.3
+            const distance=t-nucleusY+.057*a+.039*b+.046*drift
+            const length=(dysplasia ? .194 : .059)+trait(cell,2)*(dysplasia ? .129 : .096)
+            const width=(dysplasia ? 3.7 : 3.64)+trait(cell)*3.2
             const nucleus=sideDist*width+(distance/length)**2+.22*c+.16*b
             depth=trait(cell,7)-.5
             const basal=clamp((t-.56)*4.9)
             const rim=clamp((Math.abs(lateral)*transverse+Math.abs(axialD)*(1-transverse)-.395)*10)
-            const border=clamp((.066-t)*17)
-            hema=.054+.385*basal+.088*seed(cell)+.142*b+.133*c+.048*rim
-            eosin=.57+.19*a+.19*b+.152*c+.17*border+.122*rim+.18*drift
+            const border=clamp((.056-t)*18)
+            hema=.046+.215*basal+.116*seed(cell)+.16*b+.147*c+.05*rim
+            eosin=.39+.23*a+.21*b+.19*c+.16*border+.116*rim+.216*drift
             if (dysplasia) { hema+=.16+.17*basal; eosin-=.13 }
             if (goblet(cell,specimen)) {
-              const mucin=sideDist*(2.46+seed(cell+4)*1.66)+((t-.331-.163*trait(cell,8))/(.205+.121*seed(cell+5)))**2+.28*b+.148*c
+              const mucin=sideDist*(2.28+seed(cell+4)*1.76)+((t-.307-.193*trait(cell,8)+.056*a)/(.19+.153*seed(cell+5)))**2+.35*b+.182*c
               if(mucin<1) {
                 // A pale apical theca is made up of many small mucin droplets.
                 const fill=clamp((1-mucin)*2.65)
                 const granules=noise(px*62+1.4*a,pv*65+1.17*b)
                 const vesicle=clamp((Math.abs(granules)-.047)*4.8)
-                const pigment=clamp(fill*(.47+.48*vesicle+.22*c))
+                const pigment=clamp(fill*(.56+.44*vesicle+.18*c))
                 hema*=1-pigment*.9
                 eosin*=1-pigment*.76
                 magenta=fill*(.84-.34*vesicle+.4*b+.23*a+.23*c)+.18*clamp((mucin-.62)*3)
+                layer.affinity[k]=Math.round(127*clamp(fill*(.69+.24*trait(cell,5)+.21*b)))
                 if (mucin<.52) label=3
               }
             }
@@ -231,13 +235,17 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
               eosin*=1-fill*.48
               if (nucleus<.55) label=1
             }
-            if(t>.95) {eosin+=.29;hema+=.088;magenta+=.52}
+            if(t>.93){
+              const membrane=clamp((t-.93)*19)*(.63+b*.41+a*.36)
+              eosin+=.27*membrane;hema+=.058*membrane;magenta+=.69*membrane
+            }
           } else {
             // Loose material at the luminal edge gives way to clear space.
             const mucus=clamp((t+.11+a*.15-b*.06)*7)
             hema=.056*mucus+.014
             eosin=.029+mucus*(.17+.14*b+.19*c)+.075*grain+.05*b
             magenta=mucus*.27
+            layer.affinity[k]=Math.round(64*mucus)
             if (t<-.06) label=0
           }
         } else {
@@ -250,7 +258,7 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
           eosin=(muscle ? .84 : .35)+.57*strand+.48*a+.26*b+.31*fiber+.15*c+.17*noise(px*18,pv*134+drift*3+a*6)
           hema=muscle ? .024 : .061+.18*a+.095*b+.082*fiber
           if(!muscle) {eosin*=1-.74*cleft;hema*=1-.64*cleft}
-          const sx=(px+.08*drift+.036*a)*(muscle?6.2:16.5), sy=(pv+.029*drift-.029*a)*(muscle?15:15.5)
+          const sx=(px+.08*drift+.036*a)*(muscle?6.2:14.85), sy=(pv+.029*drift-.029*a)*(muscle?15:13.95)
           const n=Math.floor(sx)+Math.floor(sy)*97
           const u=sx-Math.floor(sx)-.5+(seed(n)-.5)*.27
           const l=sy-Math.floor(sy)-.5+(seed(n+12)-.5)*.25
@@ -262,8 +270,8 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
           const capillary=!muscle && Math.abs(drift+.17*b)<.055 && a>.112
           if (capillary && cell<.13) {
             eosin=1.51+.37*c-.57*clamp((.051-cell)*22);hema=.024
-          } else if (seed(n+5)<(muscle ? .39 : .61+.52*drift+.32*a)) {
-            const d=cell/(.06+.089*seed(n+42))
+          } else if (seed(n+5)<(muscle ? .39 : .55+.64*drift+.35*a)) {
+            const d=cell/(.046+.11*seed(n+42))
             if(d<1.27) {
               const fill=clamp((1.27-d)*3.6)
               hema+=fill*(.48+.94*seed(n+6)+.49*c+.18*d+.29*grain)
@@ -271,6 +279,7 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
               depth=elongation-.5
             }
           }
+          if(!muscle&&!capillary)layer.affinity[k]=128+Math.round(127*clamp(.78+strand*.33+fiber*.42-cleft*.59))
           if(r>1.06 && !muscle) label=2
           const retraction=clamp(1-(r-1)*12)*clamp(.71+drift+a)
           if (r<1.025) eosin+=.15
@@ -282,9 +291,9 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
         hema*=1+.21*wash+.095*drift
         eosin*=1+.26*wash-.13*drift
         const speckle=(b*10+c*18+grain*31)*clamp(hema+eosin)
-        const red=.823*hema+.036*eosin
-        const green=1.54*hema+.823*eosin
-        const blue=.58*hema+.239*eosin
+        const red=.982*hema+.095*eosin
+        const green=1.44*hema+.751*eosin
+        const blue=.658*hema+.346*eosin
         data[k*4]=light(red)+speckle
         data[k*4+1]=.988*light(green)+speckle
         data[k*4+2]=.994*light(blue)+speckle
@@ -320,7 +329,7 @@ export function highlight(pixels:Uint8ClampedArray,kinds:Uint8Array|Uint16Array,
 export function finishLayer(layer: Layer, focus: number) {
   const { w, h, zoom } = layer.view
   const image = new ImageData(w,h)
-  const source = layer.view.stain === 'PAS' ? layer.pas : layer.data
+  const source = specialStain(layer,layer.view.stain)
   image.data.set(source)
   defocus(image, source, layer.depths, focus, fieldWidth(zoom)/w)
   const {mask}=layer.view

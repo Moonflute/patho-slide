@@ -48,7 +48,8 @@ function prepare({mesh:{vertices,indices},palette,fine}:Surface){
     front.fill(-1,0,n)
     const dx=sx*w/2,dy=-sy*h/2,cx=(tx+1)*w/2-.5,cy=(1-ty)*h/2-.5
     for(let i=0;i<count;i++){
-      const a=pos[i*3],b=pos[i*3+1],c=pos[i*3+2]
+      const shift=frame.separation?frame.separation*(palette[type[i]+3]===2?.72:-.28):0
+      const a=pos[i*3]+shift,b=pos[i*3+1],c=pos[i*3+2]+shift*.51
       x[i]=(a*m[0]+b*m[3]+c*m[6])*dx+cx
       y[i]=(a*m[1]+b*m[4]+c*m[7])*dy+cy
       z[i]=a*m[2]+b*m[5]+c*m[8]
