@@ -6,8 +6,8 @@ import {landmark,scans,scanNotes,tilePlan,nearby,pairFor} from '../src/wsi.ts'
 import {practical} from '../src/practical.ts'
 
 test('the expanded gallery links every slide to its provenance and both teaching fields',()=>{
-  assert.equal(Object.keys(scans).length,42)
-  assert.equal(Object.keys(newScans).length,28)
+  assert.equal(Object.keys(scans).length,45)
+  assert.equal(Object.keys(newScans).length,31)
   const credits=readFileSync('public/wsi/library.html','utf8')
   for(const key of Object.keys(newScans)){
     assert.match(credits,new RegExp('id="'+key+'"'))

@@ -1,0 +1,152 @@
+{
+  "crop14": {
+    "library": "jrc_hela-2",
+    "shape": [
+      65,
+      150,
+      150
+    ],
+    "start": [
+      0,
+      0,
+      0
+    ],
+    "step": [
+      5.24,
+      4.0,
+      4.0
+    ],
+    "origin": [
+      4416,
+      375,
+      6330
+    ],
+    "emSha256": "c7af3ae502c256e3f61bb45cee3fca0327a0333115f3a218ef80f6a0bd95d9a9",
+    "gtSha256": "09ef1e87d3f4e4493bb3fc3431a876733b8eb6b1d45a6dbd4f0bfa13cb253fc6"
+  },
+  "crop16": {
+    "library": "jrc_hela-2",
+    "shape": [
+      168,
+      200,
+      200
+    ],
+    "start": [
+      16,
+      0,
+      0
+    ],
+    "step": [
+      5.24,
+      4.0,
+      4.0
+    ],
+    "origin": [
+      1900,
+      1110,
+      5210
+    ],
+    "emSha256": "9fae648d63d24bb5cdca36a919b14a7c49123c6944cc15c22553151350566083",
+    "gtSha256": "e13eafddaa1d4b968e55da1e7c40252405cf5bbbd0317ae5b0f8aa0752d7d104"
+  },
+  "crop19": {
+    "library": "jrc_hela-2",
+    "shape": [
+      55,
+      150,
+      150
+    ],
+    "start": [
+      0,
+      0,
+      0
+    ],
+    "step": [
+      5.24,
+      4.0,
+      4.0
+    ],
+    "origin": [
+      4936,
+      400,
+      6900
+    ],
+    "emSha256": "ccb5f17d133b8b422e41b4cdb6847a63cf252b7f979619d79b0da8ba77be83ae",
+    "gtSha256": "413bfb85fea98d1dfb420de05951edcc45abb00fbe4fa32a66876a78cc4b5ec0"
+  },
+  "crop33": {
+    "library": "jrc_hela-3",
+    "shape": [
+      168,
+      200,
+      200
+    ],
+    "start": [
+      16,
+      0,
+      0
+    ],
+    "step": [
+      3.24,
+      4.0,
+      4.0
+    ],
+    "origin": [
+      5650,
+      230,
+      3450
+    ],
+    "emSha256": "872a1ebba2e2f63a655ec73fb213adb9ad4080b3027988b22dfd72d4e5e33dd0",
+    "gtSha256": "7d7afcb722baa7c60aa7cb3e2a0e5066a8b4d1b546043a13af20769ba5fd3cf9"
+  },
+  "crop37": {
+    "library": "jrc_jurkat-1",
+    "shape": [
+      168,
+      200,
+      200
+    ],
+    "start": [
+      16,
+      0,
+      0
+    ],
+    "step": [
+      3.44,
+      4.0,
+      4.0
+    ],
+    "origin": [
+      5334,
+      796,
+      3218
+    ],
+    "emSha256": "35e0e01771aafe5ca21bd8e1c51672687f86e388e789405d3114117ee847e28d",
+    "gtSha256": "f7ada2f1226b944f3dab77e922263fa3316ff281f72c78a49d01c00da02ad75a"
+  },
+  "crop4": {
+    "library": "jrc_hela-2",
+    "shape": [
+      168,
+      224,
+      224
+    ],
+    "start": [
+      0,
+      0,
+      0
+    ],
+    "step": [
+      5.24,
+      4.0,
+      4.0
+    ],
+    "origin": [
+      2736,
+      200,
+      6100
+    ],
+    "emSha256": "593cd2b6b52157ee52105e66ac50c0454782716a60b475287c4a98134265cc5c",
+    "gtSha256": "197352e4b8d5b9b2cc2c7699612b1b39d9a6a48c5a040a8f576d8886cfd42edb"
+  }
+}

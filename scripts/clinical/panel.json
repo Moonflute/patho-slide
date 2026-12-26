@@ -1,0 +1,266 @@
+{
+  "he": {
+    "desc": "HE T",
+    "size": [
+      15936,
+      26303
+    ],
+    "angle": 0.003,
+    "centers": [
+      [
+        10893,
+        13661
+      ],
+      [
+        8440,
+        9851
+      ],
+      [
+        6990,
+        18035
+      ]
+    ],
+    "native": "bd92ccb4-db66-430d-bf4f-b7966415100f/a37abba7-15e4-459b-b57c-903c01a46618.dcm",
+    "overview": "bd92ccb4-db66-430d-bf4f-b7966415100f/c15f3351-a5c0-46d0-b43f-d10df709976f.dcm"
+  },
+  "cd20": {
+    "desc": "CD20 T",
+    "size": [
+      15936,
+      25339
+    ],
+    "angle": -6.6,
+    "centers": [
+      [
+        11046,
+        14046
+      ],
+      [
+        9015,
+        10020
+      ],
+      [
+        6658,
+        17871
+      ]
+    ],
+    "native": "780ec3e9-3afb-4f76-b9d2-1794b24f3d23/dd3bebdd-3ec9-4251-88d5-815413bf4d3a.dcm",
+    "overview": "780ec3e9-3afb-4f76-b9d2-1794b24f3d23/80e17b07-187a-406c-b06c-0e6d719d72fc.dcm"
+  },
+  "cd3": {
+    "desc": "CD3 T",
+    "size": [
+      21912,
+      24063
+    ],
+    "angle": 123.382,
+    "centers": [
+      [
+        11087,
+        11144
+      ],
+      [
+        9318,
+        15311
+      ],
+      [
+        16843,
+        12069
+      ]
+    ],
+    "native": "016c6834-e23a-459c-8cb2-69946c8b89fd/6c0a80e2-9951-4509-afc2-dbff0f9e84ae.dcm",
+    "overview": "016c6834-e23a-459c-8cb2-69946c8b89fd/e492fb42-45e4-4020-ac80-4e2c16ab1a44.dcm"
+  },
+  "cd79a": {
+    "desc": "CD79a T",
+    "size": [
+      27888,
+      29220
+    ],
+    "angle": -31.91,
+    "centers": [
+      [
+        17851,
+        16506
+      ],
+      [
+        17704,
+        11990
+      ],
+      [
+        12214,
+        18052
+      ]
+    ],
+    "native": "e9109cc3-88e3-4910-bd21-f7cf53643691/140fbe03-ac43-477e-bf72-224ab5c02e04.dcm",
+    "overview": "e9109cc3-88e3-4910-bd21-f7cf53643691/b477f425-d6af-40a7-8ff6-9be43fe3abfc.dcm"
+  },
+  "cd10": {
+    "desc": "CD10 T",
+    "size": [
+      23904,
+      23101
+    ],
+    "angle": 119.274,
+    "centers": [
+      [
+        10308,
+        11947
+      ],
+      [
+        8229,
+        15977
+      ],
+      [
+        15999,
+        13268
+      ]
+    ],
+    "native": "269f0e6c-d9e2-4590-a16e-551aee1310b7/0b54b392-a310-4723-99aa-8bdd3dc752ad.dcm",
+    "overview": "269f0e6c-d9e2-4590-a16e-551aee1310b7/17e8d9a8-f8f9-4441-abb0-22a66dfa0656.dcm"
+  },
+  "bcl6": {
+    "desc": "BCL6 T",
+    "size": [
+      21912,
+      23741
+    ],
+    "angle": -47.515,
+    "centers": [
+      [
+        13952,
+        13629
+      ],
+      [
+        15215,
+        9473
+      ],
+      [
+        8381,
+        13924
+      ]
+    ],
+    "native": "54bc0049-ee07-4c44-be33-f05da973bf5e/2f69a1df-4351-498d-b68f-238d95aaaa0f.dcm",
+    "overview": "54bc0049-ee07-4c44-be33-f05da973bf5e/64c73f44-017c-4bc6-a48f-6875ec045d15.dcm"
+  },
+  "mum1": {
+    "desc": "MUM1 T",
+    "size": [
+      21912,
+      25509
+    ],
+    "angle": -171.806,
+    "centers": [
+      [
+        10511,
+        14961
+      ],
+      [
+        13470,
+        18301
+      ],
+      [
+        13752,
+        10181
+      ]
+    ],
+    "native": "d7af7dab-bfee-4d4c-a9a0-ead78f4607bc/39d4bdea-4c7d-4cc2-9c62-025de5624b9f.dcm",
+    "overview": "d7af7dab-bfee-4d4c-a9a0-ead78f4607bc/41b3568e-1f6c-4ebe-a76c-8f87f43c9b77.dcm"
+  },
+  "bcl2": {
+    "desc": "BCL2 T",
+    "size": [
+      27888,
+      18123
+    ],
+    "angle": -100.375,
+    "centers": [
+      [
+        14090,
+        12210
+      ],
+      [
+        18222,
+        10441
+      ],
+      [
+        10577,
+        7558
+      ]
+    ],
+    "native": "e3a6dd21-5d3c-4ff2-9b4c-98a82e4936a7/8b3c3d88-c15d-4e82-b20f-6e71ececb9b0.dcm",
+    "overview": "e3a6dd21-5d3c-4ff2-9b4c-98a82e4936a7/bf683f32-f346-4eda-b414-204723c92bd5.dcm"
+  },
+  "ki67": {
+    "desc": "Ki67 T",
+    "size": [
+      27888,
+      17964
+    ],
+    "angle": 71.31,
+    "centers": [
+      [
+        14461,
+        8165
+      ],
+      [
+        10107,
+        9289
+      ],
+      [
+        17289,
+        13216
+      ]
+    ],
+    "native": "89499e54-8901-4f50-acf0-d28ce1be8aeb/87efccf2-555f-443d-8ae6-ca95ee6863d1.dcm",
+    "overview": "89499e54-8901-4f50-acf0-d28ce1be8aeb/946fee4f-a71d-4b47-8e67-9f51dbf17e79.dcm"
+  },
+  "tp53": {
+    "desc": "TP53 T",
+    "size": [
+      29880,
+      18932
+    ],
+    "angle": 81.461,
+    "centers": [
+      [
+        14426,
+        8092
+      ],
+      [
+        10407,
+        9763
+      ],
+      [
+        18145,
+        12315
+      ]
+    ],
+    "native": "0b8b9dac-b987-4b4a-bcbb-cae39b2b4894/34388db8-5dd1-4ace-b813-f2e156492cdf.dcm",
+    "overview": "0b8b9dac-b987-4b4a-bcbb-cae39b2b4894/475cd58e-45c5-4d5a-9904-32094ef6c6cd.dcm"
+  },
+  "eber": {
+    "desc": "EBER T",
+    "size": [
+      27888,
+      19251
+    ],
+    "angle": -118.478,
+    "centers": [
+      [
+        15230,
+        14367
+      ],
+      [
+        19735,
+        13962
+      ],
+      [
+        13329,
+        8814
+      ]
+    ],
+    "native": "5be40627-0e35-4cd2-8e40-21bf885ca17c/10841dab-708a-49f4-90e2-4a3c7ff9baec.dcm",
+    "overview": "5be40627-0e35-4cd2-8e40-21bf885ca17c/2bba4f72-173e-4e57-bee8-9a3f29c6e6aa.dcm"
+  }
+}

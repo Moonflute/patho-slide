@@ -24,7 +24,7 @@ try {
       }
     }
   })
-  await page.goto(url)
+  await page.goto(url+'#GI-01')
   await page.waitForFunction(()=>window.paints.some(p=>p.width>document.querySelector('.slide canvas').clientWidth))
   await page.waitForFunction(()=>document.querySelector('.model canvas')?.width>300)
   await page.waitForTimeout(450)

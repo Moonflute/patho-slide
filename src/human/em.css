@@ -1,0 +1,89 @@
+.em-desk {min-height:0;min-width:0;display:flex;flex-direction:column;background:var(--paper)}
+.em-series,.em-tools,.em-info,.em-settings>div,.em-settings label,.em-tabs,.em-question button,.em-float {display:flex;align-items:center}
+.em-series {position:relative;flex:none;overflow-x:auto;gap:1px;scrollbar-width:thin;background:var(--hairline);border-bottom:1px solid var(--heavy)}
+.em-series button {flex:1;justify-content:flex-start;min-width:155px;border-radius:0!important;height:65px;padding:6px 10px;gap:10px;background:var(--paper);text-align:left}
+.em-series button[aria-current=true] {background:var(--row);box-shadow:0 -3px var(--edge) inset;color:var(--deep)}
+.em-series img {width:48px;height:48px;object-fit:cover;flex:none;background:#272c32}
+.em-series span,.em-parts span {display:block;min-width:0;font-weight:620;white-space:normal}
+.em-series span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.em-series small,.em-parts small {display:block;font-size:11px;font-weight:460;color:var(--dim);margin-top:2px;line-height:1.25}
+.em-body {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr) clamp(218px,20vw,298px);min-width:0;min-height:0;flex:1}
+.em-body>div {min-height:0;min-width:0;display:flex;flex-direction:column}
+.em-center,.em-side {border-left:1px solid var(--heavy)}
+.em-body .ha-head {height:32px;min-width:0}
+.em-body .ha-head span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-tools {padding:4px 6px;background:var(--panel);border-bottom:1px solid var(--hairline);gap:3px;flex:none;overflow-x:auto;scrollbar-width:thin}
+.em-tools button,.em-tabs button,.em-settings button,.em-question button,.em-loading button {padding:4px 7px;height:27px;background:var(--paper);min-width:26px;font-size:12px;border:1px solid var(--hairline);flex:none}
+.em-tools i {width:1px;height:18px;background:var(--hairline);margin:0 3px}
+.em-tools button:has(>.lucide:only-child) {padding:4px}
+.em-push {margin-left:auto}
+.em-tools output,.em-settings output,.em-info span {white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--dim);font-size:12px;margin-left:5px}
+.em-picture,.em-loading {position:relative;background:#161a1e;color:#f9fbff;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:crosshair}
+.em-loading {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#e7edf3}
+.em-loading button {color:var(--text)}
+.em-raster {position:absolute}
+.em-raster canvas {width:100%;height:100%;display:block}
+.em-cross {position:absolute;pointer-events:none;width:19px;height:19px;border:2px solid #ffe886;outline:1px solid #322102;box-shadow:inset 0 0 0 1px #513100;border-radius:50%;transform:translate(-50%,-50%)}
+.em-scale,.em-corner {position:absolute;left:10px;font-size:11px;pointer-events:none;padding:3px 7px;background:#101417bd;color:#fff}
+.em-scale {bottom:10px;display:grid;place-items:center;gap:2px}
+.em-scale i {margin-top:4px;height:3px;background:#fff}
+.em-corner {top:10px}
+.em-float {position:absolute;bottom:10px;right:10px;gap:2px;background:#11171dcc;padding:2px}
+.em-float button {width:26px;height:26px;color:white}
+.em-float button:enabled:hover {background-color:#285b91!important}
+.em-info {padding:0 10px;justify-content:space-between;height:29px;flex:none;font-size:12px;border-bottom:1px solid var(--hairline)}
+.em-info b {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-info span {font-size:11px}
+.em-settings {padding:6px 10px;display:flex;flex-direction:column;justify-content:space-around;gap:4px;background:var(--panel);flex:none;min-height:108px}
+.em-settings label {gap:8px;min-width:0;font-size:12px;flex:1;white-space:nowrap}
+.em-settings input {flex:1;min-width:0;width:60px}
+.em-settings>div {gap:6px}
+.em-settings p {color:var(--dim);font-size:12px;line-height:1.55}
+.em-settings>label button,.em-settings>label output {width:80px;text-align:center}
+.em-scroll {overflow-y:auto;min-height:0;flex:1}
+.em-parts>div {display:flex;align-items:stretch;min-height:49px;border-bottom:1px solid var(--fine)}
+.em-parts>div[data-active=true] {box-shadow:inset 3px 0 var(--edge);background:var(--row)}
+.em-parts>div[data-muted=true] span {opacity:.61}
+.em-parts>div>button:first-child {text-align:left;flex:1;padding:7px 0 7px 11px;gap:9px;justify-content:flex-start}
+.em-parts>div>button:first-child[aria-pressed=true] {box-shadow:none;background:transparent}
+.em-parts>div>button:last-child {width:29px;color:var(--dim)}
+.em-parts i {width:11px;height:11px;border:1px solid #151c2740;flex:none}
+.em-notes,.em-question {padding:11px 14px}
+.em-notes h3 {font-size:13.5px;color:var(--deep);margin:0 0 5px}
+.em-notes p,.em-question p {font-size:12.8px;margin:0 0 12px}
+.em-notes :is(a,button) {display:flex;min-height:32px;align-items:center;justify-content:space-between;border-top:1px solid var(--fine);color:var(--hot);width:100%;font-size:12.5px}
+.em-question {background:var(--row);border-bottom:1px solid var(--on-line)}
+.em-question button {display:inline-flex;margin:4px 4px 0 0}
+.em-tabs,.em-tabs button span {display:none}
+@media(max-width:1240px){
+  .em-series button {min-width:140px;padding:4px 6px;gap:6px;height:58px}
+  .em-series img {width:38px;height:38px}
+  .em-series span {font-size:12px}
+  .em-series small {font-size:10.5px}
+  .em-tools button {padding-inline:4px}
+}
+@media(max-width:1040px){
+  .em-tabs {display:flex;gap:5px;border-bottom:1px solid var(--hairline);background:var(--steel);padding:4px 7px}
+  .em-tabs button {flex:1;min-width:0}
+  .em-body {display:flex}
+  .em-body>div {flex:1;border:0}
+  .em-mode-notes .em-body :is(.em-left,.em-center),.em-desk:not(.em-mode-notes) .em-side {display:none}
+  .em-desk:not(.em-mode-notes) .em-center {border-left:1px solid var(--heavy)}
+}
+@media(min-width:761px) and (max-width:1040px){
+  .em-tabs button:nth-child(2){display:none}
+  .em-tabs button span {display:inline}
+}
+@media(max-width:760px){
+  .em-mode-3d .em-left,.em-mode-em .em-center {display:none}
+  .em-series button {height:52px}
+  .em-settings {min-height:101px}
+  .em-desk .em-tools,.em-desk .em-settings,.em-info {padding-inline:5px}
+  .em-settings button {font-size:11.5px;padding-inline:4px}
+  .em-info span {font-size:10.5px}
+}
+@media(max-height:570px){
+  .em-desk {overflow:auto}
+  .em-body {min-height:410px}
+  .em-series button {height:47px}
+}

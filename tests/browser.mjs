@@ -6,7 +6,7 @@ try {
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('response', r => { if (!r.ok() && r.status() !== 304) errors.push(r.url()) })
-  await page.goto(url)
+  await page.goto(url+'#GI-01')
   const button = name => page.getByRole('button',{name,exact:true})
   const click = name => { console.log('Checking',name); return button(name).click() }
   const slider = name => page.getByRole('slider',{ name,exact:true })

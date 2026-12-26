@@ -90,5 +90,5 @@ export const studies={
 export type StudyID=keyof typeof studies
 export const isStudy=(s:string):s is StudyID=>Object.hasOwn(studies,s)
 export const choices=(s:StudyID)=>studies[s][0].split('|')
-export type Study={mode?:'volume'|'overlay'|'photo';stainIndex?:number;id:StudyID;left:number;right:number;pair:boolean;zoom:number}
-export const studyStart=(id:StudyID):Study=>({id,left:0,right:1,pair:true,zoom:1})
+export type Study={mode?:'volume'|'overlay'|'photo'|'em';stainIndex?:number;id:StudyID;left:number;right:number;pair:boolean;zoom:number}
+export const studyStart=(id:StudyID):Study=>({id,left:0,right:1,pair:true,zoom:1,...(['C-04','C-05','C-06','C-07','C-08','C-12','H-11'].includes(id)?{mode:'em' as const}:{})})

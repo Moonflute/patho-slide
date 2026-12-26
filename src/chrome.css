@@ -1,0 +1,10 @@
+.app {
+  --paper:#fff;--panel:#f6f7f9;--steel:#eceef1;--sheet:#e3e6ea;--hairline:#c5cad1;--fine:#dde1e6;
+  --heavy:#a6aeb7;--text:#202730;--dim:#525f6c;--soft:#6a7581;--hot:#145ba3;--edge:#236fbb;
+  --over:#e2eaf4;--on:#cfe2f9;--on-line:#8aafd8;--row:#e1edfc;--deep:#183952
+}
+.app.dark {
+  --paper:#23262a;--panel:#292c31;--steel:#30343a;--sheet:#373c42;--hairline:#50565e;--fine:#40474e;
+  --heavy:#646b73;--text:#edf1f5;--dim:#bac3cd;--soft:#a7b1bd;--hot:#95c8fe;--edge:#64abec;
+  --over:#3e4c5d;--on:#234e78;--on-line:#5887b6;--row:#253f5c;--deep:#d4e7fe
+}

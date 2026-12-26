@@ -1,3 +1,4 @@
+import type {unpackMesh} from './meshData'
 import {anchors,type Anchor} from './atlasLabels'
 import type {Specimen} from './sculptCatalog'
 
@@ -9,7 +10,7 @@ layout(location=2) in vec3 attr;
 uniform mat3 camera;
 uniform float offsetX;
 uniform vec4 transform;
-uniform vec4 palette[16];
+uniform vec4 palette[224];
 out vec3 pos, surface;
 out vec2 shades;
 flat out vec4 pigment;
@@ -35,13 +36,13 @@ uniform sampler3D grain;
 out vec4 result;
 float noise3(vec3 v){return texture(grain,v).r-.5;}
 void main(){
-  if((isolate>0. && pigment.a!=isolate) || dot(pos,axis)>plane)discard;
+  if(pigment.a<0. || (isolate>0. && pigment.a!=isolate) || dot(pos,axis)>plane)discard;
 #ifdef PICK
   result=vec4(pigment.a/255.,0.,0.,1.);
 #else
   vec3 n=normalize(surface);
   if(!gl_FrontFacing)n=-n;
-  float variation=(shades.y-.5)*.31;
+  float variation=(shades.y-.5)*.36;
   float occ=mix(.36,1.,sqrt(shades.x));
   if(isolate>0.)occ=mix(.51,1.,sqrt(shades.x));
   vec3 color=pigment.rgb;
@@ -108,16 +109,34 @@ function grain(gl:GL){
   return tex
 }
 
-async function readMesh(url:string,signal:AbortSignal){
-  const response=await fetch(url,{signal})
-  if(!response.ok||!response.body)throw new Error('Mesh '+response.status)
-  const buf=await new Response(response.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()
-  const [count,length]=new Uint32Array(buf,0,2)
-  if(!count||length%3||8+count*12+length*4!==buf.byteLength)throw new Error('Invalid mesh')
-  return {vertices:new Uint8Array(buf,8,count*12),indices:new Uint32Array(buf,8+count*12,length)}
+// Stream, inflate and unpack in the background. One short-lived decoder
+// handles both resolutions. Closing a viewer aborts its in-flight requests.
+function meshReader(signal:AbortSignal){
+  const decoder=new Worker(new URL('./meshDecodeWorker.ts',import.meta.url),{type:'module'})
+  let cancel:(()=>void)|undefined
+  function dispose(){
+    cancel?.()
+    decoder.terminate()
+    signal.removeEventListener('abort',dispose)
+  }
+  signal.addEventListener('abort',dispose)
+  function read(url:string){
+    return new Promise<MeshData>((resolve,reject)=>{
+      if(signal.aborted){reject(signal.reason);return}
+      cancel=()=>reject(new Error('Mesh interrupted'))
+      decoder.onmessage=({data}:MessageEvent<MeshData|null>)=>{
+        cancel=undefined
+        if(data)resolve(data)
+        else reject(new Error('Mesh unavailable'))
+      }
+      decoder.onerror=()=>{cancel=undefined;reject(new Error('Mesh worker'))}
+      decoder.postMessage(new URL(url,document.baseURI).href)
+    })
+  }
+  return {read,dispose}
 }
 
-function upload(gl:GL,{vertices,indices}:Awaited<ReturnType<typeof readMesh>>){
+function upload(gl:GL,{vertices,indices}:ReturnType<typeof unpackMesh>){
   const vao=gl.createVertexArray()
   const vbo=gl.createBuffer(),ibo=gl.createBuffer()
   gl.bindVertexArray(vao)
@@ -137,20 +156,23 @@ function upload(gl:GL,{vertices,indices}:Awaited<ReturnType<typeof readMesh>>){
   }}
 }
 
-function camera({yaw,pitch}:Pose){
+export function camera({yaw,pitch}:Pose){
   const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch)
   return [c,-s*b,s*a, 0,a,b, -s,-c*b,c*a]
 }
-export type Display={group:number;cut:number|null;axis:number;separation?:number}
+export type Display={group:number;cut:number|null;axis:number;separation?:number;palette?:Float32Array;focus?:number;direction?:number[]}
 export type Pose={yaw:number;pitch:number;zoom:number;x:number;y:number}
 type Hooks={
+  url?:string
+  onPose?:(p:Pose)=>void
+  motion?:()=>void
   pose?:Pose
   mesh?:(data:MeshData)=>void
   labels:(anchors:Anchor[])=>void;pick:(group:number)=>void
   status:(state:'ready'|'failed'|'partial')=>void
   zoom:(value:number)=>void
 }
-export type MeshData=Awaited<ReturnType<typeof readMesh>>
+export type MeshData=ReturnType<typeof unpackMesh>
 export type Frame=Display&{
   width:number;height:number;matrix:number[];transform:[number,number,number,number]
   motion:boolean;fine:boolean;serial:number;pose:string
@@ -224,11 +246,11 @@ function hardware(gl:GL,colors:Float32Array,out:Output){
       gl.bindVertexArray(mesh.vao)
       gl.uniformMatrix3fv(shader.camera,false,f.matrix)
       gl.uniform4f(shader.transform,...f.transform)
-      gl.uniform4fv(shader.palette,colors)
+      gl.uniform4fv(shader.palette,f.palette??colors)
       gl.uniform1f(shader.offset,f.separation??0)
       gl.uniform1f(shader.isolate,f.group)
       gl.uniform1f(shader.plane,f.cut??3)
-      gl.uniform3fv(shader.axis,[[1,0,0],[0,1,0],[0,0,1]][f.axis])
+      gl.uniform3fv(shader.axis,f.direction??[[1,0,0],[0,1,0],[0,0,1]][f.axis])
       gl.drawElements(gl.TRIANGLES,mesh.length,gl.UNSIGNED_INT,0)
     }
     draw(f.motion?fast:fine)
@@ -290,7 +312,7 @@ export type Orbit=ReturnType<typeof orbit>
 export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hooks){
   const abort=new AbortController(),{signal}=abort
   canvas.addEventListener('webglcontextlost',()=>hooks.status('failed'),{signal})
-  const colors=new Float32Array(64)
+  const colors=new Float32Array(Math.max(64,spec.materials.length*4))
   for(const [i,[hex,group]] of spec.materials.entries()){
     const n=parseInt(hex,16)
     colors.set([(n>>16)/255,((n>>8)&255)/255,(n&255)/255,group],i*4)
@@ -313,6 +335,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
       canvas.dataset.group=String(f.group)
       canvas.dataset.cut=String(f.cut)
       if(f.separation!==undefined)canvas.dataset.separation=f.separation.toFixed(3)
+      if(!f.motion)hooks.onPose?.({...pose})
       if(f.fine&&!f.motion)hooks.status('ready')
     },
     points(f,data,w,h){
@@ -321,7 +344,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
       mapW=w
       mapH=h
       valid=true
-      hooks.labels(anchors(ids,w,h))
+      hooks.labels(anchors(ids,w,h,hooks.url?spec.parts.length:4,f.focus))
     },
     error:()=>hooks.status('failed')
   }
@@ -359,27 +382,29 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     generation++
     clearTimeout(settle)
     if(!dragging)hooks.labels([])
+    if(moving&&!dragging)hooks.motion?.()
     dragging=moving
     if(!frame)frame=requestAnimationFrame(paint)
     if(moving)settle=window.setTimeout(()=>request(),145)
   }
   const prefix='./specimens/'+id+'-sculpt'
+  const reader=meshReader(signal)
   async function load(){
-    try{
-      const data=await readMesh(prefix+'-draft.vol',signal)
+    if(!hooks.url)try{
+      const data=await reader.read(prefix+'-draft.vol')
       if(signal.aborted)return
       draft=renderer.make(data,false)
       request()
     }catch{if(signal.aborted)return}
     try{
-      const data=await readMesh(prefix+'.vol',signal)
+      const data=await reader.read(hooks.url??prefix+'.vol')
       if(signal.aborted)return
       if(hooks.mesh)hooks.mesh(gl?data:structuredClone(data))
       detail=renderer.make(data,true)
       if(!dragging)request()
     }catch{if(!signal.aborted)hooks.status(draft?'partial':'failed')}
   }
-  void load()
+  void load().finally(reader.dispose)
   const clamp=(v:number,l:number,h:number)=>Math.max(l,Math.min(h,v))
   const pan=(v:number)=>clamp(v,-Math.max(0,pose.zoom-.75),Math.max(0,pose.zoom-.75))
   function zoom(factor:number,x=0,y=0){
@@ -456,7 +481,11 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
   },{signal})
   const observer=new ResizeObserver(()=>request())
   observer.observe(canvas)
-  return {zoom,reset,pose:()=>({...pose}),set(next:Display){
+  return {zoom,reset,rotate,orient(p:Partial<Pose>,motion=false){
+    pose={...pose,...p}
+    hooks.zoom(pose.zoom)
+    request(motion)
+  },pose:()=>({...pose}),set(next:Display){
     const moving=display.separation!==next.separation||display.cut!==null&&next.cut!==null&&next.cut!==display.cut
     display=next
     request(moving)

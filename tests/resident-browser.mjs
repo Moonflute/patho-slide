@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {chromium} from 'playwright'
 import {localSite} from './localSite.mjs'
+import {scans} from '../src/wsi.ts'
 import {molecules} from '../src/molecules.ts'
 
 const live=!!process.env.VERIFY_PAGES
@@ -54,7 +55,7 @@ try{
     })
   }
   await page.setViewportSize({width:1360,height:868})
-  await page.goto(url,{waitUntil:'domcontentloaded'})
+  await page.goto(url+'#GI-01',{waitUntil:'domcontentloaded'})
   if(live)assert.ok(readFileSync('dist/index.html','utf8').includes(await get('script[type=module]').getAttribute('src')))
   await slide()
   const el=await get('.slide>canvas').first().elementHandle()
@@ -78,7 +79,7 @@ try{
   assert.equal(await get('.rb-index button[aria-current]').count(),1)
   await btn('복습')
   await tab('3D 모델')
-  assert.equal(await get('.rb-cards button').count(),164)
+  assert.equal(await get('.rb-cards button').count(),256)
   assert.ok((await get('.rb-cards img').first().boundingBox()).height>=80)
   await btn('정밀 해부')
   assert.equal(await get('.rb-cards button').count(),7)
@@ -164,8 +165,14 @@ try{
   await layout('small-reading')
   await btn('시야 2')
   await btn('병변 표본 전장 표본 열기')
-  await wait('.reference canvas[data-quality=fine]')
-  assert.ok(page.url().endsWith('#wsi/ccrcc'))
+  await wait('.ps-pane[data-slide=ccrcc] .ps-plate[data-quality=fine]')
+  const [route,key,x,y,k]=new URL(page.url()).hash.split('/')
+  assert.equal(route,'#slide')
+  assert.equal(key,'ccrcc')
+  assert.ok(Math.abs(+x-scans.ccrcc.points[1][0]*scans.ccrcc.mpp)<.01)
+  assert.ok(Math.abs(+y-scans.ccrcc.points[1][1]*scans.ccrcc.mpp)<.01)
+  const width=(await get('.ps-field').first().boundingBox()).width
+  assert.ok(Math.abs(+k*width-800)<2)
   assert.deepEqual(errors,[])
   console.log('Pathology dictionary passed',url)
 }finally{

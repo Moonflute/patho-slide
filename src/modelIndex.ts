@@ -1,0 +1,55 @@
+import {photo,sets,sequence} from './serial/library.ts'
+import {modelList} from './atlasIndex.ts'
+import {specimens} from './sculptCatalog.ts'
+import type {Topic} from './catalog.ts'
+import {gross,organs3d,origin,poster} from './human/atlas.ts'
+import {units} from './human/unitIndex.ts'
+import {cellFields} from './human/cellLinks.ts'
+import {gridFor,labels} from './human/em.ts'
+
+export const categories=['전체','장기 해부','세포 EM','연속 단면','조직 도해','정밀 해부','장기·병변','세포·조직','대장 기초']
+export type ModelEntry={id:string;name:string;type:string;source:string;poster:string;path:string;description:string;search:string;topic:string}
+
+const grossModels:ModelEntry[]=organs3d.map(m=>({
+  id:'gross-'+m.id,type:'장기 해부',name:m.name,source:origin(m)+(origin(m)==='NCI IDC'?' · CT 분할':' · 참조 모형'),
+  path:'anatomy/'+m.id,poster:poster(m.id),description:m.english+' · '+m.parts.length+'개 구조',
+  search:[m.section,m.topic,m.id,m.english,...m.parts.flatMap(p=>[p.label,p.ko,p.code])].join(' '),topic:m.topic
+}))
+const cells:ModelEntry[]=cellFields.map(([key,title,topic,line])=>{
+  const g=gridFor(key)
+  return {id:g.key,name:title,path:'anatomy/cell/'+key,topic,type:'세포 EM',source:'FIB-SEM · '+line,poster:'./specimens/'+g.key+'.webp',
+    description:g.axes[0]+'개 단면 · '+g.units.length+'개 구조',search:[topic,'세포 전자현미경',line,...g.units.flatMap(s=>labels[s].slice(0,2))].join(' ')}
+})
+const diagrams:ModelEntry[]=units.map(unit=>{
+  const m=gross(unit.organ)
+  return {id:'unit-'+unit.key,name:unit.ko,type:'조직 도해',source:'HRA · 조직 도해',topic:m.topic,
+    path:'anatomy/unit/'+unit.key,poster:'./specimens/guide-'+unit.key+'.webp',
+    description:unit.en+' · '+unit.parts.length+'개 구조',
+    search:[unit.en,m.name,m.english,m.topic,...unit.parts.flatMap(p=>[p.ko,p.en,p.code])].join(' ')}
+})
+const optical:ModelEntry[]=sets.map(group=>{
+  const list=sequence(group.id),high=list.filter(f=>f.box).length
+  return {id:'series-'+group.id,name:group.title,type:'연속 단면',source:'광학현미경 · Roy 외',topic:group.study,
+    path:'anatomy/series/'+group.id,poster:photo(group.id,list[Math.floor(list.length/2)],'preview'),
+    description:'연속 절편 '+list.length+'장'+(high?' · 40× '+high+'장':'')+(group.id==='colon'?' · 외곽 보간':''),
+    search:[group.study,group.english,group.note,'연속 절편 조직 사진 serial sections',group.study==='GI-01'?'Colon':'Pancreas'].join(' ')}
+})
+const slices:ModelEntry[]=[
+  {id:'chest',name:'흉부 CT',topic:'TH-03',source:'NCI IDC',description:'77개 단면 · 폐와 종격동',search:'thorax chest CT 폐 심장 종격동 폐선암'},
+  {id:'brain',name:'기증 뇌 HiP-CT',topic:'CNS-01',source:'UCL · SRB',description:'다평면 · 0.4 mm 상세 영상',search:'brain 대뇌 신경계'}
+].map(o=>({...o,type:'연속 단면',path:'anatomy/volume/'+o.id,poster:'./specimens/study-'+o.id+'.webp'}))
+
+export function catalogue(topics:Topic[]):ModelEntry[]{
+  const lab:ModelEntry[]=modelList(topics).map(m=>{
+    const name=m.id==='L-06'?'과립구 3종':specimens[m.id]?.title??m.name
+    return {id:m.id,topic:m.id,name,path:m.path,poster:m.poster,type:m.precise?'정밀 해부':m.type,
+      source:m.id+' · '+(m.precise?'미세구조 모형':'절편 실습'),description:specimens[m.id]?.parts.join(' · ')??(m.precise?m.structures:m.english||m.structures),
+      search:[m.id,m.name,m.english,m.group,m.structures,m.task,m.type,specimens[m.id]?.latin,
+        m.id==='L-06'?'neutrophil eosinophil basophil 호중구 호산구 호염기구':'' ].join(' ')}
+  })
+  // Give each imaging scale a visible entry without duplicating any model.
+  const all=[...grossModels,...cells,...slices,...optical,...diagrams,...lab]
+  const pick=['gross-heart','em-33','series-colon','gross-large-intestine','unit-kidney-renal-corpuscle','chest','L-06','gross-kidney','em-37','gross-lung-ct','brain','em-16','gross-brain']
+  const priority=(id:string)=>{const i=pick.indexOf(id);return i<0?pick.length:i}
+  return all.sort((a,b)=>priority(a.id)-priority(b.id))
+}

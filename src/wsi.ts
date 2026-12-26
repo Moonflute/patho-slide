@@ -61,15 +61,16 @@ export function followScan(v:View, before:Reference, after:Reference, cut:Cut) {
     v:clamp(v.v+(after.y-before.y)/pxPerUnit,min,max),zoom:after.zoom}
 }
 
-// All scans except the full-resolution colon have an additional 7 × 7 native tile window at
+// All scans except the full-resolution colon have an additional 7 × 7 or 9 × 9 native tile window at
 // each landmark. Coordinates remain in the overview's calibrated grid.
 export const detailSpan=128
 export function detailed(key:ScanKey,x:number,y:number) {
   const scan=scans[key]
+  const extent=key==='mucosa'||key==='alveoli'?4:3
   return key!=='colon' && x>=0 && y>=0 && x*detailSpan<scan.width && y*detailSpan<scan.height &&
-    scan.points.some(([u,v])=>Math.abs(Math.floor(u/detailSpan)-x)<=3&&Math.abs(Math.floor(v/detailSpan)-y)<=3)
+    scan.points.some(([u,v])=>Math.abs(Math.floor(u/detailSpan)-x)<=extent&&Math.abs(Math.floor(v/detailSpan)-y)<=extent)
 }
-export function tilePlan(r:Reference,w:number,h:number) {
+export function tilePlan(r:Reference,w:number,h:number,detailLimit=760) {
   const scan=scanFor(r.organ)
   const span=r.zoom ? nativeWidth(r.zoom,r.organ) : Math.max(scan.width,scan.height*w/h)
   const scale=w/span, left=r.x-span/2, top=r.y-h/(2*scale)
@@ -78,7 +79,7 @@ export function tilePlan(r:Reference,w:number,h:number) {
   const tiles=[],fine=[]
   // The viewport cap also bounds the simultaneous working set below 64
   // decoded images, even at the boundary between two resolution levels.
-  const refine=scan.key!=='colon'&&scale>1.3&&Math.max(w,h)/scale<=760
+  const refine=scan.key!=='colon'&&scale>1.3&&Math.max(w,h)/scale<=detailLimit
   for(let y=Math.max(0,Math.floor(top/stride));y*stride<Math.min(scan.height,top+h/scale);y++) {
     for(let x=Math.max(0,Math.floor(left/stride));x*stride<Math.min(scan.width,left+span);x++) {
       const d=(x+.5-r.x/stride)**2+(y+.5-r.y/stride)**2
@@ -97,7 +98,7 @@ export function tilePlan(r:Reference,w:number,h:number) {
       if(coarse)tiles.push({x:x*stride,y:y*stride,stride,key:z+'/'+y+'/'+x,d})
     }
   }
-  const quality=fine.length?(tiles.length?'mixed':'detail'):'base'
+  const quality:'detail'|'mixed'|'base'=fine.length?(tiles.length?'mixed':'detail'):'base'
   // Where both resolutions overlap, cover the coarse tile with the finer one.
   return {scale,left,top,stride,quality,tiles:tiles.sort((a,b)=>a.d-b.d).concat(fine.sort((a,b)=>a.d-b.d))}
 }
@@ -105,6 +106,9 @@ export function tilePlan(r:Reference,w:number,h:number) {
 // Describe what is visible in each of the two selected fields. Cohort labels
 // apply to the scan as a whole, not to each selected tissue fragment.
 export const scanNotes:Record<ScanKey,readonly [string,string]>={
+  alveoli:['열린 공기 공간 사이의 폐포중격과 그 안의 적혈구를 확인하세요.','접힌 상피로 둘러싸인 작은 기도와 그 옆 혈관의 벽을 비교하세요.'],
+  mucosa:['표면에서 깊은 쪽으로 나란히 내려가는 곧은 샘과 맑은 술잔세포를 살펴보세요.','원형과 타원형의 샘에서 내강과 옅은 점액, 바깥쪽의 진한 핵을 구별하세요.'],
+  wall:['점막, 얇은 점막근판과 그 아래 밝은 점막하층의 경계를 따라가세요.','더 깊은 곳에서 두꺼운 평활근 다발의 방향과 근육 사이 결합조직을 살펴보세요.'],
   cortex:['분홍색 바탕에 흩어진 작은 핵과 가는 혈관을 찾으세요.','표면에 가까운 영역과 깊은 쪽의 핵 간격을 비교하세요.'],
   gbm:['옅은 조직 사이에서 핵의 간격과 크기를 비교하세요.','조직 가장자리에서 진한 핵들이 이어지는 방향을 확인하세요.'],
   skin:['짙은 관 모양 구조와 주변의 밝은 지방 공간을 구분하세요.','진피의 붉은 섬유 다발과 길쭉한 핵을 살펴보세요.'],

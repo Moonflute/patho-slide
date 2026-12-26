@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Search, X } from 'lucide-react'
+import './lab.css'
 import plan from '../PLAN.md?raw'
 import {dyes} from './stainLab'
 import { parsePlan } from './catalog'
@@ -85,4 +86,8 @@ export function Finding({ label, specimen, stain, close }:{label:string;specimen
       </a>}
     </div>
   </aside>
+}
+
+export function Catalogue({go,close}:{go:(id:string)=>void;close:()=>void}){
+  return <Library lesson={-1} go={go} open={i=>go(lessons[i].id)} close={close}/>
 }

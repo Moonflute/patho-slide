@@ -1,0 +1,912 @@
+{
+  "blood-vasculature-female": {
+    "change": "This reference organ, blood-vasculature-female (https://humanatlas.io/3d-reference-library), was created using data\nfrom the Visible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2):",
+    "citation": "Browne, Kristen,\tand Heidi Schlehlein.\t 2024.\t\"3D Reference Organ for Blood Vasculature, Female v1.3.\"\t https://doi.org/10.48539/HBM322.KKFC.394.\tAccessed June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM322.KKFC.394",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/blood-vasculature-female/v1.3/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/blood-vasculature-female/v1.3/assets/3d-vh-f-blood-vasculature.glb"
+    ],
+    "name": "blood-vasculature-female",
+    "source": "https://lod.humanatlas.io/ref-organ/blood-vasculature-female/v1.3",
+    "ver": "1.3"
+  },
+  "brain-female": {
+    "change": "This reference organ, Brain-female (https://humanatlas.io/3d-reference-library) was created using data from the Allen\nbrain reference atlas (Ding et al. 2016). The 141 anatomical structures were mirrored to arrive at a whole human brain\n(as intended) and resized to fit the Visible Human Male and Female bodies (Spitzer et al. 1996; Ackerman 1998; Spitzer\nand Whitlock 2002). In version v1.3, an update in licensing occurred; this brain model is now licensed under Creative\nCommons Attribution 4.0 International (CC BY 4.0). Ding et al. 2016 was used to inform the creation of this model.\n\n**Bibliography:**\n\n* Ackerman, Michael J. 1998. “The Visible Human Project.” *Proceedings of the IEEE* 86 (3): 504–11. https://doi.org/10.1109/5.662875.\n* Ding, Song-Lin, Joshua J. Royall, Susan M. Sunkin, Lydia Ng, Benjamin A.C. Facer, Phil Lesnar, Angie Guillozet-Bongaarts, et al. 2016. “Comprehensive Cellular-Resolution Atlas of the Adult Human Brain.” *Journal of Comparative Neurology* 524 (16): 3127–3481.\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen,\tand Heidi Schlehlein.\t 2024.\t\"3D Reference Organ for Brain, Female v1.4.\"\t https://doi.org/10.48539/HBM674.NTLM.353.\tAccessed June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM674.NTLM.353",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/brain-female/v1.4/assets/3d-allen-f-brain.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/brain-female/v1.4/assets/crosswalk.csv"
+    ],
+    "name": "brain-female",
+    "source": "https://lod.humanatlas.io/ref-organ/brain-female/v1.4",
+    "ver": "1.4"
+  },
+  "epiploic-appendage-of-transverse-colon-female": {
+    "change": "This reference organ, epiploic-appendage-of-transverse-colon-female (https://humanatlas.io/3d-reference-library) was created based on the colon\nand small intestine data from the Visible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform fo",
+    "citation": "Heidi Schlehlein. 2026. *3D reference organ for epiploic appendage of transverse colon, Female v1.0.* [https://doi.org/10.48539/HBM926.ZRGW.252](https://doi.org/10.48539/HBM926.ZRGW.252). Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM926.ZRGW.252",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/epiploic-appendage-of-transverse-colon-female/v1.0/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/epiploic-appendage-of-transverse-colon-female/v1.0/assets/3d-vh-f-epiploic-appendage-of-transverse-colon.glb"
+    ],
+    "name": "epiploic-appendage-of-transverse-colon-female",
+    "source": "https://lod.humanatlas.io/ref-organ/epiploic-appendage-of-transverse-colon-female/v1.0",
+    "ver": "1.0"
+  },
+  "eye-female-left": {
+    "change": "This reference organ, Left-eye-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002). The long posterior\nciliary artery was added, as well as a more detailed iris. The position of the optic nerve also moved, and made twice\nas thick. The muscle thickness was decreased and the position of the muscles was shifted. The levator palpebrae\nsuperioris muscle was removed as it was not deemed necessary to the eye model. The inferior oblique muscle was rotated\nmore parallel to the plane of the cornea.\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen,\tand Heidi Schlehlein.\t 2024.\t\"3D Reference Organ for Eye, Female, Left v1.3.\"\t https://doi.org/10.48539/HBM525.TRWD.376.\tAccessed June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM525.TRWD.376",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/eye-female-left/v1.3/assets/3d-vh-f-eye-l.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/eye-female-left/v1.3/assets/crosswalk.csv"
+    ],
+    "name": "eye-female-left",
+    "source": "https://lod.humanatlas.io/ref-organ/eye-female-left/v1.3",
+    "ver": "1.3"
+  },
+  "fallopian-tube-female-left": {
+    "change": "This reference organ, Left-fallopian-tube-female (https://humanatlas.io/3d-reference-library) was created using data\nfrom the Visible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen,\tand Heidi Schlehlein.\t 2024.\t\"3D Reference Organ for Fallopian Tube, Female, Left v1.2.\"\t https://doi.org/10.48539/HBM529.KBQT.896.\tAccessed June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM529.KBQT.896",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/fallopian-tube-female-left/v1.2/assets/3d-vh-f-fallopian-tube-l.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/fallopian-tube-female-left/v1.2/assets/crosswalk.csv"
+    ],
+    "name": "fallopian-tube-female-left",
+    "source": "https://lod.humanatlas.io/ref-organ/fallopian-tube-female-left/v1.2",
+    "ver": "1.2"
+  },
+  "heart-female": {
+    "change": "This reference organ, Heart-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. \"3D Reference Organ for Heart, Female v1.3.\" https://doi.org/10.48539/HBM449.SHRV.225. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM449.SHRV.225",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/heart-female/v1.3/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/heart-female/v1.3/assets/3d-vh-f-heart.glb"
+    ],
+    "name": "heart-female",
+    "source": "https://lod.humanatlas.io/ref-organ/heart-female/v1.3",
+    "ver": "1.3"
+  },
+  "kidney-ascending-thin-loop-of-henle": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the ascending thin limb of loop of Henle FTU in the ASCT+B Table [Kidney <>](<>). This illustration was inspired by the [Kidney Tissue Atlas Explorer](https://atlas.kpmp.org/explorer) created by the Kidney Precision Medicine Project (KPMP). Multiple histology atlases, especially *Human Microscopic Anatomy* (Krstić 1991) and *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019) were referenced. Cell types and metrics were primarily defined by (Hu, McDonough, and Layton 2021; Layton and Layton 2019). Uberon describes this FTU as follows: \"A sub-portion of the loop of Henle in the nephron of the kidney that is permeable to ions but not to water.\" \n\n**Bibliography**:\n\n* Hu, Rui, Alicia A. McDonough, and Anita T. Layton. 2021. “Sex Differences in Solute and Water Handling in the Human Kidney: Modeling and Functional Implications.” *iScience* 24 (6): 102667. https://doi.org/10.1016/j.isci.2021.102667.\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Layton, Anita T., and Harold E. Layton. 2019. “A Computational Model of Epithelial Solute and Water Transport along a Human Nephron.” Edited by Daniel A Beard. *PLOS Computational Biology* 15 (2): e1006108. https://doi.org/10.1371/journal.pcbi.1006108.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. 2D Reference Ascending Thin Limb of Loop of Henle FTU for Kidney, v1.4. https://doi.org/10.48539/HBM783.MHQZ.685. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM783.MHQZ.685",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-ascending-thin-loop-of-henle/v1.4/assets/2d-ftu-kidney-ascending-thin-loop-of-henle.svg",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-ascending-thin-loop-of-henle/v1.4/assets/crosswalk.csv"
+    ],
+    "name": "kidney-ascending-thin-loop-of-henle",
+    "source": "https://lod.humanatlas.io/2d-ftu/kidney-ascending-thin-loop-of-henle/v1.4",
+    "ver": "1.4"
+  },
+  "kidney-cortical-collecting-duct": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the cortical collecting duct FTU in the ASCT+B Table [Kidney <>](<>). This illustration was inspired by the [Kidney Tissue Atlas Explorer](https://atlas.kpmp.org/explorer) created by the Kidney Precision Medicine Project (KPMP). Multiple histology atlases, especially *Human Microscopic Anatomy* (Krstić 1991) and *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019) were referenced. Cell types and metrics were primarily defined by (Hu, McDonough, and Layton 2021; Layton and Layton 2019). Uberon describes this FTU as follows: \"The cortical collecting duct is the portion of the collecting duct that resides in the renal cortex.\"\n\n**Bibliography**:\n\n* Hu, Rui, Alicia A. McDonough, and Anita T. Layton. 2021. “Sex Differences in Solute and Water Handling in the Human Kidney: Modeling and Functional Implications.” *iScience* 24 (6): 102667. https://doi.org/10.1016/j.isci.2021.102667.\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Layton, Anita T., and Harold E. Layton. 2019. “A Computational Model of Epithelial Solute and Water Transport along a Human Nephron.” Edited by Daniel A Beard. *PLOS Computational Biology* 15 (2): e1006108. https://doi.org/10.1371/journal.pcbi.1006108.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. 2D Reference Cortical Collecting Duct FTU for Kidney, v1.5. https://doi.org/10.48539/HBM334.XPNG.824. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM334.XPNG.824",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-cortical-collecting-duct/v1.5/assets/2d-ftu-kidney-cortical-collecting-duct.svg",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-cortical-collecting-duct/v1.5/assets/crosswalk.csv"
+    ],
+    "name": "kidney-cortical-collecting-duct",
+    "source": "https://lod.humanatlas.io/2d-ftu/kidney-cortical-collecting-duct/v1.5",
+    "ver": "1.5"
+  },
+  "kidney-descending-thin-loop-of-henle": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the descending thin limb of loop of Henle FTU in the ASCT+B Table [Kidney <>](<>). This illustration was inspired by the [Kidney Tissue Atlas Explorer](https://atlas.kpmp.org/explorer) created by the Kidney Precision Medicine Project (KPMP). Multiple histology atlases, especially *Human Microscopic Anatomy* (Krstić 1991) and *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019) were referenced. Cell types and metrics were primarily defined by (Hu, McDonough, and Layton 2021; Layton and Layton 2019). Uberon describes this FTU as follows: \"The portion of the renal tubule that constitutes the proximal part of the loop of Henle, has low permeability to ions and urea, and is highly permeable to water; it consists of an initial short thick segment lined by low simple cuboidal epithelium and a long thin segment lined by simple squamous epithelium; however, this distinction is not as important physiologically as in the ascending limb, so often the two are treated as one structure.\"\n\n**Bibliography**:\n\n* Hu, Rui, Alicia A. McDonough, and Anita T. Layton. 2021. “Sex Differences in Solute and Water Handling in the Human Kidney: Modeling and Functional Implications.” *iScience* 24 (6): 102667. https://doi.org/10.1016/j.isci.2021.102667.\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Layton, Anita T., and Harold E. Layton. 2019. “A Computational Model of Epithelial Solute and Water Transport along a Human Nephron.” Edited by Daniel A Beard. *PLOS Computational Biology* 15 (2): e1006108. https://doi.org/10.1371/journal.pcbi.1006108.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. 2D Reference Descending Thin Limb of Loop of Henle FTU for Kidney, v1.3. https://doi.org/10.48539/HBM485.WZJH.976. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM485.WZJH.976",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-descending-thin-loop-of-henle/v1.3/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-descending-thin-loop-of-henle/v1.3/assets/2d-ftu-kidney-descending-thin-loop-of-henle.svg"
+    ],
+    "name": "kidney-descending-thin-loop-of-henle",
+    "source": "https://lod.humanatlas.io/2d-ftu/kidney-descending-thin-loop-of-henle/v1.3",
+    "ver": "1.3"
+  },
+  "kidney-female-left": {
+    "change": "This reference organ, Left-kidney-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002). In version v1.3,\nchanges include removing the renal calyces and renal papillae and adding them to the ureter model per subject matter\nexpert input.\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. \"3D Reference Organ for Kidney, Female, Left v1.3.\" https://doi.org/10.48539/HBM449.JPXL.964. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM449.JPXL.964",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-female-left/v1.3/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-female-left/v1.3/assets/3d-vh-f-kidney-l.glb"
+    ],
+    "name": "kidney-female-left",
+    "source": "https://lod.humanatlas.io/ref-organ/kidney-female-left/v1.3",
+    "ver": "1.3"
+  },
+  "kidney-inner-medullary-collecting-duct": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the inner medullary collecting duct FTU in the ASCT+B Table [Kidney <>](<>). This illustration was inspired by the [Kidney Tissue Atlas Explorer](https://atlas.kpmp.org/explorer) created by the Kidney Precision Medicine Project (KPMP). Multiple histology atlases, especially *Human Microscopic Anatomy* (Krstić 1991) and *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019) were referenced. Cell types and metrics were primarily defined by (Hu, McDonough, and Layton 2021; Layton and Layton 2019). Uberon describes this FTU as follows: \"The inner medullary collecting duct is the portion of the collecting duct that lies in the renal inner medulla.\"\n\n**Bibliography**:\n\n* Hu, Rui, Alicia A. McDonough, and Anita T. Layton. 2021. “Sex Differences in Solute and Water Handling in the Human Kidney: Modeling and Functional Implications.” *iScience* 24 (6): 102667. https://doi.org/10.1016/j.isci.2021.102667.\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Layton, Anita T., and Harold E. Layton. 2019. “A Computational Model of Epithelial Solute and Water Transport along a Human Nephron.” Edited by Daniel A Beard. *PLOS Computational Biology* 15 (2): e1006108. https://doi.org/10.1371/journal.pcbi.1006108.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. 2D Reference Inner Medullary Collecting Duct FTU for Kidney, v1.3. https://doi.org/10.48539/HBM837.WVQG.999. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM837.WVQG.999",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-inner-medullary-collecting-duct/v1.3/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-inner-medullary-collecting-duct/v1.3/assets/2d-ftu-kidney-inner-medullary-collecting-duct.svg"
+    ],
+    "name": "kidney-inner-medullary-collecting-duct",
+    "source": "https://lod.humanatlas.io/2d-ftu/kidney-inner-medullary-collecting-duct/v1.3",
+    "ver": "1.3"
+  },
+  "kidney-nephron": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the nephron FTU in the ASCT+B Table [Kidney <>](<>). This illustration was inspired by the [Kidney Tissue Atlas Explorer](https://atlas.kpmp.org/explorer) created by the Kidney Precision Medicine Project (KPMP). Multiple histology atlases, especially *Human Microscopic Anatomy* (Krstić 1991) and *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019) were referenced. Cell types and diameters were primarily defined from (Hu, McDonough, and Layton 2021; Layton and Layton 2019). Additional references used (Adam Augustyn 2024). Uberon describes this FTU as follows: \"The basic functional unit of the kidney. Its chief function is to regulate the concentration of water and soluble substances like sodium salts by filtering the blood, reabsorbing what is needed and excreting the rest as urine. A nephron eliminates wastes from the body, regulates blood volume and blood pressure, controls levels of electrolytes and metabolites, and regulates blood pH. Its functions are vital to life and are regulated by the endocrine system by hormones such as antidiuretic hormone, aldosterone, and parathyroid hormone.\"\n\n**Bibliography**:\n\n* Adam Augustyn. 2024. “Nephron.” *Encyclopedia Britannica*. September 17, 2024. https://www.britannica.com/science/nephron.\n* Hu, Rui, Alicia A. McDonough, and Anita T. Layton. 2021. “Sex Differences in Solute and Water Handling in the Human Kidney: Modeling and Functional Implications.” *iScience* 24 (6): 102667. https://doi.org/10.1016/j.isci.2021.102667.\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Layton, Anita T., and Harold E. Layton. 2019. “A Computational Model of Epithelial Solute and Water Transport along a Human Nephron.” Edited by Daniel A Beard. *PLOS Computational Biology* 15 (2): e1006108. https://doi.org/10.1371/journal.pcbi.1006108.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. 2D Reference Nephron FTU for Kidney, v1.3. https://doi.org/10.48539/HBM496.MJDK.347. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM496.MJDK.347",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-nephron/v1.3/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-nephron/v1.3/assets/2d-ftu-kidney-nephron.svg"
+    ],
+    "name": "kidney-nephron",
+    "source": "https://lod.humanatlas.io/2d-ftu/kidney-nephron/v1.3",
+    "ver": "1.3"
+  },
+  "kidney-outer-medullary-collecting-duct": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the outer medullary collecting duct FTU in the ASCT+B Table [Kidney <>](<>). This illustration was inspired by the [Kidney Tissue Atlas Explorer](https://atlas.kpmp.org/explorer) created by the Kidney Precision Medicine Project (KPMP). Multiple histology atlases, especially *Human Microscopic Anatomy* (Krstić 1991) and *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019) were referenced. Cell types and metrics were primarily defined by (Hu, McDonough, and Layton 2021; Layton and Layton 2019). Uberon describes this FTU as follows: \"The outer medullary collecting duct is the portion of the collecting duct that lies in the renal outer medulla.\" \n\n**Bibliography**:\n\n* Hu, Rui, Alicia A. McDonough, and Anita T. Layton. 2021. “Sex Differences in Solute and Water Handling in the Human Kidney: Modeling and Functional Implications.” *iScience* 24 (6): 102667. https://doi.org/10.1016/j.isci.2021.102667.\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Layton, Anita T., and Harold E. Layton. 2019. “A Computational Model of Epithelial Solute and Water Transport along a Human Nephron.” Edited by Daniel A Beard. *PLOS Computational Biology* 15 (2): e1006108. https://doi.org/10.1371/journal.pcbi.1006108.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. 2D Reference Outer Medullary Collecting Duct FTU for Kidney, v1.4. https://doi.org/10.48539/HBM839.RVZB.668) Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM839.RVZB.668",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-outer-medullary-collecting-duct/v1.4/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-outer-medullary-collecting-duct/v1.4/assets/2d-ftu-kidney-outer-medullary-collecting-duct.svg"
+    ],
+    "name": "kidney-outer-medullary-collecting-duct",
+    "source": "https://lod.humanatlas.io/2d-ftu/kidney-outer-medullary-collecting-duct/v1.4",
+    "ver": "1.4"
+  },
+  "kidney-renal-corpuscle": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the renal corpuscle FTU in the ASCT+B Table [Kidney <>](<>). Multiple histology atlases, especially *Human Microscopic Anatomy* (Krstić 1991) and *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019) were referenced. Cell type and metrics were primarily defined from (Hu, McDonough, and Layton 2021; Layton and Layton 2019) and (Rasool et al. 2021). Uberon describes this FTU as follows: \"The structure containing the glomerular capsule and the glomerulus that serves as the initial blood-filtering component of a nephron.\"\n\n**Bibliography**:\n\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Hu, Rui, Alicia A. McDonough, and Anita T. Layton. 2021. “Sex Differences in Solute and Water Handling in the Human Kidney: Modeling and Functional Implications.” *iScience* 24 (6): 102667. https://doi.org/10.1016/j.isci.2021.102667.\n* Layton, Anita T., and Harold E. Layton. 2019. “A Computational Model of Epithelial Solute and Water Transport along a Human Nephron.” Edited by Daniel A Beard. *PLOS Computational Biology* 15 (2): e1006108. https://doi.org/10.1371/journal.pcbi.1006108.\n* Rasool, Gulam, Pratima Jaiswal, Aarushi Jain, and Shiv K. Sharma. 2021. “Histomorphometric Study of Renal Corpuscles of Human and Goat.” *National Journal of Clinical Anatomy* 10 (4): 205–8. https://doi.org/10.4103/NJCA.NJCA_72_21.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. 2D Reference Renal Corpuscle FTU for Kidney, v1.4. https://doi.org/10.48539/HBM489.GJJK.324. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM489.GJJK.324",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-renal-corpuscle/v1.4/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-renal-corpuscle/v1.4/assets/2d-ftu-kidney-renal-corpuscle.svg"
+    ],
+    "name": "kidney-renal-corpuscle",
+    "source": "https://lod.humanatlas.io/2d-ftu/kidney-renal-corpuscle/v1.4",
+    "ver": "1.4"
+  },
+  "kidney-thick-ascending-loop-of-henle": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the thick ascending limb of loop of Henle FTU in the ASCT+B Table [Kidney <>](<>). This illustration was inspired by the [Kidney Tissue Atlas Explorer](https://atlas.kpmp.org/explorer) created by the Kidney Precision Medicine Project (KPMP). Multiple histology atlases, especially *Human Microscopic Anatomy* (Krstić 1991) and *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019) were referenced. Cell types and metrics were primarily defined by (Hu, McDonough, and Layton 2021; Layton and Layton 2019). Uberon describes this FTU as follows: \"The distal sub-portion of the ascending loop of Henle which is lined by simple cuboidal epithelium and enters the renal cortex to empty a hypotonic filtrate into the distal convoluted tubule.\"\n\n**Bibliography**:\n\n* Hu, Rui, Alicia A. McDonough, and Anita T. Layton. 2021. “Sex Differences in Solute and Water Handling in the Human Kidney: Modeling and Functional Implications.” *iScience* 24 (6): 102667. https://doi.org/10.1016/j.isci.2021.102667.\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Layton, Anita T., and Harold E. Layton. 2019. “A Computational Model of Epithelial Solute and Water Transport along a Human Nephron.” Edited by Daniel A Beard. *PLOS Computational Biology* 15 (2): e1006108. https://doi.org/10.1371/journal.pcbi.1006108.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. 2D Reference Thick Ascending Limb of Loop of Henle FTU, v1.3. https://doi.org/10.48539/HBM426.LDRT.823. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM426.LDRT.823",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-thick-ascending-loop-of-henle/v1.3/assets/2d-ftu-kidney-thick-ascending-loop-of-henle.svg",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/kidney-thick-ascending-loop-of-henle/v1.3/assets/crosswalk.csv"
+    ],
+    "name": "kidney-thick-ascending-loop-of-henle",
+    "source": "https://lod.humanatlas.io/2d-ftu/kidney-thick-ascending-loop-of-henle/v1.3",
+    "ver": "1.3"
+  },
+  "knee-female-left": {
+    "change": "This reference organ, Left-knee-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for HumanSimulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. \"3D Reference Organ for Knee, Female, Left v1.3.\" https://doi.org/10.48539/HBM892.RGKB.238. Accessed on December 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM892.RGKB.238",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/knee-female-left/v1.3/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/knee-female-left/v1.3/assets/3d-vh-f-knee-l.glb"
+    ],
+    "name": "knee-female-left",
+    "source": "https://lod.humanatlas.io/ref-organ/knee-female-left/v1.3",
+    "ver": "1.3"
+  },
+  "large-intestine-crypt-lieberkuhn": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the Crypt of Lieberkuhn FTU in the ASCT+B Table [Large Intestine <>](<>). Multiple histology atlases, especially *Netter’s Essential Histology with Correlated Histopathology* (Ovalle, Nahirney, and Netter 2021; *Junqueira’s Basic Histology Text & Atlas* Mescher 2024; *Human Microscopic Anatomy* Krstić 1991; and Histology: A Text and Atlas* Wojciech Pawlina and Michael H. Ross 2019)\nwere referenced. Measurements were taken from (Baker et al. 2014; Wang et al. 2013). Uberon describes this FTU as follows: \"A crypt of Lieberkühn that is part of a large intestine.\"\n\n**Bibliography**:\n\n* Baker, Ann-Marie, Biancastella Cereser, Samuel Melton, Alexander G. Fletcher, Manuel Rodriguez-Justo, Paul J. Tadrous, Adam Humphries, et al. 2014. “Quantification of Crypt and Stem Cell Evolution in the Normal and Neoplastic Human Colon.” *Cell Reports* 8 (4): 940–47. https://doi.org/10.1016/j.celrep.2014.07.019.\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Mescher, Anthony L. 2024. Junqueira’s Basic Histology: Text and Atlas. Seventeenth edition. McGraw Hill Lange. New York, NY: *McGraw Hill*.\n* Ovalle, William K., Patrick C. Nahirney, and Frank H. Netter. 2021. Netter’s Essential Histology: With Correlated Histopathology. Third edition. Philadelphia, PA: *Elsevier*.\n* Wang, Yuli, Asad A. Ahmad, Pavak K. Shah, Christopher E. Sims, Scott T. Magness, and Nancy L. Allbritton. 2013. “Capture and 3D Culture of Colonic Crypts and Colonoids in a Microarray Platform.” *Lab on a Chip* 13 (23): 4625–34. https://doi.org/10.1039/c3lc50813g.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. 2D Crypt of Lieberkuhn FTU for Large Intestine, v1.4. https://doi.org/10.48539/HBM578.RMQR.736. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM578.RMQR.736",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/large-intestine-crypt-lieberkuhn/v1.4/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/large-intestine-crypt-lieberkuhn/v1.4/assets/2d-ftu-large-intestine-crypt-lieberkuhn.svg"
+    ],
+    "name": "large-intestine-crypt-lieberkuhn",
+    "source": "https://lod.humanatlas.io/2d-ftu/large-intestine-crypt-lieberkuhn/v1.4",
+    "ver": "1.4"
+  },
+  "large-intestine-female": {
+    "change": "This reference organ, Large-intestine-female  (https://humanatlas.io/3d-reference-library) was not based on direct\nimaging data, as no suitable source was available at the time. Instead, the female colon model was created by roughly\nfollowing the general path of the Visible Human Female and fitted around surrounding organs.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. \"3D Reference Organ for Large Intestine, Female v1.3.\" https://doi.org/10.48539/HBM682.RSXX.965. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM682.RSXX.965",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/large-intestine-female/v1.3/assets/3d-sbu-f-large-intestine.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/large-intestine-female/v1.3/assets/crosswalk.csv"
+    ],
+    "name": "large-intestine-female",
+    "source": "https://lod.humanatlas.io/ref-organ/large-intestine-female/v1.3",
+    "ver": "1.3"
+  },
+  "larynx-female": {
+    "change": "This reference organ, Larynx-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002). In version v1.0, the\nlarynx was separated from the previous v1.2 lung model.\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human  Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. \"3D Reference Organ for Larynx, Female v1.1.\" https://doi.org/10.48539/HBM525.FJHR.643. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM525.FJHR.643",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/larynx-female/v1.1/assets/3d-vh-f-larynx.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/larynx-female/v1.1/assets/crosswalk.csv"
+    ],
+    "name": "larynx-female",
+    "source": "https://lod.humanatlas.io/ref-organ/larynx-female/v1.1",
+    "ver": "1.1"
+  },
+  "liver-female": {
+    "change": "This reference organ, Liver-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen. 2024. \"3D Reference Organ for Liver, Female v1.2.\" https://doi.org/10.48539/HBM599.GZLD.639. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM599.GZLD.639",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/liver-female/v1.2/assets/3d-vh-f-liver.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/liver-female/v1.2/assets/crosswalk.csv"
+    ],
+    "name": "liver-female",
+    "source": "https://lod.humanatlas.io/ref-organ/liver-female/v1.2",
+    "ver": "1.2"
+  },
+  "liver-liver-lobule": {
+    "change": "This functional tissue unit (FTU) illustration was created from anatomical structures and cell types listed in the ASCT+B Table [Liver <>](<>). Multiple histology atlases, especially *Netter’s Essential Histology with Correlated Histopathology* (Ovalle, Nahirney, and Netter 2021; *Junqueira’s Basic Histology Text & Atlas* Mescher 2024; *Human Microscopic Anatomy* Krstić 1991; and *Histology: A Text and Atlas* Wojciech Pawlina and Michael H. Ross 2019)\nwere referenced. Measurements were taken from (Hall et al. 2017; Gray, Gray, and Lewis 1918; Krebs, Neville, and Vacanti 2007). Uberon describes this FTU as follows: \"The polygonal structure of the liver that consists of hepatocytes radiating outward from a hepatic vein.\"\n\n**Bibliography**:\n\n* Gray, Henry, Henry Gray, and Warren H Lewis. 1918. Anatomy of the Human Body. Philadelphia,: *Lea & Febiger*,. https://doi.org/10.5962/bhl.title.20311.\n* Hall, Andrew, Claudia Covelli, Roberta Manuguerra, Tu Vinh Luong, Elena Buzzetti, Emmanuel Tsochatzis, Massimo Pinzani, and Amar Paul Dhillon. 2017. “Transaminase Abnormalities and Adaptations of the Liver Lobule Manifest at Specific Cut-Offs of Steatosis.” *Scientific Reports* 7 (1): 40977. https://doi.org/10.1038/srep40977.\n* Krebs, Nicholas J., Craig Neville, and Joseph P. Vacanti. 2007. “Cellular Transplants for Liver Diseases.” In Cellular Transplantation, 215–40. *Elsevier*. https://doi.org/10.1016/B978-012369415-7/50013-2.\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springe*. https://doi.org/10.1007/978-3-662-02676-2.\n* Mescher, Anthony L. 2024. Junqueira’s Basic Histology: Text and Atlas. Seventeenth edition. McGraw Hill Lange. New York, NY: *McGraw Hill*.\n* Ovalle, William K., Patrick C. Nahirney, and Frank H. Netter. 2021. Netter’s Essential Histology: With Correlated Histopathology. Third edition. Philadelphia, PA: *Elsevier*.",
+    "citation": "Bajema, Rachel. 2026. 2D Liver Lobule Functional Tissue Unit (FTU) for Liver, v1.5. https://doi.org/10.48539/HBM693.LTPG.393. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM693.LTPG.393",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/liver-liver-lobule/v1.5/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/liver-liver-lobule/v1.5/assets/2d-ftu-liver-liver-lobule.svg"
+    ],
+    "name": "liver-liver-lobule",
+    "source": "https://lod.humanatlas.io/2d-ftu/liver-liver-lobule/v1.5",
+    "ver": "1.5"
+  },
+  "lung-bronchial-submucosal-gland": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the bronchial submucosal gland FTU in the ASCT+B Table [Lung <>](<>). Multiple histology atlases, especially *Netter’s Essential Histology with Correlated Histopathology* (Ovalle and Nahirney 2021), *Junqueira’s Basic Histology Text & Atlas* (Mescher 2021), *Human Microscopic Anatomy* (Krstić 1994), and *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019) were referenced. Measurements were taken from (Ostedgaard et al. 2020). Uberon describes this FTU as follows: \"A submucosal gland located in a bronchus.\" \n\n**Bibliography**:\n\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Mescher, Anthony L. 2024. Junqueira’s Basic Histology: Text and Atlas. Seventeenth edition. McGraw Hill Lange. New York, NY: *McGraw Hill*.\n* Ostedgaard, Lynda S, Margaret P Price, Kristin M Whitworth, Mahmoud H Abou Alaiwa, Anthony J Fischer, Akshaya Warrier, Melissa Samuel, et al. 2020. “Lack of Airway Submucosal Glands Impairs Respiratory Host Defenses.” *eLife* 9 (October):e59653. https://doi.org/10.7554/eLife.59653.\n* Ovalle, William K., Patrick C. Nahirney, and Frank H. Netter. 2021. Netter’s Essential Histology: With Correlated Histopathology. Third edition. Philadelphia, PA: *Elsevier*.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. 2D Reference Bronchial Submucosal Gland FTU for Lung, v1.4. https://doi.org/10.48539/HBM287.HJJZ.687. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM287.HJJZ.687",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/lung-bronchial-submucosal-gland/v1.4/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/lung-bronchial-submucosal-gland/v1.4/assets/2d-ftu-lung-bronchial-submucosal-gland.svg"
+    ],
+    "name": "lung-bronchial-submucosal-gland",
+    "source": "https://lod.humanatlas.io/2d-ftu/lung-bronchial-submucosal-gland/v1.4",
+    "ver": "1.4"
+  },
+  "lung-female": {
+    "change": "This reference organ, Lung-female (https://humanatlas.io/3d-reference-library) was created using data from the Visible\nHuman Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002). In version 1.3, the larynx,\ntrachea, and main bronchi were removed; however, lung lobes and intrapulmonary bronchi remain part of the lung model.\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record*  253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. \"3D Reference Organ for Lung, Female v1.4.\" https://doi.org/10.48539/HBM994.HXJP.575. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM994.HXJP.575",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/lung-female/v1.4/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/lung-female/v1.4/assets/3d-vh-f-lung.glb"
+    ],
+    "name": "lung-female",
+    "source": "https://lod.humanatlas.io/ref-organ/lung-female/v1.4",
+    "ver": "1.4"
+  },
+  "lung-pulmonary-alveolus": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the alveolus of lung FTU in the ASCT+B Table [Lung <>](<>). Multiple histology atlases, especially *Netter’s Essential Histology with Correlated Histopathology* (Ovalle and Nahirney 2021), *Junqueira’s Basic Histology Text & Atlas* (Mescher 2021), *Human Microscopic Anatomy* (Krstić 1994), and *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019) were referenced. Especially helpful in determining the structure of the fibroblast cell types was figure 2 in (Rodríguez-Castillo et al. 2018; Ochs et al. 2004). Uberon describes this FTU as follows: \"Spherical outcropping of the respiratory bronchioles and primary site of gas exchange with the blood. Alveoli are particular to mammalian lungs. Different structures are involved in gas exchange in other vertebrates.\"\n\n**Bibliography**:\n\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Mescher, Anthony L. 2024. Junqueira’s Basic Histology: Text and Atlas. Seventeenth edition. McGraw Hill Lange. New York, NY: *McGraw Hill*.\n* Ochs, Matthias, Jens R. Nyengaard, Anja Jung, Lars Knudsen, Marion Voigt, Thorsten Wahlers, Joachim Richter, and Hans Jørgen G. Gundersen. 2004. “The Number of Alveoli in the Human Lung.” *American Journal of Respiratory and Critical Care Medicine* 169 (1): 120–24. https://doi.org/10.1164/rccm.200308-1107OC.\n* Ovalle, William K., Patrick C. Nahirney, and Frank H. Netter. 2021. Netter’s Essential Histology: With Correlated Histopathology. Third edition. Philadelphia, PA: *Elsevier*.\n* Rodríguez-Castillo, José Alberto, David Bravo Pérez, Aglaia Ntokou, Werner Seeger, Rory E. Morty, and Katrin Ahlbrecht. 2018. “Understanding Alveolarization to Induce Lung Regeneration.” *Respiratory Research* 19 (1): 148. https://doi.org/10.1186/s12931-018-0837-5.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. *2D Pulmonary Alveolus Functional Tissue Unit (FTU) for Lung, v1.5*. https://doi.org/10.48539/HBM949.RSKR.647. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM949.RSKR.647",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/lung-pulmonary-alveolus/v1.5/assets/2d-ftu-lung-pulmonary-alveolus.svg",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/lung-pulmonary-alveolus/v1.5/assets/crosswalk.csv"
+    ],
+    "name": "lung-pulmonary-alveolus",
+    "source": "https://lod.humanatlas.io/2d-ftu/lung-pulmonary-alveolus/v1.5",
+    "ver": "1.5"
+  },
+  "lymph-node-female": {
+    "change": "This reference organ, Lymph-node-female (https://humanatlas.io/3d-reference-library) was created using the\nClearing-enhanced 3D (Ce3D) method developed by Dr. Weizhe Li, Laboratory of Immune System Biology, National Institute\nof Allergy and Infectious Diseases, NIH using data documented in (Li, Germain, and Gerner 2017). While the size and\ncellular composition of mouse and human lymph nodes varies between species, the overall anatomy is well-conserved.\n\n**Bibliography:**\n\n* Li, Weizhe, Ronald N. Germain, and Michael Y. Gerner. 2017. “Multiplex, Quantitative Cellular Analysis in Large Tissue Volumes with Clearing-Enhanced 3D Microscopy (Ce3D).” *Proceedings of the National Academy of Sciences* 114 (35): E7321–30. https://doi.org/10.1073/pnas.1708981114.",
+    "citation": "Yao, Li, Kristen Browne, and Heidi Schlehlein. 2024. \"3D Reference Organ for Lymph Node, Female v1.4.\" https://doi.org/10.48539/HBM425.PTPB.732. Accessed on December 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM425.PTPB.732",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/lymph-node-female/v1.4/assets/3d-nih-f-lymph-node.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/lymph-node-female/v1.4/assets/crosswalk.csv"
+    ],
+    "name": "lymph-node-female",
+    "source": "https://lod.humanatlas.io/ref-organ/lymph-node-female/v1.4",
+    "ver": "1.4"
+  },
+  "main-bronchus-female": {
+    "change": "This reference organ, Main-bronchus-female (https://humanatlas.io/3d-reference-library) was created using data from\nthe Visible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002). In version 1.0\nmain bronchus, the main bronchi were separated from the previous v1.2 lung model.\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. \"3D Reference Organ for Main Bronchus, Female v1.1.\" https://doi.org/10.48539/HBM266.CXBT.375. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM266.CXBT.375",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/main-bronchus-female/v1.1/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/main-bronchus-female/v1.1/assets/3d-vh-f-main-bronchus.glb"
+    ],
+    "name": "main-bronchus-female",
+    "source": "https://lod.humanatlas.io/ref-organ/main-bronchus-female/v1.1",
+    "ver": "1.1"
+  },
+  "mammary-gland-female-left": {
+    "change": "This reference organ, Left-mammary-gland-female (https://humanatlas.io/3d-reference-library) was created using a\ncustom sculpted model to include relevant anatomy for placement of registration blocks. The atlas *Human Microscopic\nAnatomy* (Krstić 1991) and *Atlas of Anatomy* (Gilroy, MacPherson, and Ross 2008) was referenced.\n\n**Bibliography:**\n\n* Gilroy, Anne M., Brian R. MacPherson, and Lawrence M. Ross. 2008. *Atlas of Anatomy*. Thieme.\n* Krstić, Radivoj V. 1991. *Human Microscopic Anatomy*. Berlin, Heidelberg: Springer. https://doi.org/10.1007/978-3-662-02676-2.",
+    "citation": "Schlehlein, Heidi. 2024. \"3D Reference Organ for Breast (mammary gland), Female left, v1.1.\" https://doi.org/10.48539/HBM533.BNJL.834. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM533.BNJL.834",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/mammary-gland-female-left/v1.1/assets/3d-vh-f-mammary-gland-l.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/mammary-gland-female-left/v1.1/assets/crosswalk.csv"
+    ],
+    "name": "mammary-gland-female-left",
+    "source": "https://lod.humanatlas.io/ref-organ/mammary-gland-female-left/v1.1",
+    "ver": "1.1"
+  },
+  "manubrium-female": {
+    "change": "This reference organ, Manubrium-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Schlehlein, Heidi. 2024. \"3D Reference Organ for manubrium, Female v1.0.\" https://doi.org/10.48539/HBM668.VJNV.946. Accessed on December 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM668.VJNV.946",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/manubrium-female/v1.0/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/manubrium-female/v1.0/assets/3d-vh-f-manubrium.glb"
+    ],
+    "name": "manubrium-female",
+    "source": "https://lod.humanatlas.io/ref-organ/manubrium-female/v1.0",
+    "ver": "1.0"
+  },
+  "mouth-female": {
+    "change": "This reference organ, Mouth-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Female dataset, provided by the National Library of Medicine (Spitzer and Whitlock, 2002). The model\nincludes high-resolution segmentations of oral anatomical structures such as the gingiva, tongue, hard and soft\npalate, buccal mucosa, floor of mouth, teeth, and major salivary gland ducts. Its anatomical fidelity is grounded in\nfoundational atlases and textbooks including *Ten Cate’s Oral Histology*, *Netter’s Head and Neck Anatomy for\nDentistry*, *Carranza’s Clinical Periodontology*, and *A Colour Atlas and Textbook of Oral Anatomy, Histology and\nEmbryology* by Berkovitz et al. These references guided the modeling of epithelial, connective tissue, vascular, and\nglandular regions for use in spatial biology research and clinical translation.\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.\n* Nanci, A. Ten Cate's Oral Histology: Development, Structure, and Function. *Elsevier*.\n* Norton, N.S. Netter’s Head and Neck Anatomy for Dentistry, 3rd Edition. *Elsevier*.\n* Berkovitz BKB, Holland GR, Moxham BJ. 1992. *A Colour Atlas and Textbook of Oral Anatomy, Histology and Embryology*, 2nd ed. London: Wolfe Publishing Ltd.\n* Newman, M.G., Takei, H., Klokkevold, P.R., Carranza, F.A. Carranza’s Clinical Periodontology, 13th ed. *Elsevier*.",
+    "citation": "Schlehlein, Heidi. 2024. \"3D Reference Organ for mouth, Female v1.0.\" https://doi.org/10.48539/HBM856.VZWZ.422. Accessed on June 15, 2025.",
+    "doi": "https://doi.org/10.48539/HBM856.VZWZ.422",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/mouth-female/v1.0/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/mouth-female/v1.0/assets/3d-vh-f-mouth.glb"
+    ],
+    "name": "mouth-female",
+    "source": "https://lod.humanatlas.io/ref-organ/mouth-female/v1.0",
+    "ver": "1.0"
+  },
+  "mouth-gingival-attachment": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the gingival attachment FTU in the ASCT+B Table [Mouth <>](<>). Multiple histology atlases, especially *Netter’s Essential Histology with Correlated Histopathology* (Ovalle and Nahirney 2021), *Junqueira’s Basic Histology Text & Atlas* (Mescher 2024), *Human Microscopic Anatomy* (Krstić 1991), *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019), and *Netter’s Head and Neck Anatomy for Dentistry* (Norton and Willett 2025) were referenced. Uberon describes this FTU as follows: \"A multi-tissue anatomical complex that constitutes the attachment zone between the gingival tissue and the tooth surface, comprising the junctional epithelium, the supracrestal connective tissue attachment fibers, and supporting stromal and vascular elements. This structure seals the periodontal space from the oral cavity and serves as the primary physical and biological interface anchoring the free and attached gingiva to the tooth.\" \n\n**Bibliography**:\n\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Mescher, Anthony L. 2024. Junqueira’s Basic Histology: Text and Atlas. Seventeenth edition. McGraw Hill Lange. New York, NY: *McGraw Hill*.\n* Norton, Neil Scott, and Gilbert M. Willett. 2025. Netter’s Head and Neck Anatomy for Dentistry. Fourth edition. Philadelphia: *Elsevier*.\n* Ovalle, William K., Patrick C. Nahirney, and Frank H. Netter. 2021. Netter’s Essential Histology: With Correlated Histopathology. Third edition. Philadelphia, PA: *Elsevier*.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. \"2D Gingival Attachment for Mouth, v1.0.\" https://doi.org/10.48539/HBM756.HQHH.456. Accessed December 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM756.HQHH.456",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/mouth-gingival-attachment/v1.0/assets/2d-ftu-mouth-gingival-attachment.svg",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/mouth-gingival-attachment/v1.0/assets/crosswalk.csv"
+    ],
+    "name": "mouth-gingival-attachment",
+    "source": "https://lod.humanatlas.io/2d-ftu/mouth-gingival-attachment/v1.0",
+    "ver": "1.0"
+  },
+  "mouth-parotid-gland": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the parotid gland ducto-acinar FTU in the ASCT+B Table [Mouth <>](<>). Multiple histology atlases, especially *Netter’s Essential Histology with Correlated Histopathology* (Ovalle and Nahirney 2021), *Junqueira’s Basic Histology Text & Atlas* (Mescher 2021), *Human Microscopic Anatomy* (Krstić 1994), *Histology: A Text and Atlas* (Ross et al. 2003), and *Netter’s Head and Neck Anatomy for Dentistry* (Norton and Willett 2025) were referenced. Uberon describes this FTU as follows: \"The parotid gland is the largest of the salivary glands. It is found wrapped around the mandibular ramus, and it secretes saliva through Stensen's duct into the oral cavity, to facilitate mastication and swallowing.\" \n\n**Bibliography**:\n\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Mescher, Anthony L. 2024. Junqueira’s Basic Histology: Text and Atlas. Seventeenth edition. McGraw Hill Lange. New York, NY: *McGraw Hill*.\n* Norton, Neil Scott, and Gilbert M. Willett. 2025. Netter’s Head and Neck Anatomy for Dentistry. Fourth edition. Philadelphia: *Elsevier*.\n* Ovalle, William K., Patrick C. Nahirney, and Frank H. Netter. 2021. Netter’s Essential Histology: With Correlated Histopathology. Third edition. Philadelphia, PA: *Elsevier*.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. \"2D Parotid Gland Ducto-Acinar for Mouth, v1.3.\" https://doi.org/10.48539/HBM678.RNRX.857. Accessed December 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM678.RNRX.857",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/mouth-parotid-gland/v1.3/assets/2d-ftu-mouth-parotid-gland.svg",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/mouth-parotid-gland/v1.3/assets/crosswalk.csv"
+    ],
+    "name": "mouth-parotid-gland",
+    "source": "https://lod.humanatlas.io/2d-ftu/mouth-parotid-gland/v1.3",
+    "ver": "1.3"
+  },
+  "mouth-sublingual-gland": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the sublingual gland ducto-acinar FTU in the ASCT+B Table [Mouth <>](<>). Multiple histology atlases, especially *Netter’s Essential Histology with Correlated Histopathology* (Ovalle and Nahirney 2021), *Junqueira’s Basic Histology Text & Atlas* (Mescher 2021), *Human Microscopic Anatomy* (Krstić 1994), *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019), and *Netter’s Head and Neck Anatomy for Dentistry* (Norton and Willett 2025) were referenced. Uberon describes this FTU as follows: \"The small mucin-producing salivary glands in the floor of the mouth beneath the tongue, anterior to the submandibular gland.\" \n\n**Bibliography**:\n\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Mescher, Anthony L. 2024. Junqueira’s Basic Histology: Text and Atlas. Seventeenth edition. McGraw Hill Lange. New York, NY: *McGraw Hill*.\n* Norton, Neil Scott, and Gilbert M. Willett. 2025. Netter’s Head and Neck Anatomy for Dentistry. Fourth edition. Philadelphia: *Elsevier*.\n* Ovalle, William K., Patrick C. Nahirney, and Frank H. Netter. 2021. Netter’s Essential Histology: With Correlated Histopathology. Third edition. Philadelphia, PA: *Elsevier*.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. \"2D Sublingual Gland Ducto-Acinar for Mouth, v1.3.\" https://doi.org/10.48539/HBM487.XTJB.222. Accessed December 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM487.XTJB.222",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/mouth-sublingual-gland/v1.3/assets/2d-ftu-mouth-sublingual-gland.svg",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/mouth-sublingual-gland/v1.3/assets/crosswalk.csv"
+    ],
+    "name": "mouth-sublingual-gland",
+    "source": "https://lod.humanatlas.io/2d-ftu/mouth-sublingual-gland/v1.3",
+    "ver": "1.3"
+  },
+  "mouth-submandibular-gland": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the submandibular gland ducto-acinar FTU in the ASCT+B Table [Mouth <>](<>). Multiple histology atlases, especially *Netter’s Essential Histology with Correlated Histopathology* (Ovalle and Nahirney 2021), *Junqueira’s Basic Histology Text & Atlas* (Mescher 2021), *Human Microscopic Anatomy* (Krstić 1994), *Histology: A Text and Atlas* (Ross et al. 2003), and *Netter’s Head and Neck Anatomy for Dentistry* (Norton and Willett 2025) were referenced. Uberon describes this FTU as follows: \"Either of the paired compound tubuloalveolar (aka tubuloacinar) major salivary glands composed of both serous and mucous secretory cells and situated beneath the mandible.\" \n\n**Bibliography**:\n\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Mescher, Anthony L. 2024. Junqueira’s Basic Histology: Text and Atlas. Seventeenth edition. McGraw Hill Lange. New York, NY: *McGraw Hill*.\n* Norton, Neil Scott, and Gilbert M. Willett. 2025. Netter’s Head and Neck Anatomy for Dentistry. Fourth edition. Philadelphia: *Elsevier*.\n* Ovalle, William K., Patrick C. Nahirney, and Frank H. Netter. 2021. Netter’s Essential Histology: With Correlated Histopathology. Third edition. Philadelphia, PA: *Elsevier*.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. \"2D Submandibular Gland Ducto-Acinar for Mouth, v1.3.\" https://doi.org/10.48539/HBM877.HBSC.856. Accessed December 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM877.HBSC.856",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/mouth-submandibular-gland/v1.3/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/mouth-submandibular-gland/v1.3/assets/2d-ftu-mouth-submandibular-gland.svg"
+    ],
+    "name": "mouth-submandibular-gland",
+    "source": "https://lod.humanatlas.io/2d-ftu/mouth-submandibular-gland/v1.3",
+    "ver": "1.3"
+  },
+  "omentum-female": {
+    "change": "This reference organ, omentum-female (https://humanatlas.io/3d-reference-library) was created based on the colon\nand small intestine data from the Visible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” The Anatomical Record 253 (2): 49–57. <https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9>.",
+    "citation": "Heidi Schlehlein. 2026. *3D reference organ for omentum, Female v1.0.* [https://doi.org/10.48539/HBM636.GWRW.698](https://doi.org/10.48539/HBM636.GWRW.698). Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM636.GWRW.698",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/omentum-female/v1.0/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/omentum-female/v1.0/assets/3d-vh-f-omentum.glb"
+    ],
+    "name": "omentum-female",
+    "source": "https://lod.humanatlas.io/ref-organ/omentum-female/v1.0",
+    "ver": "1.0"
+  },
+  "ovary-female-left": {
+    "change": "This reference organ, Left-ovary-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. \"3D Reference Organ for Ovary, Female, Left v1.3.\" https://doi.org/10.48539/HBM695.KCXS.294. Accessed on December 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM695.KCXS.294",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/ovary-female-left/v1.3/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/ovary-female-left/v1.3/assets/3d-vh-f-ovary-l.glb"
+    ],
+    "name": "ovary-female-left",
+    "source": "https://lod.humanatlas.io/ref-organ/ovary-female-left/v1.3",
+    "ver": "1.3"
+  },
+  "palatine-tonsil-female-left": {
+    "change": "This reference organ, Left-female-palatine-tonsil (https://humanatlas.io/3d-reference-library) was created using data\nfrom the Visible Human Male, provided by the National Library of Medicine (Spitzer et al. 1996; Ackerman 1998). The\nsame anatomy was used for the female model, adjusted to fit with the existing female organs.\n\n**Bibliography:**\n\n* Ackerman, Michael J. 1998. “The Visible Human Project.” *Proceedings of the IEEE* 86 (3): 504–11. https://doi.org/10.1109/5.662875.\n* Spitzer, V., M. J. Ackerman, A. L. Scherzinger, and D. Whitlock. 1996. “The Visible Human Male: A Technical Report.” *Journal of the American Medical Informatics Association* 3 (2): 118–30. https://doi.org/10.1136/jamia.1996.96236280.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. \"3D Reference Organ for Palatine Tonsil, Female, Left v1.2.\" https://doi.org/10.48539/HBM245.VCTP.795. Accessed on June 15, 2025.",
+    "doi": "https://doi.org/10.48539/HBM245.VCTP.795",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/palatine-tonsil-female-left/v1.2/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/palatine-tonsil-female-left/v1.2/assets/3d-vh-f-palatine-tonsil-l.glb"
+    ],
+    "name": "palatine-tonsil-female-left",
+    "source": "https://lod.humanatlas.io/ref-organ/palatine-tonsil-female-left/v1.2",
+    "ver": "1.2"
+  },
+  "pancreas-endocrine-pancreas": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the islets of Langerhans of endocrine pancreas FTU in the ASCT+B Table [Pancreas <>](<>). Cell type and measurements were referenced from (Da Silva Xavier 2018). Uberon describes this FTU as follows: \"The part of the pancreas that is part of the endocrine system and is made up of islet cells, which produce insulin, glucagon and somatostatin.\" \n\n**Bibliography**:\n\n* Da Silva Xavier, Gabriela. 2018. “The Cells of the Islets of Langerhans.” *Journal of Clinical Medicine* 7 (3): 54. https://doi.org/10.3390/jcm7030054.",
+    "citation": "Bajema, Rachel. 2026. \"2D Endocrine Pancreas FTU for Pancreas, v1.1.\" https://doi.org/10.48539/HBM639.SCCC.366. Accessed December 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM639.SCCC.366",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/pancreas-endocrine-pancreas/v1.1/assets/2d-ftu-pancreas-endocrine-pancreas.svg",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/pancreas-endocrine-pancreas/v1.1/assets/crosswalk.csv"
+    ],
+    "name": "pancreas-endocrine-pancreas",
+    "source": "https://lod.humanatlas.io/2d-ftu/pancreas-endocrine-pancreas/v1.1",
+    "ver": "1.1"
+  },
+  "pancreas-exocrine-pancreas": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the acinus and intercalated duct of exocrine pancreas FTU in the ASCT+B Table [Pancreas <>](<>). Cell types and measurements were referenced from (Morgan, Schaeffer, and Longnecker 1986). Uberon describes this FTU as follows: \"The part of the pancreas that is part of the exocrine system and which produces and store zymogens of digestive enzymes, such as chymotrypsinogen and trypsinogen in the acinar cells\" \n\n**Bibliography**:\n\n* Morgan, R. G., B. K. Schaeffer, and D. S. Longnecker. 1986. “Size and Number of Nuclei Differ in Normal and Neoplastic Acinar Cells from Rat Pancreas.” *Pancreas* 1 (1): 37–43. https://doi.org/10.1097/00006676-198601000-00008.",
+    "citation": "Bajema, Rachel. 2026. \"2D Exocrine Pancreas FTU for Pancreas, v1.0.\" https://doi.org/10.48539/HBM457.KKPV.336. Accessed December 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM457.KKPV.336",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/pancreas-exocrine-pancreas/v1.0/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/pancreas-exocrine-pancreas/v1.0/assets/2d-ftu-pancreas-exocrine-pancreas.svg"
+    ],
+    "name": "pancreas-exocrine-pancreas",
+    "source": "https://lod.humanatlas.io/2d-ftu/pancreas-exocrine-pancreas/v1.0",
+    "ver": "1.0"
+  },
+  "pancreas-female": {
+    "change": "This reference organ, Pancreas-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002). In version v1.3,\nadjustments were made from the previous version to make the neck region smaller, and the body and tail regions more\nequal in length.\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. \"3D Reference Organ for Pancreas, Female v1.3.\" https://doi.org/10.48539/HBM866.PNNZ.328. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM866.PNNZ.328",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/pancreas-female/v1.3/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/pancreas-female/v1.3/assets/3d-vh-f-pancreas.glb"
+    ],
+    "name": "pancreas-female",
+    "source": "https://lod.humanatlas.io/ref-organ/pancreas-female/v1.3",
+    "ver": "1.3"
+  },
+  "pancreas-intercalated-duct": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the intercalated duct FTU in the ASCT+B Table [Pancreas v1.1](https://doi.org/10.48539/HBM557.XHHV.557). Cell types and measurements were referenced from (R and Weerakkody 2013). Uberon describes this FTU as follows: \"An intercalated duct that is part of a pancreas.\" \n\n**Bibliography**:\n\n* R, Rengarajan, and Yuranga Weerakkody. 2013. “Pancreatic Duct Diameter.” In Radiopaedia.Org. *Radiopaedia.org*. https://doi.org/10.53347/rID-24634.",
+    "citation": "Bajema, Rachel. 2026. Pancreas, Intercalated Duct 2D FTU v1.3. https://doi.org/10.48539/HBM488.JHGT.523. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM488.JHGT.523",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/pancreas-intercalated-duct/v1.3/assets/2d-ftu-pancreas-intercalated-duct.svg",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/pancreas-intercalated-duct/v1.3/assets/crosswalk.csv"
+    ],
+    "name": "pancreas-intercalated-duct",
+    "source": "https://lod.humanatlas.io/2d-ftu/pancreas-intercalated-duct/v1.3",
+    "ver": "1.3"
+  },
+  "pancreas-islets-langerhans": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the islets of Langerhans FTU in the ASCT+B Table [Pancreas v1.1](https://doi.org/10.48539/HBM557.XHHV.557). Cell type and measurements were referenced from (Da Silva Xavier 2018). Uberon describes this FTU as follows: \"The clusters of hormone-producing cells that are scattered throughout the pancreas.\" \n\n**Bibliography**:\n\n* Da Silva Xavier, Gabriela. 2018. “The Cells of the Islets of Langerhans.” *Journal of Clinical Medicine* 7 (3): 54. https://doi.org/10.3390/jcm7030054.",
+    "citation": "Bajema, Rachel. 2026. 2D Islets of Langerhans FTU for Pancreas, v1.4. https://doi.org/10.48539/HBM354.HHRL.928. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM354.HHRL.928",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/pancreas-islets-langerhans/v1.4/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/pancreas-islets-langerhans/v1.4/assets/2d-ftu-pancreas-islets-langerhans.svg"
+    ],
+    "name": "pancreas-islets-langerhans",
+    "source": "https://lod.humanatlas.io/2d-ftu/pancreas-islets-langerhans/v1.4",
+    "ver": "1.4"
+  },
+  "pancreas-pancreatic-acinus": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the acinus FTU in the ASCT+B Table [Pancreas v1.1](https://doi.org/10.48539/HBM557.XHHV.557). Cell types and measurements were referenced from (Morgan, Schaeffer, and Longnecker 1986). Uberon describes this FTU as follows: \"The secretory units of the exocrine pancreas, where fluid containing digestive enzymes is produced; consists of a group of secretory cells surrounding a luminal space that connects to the pancreatic duct.\" \n\n**Bibliography**:\n\n* Morgan, R. G., B. K. Schaeffer, and D. S. Longnecker. 1986. “Size and Number of Nuclei Differ in Normal and Neoplastic Acinar Cells from Rat Pancreas.” *Pancreas* 1 (1): 37–43. https://doi.org/10.1097/00006676-198601000-00008.",
+    "citation": "Bajema, Rachel. 2026. Pancreas, Acinus 2D FTU v.1.4. https://doi.org/10.48539/HBM466.JQPZ.849. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM466.JQPZ.849",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/pancreas-pancreatic-acinus/v1.4/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/pancreas-pancreatic-acinus/v1.4/assets/2d-ftu-pancreas-pancreatic-acinus.svg"
+    ],
+    "name": "pancreas-pancreatic-acinus",
+    "source": "https://lod.humanatlas.io/2d-ftu/pancreas-pancreatic-acinus/v1.4",
+    "ver": "1.4"
+  },
+  "pelvis-female": {
+    "change": "This reference organ, Pelvis-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. \"3D Reference Organ for Pelvis, Female v1.3.\" https://doi.org/10.48539/HBM853.VCFM.778. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM853.VCFM.778",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/pelvis-female/v1.3/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/pelvis-female/v1.3/assets/3d-vh-f-pelvis.glb"
+    ],
+    "name": "pelvis-female",
+    "source": "https://lod.humanatlas.io/ref-organ/pelvis-female/v1.3",
+    "ver": "1.3"
+  },
+  "placenta-chorionic-terminal-villus": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the chorionic terminal villus FTU in the ASCT+B Table [Placenta v1.3](https://purl.humanatlas.io/asct-b/placenta/v1.3). Multiple histology atlases, especially *Human Microscopic Anatomy* (Krstić 1991) and *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019) were referenced. Cell type and metrics were primarily defined from (Hu, McDonough, and Layton 2021; Layton and Layton 2019) and (Rasool et al. 2021). Uberon describes this FTU as follows: \"The most distal part of a chorionic villus. A chorionic terminal villus is a grape-like structure characterized by a high degree of capillarization and highly dilated sinusoids. A terminal villus has less stroma and a discontinuous cytotrophoblast layer, and contains 4–6 fetal capillaries per cross section. It exhibits a diameter ranging from 40 to about 80 μm.\"\n\n**Bibliography**:\n\n* National Center for Biotechnology Information (NCBI). 2009. “Structure of the Placenta.” In Molecular Biology of Human Placenta, edited by Y. W. Loke and A. M. King. Bethesda, MD: NCBI Bookshelf. https://www.ncbi.nlm.nih.gov/books/NBK53256/\n* F. M. Burton, N. B. Jauniaux, and J. C. Watson. 2019. “Three-dimensional morphological analysis of placental terminal villi.” Interface Focus 9 (5): 20190037. https://doi.org/10.1098/rsfs.2019.0037\n* A. Sen, P. Kaufmann, and G. Schweikhart. 1979. “Classification of human placental villi. II. Morphometry.” Placenta 1 (3): 235–246. https://pubmed.ncbi.nlm.nih.gov/487408/\n* A. Sen, P. Kaufmann, and G. Schweikhart. 1979. “Classification of human placental villi. I. Histology.” Placenta 1 (3): 225–234. https://pubmed.ncbi.nlm.nih.gov/487407/\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. 2D Chorionic Terminal Villus FTU for Placenta, v1.0. https://doi.org/10.48539/HBM735.LMSH.395. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM735.LMSH.395",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/placenta-chorionic-terminal-villus/v1.0/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/placenta-chorionic-terminal-villus/v1.0/assets/2d-ftu-placenta-chorionic-terminal-villus.svg"
+    ],
+    "name": "placenta-chorionic-terminal-villus",
+    "source": "https://lod.humanatlas.io/2d-ftu/placenta-chorionic-terminal-villus/v1.0",
+    "ver": "1.0"
+  },
+  "placenta-full-term-female": {
+    "change": "This reference organ, Placenta-full-term-female (https://humanatlas.io/3d-reference-library) was created using a\nsculpted model of the placenta, partly informed by MRI data from the Department of Obstetrics, Gynecology, and\nReproductive Sciences, Division of Maternal-Fetal Medicine at UC San Diego Health. *Human Microscopic Anatomy* (Krstić\n1991) and Mannelli et al. 2015 were consulted.\n\n**Bibliography:**\n\n* Krstić, Radivoj V. 1991. *Human Microscopic Anatomy*. Berlin, Heidelberg: Springer. https://doi.org/10.1007/978-3-662-02676-2.\n* Mannelli, Chiara, Francesca Ietta, Anna Maria Avanzati, Dariusz Skarzynski, and Luana Paulesu. 2015. “Biological Tools to Study the Effects of Environmental Contaminants at the Feto–Maternal Interface.” *Dose-Response* 13 (4): 1559325815611902. https://doi.org/10.1177/1559325815611902.",
+    "citation": "Schlehlein, Heidi. 2024. \"3D Reference Organ for Placenta, Full Term, Female v1.1.\" https://doi.org/10.48539/HBM593.ZRJH.644. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM593.ZRJH.644",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/placenta-full-term-female/v1.1/assets/3d-vh-f-placenta-full-term.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/placenta-full-term-female/v1.1/assets/crosswalk.csv"
+    ],
+    "name": "placenta-full-term-female",
+    "source": "https://lod.humanatlas.io/ref-organ/placenta-full-term-female/v1.1",
+    "ver": "1.1"
+  },
+  "prostate-male": {
+    "change": "This reference organ, Prostate-male (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Male, provided by the National Library of Medicine (Spitzer et al. 1996; Ackerman 1998).\n\n**Bibliography:**\n\n* Ackerman, Michael J. 1998. “The Visible Human Project.” *Proceedings of the IEEE* 86 (3): 504–11. https://doi.org/10.1109/5.662875.\n* Spitzer, V., M. J. Ackerman, A. L. Scherzinger, and D. Whitlock. 1996. “The Visible Human Male: A Technical Report.” *Journal of the American Medical Informatics Association* 3 (2): 118–30. https://doi.org/10.1136/jamia.1996.96236280.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. \"3D Reference Organ for Prostate, Male v1.2.\" https://doi.org/10.48539/HBM545.CTNV.442. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM545.CTNV.442",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/prostate-male/v1.2/assets/3d-vh-m-prostate.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/prostate-male/v1.2/assets/crosswalk.csv"
+    ],
+    "name": "prostate-male",
+    "source": "https://lod.humanatlas.io/ref-organ/prostate-male/v1.2",
+    "ver": "1.2"
+  },
+  "prostate-prostate-glandular-acinus": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the prostate glandular acinus FTU in the ASCT+B Table [Prostate v1.1](https://purl.humanatlas.io/asct-b/prostate/v1.1). Multiple histology atlases, especially *Netter’s Essential Histology with Correlated Histopathology* (Ovalle, Nahirney, and Netter 2021) and *Histology: A Text and Atlas* (Wojciech Pawlina and Michael H. Ross 2019) were referenced. Cell types and measurements were referenced from Henry et al. 2018 and Fullwood et al. 2019. Uberon describes this FTU as follows: \"A saclike structure of the prostate gland, comprised of at least three cell layers: an innermost layer of secretory columnar luminal epithelium, a middle layer of squamous basal epithelium that also contains neuroendocrine cells, transit amplifying cells, and stem cells, and an outer layer of smooth muscle intermixed with other stromal cells.\" \n\n**Bibliography**:\n\n* Fullwood, Nigel J., Alan J. Lawlor, Pierre L. Martin-Hirsch, Shyam S. Matanhelia, and Francis L. Martin. 2019. “An Analysis of Benign Human Prostate Offers Insights into the Mechanism of Apocrine Secretion and the Origin of Prostasomes.” *Scientific Reports* 9 (1): 4582. https://doi.org/10.1038/s41598-019-40820-2.\n* Henry, Gervaise H., Alicia Malewska, Diya B. Joseph, Venkat S. Malladi, Jeon Lee, Jose Torrealba, Ryan J. Mauck, et al. 2018. “A Cellular Anatomy of the Normal Adult Human Prostate and Prostatic Urethra.” *Cell Reports* 25 (12): 3530-3542.e5. https://doi.org/10.1016/j.celrep.2018.11.086.\n* Ovalle, William K., Patrick C. Nahirney, and Frank H. Netter. 2021. Netter’s Essential Histology: With Correlated Histopathology. Third edition. Philadelphia, PA: *Elsevier*.\n* Wojciech Pawlina and Michael H. Ross. 2019. “Histology: A Text and Atlas: With Correlated Cell and Molecular Biology. Eighth Edition, 2018 Authors: Wojciech Pawlina; Michael H. Ross.” *Morphologia* 13 (4): 76–89. https://doi.org/10.26641/1997-9665.2019.4.76-89.",
+    "citation": "Bajema, Rachel. 2026. 2D Prostate Glandular Acinus FTU for Prostate, v1.3. https://doi.org/10.48539/HBM346.TQTN.357. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM346.TQTN.357",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/prostate-prostate-glandular-acinus/v1.3/assets/2d-ftu-prostate-prostate-glandular-acinus.svg",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/prostate-prostate-glandular-acinus/v1.3/assets/crosswalk.csv"
+    ],
+    "name": "prostate-prostate-glandular-acinus",
+    "source": "https://lod.humanatlas.io/2d-ftu/prostate-prostate-glandular-acinus/v1.3",
+    "ver": "1.3"
+  },
+  "renal-pelvis-female-left": {
+    "change": "This reference organ, Left-renal-pelvis-female (https://humanatlas.io/3d-reference-library) was created using data\nfrom the Visible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. \"3D Reference Organ for Renal Pelvis, Female, left v1.0.\" https://doi.org/10.48539/HBM425.ZSXF.722. Accessed on December 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM425.ZSXF.722",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/renal-pelvis-female-left/v1.0/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/renal-pelvis-female-left/v1.0/assets/3d-vh-f-renal-pelvis-l.glb"
+    ],
+    "name": "renal-pelvis-female-left",
+    "source": "https://lod.humanatlas.io/ref-organ/renal-pelvis-female-left/v1.0",
+    "ver": "1.0"
+  },
+  "skin-dermal-papilla": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the dermis in the ASCT+B Table [Skin <>](<>). Cell types and measurements were referenced fom Lambert and Laurent 2008. Uberon describes this FTU as follows: \"The upper layer of the dermis beneath the epidermis, composed of dense irregular connective tissue.\" \n\n**Bibliography**:\n\n* Lambert, Paul Henri, and Philippe E. Laurent. 2008. “Intradermal Vaccine Delivery: Will New Delivery Systems Transform Vaccine Administration?” *Vaccine* 26 (26): 3197–3208. https://doi.org/10.1016/j.vaccine.2008.03.095.",
+    "citation": "Bajema, Rachel. 2026. 2D Dermal Papilla FTU for Skin, v1.3. https://doi.org/10.48539/HBM223.PSTT.966. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM223.PSTT.966",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/skin-dermal-papilla/v1.3/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/skin-dermal-papilla/v1.3/assets/2d-ftu-skin-dermal-papilla.svg"
+    ],
+    "name": "skin-dermal-papilla",
+    "source": "https://lod.humanatlas.io/2d-ftu/skin-dermal-papilla/v1.3",
+    "ver": "1.3"
+  },
+  "skin-epidermal-ridge": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the epidermal ridge of digit in the ASCT+B Table [Skin <>](<>). Cell types and measurements were referenced from Aleemardani et al. 2021; Roig-Rosello and Rousselle 2020 and Lundström et al. 2018. Uberon describes this FTU as follows: \"The grooves in the outermost layer of skin on the palms of the hands and soles of the feet where sweat glands open.\" \n\n**Bibliography**:\n\n* Aleemardani, Mina, Michael Zivojin Trikić, Nicola Helen Green, and Frederik Claeyssens. 2021. “The Importance of Mimicking Dermal-Epidermal Junction for Skin Tissue Engineering: A Review.” *Bioengineering* 8 (11): 148. https://doi.org/10.3390/bioengineering8110148.\n* Lundström, Ronnie, Håkan Dahlqvist, Mats Hagberg, and Tohr Nilsson. 2018. “Vibrotactile and Thermal Perception and Its Relation to Finger Skin Thickness.” *Clinical Neurophysiology Practice* 3:33–39. https://doi.org/10.1016/j.cnp.2018.01.001.\n* Roig-Rosello, Eva, and Patricia Rousselle. 2020. “The Human Epidermal Basement Membrane: A Shaped and Cell Instructive Platform That Aging Slowly Alters.” *Biomolecules* 10 (12): 1607. https://doi.org/10.3390/biom10121607.",
+    "citation": "Bajema, Rachel. 2026. 2D Reference Epidermal Ridge FTU for Skin, v1.3. https://doi.org/10.48539/HBM697.MRSV.939. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM697.MRSV.939",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/skin-epidermal-ridge/v1.3/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/skin-epidermal-ridge/v1.3/assets/2d-ftu-skin-epidermal-ridge.svg"
+    ],
+    "name": "skin-epidermal-ridge",
+    "source": "https://lod.humanatlas.io/2d-ftu/skin-epidermal-ridge/v1.3",
+    "ver": "1.3"
+  },
+  "skin-female": {
+    "change": "This reference organ, Skin-female (https://humanatlas.io/3d-reference-library) was created using data from the Visible\nHuman Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002). In version v1.3, the torso of\nthe skin model was moved up from previous editions to incorporate the clavicles and other anatomy for the breast. It\nwas also adjusted to add space for the triceps surae and the ankle bones for the eventual addition of the triceps\nsurae muscles and landmark organs. In v2.3, the head was adjusted to be more like the original skin of the Visible\nHuman Female, to make space for the mouth 3D object and landmarks.\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. *3D Reference Organ for Skin, Female v1.5*. https://doi.org/10.48539/HBM453.MVPL.398. Accessed on June 15, 2025.",
+    "doi": "https://doi.org/10.48539/HBM453.MVPL.398",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/skin-female/v1.5/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/skin-female/v1.5/assets/3d-vh-f-skin.glb"
+    ],
+    "name": "skin-female",
+    "source": "https://lod.humanatlas.io/ref-organ/skin-female/v1.5",
+    "ver": "1.5"
+  },
+  "skin-hair-follicle": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the hair follicle in the ASCT+B Table [Skin <>](<>). Cell types and measurements were referenced from Yang and Cotsarelis 2010, and Stocum 2012. Uberon describes this FTU as follows: \"A tube-like opening in the epidermis where the hair shaft develops and into which the sebaceous glands open.\" \n\n**Bibliography**:\n\n* Stocum, David L. 2012. “Regeneration of Epidermal Structures.” In Regenerative Biology and Medicine, 43–65. *Elsevier*. https://doi.org/10.1016/B978-0-12-384860-4.00003-4.\n* Yang, Chao-Chun, and George Cotsarelis. 2010. “Review of Hair Follicle Dermal Cells.” *Journal of Dermatological Science* 57 (1): 2–11. https://doi.org/10.1016/j.jdermsci.2009.11.005.",
+    "citation": "Bajema, Rachel. 2024. Skin, Hair Follicle 2D FTU v.1.2. https://doi.org/10.48539/HBM697.MRSV.939. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM697.MRSV.939",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/skin-hair-follicle/v1.2/assets/2d-ftu-skin-hair-follicle.svg",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/skin-hair-follicle/v1.2/assets/crosswalk.csv"
+    ],
+    "name": "skin-hair-follicle",
+    "source": "https://lod.humanatlas.io/2d-ftu/skin-hair-follicle/v1.2",
+    "ver": "1.2"
+  },
+  "small-intestine-female": {
+    "change": "This reference organ, Small-intestine-female (https://humanatlas.io/3d-reference-library) was created using data from\nthe Visible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002). The small\nintestines have been updated to include a measurement system. A centerline was made in the center of the intestines,\nand markers placed along the centerline. The teal discs measure 5 cm along the intestines, the green dashes measure 1\ncm. The yellow disc marks the jejunoileal junction. The Visible Human Female small intestine total length is 200 cm.\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. *3D Reference Organ for Small Intestine, Female v1.2*. https://doi.org/10.48539/HBM784.FBXB.245. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM784.FBXB.245",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/small-intestine-female/v1.2/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/small-intestine-female/v1.2/assets/3d-vh-f-small-intestine.glb"
+    ],
+    "name": "small-intestine-female",
+    "source": "https://lod.humanatlas.io/ref-organ/small-intestine-female/v1.2",
+    "ver": "1.2"
+  },
+  "small-intestine-villus": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the intestinal villus FTU in the ASCT+B Table [Small Intestine <>](<>). The cell types and measurements were referenced from Kai 2021 and Kara Rogers 2020. Uberon describes this FTU as follows: \"The tiny hair-like projections that protrude from the inside of the small intestine that contain blood vessels that capture digested nutrients that are absorbed through the intestinal wall; the villi increase the absorptive surface area of the small intestine by approximately 30-fold.\"\n\n**Bibliography**:\n\n* Kai, Yuto. 2021. “Intestinal Villus Structure Contributes to Even Shedding of Epithelial Cells.” *Biophysical Journal 120* (4): 699–710. https://doi.org/10.1016/j.bpj.2021.01.003.\n* Kara Rogers. 2020. “Villus: Structure, Function & Location.” 2020. https://www.britannica.com/science/villus.",
+    "citation": "Bajema, Rachel. 2026. 2D Intestinal Villus FTU for Small Intestine, v1.2, https://doi.org/10.48539/HBM946.CQQC.734. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM946.CQQC.734",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/small-intestine-villus/v1.2/assets/2d-ftu-small-intestine-villus.svg",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/small-intestine-villus/v1.2/assets/crosswalk.csv"
+    ],
+    "name": "small-intestine-villus",
+    "source": "https://lod.humanatlas.io/2d-ftu/small-intestine-villus/v1.2",
+    "ver": "1.2"
+  },
+  "spinal-cord-female": {
+    "change": "This reference organ, Spinal-cord-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Dataset (VHD), provided by the National Library of Medicine (Spitzer and Whitlock 2002). The Visible\nHuman Female has 6 lumbar vertebrae, and the total length of her spinal column is 60.923 cm. Frostell et al. 2016 was\nreferenced during model preparation.\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. *3D Reference Organ for Spinal Cord, Female, v1.1*. https://doi.org/10.48539/HBM242.QQQB.777. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM242.QQQB.777",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/spinal-cord-female/v1.1/assets/3d-vh-f-spinal-cord.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/spinal-cord-female/v1.1/assets/crosswalk.csv"
+    ],
+    "name": "spinal-cord-female",
+    "source": "https://lod.humanatlas.io/ref-organ/spinal-cord-female/v1.1",
+    "ver": "1.1"
+  },
+  "spleen-female": {
+    "change": "This reference organ, Spleen-female was created using data from the Visible Human Dataset, provided by the National\nLibrary of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. *3D Reference Organ for Spleen, Female v1.3*. https://doi.org/10.48539/HBM883.DZCZ.658. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM883.DZCZ.658",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/spleen-female/v1.3/assets/3d-vh-f-spleen.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/spleen-female/v1.3/assets/crosswalk.csv"
+    ],
+    "name": "spleen-female",
+    "source": "https://lod.humanatlas.io/ref-organ/spleen-female/v1.3",
+    "ver": "1.3"
+  },
+  "spleen-red-pulp": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the red pulp of spleen FTU in the ASCT+B Table [Spleen v1.3](https://doi.org/10.48539/HBM763.QFRB.477). Multiple histology atlases, especially *Human Microscopic Anatomy* (Krstić 1991) and *Netter’s Essential Histology* (Ovalle, Nahirney, and Netter 2021) were referenced. Primary references: *Human Spleen Microanatomy: Why Mice Do Not Suffice* (Steiniger 2015), *Structure and Function of the Spleen* (Mebius and Kraal 2005), and *Enhanced Histopathology of the spleen* (Elmore 2006). Uberon describes this FTU as follows: \"The parenchymatous tissue network of the spleen that consists of loose plates or cords (sinuses) infiltrated with red blood cells where most of the blood filtration occurs and degenerate erythrocytes are removed from the circulation.\" \n\n**Bibliography**:\n\n* Elmore, Susan A. 2006. “Enhanced Histopathology of the Spleen.” *Toxicologic Pathology* 34 (5): 648–55. https://doi.org/10.1080/01926230600865523.\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Mebius, Reina E., and Georg Kraal. 2005. “Structure and Function of the Spleen.” *Nature Reviews Immunology* 5 (8): 606–16. https://doi.org/10.1038/nri1669.\n* Ovalle, William K., Patrick C. Nahirney, and Frank H. Netter. 2021. Netter’s Essential Histology: With Correlated Histopathology. Third edition. Philadelphia, PA: *Elsevier*.\n* Steiniger, Birte S. 2015. “Human Spleen Microanatomy: Why Mice Do Not Suffice.” *Immunology* 145 (3): 334–46. https://doi.org/10.1111/imm.12469.",
+    "citation": "Bajema, Rachel. 2026. 2D Red Pulp Functional Tissue Unit (FTU) for Spleen v1.4. https://doi.org/10.48539/HBM452.BXTV.428. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM452.BXTV.428",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/spleen-red-pulp/v1.4/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/spleen-red-pulp/v1.4/assets/2d-ftu-spleen-red-pulp.svg"
+    ],
+    "name": "spleen-red-pulp",
+    "source": "https://lod.humanatlas.io/2d-ftu/spleen-red-pulp/v1.4",
+    "ver": "1.4"
+  },
+  "spleen-white-pulp": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the white pulp of spleen FTU in the ASCT+B Table [Spleen v1.3](https://doi.org/10.48539/HBM763.QFRB.477). Multiple histology atlases, especially *Human Microscopic Anatomy* (Krstić 1991) and *Netter’s Essential Histology* (Ovalle, Nahirney, and Netter 2021) were referenced. Primary references: *Human Spleen Microanatomy: Why Mice Do Not Suffice* (Steiniger 2015), *Structure and Function of the Spleen* (Mebius and Kraal 2005), and *Enhanced Histopathology of the spleen* (Elmore 2006). Uberon describes this FTU as follows: \"The parenchymatous tissue of the spleen that surrounds splenic blood vessels, consists of compact masses of lymphatic cells and is where foreign material removed from the blood is used to initiate an immune reaction that results in the production of antibodies.\"\n\n**Bibliography**:\n\n* Elmore, Susan A. 2006. “Enhanced Histopathology of the Spleen.” *Toxicologic Pathology<e/m> 34 (5): 648–55. https://doi.org/10.1080/01926230600865523.\n* Krstić, Radivoj V. 1991. Human Microscopic Anatomy. Berlin, Heidelberg: *Springer*. https://doi.org/10.1007/978-3-662-02676-2.\n* Mebius, Reina E., and Georg Kraal. 2005. “Structure and Function of the Spleen.” *Nature Reviews Immunology* 5 (8): 606–16. https://doi.org/10.1038/nri1669.\n* Ovalle, William K., Patrick C. Nahirney, and Frank H. Netter. 2021. Netter’s Essential Histology: With Correlated Histopathology. Third edition. Philadelphia, PA: *Elsevier*.\n* Steiniger, Birte S. 2015. “Human Spleen Microanatomy: Why Mice Do Not Suffice.” *Immunology* 145 (3): 334–46. https://doi.org/10.1111/imm.12469.",
+    "citation": "Bajema, Rachel. 2026. 2D White Pulp Functional Tissue Unit (FTU) for Spleen v1.4. https://doi.org/10.48539/HBM538.PHWH.575. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM538.PHWH.575",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/spleen-white-pulp/v1.4/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/spleen-white-pulp/v1.4/assets/2d-ftu-spleen-white-pulp.svg"
+    ],
+    "name": "spleen-white-pulp",
+    "source": "https://lod.humanatlas.io/2d-ftu/spleen-white-pulp/v1.4",
+    "ver": "1.4"
+  },
+  "sternum-female": {
+    "change": "This reference organ, Sternum-female was created using data from the Visible Human Dataset, provided by the National\nLibrary of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Schlehlein, Heidi. 2024. *3D Reference Organ for Sternum, Female v1.0*. https://doi.org/10.48539/HBM669.VLNS.645. Accessed on December 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM669.VLNS.645",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/sternum-female/v1.0/assets/3d-vh-f-sternum.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/sternum-female/v1.0/assets/crosswalk.csv"
+    ],
+    "name": "sternum-female",
+    "source": "https://lod.humanatlas.io/ref-organ/sternum-female/v1.0",
+    "ver": "1.0"
+  },
+  "thymus-female": {
+    "change": "This reference organ, Thymus-female was created using data from the Visible Human Dataset, provided by the National\nLibrary of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. *3D Reference Organ for Thymus, Female v1.3*. https://doi.org/10.48539/HBM962.VFVM.626. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM962.VFVM.626",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/thymus-female/v1.3/assets/3d-vh-f-thymus.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/thymus-female/v1.3/assets/crosswalk.csv"
+    ],
+    "name": "thymus-female",
+    "source": "https://lod.humanatlas.io/ref-organ/thymus-female/v1.3",
+    "ver": "1.3"
+  },
+  "thymus-thymus-lobule": {
+    "change": "This functional tissue unit (FTU) illustration includes cell types related to the thymus lobule FTU in the ASCT+B Table [Thymus v1.2](https://doi.org/10.48539/HBM284.RFDC.542). The cell types and measurements were referenced from (Palumbo 2008; “Thymus Histology,” n.d.; “Lobules of Thymus - e-Anatomy - IMAIOS,” n.d.)Uberon describes this FTU as follows: \"A lobule that is part of a thymus. Divided into an outer cortex and inner medulla and separated from each other by connective tissue septa, but with the medullary tissue continuous from lobule to lobule.\" \n\n**Bibliography**:\n\n* “Lobules of Thymus - e-Anatomy - *IMAIOS*.” n.d. Accessed September 25, 2023. https://www.imaios.com/en/e-anatomy/anatomical-structure/lobules-of-thymus-1553795620.\n* Palumbo, Carla. 2008. “Embryology and Anatomy of the Thymus Gland.” In Thymus Gland Pathology, edited by Corrado Lavini, Cesar A. Moran, Uliano Morandi, and Rudolf Schoenhuber, 13–18. Milan, Italy: *Springer*. https://doi.org/10.1007/978-88-470-0828-1_2.\n* “Thymus Histology.” n.d. *Kenhub*. Accessed September 25, 2023. https://www.kenhub.com/en/library/anatomy/histology-of-the-thymus.",
+    "citation": "Bajema, Rachel. 2026. 2D Thymus Lobule Functional Tissue Unit (FTU) for Thymus, v1.5. https://doi.org/10.48539/HBM793.JJWN.944. Accessed on June 15, 2026.",
+    "doi": "https://doi.org/10.48539/HBM793.JJWN.944",
+    "kind": "2d-ftu",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/thymus-thymus-lobule/v1.5/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/2d-ftu/thymus-thymus-lobule/v1.5/assets/2d-ftu-thymus-thymus-lobule.svg"
+    ],
+    "name": "thymus-thymus-lobule",
+    "source": "https://lod.humanatlas.io/2d-ftu/thymus-thymus-lobule/v1.5",
+    "ver": "1.5"
+  },
+  "trachea-female": {
+    "change": "This reference organ, Trachea-female was created using data from the Visible Human Dataset, provided by the National\nLibrary of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. *3D Reference Organ for Trachea, Female v1.1*. https://doi.org/10.48539/HBM795.KFPV.358. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM795.KFPV.358",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/trachea-female/v1.1/assets/3d-vh-f-trachea.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/trachea-female/v1.1/assets/crosswalk.csv"
+    ],
+    "name": "trachea-female",
+    "source": "https://lod.humanatlas.io/ref-organ/trachea-female/v1.1",
+    "ver": "1.1"
+  },
+  "ureter-female-left": {
+    "change": "This reference organ, Left-ureter-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002). Changes include\nadding the renal calyces and renal papillae from the kidney model per subject matter expert input.\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. *3D Reference Organ for Ureter, Female, Left v1.2*. https://doi.org/10.48539/HBM343.JGCD.345. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM343.JGCD.345",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/ureter-female-left/v1.2/assets/3d-vh-f-ureter-l.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/ureter-female-left/v1.2/assets/crosswalk.csv"
+    ],
+    "name": "ureter-female-left",
+    "source": "https://lod.humanatlas.io/ref-organ/ureter-female-left/v1.2",
+    "ver": "1.2"
+  },
+  "urinary-bladder-female": {
+    "change": "This reference organ, Urinary-bladder-female (https://humanatlas.io/3d-reference-library) was created using data from\nthe Visible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. *3D Reference Organ for Urinary Bladder, Female v1.2*. https://doi.org/10.48539/HBM595.LMKX.573. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM595.LMKX.573",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/urinary-bladder-female/v1.2/assets/3d-vh-f-urinary-bladder.glb",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/urinary-bladder-female/v1.2/assets/crosswalk.csv"
+    ],
+    "name": "urinary-bladder-female",
+    "source": "https://lod.humanatlas.io/ref-organ/urinary-bladder-female/v1.2",
+    "ver": "1.2"
+  },
+  "uterus-female": {
+    "change": "This reference organ, Uterus-female (https://humanatlas.io/3d-reference-library) was created using data from the\nVisible Human Dataset, provided by the National Library of Medicine (Spitzer and Whitlock 2002).\n\n**Bibliography:**\n\n* Spitzer, Victor M., and David G. Whitlock. 2002. “The Visible Human Dataset: The Anatomical Platform for Human Simulation.” *The Anatomical Record* 253 (2): 49–57. https://doi.org/10.1002/(SICI)1097-0185(199804)253:2<49::AID-AR8>3.0.CO;2-9.",
+    "citation": "Browne, Kristen, and Heidi Schlehlein. 2024. *3D Reference Organ for Uterus v1.1*. https://doi.org/10.48539/HBM627.VTKD.892. Accessed on June 15, 2024.",
+    "doi": "https://doi.org/10.48539/HBM627.VTKD.892",
+    "kind": "ref-organ",
+    "license": "Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))",
+    "links": [
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/uterus-female/v1.2/assets/crosswalk.csv",
+      "https://cdn.humanatlas.io/digital-objects/ref-organ/uterus-female/v1.2/assets/3d-vh-f-uterus.glb"
+    ],
+    "name": "uterus-female",
+    "source": "https://lod.humanatlas.io/ref-organ/uterus-female/v1.2",
+    "ver": "1.2"
+  }
+}

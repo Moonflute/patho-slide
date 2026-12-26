@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
+import {unpackMesh} from '../src/meshData.ts'
 import {readings} from '../src/reading.ts'
 import {molecules} from '../src/molecules.ts'
 import {dyes,specialStain} from '../src/stainLab.ts'
@@ -72,10 +73,10 @@ test('simulated stains preserve identities, change pixels and reuse masks when p
 })
 function mesh(name){
   const b=inflateSync(readFileSync('public/specimens/'+name+'.vol'))
-  const n=b.readUInt32LE(),len=b.readUInt32LE(4)
-  assert.equal(b.length,8+n*12+len*4)
-  assert.equal(len%3,0)
-  return {vertices:new Uint8Array(b.buffer,b.byteOffset+8,n*12),indices:new Uint32Array(b.buffer,b.byteOffset+8+n*12,len)}
+  const data=unpackMesh(Uint8Array.from(b).buffer)
+  assert.equal(b.length,8+data.vertices.length+data.indices.byteLength)
+  assert.equal(data.indices.length%3,0)
+  return data
 }
 test('assembled PDBs have indexed triangles for every selectable structure at both resolutions',()=>{
   assert.equal(new Set(molecules.map(m=>m.pdb)).size,12)

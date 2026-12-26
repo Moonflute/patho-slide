@@ -1,3 +1,6 @@
+PathoSlideUI Variable is a renamed glyph subset of Pretendard Variable (OFL 1.1).
+Source font copyright © 2023 Kil Hyung-jin. Changes include glyph subsetting,
+removal of hints and WOFF2 packaging for the resident teaching workstation.
 Pretendard Variable and Inter Variable
 Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard.
 https://github.com/orioncactus/pretendard
@@ -391,3 +394,30 @@ Research Network and NCI HCMI-CMDC via NCI Imaging Data Commons. Tissue
 volumes only, rescaled or cropped and transcoded to WebP. Neutrophil,
 eosinophil, basophil, lymphocyte and monocyte images by Makysm, Wikimedia
 Commons, CC0 1.0, converted from JPEG to WebP.
+
+Resident workstation, optical stacks and anatomy atlas
+WebP derivatives carry the licenses of the source media. Small card-*.webp
+images are resized, re-encoded previews of their matching lesions or teaching
+fields. See wsi/extra.html, wsi/library.html and the source link beside each
+image. Unmodified source archives are linked from the per-dataset pages.
+
+- wsi/mucosa, wall and alveoli. GTEx Consortium, NCI CPTAC and collaborators
+  via NCI Imaging Data Commons. DICOM tissue VOLUME only. Multi-resolution
+  WebP derivatives. CC BY 4.0. See wsi/library.html for authors and DOIs.
+- specimens/human-*, guide-*, study-* and related geometry and data. HuBMAP
+  Human Reference Atlas, BodyParts3D, NCI Imaging Data Commons and UCL
+  Synchrotron Reference Brain Template. See specimens/human.html for the
+  individual credits, DOI, license, selection and changes to each resource.
+- specimens/em-*, human-em-*. HHMI Janelia CellMap, COSEM. Selected FIB-SEM
+  image and annotation subvolumes, surface meshes, and rendered previews.
+  See specimens/em.html for authors, source identifiers and CC BY 4.0.
+- Lymphoma panel. Clifford W, Clunie D, Fedorov A, NCI Imaging Data Commons.
+  CGCI-HTMCP-DLBCL, DOI 10.5281/zenodo.17381412. Selected WebP fields and
+  thumbnails. See specimens/markers.html for source files. CC BY 4.0.
+- specimens/seq-* and derived gland surfaces. Roy B, Gupta M, Goswami B.
+  Serial Section Histopathology Image Dataset. Mendeley Data, V1 (2023).
+  https://doi.org/10.17632/fzskwpzs5j.1. Selected fields re-encoded, aligned,
+  traced and interpolated for display. See specimens/serial.html. CC BY 4.0.
+
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+No endorsement by the authors or data providers is implied.

@@ -1,17 +1,17 @@
 .micro {
   flex:1; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto;
-  font-size:13px; color:#e8f2f4; background:#0d1924; --metal:#263849; --mint:#96e4d7;
+  font-size:13px; color:#e8f2f4; background:#0d1924; --metal:#373e46; --mint:#9bc9fd;
   --hair:#badee424; --dim:#a3b8c8; word-break:keep-all; isolation:isolate;
 }
 .micro button,.micro a,.micro-head,.micro-head>div,.micro-info,.micro-tools,.micro-parts,.micro-cut,.micro-camera,
 .micro-photo>div:first-child{display:flex;align-items:center;gap:6px}
 .micro-head,.micro-tools,.micro-info{justify-content:space-between;gap:10px;flex-wrap:wrap}
-.micro-head{padding:10px 22px;background:#101e2b;border-bottom:1px solid var(--hair)}
+.micro-head{padding:10px 22px;background:#22272e;border-bottom:1px solid var(--hair)}
 .micro-head strong{font-size:16px;letter-spacing:-.02em}
 .micro-head em{margin-left:5px;font-size:13px;color:var(--dim);font-style:normal}
-.micro button{border-radius:6px;font-weight:580;min-height:33px;padding:6px 11px;color:#cad9e1;border:1px solid transparent;white-space:nowrap}
+.micro button{border-radius:2px;font-weight:580;min-height:33px;padding:6px 11px;color:#cad9e1;border:1px solid transparent;white-space:nowrap}
 .micro button:hover{background:var(--metal);color:white}
-.micro button[aria-pressed=true]{background:#1a383f;color:var(--mint);border-color:#69c9bb52}
+.micro button[aria-pressed=true]{background:#25496c;color:var(--mint);border-color:#7eb4ee52}
 .micro .lucide{width:16px;height:16px}
 .micro a{font-size:11px;color:var(--dim);gap:4px}
 .micro a:hover{text-decoration:underline;color:var(--mint)}
@@ -19,7 +19,7 @@
 .micro-grid{display:grid;min-height:0;grid-template-columns:minmax(0,1fr)}
 .micro-grid.comparing{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
 .micro-stage{position:relative;min-height:0;overflow:hidden;container-type:inline-size;
-  background:radial-gradient(ellipse 62% 76% at 48% 41%,#304558 0%,#192c3d 46%,#0a1621 90%)}
+  background:radial-gradient(ellipse 62% 76% at 48% 41%,#474f57 0%,#373e46 46%,#0a1621 90%)}
 .micro-stage canvas,.micro-leader,.micro-leader svg{width:100%;height:100%;position:absolute;inset:0}
 .micro-stage canvas{touch-action:none;cursor:grab;object-fit:contain;outline-offset:-3px}
 .micro-stage canvas:active{cursor:grabbing}
@@ -27,28 +27,28 @@
 .micro-stage>span{top:15px}
 .micro-help{bottom:21px}
 .micro-fail{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px}
-.micro-camera{position:absolute;bottom:16px;right:20px;gap:1px;padding:2px;border-radius:9px;background:#0e1d2bef;border:1px solid #b3cfde36}
+.micro-camera{position:absolute;bottom:16px;right:20px;gap:1px;padding:2px;border-radius:2px;background:#0e1d2bef;border:1px solid #b3cfde36}
 .micro-camera button{width:34px;padding:4px}
 .micro-camera output{min-width:44px;font-size:12px;font-variant-numeric:tabular-nums;text-align:center}
 .micro-camera button:last-child{border-left:1px solid var(--hair)}
 .micro-leader{pointer-events:none}
-.micro-leader polyline{stroke:#d6f2ffba;stroke-width:1.2;fill:none;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 2px #122c3f)}
-.micro-leader i{position:absolute;transform:translate(-50%,-50%);width:9px;height:9px;background:white;border:2px solid #284151;border-radius:50%;box-shadow:0 0 0 2px #fff6}
-.micro-leader button{position:absolute;pointer-events:auto;transform:translateY(-50%);background:#142939f5;box-shadow:0 3px 16px #06162538;color:#eefbff;border-color:#a8cede61;font-size:13px;letter-spacing:.01em;padding-inline:14px}
+.micro-leader polyline{stroke:#d6f2ffba;stroke-width:1.2;fill:none;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 2px #373e46)}
+.micro-leader i{position:absolute;transform:translate(-50%,-50%);width:9px;height:9px;background:white;border:2px solid #474f57;border-radius:50%;box-shadow:0 0 0 2px #fff6}
+.micro-leader button{position:absolute;pointer-events:auto;transform:translateY(-50%);background:#22272ef5;box-shadow:0 3px 16px #22272e38;color:#eefbff;border-color:#a8cede61;font-size:13px;letter-spacing:.01em;padding-inline:14px}
 .micro-leader button:hover{border-color:var(--mint)}
-.micro-foot{background:#101e2b;border-top:1px solid var(--hair);display:grid;gap:12px;padding:14px 22px}
+.micro-foot{background:#22272e;border-top:1px solid var(--hair);display:grid;gap:12px;padding:14px 22px}
 .micro-parts,.micro-cut,.micro-types{flex-wrap:wrap}
 .micro-parts button,.micro-cut button{border-color:var(--hair)}
 .micro-parts i{width:9px;height:9px;border-radius:50%;margin-right:2px}
 .micro-cut input[type=range]{--fill:#577586;width:150px;accent-color:var(--mint)}
 .micro-info{color:#b8cbd6;font-size:12px;line-height:1.5}
-.micro-photo{background:#101e2b;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:15px;border-left:1px solid var(--hair)}
+.micro-photo{background:#22272e;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:15px;border-left:1px solid var(--hair)}
 .micro-photo a{margin-left:auto}
 .micro-photo p{font-size:12px;color:var(--dim)}
 .micro-field{container-type:size;display:grid;place-items:center;overflow:hidden}
 .micro-field>div{width:min(100cqh,100cqw);aspect-ratio:1;position:relative;overflow:hidden;background:#eee4e8}
 .micro-field>div img{position:absolute;width:calc(33.3334% + .7px);height:calc(33.3334% + .7px)}
-.micro-field>div span{position:absolute;right:12px;bottom:12px;color:white;font-size:11px;text-align:center;background:#101e2bbb;padding-block:3px;border-bottom:3px solid white}
+.micro-field>div span{position:absolute;right:12px;bottom:12px;color:white;font-size:11px;text-align:center;background:#22272ebb;padding-block:3px;border-bottom:3px solid white}
 .micro-field>img{width:100cqw;height:100cqh;object-fit:contain}
 @container (max-width:735px){
   .micro-stage .micro-leader,.micro-help{display:none}
@@ -86,7 +86,7 @@
 .micro-stage:has(canvas[data-quality]) .micro-poster{display:none}
 .micro-fail{background:#101c279c}
 .micro-fail p{color:white}
-.micro-fail button{background:#163b49;color:#a7f8eb}
+.micro-fail button{background:#25496c;color:#d6eaff}
 .micro-head .sculpt-link:hover{color:var(--mint)}
 .micro .micro-camera output{background:none;color:inherit}
 .micro-head .sculpt-link select{border:0;padding:0}
@@ -95,7 +95,7 @@
   .micro-head button{padding-inline:5px}
 }
 .mesh-cut .micro-field{position:relative}
-.mesh-cut canvas{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border-radius:4px}
-.mesh-cut .micro-field span{position:absolute;color:white;background:#172639df;padding:6px 10px;border-radius:6px}
+.mesh-cut canvas{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border-radius:2px}
+.mesh-cut .micro-field span{position:absolute;color:white;background:#22272edf;padding:6px 10px;border-radius:2px}
 .mesh-cut button{margin-left:auto;border-color:var(--hair)}
 @media(max-width:540px){.micro-head .lucide:not(.sculpt-link .lucide,.micro-head button[aria-label] .lucide){display:none}.micro-head button{padding-inline:5px}.micro-head>div:last-child{gap:1px}}

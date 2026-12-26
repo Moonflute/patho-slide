@@ -2,6 +2,8 @@
 import sys, struct, zlib, random, math
 from functools import lru_cache
 from pathlib import Path
+sys.path.insert(0,str(Path('scripts/sculpt').resolve()))
+from mesh import pack
 import bpy, bmesh
 import numpy as np
 from math import sin, cos, pi, tau, sqrt
@@ -105,7 +107,7 @@ def save(name):
     v['material']=m
     v['ao']=np.rint(255*ao)
     v['tint']=h
-    data=zlib.compress(struct.pack('<II',len(p),t.size)+v.tobytes()+t.astype('<u4').tobytes(),8)
+    data=pack(v,t)
     (out/(name+'-sculpt'+('-draft' if draft else '')+'.vol')).write_bytes(data)
     print(name,level,'vertices',len(p),'faces',len(t),'bytes',len(data),flush=True)
 

@@ -107,7 +107,7 @@ test('high-resolution windows are complete and meet the base level at every edge
       }
     }
   }
-  assert.equal(count,3979) // Adjacent windows can share the same native tile.
+  assert.equal(count,4270) // Adjacent windows can share the same native tile.
 })
 
 test('all variants have a full resolution first section and a matching region map',()=>{

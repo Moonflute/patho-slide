@@ -18,14 +18,14 @@ function noise(x:number,y:number,z:number){
     +c*((1-b)*((1-a)*grain[z1+y0+x0]+a*grain[z1+y0+x1])+b*((1-a)*grain[z1+y1+x0]+a*grain[z1+y1+x1]))
 }
 
-function prepare({mesh:{vertices,indices},palette,fine}:Surface){
+function prepare({mesh:{vertices,indices},palette:basePalette,fine}:Surface){
   const count=vertices.length/12,scale=1.6/32767
   const shorts=new Int16Array(vertices.buffer,vertices.byteOffset,count*6)
   const signs=new Int8Array(vertices.buffer,vertices.byteOffset,vertices.length)
   const pos=new Float32Array(count*3),normal=new Float32Array(count*3)
   const x=new Float32Array(count),y=new Float32Array(count),z=new Float32Array(count)
   const ao=new Float32Array(count),tint=new Float32Array(count)
-  const type=new Uint8Array(count)
+  const type=new Uint16Array(count)
   for(let i=0;i<count;i++){
     for(let j=0;j<3;j++){
       pos[i*3+j]=shorts[i*6+j]*scale
@@ -35,10 +35,11 @@ function prepare({mesh:{vertices,indices},palette,fine}:Surface){
     tint[i]=.845+.31*vertices[i*12+11]/255
     type[i]=4*vertices[i*12+9]
   }
+  const distances=new Float32Array(count)
   let depth=new Float32Array(),front=new Int32Array(),weights=new Float32Array()
   return function draw(frame:Frame):Picture{
     const {width:w,height:h,matrix:m,transform:[sx,sy,tx,ty],group,axis,cut}=frame
-    const n=w*h
+    const n=w*h,palette=frame.palette??basePalette,dir=frame.direction
     if(depth.length<n){
       depth=new Float32Array(n)
       front=new Int32Array(n)
@@ -53,12 +54,13 @@ function prepare({mesh:{vertices,indices},palette,fine}:Surface){
       x[i]=(a*m[0]+b*m[3]+c*m[6])*dx+cx
       y[i]=(a*m[1]+b*m[4]+c*m[7])*dy+cy
       z[i]=a*m[2]+b*m[5]+c*m[8]
+      if(cut!==null)distances[i]=dir?dir[0]*a+dir[1]*b+dir[2]*c:pos[i*3+axis]
     }
     // Resolve visibility before shading. Store barycentric coordinates only
     // for the closest triangle at each pixel.
     for(let i=0;i<indices.length;i+=3){
       const a=indices[i],b=indices[i+1],c=indices[i+2]
-      if(group&&palette[type[a]+3]!==group)continue
+      if(palette[type[a]+3]<0||(group&&palette[type[a]+3]!==group))continue
       const ax=x[a],bx=x[b],cx=x[c],ay=y[a],by=y[b],cy=y[c]
       const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(w-1,Math.floor(Math.max(ax,bx,cx)))
       if(x1<x0)continue
@@ -68,7 +70,7 @@ function prepare({mesh:{vertices,indices},palette,fine}:Surface){
       if(Math.abs(det)<.00001)continue
       const du=(cy-ay)/det,dv=(ay-by)/det,eu=(ax-cx)/det,ev=(bx-ax)/det
       const az=z[a],bz=z[b]-az,cz=z[c]-az
-      const ac=pos[a*3+axis],bc=pos[b*3+axis]-ac,cc=pos[c*3+axis]-ac
+      const ac=distances[a],bc=distances[b]-ac,cc=distances[c]-ac
       for(let row=y0;row<=y1;row++){
         let u=(x0-ax)*du+(row-ay)*eu,v=(x0-ax)*dv+(row-ay)*ev
         for(let j=row*w+x0,end=row*w+x1;j<=end;j++,u+=du,v+=dv){

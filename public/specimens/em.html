@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세포 미세구조 출처 · Patho Slide</title>
+<style>
+body{max-width:810px;margin:5vh auto;padding:0 5vw;font:16px/1.65 system-ui;color:#223041}
+h1{font-size:26px}h2{font-size:18px}a{color:#145ba3}article{border-top:1px solid #ccd1da;overflow-wrap:anywhere}article:target{background:#ecf4ff}
+.source{font-size:14px;color:#415268}
+</style>
+<main><a href="../">Patho Slide</a> · <a href="../#anatomy/cell/33">세포 미세구조</a>
+<h1>세포 미세구조와 전자현미경 단면</h1>
+<p>© Howard Hughes Medical Institute, Janelia Research Campus, CellMap (formerly COSEM).
+<a href="https://www.janelia.org/project-team/cellmap">Janelia CellMap</a> ·
+<a href="https://www.openorganelle.org/">OpenOrganelle</a> ·
+<a href="https://registry.opendata.aws/janelia-cosem/">AWS Open Data</a> ·
+<a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>.</p>
+<p>배양 세포주의 제한된 구역입니다. 환자의 조직병리 영상과 독립된 자료입니다.
+사람이 주석한 ground truth 구역의 FIB-SEM 명암과 주석을 동일한 물리 위치에서 잘랐습니다.
+원자료의 8비트 영상(s0)과 그 위치에 해당하는 통합 주석(s1)은 픽셀값을 유지해 무손실 압축했습니다.
+화면에서의 명암 조절, 주석 색상과 투명도, 보간 및 축소 미리보기는 표시를 위한 것입니다.
+명암 기본값은 구역 내 0.12~99.88 백분위수입니다.</p>
+<p>3D는 주석에 포함된 구조 중 일부를 묶어 한국어로 표시하고, 작은 조각 제거, 경계 평활화, 등가면 추출, 메시 단순화, 가상 색상과 조명을 적용한 교육용 재구성입니다.
+표면과 원본 주석은 작은 구조와 경계에서 차이가 납니다. 단면의 범위 밖에서 구조의 연속성을 판단할 수 없습니다.
+강조 영역은 수동 주석의 의미 분류이며 개별 물체 추적이나 기능 검사 결과를 뜻하지 않습니다.
+제작 기관이 이 학습 도구의 설명을 검증하거나 보증하지 않습니다.</p>
+<p>Heinrich L et al. <a href="https://doi.org/10.1038/s41586-021-03977-3">Whole-cell organelle segmentation in volume electron microscopy.</a> Nature 599, 141–146 (2021).<br>
+Xu CS et al. <a href="https://doi.org/10.1038/s41586-021-03992-4">An open-access volume electron microscopy atlas of whole cells and tissues.</a> Nature 599, 147–151 (2021).</p>
+<p>좌표와 간격은 Z, Y, X 순입니다. 좌표는 잘라낸 영역의 첫 픽셀 인덱스로 0부터 시작합니다.
+<a href="https://janelia-cosem-datasets.s3.amazonaws.com/README.md">원자료 구조와 표기</a></p>
+<article id="em-33"><h2><a href="../#anatomy/cell/33">미토콘드리아와 능선</a> · jrc_hela-3 · crop33</h2>
+ <p>영상 범위 [120, 200, 200] voxels · 간격 [3.24, 4.0, 4.0] nm<br>
+ 영상 s0 원점 [5694, 230, 3450] · 주석 s1 원점 [44, 0, 0]<br>
+ 표시 구조 mito_mem, mito_lum, er, mt, ves</p>
+ <p class="source">jrc_hela-3/jrc_hela-3.zarr/recon-1/<br>
+ <a href="https://janelia-cosem-datasets.s3.amazonaws.com/jrc_hela-3/jrc_hela-3.zarr/recon-1/em/fibsem-uint8/.zattrs">em/fibsem-uint8/s0</a> ·
+ <a href="https://janelia-cosem-datasets.s3.amazonaws.com/jrc_hela-3/jrc_hela-3.zarr/recon-1/labels/groundtruth/crop33/all/.zattrs">labels/groundtruth/crop33/all/s1</a></p></article><article id="em-37"><h2><a href="../#anatomy/cell/37">골지체와 리소좀</a> · jrc_jurkat-1 · crop37</h2>
+ <p>영상 범위 [128, 200, 200] voxels · 간격 [3.44, 4.0, 4.0] nm<br>
+ 영상 s0 원점 [5366, 796, 3218] · 주석 s1 원점 [32, 0, 0]<br>
+ 표시 구조 golgi, ves, endo, lyso, er, eres, mt</p>
+ <p class="source">jrc_jurkat-1/jrc_jurkat-1.zarr/recon-1/<br>
+ <a href="https://janelia-cosem-datasets.s3.amazonaws.com/jrc_jurkat-1/jrc_jurkat-1.zarr/recon-1/em/fibsem-uint8/.zattrs">em/fibsem-uint8/s0</a> ·
+ <a href="https://janelia-cosem-datasets.s3.amazonaws.com/jrc_jurkat-1/jrc_jurkat-1.zarr/recon-1/labels/groundtruth/crop37/all/.zattrs">labels/groundtruth/crop37/all/s1</a></p></article><article id="em-16"><h2><a href="../#anatomy/cell/16">핵공과 핵소체</a> · jrc_hela-2 · crop16</h2>
+ <p>영상 범위 [112, 200, 200] voxels · 간격 [5.24, 4.0, 4.0] nm<br>
+ 영상 s0 원점 [1948, 1110, 5210] · 주석 s1 원점 [48, 0, 0]<br>
+ 표시 구조 ne, np, nucleo, nhchrom, hchrom, eu, er, endo</p>
+ <p class="source">jrc_hela-2/jrc_hela-2.zarr/recon-1/<br>
+ <a href="https://janelia-cosem-datasets.s3.amazonaws.com/jrc_hela-2/jrc_hela-2.zarr/recon-1/em/fibsem-uint8/.zattrs">em/fibsem-uint8/s0</a> ·
+ <a href="https://janelia-cosem-datasets.s3.amazonaws.com/jrc_hela-2/jrc_hela-2.zarr/recon-1/labels/groundtruth/crop16/all/.zattrs">labels/groundtruth/crop16/all/s1</a></p></article><article id="em-14"><h2><a href="../#anatomy/cell/14">소포체와 출구 부위</a> · jrc_hela-2 · crop14</h2>
+ <p>영상 범위 [65, 150, 150] voxels · 간격 [5.24, 4.0, 4.0] nm<br>
+ 영상 s0 원점 [4416, 375, 6330] · 주석 s1 원점 [0, 0, 0]<br>
+ 표시 구조 er, eres, mt, ves</p>
+ <p class="source">jrc_hela-2/jrc_hela-2.zarr/recon-1/<br>
+ <a href="https://janelia-cosem-datasets.s3.amazonaws.com/jrc_hela-2/jrc_hela-2.zarr/recon-1/em/fibsem-uint8/.zattrs">em/fibsem-uint8/s0</a> ·
+ <a href="https://janelia-cosem-datasets.s3.amazonaws.com/jrc_hela-2/jrc_hela-2.zarr/recon-1/labels/groundtruth/crop14/all/.zattrs">labels/groundtruth/crop14/all/s1</a></p></article><article id="em-4"><h2><a href="../#anatomy/cell/4">미세소관과 중심립 부속물</a> · jrc_hela-2 · crop4</h2>
+ <p>영상 범위 [96, 224, 224] voxels · 간격 [5.24, 4.0, 4.0] nm<br>
+ 영상 s0 원점 [2788, 200, 6100] · 주석 s1 원점 [52, 0, 0]<br>
+ 표시 구조 mt, cent_dapp, cent_sdapp, ves, endo, lyso, er, golgi</p>
+ <p class="source">jrc_hela-2/jrc_hela-2.zarr/recon-1/<br>
+ <a href="https://janelia-cosem-datasets.s3.amazonaws.com/jrc_hela-2/jrc_hela-2.zarr/recon-1/em/fibsem-uint8/.zattrs">em/fibsem-uint8/s0</a> ·
+ <a href="https://janelia-cosem-datasets.s3.amazonaws.com/jrc_hela-2/jrc_hela-2.zarr/recon-1/labels/groundtruth/crop4/all/.zattrs">labels/groundtruth/crop4/all/s1</a></p></article><article id="em-19"><h2><a href="../#anatomy/cell/19">지질방울</a> · jrc_hela-2 · crop19</h2>
+ <p>영상 범위 [55, 150, 150] voxels · 간격 [5.24, 4.0, 4.0] nm<br>
+ 영상 s0 원점 [4936, 400, 6900] · 주석 s1 원점 [0, 0, 0]<br>
+ 표시 구조 ld, er, mt, ves</p>
+ <p class="source">jrc_hela-2/jrc_hela-2.zarr/recon-1/<br>
+ <a href="https://janelia-cosem-datasets.s3.amazonaws.com/jrc_hela-2/jrc_hela-2.zarr/recon-1/em/fibsem-uint8/.zattrs">em/fibsem-uint8/s0</a> ·
+ <a href="https://janelia-cosem-datasets.s3.amazonaws.com/jrc_hela-2/jrc_hela-2.zarr/recon-1/labels/groundtruth/crop19/all/.zattrs">labels/groundtruth/crop19/all/s1</a></p></article></main>

@@ -6,13 +6,15 @@ import {Ink} from './Ink'
 type Source=HTMLImageElement|HTMLCanvasElement
 // Photo zoom is relative to the fitted image. Only the scan viewer has
 // calibrated coordinates. Never infer magnification from the JPEG dimensions.
-export function PhotoField({source,zoom,setZoom,caption,credit,target,onPick}:{
+export function PhotoField({source,compare,split=.5,zoom,setZoom,caption,credit,target,onPick}:{
+  compare?:string;split?:number
   onPick?:(x:number,y:number)=>void
   target?:readonly [number,number]
   source:string|HTMLCanvasElement;zoom:number;setZoom:(n:number)=>void;caption:string;credit?:string
 }){
   const canvas=useRef<HTMLCanvasElement>(null)
   const [image,show]=useState<Source|null>(typeof source==='string'?null:source)
+  const [second,showSecond]=useState<HTMLImageElement|null>(null)
   const [guide,locate]=useState(false)
   const press=useRef<{x:number;y:number}|null>(null)
   const fingers=useRef(new Map<number,{x:number;y:number}>())
@@ -21,11 +23,18 @@ export function PhotoField({source,zoom,setZoom,caption,credit,target,onPick}:{
   const [size,resize]=useState({w:1,h:1})
   useEffect(()=>{
     if(typeof source!=='string'){show(source);return}
-    const img=new Image()
-    img.decoding='async'
-    img.onload=()=>show(img);img.onerror=()=>error(true);img.src=source
-    return ()=>{img.onload=img.onerror=null}
-  },[source])
+    let aborted=false
+    const fetchImage=(url:string)=>{
+      const img=new Image()
+      img.decoding='async';img.src=url
+      return img.decode().then(()=>img)
+    }
+    error(false)
+    Promise.all([fetchImage(source),compare?fetchImage(compare):null]).then(([a,b])=>{
+      if(!aborted){show(a);showSecond(b)}
+    },()=>{if(!aborted)error(true)})
+    return ()=>{aborted=true}
+  },[source,compare])
   useLayoutEffect(()=>{
     const el=canvas.current!
     const update=()=>resize({w:Math.max(1,el.clientWidth),h:Math.max(1,el.clientHeight)})
@@ -51,9 +60,21 @@ export function PhotoField({source,zoom,setZoom,caption,credit,target,onPick}:{
     }else{
       c.fillStyle='#eeeced';c.fillRect(0,0,w,h)
     }
-    c.drawImage(image,w/2-(u+.5)*width,h/2-(v+aspect/2)*width,width,width*aspect)
+    const left=w/2-(u+.5)*width,top=h/2-(v+aspect/2)*width
+    c.drawImage(image,left,top,width,width*aspect)
+    if(second){
+      // Clip cached bitmaps directly in screen space. Moving the wipe allocates
+      // neither a new 1320×990 intermediate canvas nor a second full raster.
+      const x=Math.round(w*split)
+      c.save();c.beginPath();c.rect(x,0,w-x,h);c.clip()
+      c.drawImage(second,left,top,width,width*aspect);c.restore()
+      if(x>0&&x<w){
+        c.fillStyle='#fff';c.fillRect(x-2*scale,top,4*scale,width*aspect)
+        c.fillStyle='#21588c';c.fillRect(x-scale,top,2*scale,width*aspect)
+      }
+    }
     el.dataset.quality='fine'
-  },[image,size,u,v,span,aspect])
+  },[image,second,split,size,u,v,span,aspect])
   useEffect(()=>{
     const el=canvas.current!
     const wheel=(e:WheelEvent)=>{
@@ -112,7 +133,7 @@ export function PhotoField({source,zoom,setZoom,caption,credit,target,onPick}:{
         left:50+(target[0]-.5-u)*100/span+'%',top:50+((target[1]-.5)*aspect-v)*100/height+'%'
       }}/></div>}
     </>}
-    {image?<Ink storage={typeof source==='string'?source:caption} canvas={canvas} center={{u,v}} span={span} caption={caption} credit={credit}/>:
+    {image?<Ink storage={typeof source==='string'&&!compare?source:caption} canvas={canvas} center={{u,v}} span={span} caption={caption} credit={credit}/>:
       <small className="photo-state">{failed?'사진을 열지 못했습니다. 새로고침해 주세요.':'불러오는 중…'}</small>}
   </div>
 }

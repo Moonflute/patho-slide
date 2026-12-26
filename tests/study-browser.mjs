@@ -19,7 +19,7 @@ async function shot(name){
   if(process.env.CAPTURE)await page.screenshot({path:process.env.CAPTURE+'/'+name+'.jpg',quality:90,fullPage:true})
 }
 try {
-  await page.goto(url)
+  await page.goto(url+'#GI-01')
   await fine(slide);await fine(model)
   assert.equal(requests.size,0)
   await click('실제 표본')

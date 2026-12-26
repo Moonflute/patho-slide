@@ -16,7 +16,19 @@ export function SculptLink({name}:{name?:string}){
       else if(next)location.hash=next
     }}>
       <option value="" disabled>정밀 해부</option>
-      {tours.map(([path,title])=><option key={path} value={path}>{title}</option>)}
+      <optgroup label="미세구조 모형">
+        {tours.map(([path,title])=><option key={path} value={path}>{title}</option>)}
+      </optgroup>
+      <optgroup label="아틀라스">
+        <option value="anatomy/list">장기 해부</option>
+        <option value="anatomy/units">조직 단위 도해</option>
+        <option value="anatomy/cell/33">세포 전자현미경</option>
+        <option value="anatomy/series/colon">대장 연속 절편</option>
+        <option value="anatomy/series/pancreas">췌장 연속 절편</option>
+        <option value="anatomy/volume/chest">흉부 CT</option>
+        <option value="anatomy/volume/brain">기증 뇌 HiP-CT</option>
+        <option value="atlas/models">모든 모델 검색</option>
+      </optgroup>
     </select>
   </label>
 }

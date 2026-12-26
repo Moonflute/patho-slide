@@ -1,0 +1,182 @@
+B cell|B세포
+CD14-positive, CD16-low monocyte|CD14 양성 CD16 저발현 단핵구
+Excretory ductal epithelial cell|배설관 상피세포
+Hassall's corpuscle|하살소체
+Hepatic oval stem cell|간 난원줄기세포
+Hofbauer cell|호프바우어세포
+IgA plasma cell|IgA 형질세포
+Inner PALS|동맥주위림프초 내층
+Kupffer Cell|쿠퍼세포
+Langerhans cell|랑게르한스세포
+Merkel cell|메르켈세포
+Outer PALS|동맥주위림프초 외층
+Renal Corpuscle|신소체
+T cell|T세포
+adipocyte|지방세포
+afferent arteriole endothelial cell|수입세동맥 내피세포
+airway submucosal gland collecting duct epithelial cell|기도 점막하샘 집합관 상피세포
+airway submucosal gland duct basal cell|기도 점막하샘 관 기저세포
+airway submucosal gland duct multiciliated cell|기도 점막하샘 관 다섬모세포
+alveolar capillary type 1 endothelial cell|제1형 폐포 모세혈관 내피세포
+alveolar type 1 fibroblast cell|제1형 폐포 섬유모세포
+arrector muscle of hair|입모근
+basal cell|기저세포
+basal cell of prostate epithelium|전립샘 기저세포
+basal ductal cell|관 기저세포
+beige adipocyte|베이지 지방세포
+blood vessel endothelial cell|혈관내피세포
+blood vessel smooth muscle cell|혈관평활근세포
+capillary endothelial cell|모세혈관 내피세포
+columnar/cuboidal epithelial cell|원주·입방상피세포
+cortex of hair|모발 피질
+cortical collecting duct|피질 집합관
+cortical thymic epithelial cell|흉선 피질 상피세포
+corticomedullary thymic epithelial cell|흉선 피질수질경계 상피세포
+corticomedullary thymocytes|피질수질경계 흉선세포
+cuticle of hair|모발 큐티클
+demilune acinar cell|반달 샘꽈리세포
+dendritic cell|수지상세포
+dendritic cell, human|사람 수지상세포
+descending thin limb|가는내림가지
+distal convoluted tubule|원위곡세관
+double-positive, alpha-beta thymocyte|이중양성 αβ 흉선세포
+duodenal goblet cell|십이지장 술잔세포
+efferent arteriole endothelial cell|수출세동맥 내피세포
+endocrine cell|내분비세포
+endothelial cell|내피세포
+endothelial cell of artery|동맥 내피세포
+endothelial cell of hepatic sinusoid|간굴모세혈관 내피세포
+endothelial cell of lymphatic vessel|림프관 내피세포
+enterocyte|장 흡수세포
+enterocyte of epithelium of large intestine|대장 흡수세포
+eosinophil|호산구
+epidermal Langerhans cell|표피 랑게르한스세포
+epithelial cell of exocrine pancreas|췌장 외분비 상피세포
+epithelial cell of proximal tubule|근위세관 상피세포
+epithelial cell of proximal tubule segment 1|근위세관 S1 상피세포
+epithelium|상피
+excretory ductal epithelial cell|배설관 상피세포
+fibroblast|섬유모세포
+fibroblast of connective tissue of prostate|전립샘 결합조직 섬유모세포
+fibroblast of subepithelial connective tissue of prostatic gland|전립샘 상피하 섬유모세포
+fibroblast of villous mesenchyme|융모간질 섬유모세포
+follicular dendritic cell|소포수지상세포
+gingival epithelial cell|치은상피세포
+glomerular capillary endothelial cell|사구체 모세혈관 내피세포
+glomerular mesangial cell|사구체 메산지움세포
+goblet cell|술잔세포
+hair follicle melanocyte|모낭 멜라닌세포
+hair germinal matrix cell|모기질세포
+hair inner root sheath|속뿌리집
+hair medulla|모발 수질
+hair outer root sheath|바깥뿌리집
+helper T cell|보조 T세포
+hematopoetic stem cell|조혈줄기세포
+hepatic portal fibroblast|간 문맥역 섬유모세포
+hepatic stellate cell|간성상세포
+hepatocyte|간세포
+innate lymphoid cell|선천림프구
+inner medullary collecting duct|수질 내층 집합관
+intercalated cell of salivary gland|침샘 개재관세포
+intercalated duct of pancreas|췌장 개재관
+intestinal crypt stem cell of large intestine|대장 음와 줄기세포
+intestinal tuft cell|장 솔세포
+ionocyte|이온세포
+junctional epithelial cell|접합상피세포
+keratinocyte|각질형성세포
+keratinocyte stem cell|각질형성 줄기세포
+kidney connecting tubule epithelial cell|연결세관 상피세포
+kidney cortex collecting duct intercalated cell|피질 집합관 사이세포
+kidney cortex collecting duct principal cell|피질 집합관 주세포
+kidney distal convoluted tubule epithelial cell|원위곡세관 상피세포
+kidney granular cell|사구체옆 과립세포
+kidney inner medulla collecting duct principal cell|수질 내층 집합관 주세포
+kidney loop of Henle thick ascending limb epithelial cell|굵은오름가지 상피세포
+kidney loop of Henle thin ascending limb epithelial cell|가는오름가지 상피세포
+kidney loop of Henle thin descending limb epithelial cell|가는내림가지 상피세포
+kidney outer medulla collecting duct intercalated cell|수질 외층 집합관 사이세포
+kidney outer medulla collecting duct principal cell|수질 외층 집합관 주세포
+large intestine crypt goblet cell|대장 음와 술잔세포
+leukocyte|백혈구
+loop of Henle ascending limb thin segment|가는오름가지
+luminal cell of prostate epithelium|전립샘 내강상피세포
+lung pericyte|폐 혈관주위세포
+macrophage|대식세포
+macula densa epithelial cell|치밀반 상피세포
+marginal zone|변연부
+mast cell|비만세포
+medullary thymic epithelial cell type 1|제1형 흉선 수질 상피세포
+medullary thymic epithelial cell type 3|제3형 흉선 수질 상피세포
+melanocyte|멜라닌세포
+melanocyte of skin|피부 멜라닌세포
+mononuclear cytotrophoblast cell|단핵 세포영양막세포
+mucous acinar cell|점액 샘꽈리세포
+mucus secreting cell of bronchus submucosal gland|기관지 점막하샘 점액세포
+myoepithelial cell|근상피세포
+myoepithelial cell of bronchus submucosal gland|기관지 점막하샘 근상피세포
+myoepithelial cell of sweat gland|땀샘 근상피세포
+myofibroblast|근섬유모세포
+naive B cell|미경험 B세포
+natural killer cell|자연살해세포
+neuroendocrine cell|신경내분비세포
+neutrophil|호중구
+outer medullary collecting duct|수질 외층 집합관
+pancreatic A cell|췌장 α세포
+pancreatic D cell|췌장 δ세포
+pancreatic PP cell|췌장 PP세포
+pancreatic acinar cell|췌장 샘꽈리세포
+pancreatic acinus|췌장 샘꽈리
+pancreatic centro-acinar cell|췌장 중심샘꽈리세포
+pancreatic goblet cell|췌장 술잔세포
+parietal epithelial cell|보우만주머니 벽측상피세포
+periacinar fibroblast|샘꽈리주위 섬유모세포
+pericyte|혈관주위세포
+periductal fibroblast|관주위 섬유모세포
+peritubular capillary endothelial cell|세관주위 모세혈관 내피세포
+placental villus capillary endothelial cell|태반 융모 모세혈관 내피세포
+plasma cell|형질세포
+plasmablast|형질모세포
+podocyte|족세포
+prickle cell|가시세포
+prostate gland microvascular endothelial cell|전립샘 미세혈관 내피세포
+prostate neuroendocrine cell|전립샘 신경내분비세포
+proximal convoluted tubule segment 1|근위곡세관 S1
+proximal convoluted tubule segment 2|근위곡세관 S2
+proximal straight tubule|근위곧은세관
+pulmonary alveolar type 1 cell|제1형 폐포세포
+pulmonary alveolar type 2 cell|제2형 폐포세포
+regulatory T cell|조절 T세포
+renal connecting tubule|연결세관
+reticular cell of splenic cord|비장삭 그물세포
+reticular cell of splenic sinusoid|비장굴 그물세포
+sebum secreting cell|피지분비세포
+secondary crest myofibroblast|이차능선 근섬유모세포
+seromucous acinar cell of salivary gland|침샘 장액점액 샘꽈리세포
+serous acinar cell of salivary gland|침샘 장액 샘꽈리세포
+serous secreting cell of bronchus submucosal gland|기관지 점막하샘 장액세포
+skin fibroblast|피부 섬유모세포
+smooth muscle cell|평활근세포
+smooth muscle cell of prostate|전립샘 평활근세포
+spleen B cell corona|비장 B세포 맨틀대
+spleen germinal center|비장 배중심
+splenic endothelial cell|비장 내피세포
+splenic marginal zone macrophage|비장 변연부 대식세포
+splenic red pulp macrophage|비장 적색수질 대식세포
+splenic tingible body macrophage|비장 핵잔해포식 대식세포
+splenic white pulp macrophage|비장 백색수질 대식세포
+stratified cuboidal epithelial cell|중층입방상피세포
+striated cell of salivary gland|침샘 줄무늬관세포
+stromal cell|기질세포
+subcapsular thymic epithelial cell|흉선 피막하 상피세포
+syncytiotrophoblast cell|합포영양막세포
+t cells|T세포
+thick ascending limb of loop of Henle|굵은오름가지
+thymic cortical macrophage|흉선 피질 대식세포
+thymic plasmacytoid dendritic cell|흉선 형질세포양 수지상세포
+tuft cell|솔세포
+tuft cell of small intestine|소장 솔세포
+type B pancreatic cell|췌장 β세포
+vasa recta ascending limb cell|오름곧은혈관세포
+vasa recta descending limb cell|내림곧은혈관세포
+vascular associated smooth muscle cell|혈관연관 평활근세포
+vein endothelial cell|정맥 내피세포

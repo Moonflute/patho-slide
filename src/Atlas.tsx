@@ -1,7 +1,7 @@
 import {hasSculpt as supported,SculptLink} from './SculptLink'
 import {guidance} from './atlasGuidance'
 import { lazy,Suspense,memo,useState } from 'react'
-import { Box,ChevronDown,Layers,Lightbulb,Maximize,Minimize,Microscope,Shapes } from 'lucide-react'
+import { Box,ChevronDown,Layers,LibraryBig,Lightbulb,Maximize,Minimize,Microscope,Shapes } from 'lucide-react'
 import type { Cut,Stain } from './anatomy'
 import { isOrgan,organLabels,primary,regionChange,type TopicCode } from './atlasCatalog'
 import { topics } from './Library'
@@ -11,6 +11,7 @@ import {organs,organIndex} from './caseCatalog'
 import {descriptions} from './scanLibrary'
 import { CutControls } from './Controls'
 
+const Related=lazy(()=>import('./Related'))
 const Sculpt=lazy(()=>import('./Sculpt'))
 const Block=lazy(()=>import('./AtlasBlock'))
 const items=topics.filter(t=>isOrgan(t.id)||['GI-01','GI-02'].includes(t.id))
@@ -22,7 +23,8 @@ export const topicInfo=(code:TopicCode)=>items.find(t=>t.id===code)!
 const library=Object.values(descriptions)
 export const sourceKey=(code:TopicCode)=>primary.find(([id])=>id===code)?.[2]??
   library.find(s=>s.topic===code&&s.group==='정상 참고')?.first
-export const OrganBar=memo(function OrganBar({active,go,paired,togglePair,deck}:{active:string;deck:boolean;go:(id:string)=>void;paired:boolean;togglePair:()=>void}){
+export const OrganBar=memo(function OrganBar({active,subject,go,paired,togglePair,deck}:{active:string;subject:string;deck:boolean;go:(id:string)=>void;paired:boolean;togglePair:()=>void}){
+  const [anchor,setAnchor]=useState<HTMLElement|null>(null)
   const hasScan=!deck&&isOrgan(active)&&sourceKey(active)
   const main=organs[Math.max(0,organIndex(active))][0]
   return <div className="organ-bar" role="group" aria-label="장기 탐색">
@@ -35,6 +37,13 @@ export const OrganBar=memo(function OrganBar({active,go,paired,togglePair,deck}:
         onPointerEnter={()=>warmOrgan(id)} onFocus={()=>warmOrgan(id)} onPointerDown={()=>warmOrgan(id)}
         onClick={()=>go((deck?'cases/':'')+id)}>{name}</button>)}
     </div>
+    <button className="related-toggle" title="현재 주제와 연결되는 실제 표본과 3D 모델" aria-label="관련 자료"
+      aria-expanded={!!anchor} aria-haspopup="dialog" onClick={e=>setAnchor(e.currentTarget)}>
+      <LibraryBig/><span>관련 자료</span><ChevronDown/>
+    </button>
+    {anchor&&<Suspense fallback={<small role="status">자료 읽는 중…</small>}>
+      <Related topic={subject} anchor={anchor} close={()=>setAnchor(null)} go={go}/>
+    </Suspense>}
     <SculptLink/>
     <button className="compare-button case-entry" aria-pressed={deck} onClick={()=>go(deck?main:'cases/'+main)}>{deck?'실습 복귀':'병변 비교'}</button>
     {hasScan?<button className="compare-button pair-open" onClick={togglePair} aria-pressed={paired}

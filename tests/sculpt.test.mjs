@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
+import {unpackMesh} from '../src/meshData.ts'
 import {specimens} from '../src/sculptCatalog.ts'
 import {scans} from '../src/wsi.ts'
 
@@ -11,7 +12,8 @@ for(const [id,spec] of Object.entries(specimens)){
     const counts=[]
     for(const variant of ['-draft','']){
       const packed=readFileSync(stem+variant+'.vol')
-      const data=inflateSync(packed)
+      const {vertices}=unpackMesh(Uint8Array.from(inflateSync(packed)).buffer)
+      const data=Buffer.from(vertices.buffer)
       const n=data.readUInt32LE(),length=data.readUInt32LE(4)
       counts.push(length)
       assert.ok(n>1000&&length>10000&&length%3===0)

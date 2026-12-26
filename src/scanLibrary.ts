@@ -29,6 +29,9 @@ export const newScans={
   myoma:{"key":"myoma","name":"자궁 · 평활근종","width":13943,"height":8163,"mpp":1.9769063329269998,"maxLevel":5,"points":[[3080,3930],[10465,4190]]},
   adenoma:{"key":"adenoma","name":"맹장 · 관융모샘종","width":8465,"height":8258,"mpp":1.010489521559,"maxLevel":5,"points":[[1990,2465],[5495,4835]]},
   goiter:{"key":"goiter","name":"갑상선 · 다결절성 갑상선종","width":10457,"height":7004,"mpp":1.9769417806249998,"maxLevel":5,"points":[[2688,2688],[2688,3968]]},
+  mucosa:{"key":"mucosa","name":"횡행결장 점막","width":5975,"height":6309,"mpp":1.9770481338910002,"points":[[4365,900],[4380,1200]],"maxLevel":4},
+  wall:{"key":"wall","name":"횡행결장 벽","width":6971,"height":6095,"mpp":1.977012681107,"points":[[4630,1380],[4350,1830]],"maxLevel":4},
+  alveoli:{"key": "alveoli", "name": "폐 · 같은 증례의 참고 조직", "width": 3983, "height": 3715, "mpp": 1.977172231986, "points": [[2800, 1450], [2480, 1660]], "maxLevel": 3},
 } as const
 export const descriptions={
   cortex:{"topic":"CNS-01","group":"정상 참고","first":"cortex","other":"gbm","credit":"GTEx · CC BY 4.0","fit":[0.5056,0.5033,0.8867,0.8199]},
@@ -59,6 +62,9 @@ export const descriptions={
   myoma:{"topic":"GYN-03","group":"양성","first":"uterus","other":"uterus","credit":"GTEx · CC BY 4.0","fit":[0.4822,0.5204,0.8705,0.7162]},
   adenoma:{"topic":"GI-01","group":"양성","first":"colon","other":"colon","credit":"HCMI · CC BY 4.0","fit":[0.4952,0.4999,0.8296,0.887]},
   goiter:{"topic":"EN-01","group":"양성","first":"thyroid","other":"thyroid","credit":"GTEx · CC BY 4.0","fit":[0.5026,0.4797,0.9141,0.7652]},
+  mucosa:{"topic":"GI-01","group":"정상 참고","first":"colon","other":"coad","credit":"GTEx · CC BY 4.0","fit":[0.452,0.49,0.84,0.83]},
+  wall:{"topic":"GI-01","group":"정상 참고","first":"colon","other":"coad","credit":"GTEx · CC BY 4.0","fit":[0.52,0.5,0.58,0.61]},
+  alveoli:{"topic":"TH-03","group":"정상 참고","first":"lung","other":"luad","credit":"CPTAC · CC BY 4.0","fit":[0.495,0.539,0.731,0.721]},
 } as const
 export type LibraryKey=keyof typeof newScans
 export const isLibraryKey=(s:string):s is LibraryKey=>Object.hasOwn(newScans,s)

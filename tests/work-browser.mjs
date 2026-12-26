@@ -28,6 +28,9 @@ const coverage=()=>page.locator('.slide>canvas').first().evaluate(c=>{
 try{
   await page.goto(url+'#C-04')
   if(live)assert.ok(readFileSync('dist/index.html','utf8').includes(await page.locator('script[type=module]').getAttribute('src')))
+  await page.locator('.em-lesson .em-raster canvas').waitFor()
+  await page.locator('[data-model="em-14"] canvas[data-quality=fine]').waitFor()
+  await click('나란히')
   await ready(2)
   await capture('study')
   await page.getByLabel('B 도식 선택').selectOption('2')

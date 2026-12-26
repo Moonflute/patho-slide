@@ -69,7 +69,7 @@ try{
   await page.locator('.cell-caption').waitFor()
   await click('전장 표본')
   await page.locator('.scan-list button').first().waitFor()
-  assert.equal(await page.locator('.scan-list button').count(),42)
+  assert.equal(await page.locator('.scan-list button').count(),45)
   await click('염증 4')
   assert.equal(await page.locator('.scan-list button').count(),4)
   await capture('gallery')

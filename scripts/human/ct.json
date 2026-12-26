@@ -1,0 +1,37 @@
+{
+  "chest2": {
+    "collection": "cptac_stad",
+    "ctDOI": "10.7937/jw9a-8k71",
+    "doi": "10.5281/zenodo.23825858",
+    "license": "CC BY 4.0",
+    "url": "https://idc-open-data.s3.amazonaws.com/a51d00d3-80a4-47bc-b761-4a7652bf419b/504e8a51-749e-40f5-841b-301051319044.dcm"
+  },
+  "clinical": {
+    "collection": "cptac_luad",
+    "ctDOI": "10.7937/k9/tcia.2018.pat12tbs",
+    "doi": "10.5281/zenodo.23825858",
+    "license": "CC BY 4.0",
+    "url": "https://idc-open-data.s3.amazonaws.com/692df401-c0f0-4c90-bb69-cac6f8ec58ea/54b983f2-67f0-41ab-a987-f293ec4adf6d.dcm"
+  },
+  "clinical-branches": {
+    "collection": "cptac_luad",
+    "ctDOI": "10.7937/k9/tcia.2018.pat12tbs",
+    "doi": "10.5281/zenodo.23825858",
+    "license": "CC BY 4.0",
+    "url": "https://idc-open-data.s3.amazonaws.com/662b9699-7bf3-41e4-a8d7-9b9eed085cba/300debed-1668-4d02-aa53-ccd9fbb5d2f2.dcm"
+  },
+  "neck0": {
+    "collection": "cptac_stad",
+    "ctDOI": "10.7937/jw9a-8k71",
+    "doi": "10.5281/zenodo.23825858",
+    "license": "CC BY 4.0",
+    "url": "https://idc-open-data.s3.amazonaws.com/174cc93f-9186-449d-9926-0ddc34f05d9f/17f48036-a99c-4318-9307-14f8c172a774.dcm"
+  },
+  "neck2": {
+    "collection": "cptac_lscc",
+    "ctDOI": "10.7937/k9/tcia.2018.6emub5l2",
+    "doi": "10.5281/zenodo.23825858",
+    "license": "CC BY 4.0",
+    "url": "https://idc-open-data.s3.amazonaws.com/cf7aa8fb-8d09-4b40-8884-4cd29577286d/7818087f-c813-4335-8aed-6dc699dd934c.dcm"
+  }
+}

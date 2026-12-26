@@ -6,28 +6,29 @@ import {pairFor,scans,scanNotes,type ScanKey} from './wsi'
 import {dyes} from './stainLab'
 import {stains} from './gallery'
 import {hasSculpt} from './SculptLink'
-import {specimens} from './sculptCatalog'
-import {modelList,staining,windowTiles} from './atlasIndex'
+import {catalogue,categories as filters} from './modelIndex'
+import {forScan,hasUnit} from './human/route'
+import {staining,windowTiles} from './atlasIndex'
 import {readings,type Reading} from './reading'
 import {molecules,sources} from './molecules'
 import {Protein} from './Protein'
 import type {Stain} from './anatomy'
 import './resident.css'
 
-const models=modelList(topics)
+const models=catalogue(topics)
 const normalize=(s:string)=>s.toLowerCase().replaceAll('β','beta').replaceAll('α','alpha').replaceAll('µ','u').replace(/[\s·–\-/]/g,'').replaceAll('갑상선','갑상샘').replaceAll('전립선','전립샘').replaceAll('샘암','선암')
 const sections=[
   {id:'read',label:'소견 비교',icon:Microscope,rows:readings.map(r=>({
     id:r.key,title:r.title,sub:r.english,tags:[r.topic,scans[r.key].name,r.normal,r.low,r.high,r.genetics,r.panel,r.pitfall,r.pdb].join(' ')}))},
-  {id:'models',label:'3D 모델',icon:Box,rows:models.map(m=>({
-    id:m.id,title:m.name,sub:m.english,tags:[m.id,m.group,m.structures,m.task,m.type,specimens[m.id]?.title,specimens[m.id]?.latin,specimens[m.id]?.parts.join(' '),m.id==='L-06'?'neutrophil eosinophil basophil':''].join(' ')}))},
+  {id:'models',label:'3D 모델·도해',icon:Box,rows:models.map(m=>({
+    id:m.id,title:m.name,sub:m.description,tags:[m.type,m.search,m.source].join(' ')}))},
   {id:'stain',label:'염색·검사',icon:FlaskConical,rows:stains.map(([id,title,,note,topic])=>({
     id,title,sub:staining[id][0],tags:topic+' '+note+' '+staining[id][1]}))},
   {id:'mol',label:'분자기전',icon:Dna,rows:molecules.map(m=>({
     id:m.pdb,title:m.title,sub:m.subtitle,tags:[m.pdb,m.parts.join(' '),m.biology,m.reading].join(' ')}))},
 ]
 const byID=new Map(models.map(m=>[m.id,m]))
-const filters=['전체','정밀 해부','장기·병변','세포·조직','대장 기초']
+const terms=new Map(sections.flatMap(s=>s.rows.map(r=>[r,normalize([r.title,r.sub,r.tags].join(' '))] as const)))
 const flagKey='patho-slide:reading-stars:v1'
 type Props={path:string;close:()=>void;go:(code:string,stain?:Stain,field?:{point:number;um:number})=>void}
 type Jump=(tab:string,key:string)=>void
@@ -60,7 +61,17 @@ function Compare({entry:r,go,jump}:{entry:Reading;go:Props['go'];jump:Jump}){
   const [stored,saved]=useState(()=>readLocal<string[]>(flagKey,[]))
   const [error,fail]=useState(false)
   const flagged=stored.includes(r.key)
-  const first=pairFor(r.key).first
+  const base=pairFor(r.key).first
+  const model=forScan(r.key)
+  const first=r.key==='luad'?'alveoli':base==='colon'?'mucosa':base
+  function pair(){
+    const pane=document.querySelector('.ps-pane.current .ps-field')
+    const w=innerWidth<=800?innerWidth:Math.max(240,(pane?.clientWidth??(innerWidth-285))/(document.querySelector('.ps-stack.paired')?1:2))
+    go('slide/'+([first,r.key] as ScanKey[]).map(k=>{
+      const scan=scans[k],[x,y]=scan.points[point]
+      return [k,x*scan.mpp,y*scan.mpp,width/w,0].join('/')
+    }).join('~'))
+  }
   function mark(){
     const list=flagged?stored.filter(x=>x!==r.key):[...stored,r.key]
     if(writeLocal(flagKey,list))saved(list)
@@ -91,6 +102,10 @@ function Compare({entry:r,go,jump}:{entry:Reading;go:Props['go'];jump:Jump}){
     {hide?<div className="rb-recall">넓은 시야에서 배열과 경계를, 좁은 시야에서 핵과 세포질을 비교하세요. 감별할 병변 한 가지와 필요한 대조군을 떠올려 보세요.</div>:
       <Notes rows={[[r.key==='myoma'?'정상 근층':'정상 기준',r.normal],['저배율',r.low],['고배율',r.high],['감별 함정',r.pitfall],['보조검사',r.panel],['분자 소견',r.genetics]]}/>}
     <div className="rb-buttons">
+      <button onClick={pair}><Microscope/>두 전장 표본 비교</button>
+      {model&&<button onClick={()=>go('anatomy/'+model)}><Box/>장기 해부</button>}
+      {model&&hasUnit(model)&&<button onClick={()=>go('anatomy/unit/'+model)}>조직 도해</button>}
+      {(base==='colon'||base==='pancreas')&&<button onClick={()=>go('anatomy/series/'+base)}><Microscope/>다른 표본 · 연속 절편</button>}
       <button onClick={()=>go(r.topic)}><Box/>{r.topic} 절편 실습</button>
       {hasSculpt(r.topic)&&<button onClick={()=>go('model/'+r.topic)}>정밀 해부</button>}
       {r.stain&&<button onClick={()=>jump('stain',r.stain!)}><FlaskConical/>{stains.find(s=>s[0]===r.stain)?.[1]}</button>}
@@ -108,6 +123,7 @@ function Staining({id,go,jump}:{id:string;go:Props['go'];jump:Jump}){
   const her=key==='her'||key==='fish'
   return <>
     <Heading title={title} sub={staining[key][0]}>
+      <button onClick={()=>go('panel')}><FlaskConical/>림프종 염색 비교</button>
       <button onClick={()=>go('stain/'+id)}><Microscope/>실제 사진 확대</button>
     </Heading>
     <button className="rb-slide" onClick={()=>go('stain/'+id)}><img src={'./lesions/'+key+'.webp'} alt={note}/></button>
@@ -153,15 +169,19 @@ export default function Resident({path,close,go}:Props){
   },[])
   const section=sections.find(s=>s.id===tab)??sections[0]
   const q=normalize(query)
-  const results=sections.map(s=>s.rows.filter(r=>!q||normalize([r.title,r.sub,r.tags].join(' ')).includes(q)))
+  const results=sections.map(s=>s.rows.filter(r=>!q||terms.get(r)?.includes(q)))
   const index=sections.indexOf(section)
   const marked=stars?readLocal<string[]>(flagKey,[]):[]
   const rows=results[index].filter(r=>{
     if(section.id==='read'&&stars)return marked.includes(r.id)
     if(section.id!=='models'||!filter)return true
     const m=byID.get(r.id)!
-    return filter===1?m.precise:m.type===filters[filter]
+    return m.type===filters[filter]
   })
+  if(section.id==='models'&&item&&!q&&!filter){
+    const rank=(id:string)=>byID.get(id)?.topic===item||id===item?0:1
+    rows.sort((a,b)=>rank(a.id)-rank(b.id))
+  }
   const current=rows.find(r=>r.id===item)??rows[0]
   useEffect(()=>{if(scroller.current)scroller.current.scrollTop=0},[section.id,current?.id])
   useEffect(()=>{
@@ -176,20 +196,21 @@ export default function Resident({path,close,go}:Props){
     <div className="rb-header">
       <h2><BookOpenText/>병리 사전</h2>
       <label><Search/><input type="search" placeholder="장기, 영문명, 유전자, 코드 검색" value={query} aria-label="사전 검색"
-        onChange={e=>{search(e.target.value);refine(0);star(false);open(false)}}/></label>
+        onChange={e=>{search(e.target.value);star(false);open(false)}}/></label>
+      <button className="rb-gross" onClick={()=>go('anatomy/list')} title="장기·조직·세포 아틀라스"><Box/><span>해부 아틀라스</span></button>
       <button className="icon-button" onClick={close} aria-label="사전 닫기"><X/></button>
     </div>
     <div className="rb-tabs">{sections.map(({id,label,icon:Icon},i)=><button key={id} aria-pressed={section.id===id}
       onClick={()=>switchSection(id)}><Icon/>{label}<span>{results[i].length}</span></button>)}</div>
     {grid?<div className="rb-grid-body">
-      <div className="rb-buttons">{filters.map((f,i)=><button key={f} aria-pressed={filter===i} onClick={()=>refine(i)}>{f}</button>)}<span>{rows.length}개 실습</span></div>
+      <div className="rb-buttons">{filters.map((f,i)=><button key={f} aria-pressed={filter===i} onClick={()=>refine(i)}>{f}</button>)}<span>{rows.length}개 항목</span></div>
       <div className="rb-cards" key={filter+q}>
         {rows.map(row=>{
           const m=byID.get(row.id)!
-          return <button key={m.id} onClick={()=>go(m.path)}>
+          return <button key={m.id} data-type={m.type} title={m.name+' · '+m.description} onClick={()=>go(m.path)}>
             <img src={m.poster} loading="lazy" decoding="async" alt=""/>
-            <span><small>{m.id} · {m.precise?'정밀 해부':m.type}</small><b>{m.id==='L-06'?'과립구 3종':specimens[m.id]?.title??m.name}</b>
-            <em>{specimens[m.id]?.parts.join(' · ')??(m.precise?m.structures:m.english||m.structures)}</em></span>
+            <span><small>{m.source}</small><b>{m.name}</b>
+            <em>{m.description}</em></span>
           </button>
         })}
         {!rows.length&&<p>이 조건에 맞는 모델이 없습니다.</p>}
