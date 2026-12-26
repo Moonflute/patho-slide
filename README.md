@@ -41,7 +41,7 @@
 
 [![안내 실습, 검사 판독, 가린 표본 분류를 한곳에 모은 학습 기록](docs/recall.jpg)](https://moonflute.github.io/patho-slide/#start/review)
 
-- **실습 따라 하기** 24문항과 **검사 판독** 68문항은 최근 답을 기준으로 분류합니다. **다시 보기**에서 절단 방향, 대조군 등 관찰 주제를 골라 보세요. 누르면 해당 질문을 풀었던 단계가 열립니다.
+- **실습 따라 하기** 28문항과 **검사 판독** 68문항은 최근 답을 기준으로 분류합니다. **다시 보기**에서 절단 방향, 대조군 등 관찰 주제를 골라 보세요. 누르면 해당 질문을 풀었던 단계가 열립니다.
 - **표본 분류** 45장은 이름을 가립니다. 분류가 달랐거나 확신이 낮을 때, 복습할 때가 되면 다시 보기에 모입니다. 다시 풀 때는 직전 응답과 다른 관찰점에서 엽니다.
 - **미응답**은 풀지 않은 항목, **확인 완료**는 최근 맞힌 문항과 다음 복습을 기다리는 표본입니다. 응답 수는 이 브라우저의 기록입니다. 같은 링크를 열어도 다른 기기에 답과 메모가 공유되지 않습니다.
 
@@ -95,6 +95,7 @@
 | [기능적 조직 단위 30종](https://moonflute.github.io/patho-slide/#anatomy/unit/kidney) | 270개 위치에서 구조와 영문명을 확인 | HRA의 조직 미세구조 도해 |
 | [광학현미경 연속 절편](https://moonflute.github.io/patho-slide/#anatomy/series/colon) · [대장샘 화면](docs/serial.jpg) | 대장·췌장 등 6묶음에서 10× 시야 36개, 대응하는 40× 시야 18개 탐색. 대장 절편 8장의 샘 네 개를 따라가며 3D 윤곽과 비교 | 서로 다른 초점의 차이와 정합 오차가 남음. 원자료에 절편 간격·종·진단·염색명이 없어 물리 깊이와 부피를 산출하지 않음 |
 | [흉부 CT](https://moonflute.github.io/patho-slide/#anatomy/volume/chest) · [기증 뇌](https://moonflute.github.io/patho-slide/#anatomy/volume/brain) · [다평면 화면](docs/mpr.jpg) | 교차선과 3D 위치를 연결해 세 방향으로 관찰. 흉부는 폐 창과 종격동 창, 뇌는 1 mm와 0.4 mm 영상 비교 | 흉부 77개 단면은 13개 분할 영역 내부를 발췌. 기증 뇌는 여러 기증자의 표준화된 평균 영상 |
+| [결장 신경총](https://moonflute.github.io/patho-slide/#anatomy/plexus/donor) · [네 시야 비교](https://moonflute.github.io/patho-slide/#anatomy/plexus/donor/compare) | 3D에서 지점을 누르면 같은 위치의 광학면과 두 직교 단면으로 이동. HuC/D, nNOS, ChAT 신호를 나누어 보고 원하는 깊이로 자르기 | [SPARC 423 v1](scripts/plexus/README.md)의 공초점 시야 4곳, 233개 광학면. 기증 조직과 절제 검체를 구별합니다. 원 논문과 별개인 직장 생검 사진과도 비교할 수 있습니다. |
 | [세포 FIB-SEM](https://moonflute.github.io/patho-slide/#anatomy/cell/33) · [미토콘드리아 화면](docs/mitochondria.jpg) | 원본 흑백 단면 위에 주석을 겹치고 같은 위치의 3D 소기관을 선택 | HeLa와 Jurkat 세포주 6영역의 576개 기준 단면, 22종 주석. 3D 표면은 주석을 평활화한 근사치 |
 
 ## 대장샘을 돌려 보며 현미경 소견 읽기
@@ -151,7 +152,7 @@
 상단 **병리 사전**을 엽니다. 항목을 열지 않고 닫으면 기존 시야가 유지됩니다. 작은 화면에서는 책 아이콘을 누르세요. 모든 판독 설명은 교육용 초안이며 전문의 검토 전입니다.
 
 - [소견 비교 23항목](https://moonflute.github.io/patho-slide/#atlas/read/coad)에서 H&E 표본 두 장을 같은 물리적 폭으로 비교합니다. 시야 1·2와 구조·세포 버튼을 전환해 보고, 해설을 가린 뒤 정상 기준과 감별점을 떠올려 보세요. 별표로 복습할 항목을 이 브라우저에 저장합니다.
-- [3D 모델](https://moonflute.github.io/patho-slide/#atlas/models)의 [미리보기](docs/models.jpg)에서 모형·도해·단면과 회전 실습 272개를 찾습니다. 하나의 모델을 사용하는 여러 실습이 포함됩니다.
+- [3D 모델](https://moonflute.github.io/patho-slide/#atlas/models)의 [미리보기](docs/models.jpg)에서 모형·도해·단면과 회전 실습 276개를 찾습니다. 하나의 모델을 사용하는 여러 실습이 포함됩니다.
 - [염색·검사](https://moonflute.github.io/patho-slide/#atlas/stain/mmr) 24항목에서 실제 사진 97장을 봅니다. 장기별 비교 84장과 기본 검사 14장 중 같은 식도 사진을 두 곳에서 사용합니다. [식도 장상피화생](https://moonflute.github.io/patho-slide/#atlas/stain/barrett) · [대장 MMR 내부 대조](https://moonflute.github.io/patho-slide/#atlas/stain/mmr/artifact-b~artifact-c) · [신장 반월체](https://moonflute.github.io/patho-slide/#atlas/stain/crescent) · [간 섬유화](https://moonflute.github.io/patho-slide/#atlas/stain/liver) · [폐 분화](https://moonflute.github.io/patho-slide/#atlas/stain/pulmonary) · [유방 HER2 IHC와 FISH](https://moonflute.github.io/patho-slide/#atlas/stain/lobular)를 비교합니다. 확대를 연동해도 사진의 위치는 각각 맞춥니다. 같은 상대 배율이 같은 물리적 크기를 뜻하지 않습니다. [비교 화면](docs/assays.jpg) · [그림 출처](public/specimens/assays.html) · [선별 기준과 재현](scripts/assays/README.md)
 - [기본 검사 사진](https://moonflute.github.io/patho-slide/#atlas/stain/her) 14장에는 판독 주의점이 있습니다. 모의 조직에는 H&E, PAS, Alcian blue, AB–PAS, mucicarmine, Masson trichrome을 적용합니다. 후자의 네 종류는 도구막대의 **특수**에서 고릅니다. 조직 성분의 분포를 단순화한 교육용 표현입니다.
 - [분자기전](https://moonflute.github.io/patho-slide/#atlas/mol/1N8Z)에서 wwPDB 좌표로 만든 구조 14개를 회전·분리합니다. 결합 상태는 실험 좌표를 따르며 재생은 접촉면을 보여 주는 모식 이동입니다. 실제 생체 반응이나 해당 스캔의 유전자 검사를 나타내지 않습니다.
@@ -318,7 +319,8 @@ npm run test:release
 
 ## 렌더링과 성능 확인
 
-- `npm run test:tour`로 여섯 주제의 단계 이동, 관찰 문항, 기록과 독립적인 표본 바로가기를 확인합니다.
+- `npm run test:plexus`로 공초점 영상, 입체와 단면 연결, 터치와 재시도를 확인합니다. `npm run bench:plexus`는 광학면 탐색과 회전 후 정밀 표시를 따로 측정합니다.
+- `npm run test:tour`로 일곱 주제의 단계 이동, 관찰 문항, 기록과 독립적인 표본 바로가기를 확인합니다.
 - `npm run test:recall`은 기록별 이동과 복습·가림을, `npm run test:recovery`는 끊긴 사진의 재요청과 이전 화면 요청 취소를 검사합니다. `npm run bench:menus`로 첫 화면, 개별 목록, 검색까지의 요청 수와 표시 시간을 비교합니다.
 - `npm run bench:start`로 느린 연결에서 메뉴와 표지가 준비되는 시간을 확인합니다. `npm run test:start`는 첫 화면에서 전장 타일, 원본 증례, 입체 데이터를 불러오지 않는지 검사합니다.
 - `npm run bench:tiles`는 로컬에서 동일한 고배율 시야를 번갈아 열어 기본 이미지와 이미지 비트맵의 준비 시간, 타일 수와 전송량을 기록합니다. [타일별 원본 대조](scripts/tiles/README.md)에서는 고배율 사진을 브라우저에 표시한 뒤 색과 구조를 비교합니다. `TILE_LEVEL=base`를 지정하면 전장 피라미드의 최상세 단계에서 측정합니다. 관찰점 고배율 타일 4,270개 중 1,579개, 피라미드 타일 13,596개 중 782개를 AVIF로 제공합니다. AVIF와 WebP를 모두 지원하는 브라우저를 사용하세요.

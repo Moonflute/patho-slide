@@ -8,11 +8,12 @@ const routes=[
   ['', '.sh-task',3],
   ['start/review','.rc-entry'],
   ['start/guide/colon','.tg-choices button[aria-pressed=true] img'],
+  ['start/guide/plexus','.tg-choices button[aria-pressed=true] img'],
   ['start/guide/blood','.tg-choices button[aria-pressed=true] img'],
   ['start/slides/kidney','.sh-item',2],
   ['start/mol/lab','.sh-item[data-id=cases-her2-blocks] img'],
   ['start/models','.sh-item[data-id=models-gross-heart]'],
-  ['start/models/measured','.sh-gallery .sh-item',22],
+  ['start/models/measured','.sh-gallery .sh-item',26],
   ['start/pairs/read','[data-id=read-adenoma] .sh-half img',2],
   ['start/hem/cells','.sh-item[data-id=hem-segmented_neutrophil] img'],
   ['start/mol/3d','.sh-item[data-id=mol-1M17] img'],
@@ -34,6 +35,11 @@ const routes=[
   ['anatomy/tissue/acinus','.gb-work[data-level=acinus] .gb-solid canvas[data-quality=fine]'],
   ['anatomy/tissue/acinus/stains','.td-field[data-state=ready]',2],
   ['anatomy/barrier/wall','.gb-volume canvas[data-quality=fine]'],
+  ['anatomy/plexus/donor','.px-optical canvas[data-source=native]'],
+  ['anatomy/plexus/donor','.px-space canvas[data-quality=fine]'],
+  ['anatomy/plexus/donor/compare','.px-box img',4],
+  ['anatomy/plexus/transition/wall-markers','.px-photo canvas[data-quality=fine]',2],
+  ['anatomy/plexus/distal/biopsy-control','.px-photo canvas[data-quality=fine]',2],
   ['anatomy/crypt/straight','.cr-desk[data-type=straight] canvas[data-quality=fine]',2],
   ['anatomy/crypt/cryptitis/he-41','.cr-desk[data-type=cryptitis] canvas[data-quality=fine]',2],
   ['anatomy/crypt/abscess/plane-31-2','.cr-desk[data-type=abscess] canvas[data-quality=fine]',2],
@@ -130,6 +136,9 @@ try{
   assert.ok((await page.goto(url+'specimens/cases.html')).ok())
   assert.equal(await page.locator('article[id]').count(),33)
   assert.equal(await page.locator('article li[id]').count(),197)
+  assert.ok((await page.goto(url+'specimens/plexus.html')).ok())
+  assert.equal(await page.locator('[id^=paper-PMC]').count(),3)
+  assert.match(await page.locator('body').textContent(),/10\.26275\/whgt-j5vy/)
   assert.ok((await page.goto(url+'specimens/crypt.html')).ok())
   assert.equal(await page.locator('article[id]').count(),4)
   assert.equal(await page.locator('article li[id]').count(),17)

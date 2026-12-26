@@ -17,10 +17,10 @@ function scan(key,point=0,correct=true,certainty='보통'){
 }
 test('review uses the correct photographic pair, learning goal and guided step for every exercise',()=>{
   const rows=records(collect(),now)
-  assert.equal(count(rows),137)
-  assert.equal(count(rows,'unseen'),137)
+  assert.equal(count(rows),141)
+  assert.equal(count(rows,'unseen'),141)
   assert.equal(initial(rows),'unseen')
-  for(const [key,n] of [['tour',24],['panel',68],['scan',45]]){
+  for(const [key,n] of [['tour',28],['panel',68],['scan',45]]){
     assert.equal(count(rows.filter(r=>r.action.track===key)),n)
   }
   for(const course of courses)assert.equal(guideFeatures[course.id].length,course.steps.length)
@@ -43,7 +43,7 @@ test('review uses the correct photographic pair, learning goal and guided step f
     }
   }
   assert.equal(photos.size,0)
-  assert.equal(guides.size,24)
+  assert.equal(guides.size,28)
   for(const word of pitfalls)assert.ok(features[selectedFeature(word)])
 })
 test('missed questions, due slides and low-confidence readings stay distinct from successful ones',()=>{
@@ -52,8 +52,8 @@ test('missed questions, due slides and low-confidence readings stay distinct fro
   data.panels={'her2-blocks':['new','review','passed'],'glioma-idh':['review','review']}
   data.scans=[scan('coad',0,false),scan('kidney',1),scan('adenoma',1,true,'낮음')]
   const list=records(data,now)
-  assert.equal(count(list),137)
-  assert.equal(count(list,'unseen'),129)
+  assert.equal(count(list),141)
+  assert.equal(count(list,'unseen'),133)
   assert.equal(count(list,'repeat'),4)
   assert.equal(count(list,'done'),4)
   assert.equal(initial(list),'repeat')

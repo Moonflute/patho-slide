@@ -59,6 +59,8 @@
  .tg-choices{display:grid;grid-template-columns:repeat(3,1fr)}
  .sh-home .tg-choices button{display:grid;grid-template-columns:minmax(0,auto) auto;justify-content:center;gap:8px;min-height:40px;border-right:var(--faint)}
  .tg-head,.tg-choices img,.tg-choices span span{display:none}
+ .tg-choices button:last-child:nth-child(3n+1){grid-column:1/-1}
+ .tg-choices button:last-child:nth-child(3n+1) span span{display:inline;margin-left:12px}
  .tg-choices button[aria-pressed=true]{box-shadow:inset 0 -2px var(--edge)}
  .tg-intro small{font-size:12px}
  .tg-intro p{font-size:13px}

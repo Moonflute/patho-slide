@@ -1,0 +1,92 @@
+{
+  "title": "Three-dimensional imaging of the enteric nervous system in human pediatric colon reveals new features of Hirschsprung disease",
+  "url": "https://sparc.science/datasets/423/version/1",
+  "publication": "2025-01-25",
+  "doi": "10.26275/whgt-j5vy",
+  "authors": [
+    "Joshua D Eisenberg",
+    "Rebecca P Bradley",
+    "Kahleb D Graham",
+    "Rachel H Cerón",
+    "Amanda M Lemke",
+    "Katherine Beigel",
+    "Benjamin J Wilkins",
+    "Ali Naji",
+    "Robert Heuckeroth"
+  ],
+  "license": "cc-by-4.0",
+  "bucket": "https://sparc-prod-aod-discover-publish50-use1.s3.amazonaws.com/423/",
+  "manifestSha256": "28c93d0903d7b90cf9e40c855d283b1f81d7949e96cb007f662325756529c312",
+  "siteSha256": "3148cee9630e0715901d6a45f19a1fb3380304113e0cf48087d616417f0d62ce",
+  "markerSha256": "ea0d7fea0e4f6e29633c15be53dbdf94106d5bb5ab3b72e469fc244df50909c8",
+  "fields": [
+    {
+      "id": "donor",
+      "index": 516,
+      "package": "N:package:ec972df8-d2fa-4323-a545-09a6a5da3b99",
+      "size": 236069952,
+      "sha256": "977472b01fdc600d85f37a27f674f0c3e0d76a29710665277f9cca31e6c37a5b",
+      "origin": [
+        420,
+        264,
+        0
+      ],
+      "extent": [
+        352,
+        352,
+        61
+      ]
+    },
+    {
+      "id": "margin",
+      "index": 224,
+      "package": "N:package:afa66659-99a2-4760-9461-1f058112bbfb",
+      "size": 126587104,
+      "sha256": "70ab8518ab285be647800ad8290299fc40b2cae47a6d3d22d7f3c3c4cda014fd",
+      "origin": [
+        164,
+        80,
+        0
+      ],
+      "extent": [
+        320,
+        320,
+        52
+      ]
+    },
+    {
+      "id": "transition",
+      "index": 280,
+      "package": "N:package:d7c70524-8248-49b6-baba-f6909b69383f",
+      "size": 172836320,
+      "sha256": "8bf8907226a350845f1956d1b0865a98515bd0e40bedf52a3850f4d469692939",
+      "origin": [
+        344,
+        200,
+        0
+      ],
+      "extent": [
+        304,
+        304,
+        71
+      ]
+    },
+    {
+      "id": "distal",
+      "index": 262,
+      "package": "N:package:c03bd92e-5250-432f-b9fe-0953dde13c99",
+      "size": 119317472,
+      "sha256": "1d76ed049acb7968c84e8a96dd2821ac1c6970e972480ff45d1e526a86705c9b",
+      "origin": [
+        276,
+        168,
+        0
+      ],
+      "extent": [
+        280,
+        280,
+        49
+      ]
+    }
+  ]
+}

@@ -7,10 +7,11 @@ import {scans} from '../src/wsi.ts'
 import {readings} from '../src/reading.ts'
 import {parsePair} from '../src/cases/studies.ts'
 import {studies} from '../src/clinical/directory.ts'
+import {specimens} from '../src/plexus/directory.ts'
 import {series} from '../src/sections/directory.ts'
 
-test('24 observation tasks link to six independent four-step courses and existing materials',()=>{
-  assert.equal(courses.length,6)
+test('28 observation tasks link to seven independent four-step courses and existing materials',()=>{
+  assert.equal(courses.length,7)
   assert.equal(findCourse('none'),undefined)
   assert.equal(tourPath(),'start/guide')
   const paths=new Set()
@@ -32,12 +33,13 @@ test('24 observation tasks link to six independent four-step courses and existin
         else if(p[1]==='stain')assert.ok(studies.some(r=>r.id===p[2]))
         else assert.ok(['mol','hem'].includes(p[1]))
       }else if(p[0]==='anatomy'&&p[1]==='tissue')assert.ok(series.some(s=>s.id===p[2]))
+      else if(p[0]==='anatomy'&&p[1]==='plexus')assert.ok(specimens.some(s=>s.id===p[2]))
       else assert.ok(/^(blood\/|anatomy\/barrier\/|GI-01$)/.test(step.path))
       assert.deepEqual(readTicket({id:course.id,at},'#'+step.path),{id:course.id,at})
       paths.add(step.path)
     }
   }
-  assert.equal(paths.size,24)
+  assert.equal(paths.size,28)
 })
 test('answers survive a partial session, skip unanswered items, revise and clear without storing any text',()=>{
   const empty=parse(null,4)

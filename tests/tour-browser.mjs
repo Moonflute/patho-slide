@@ -38,7 +38,8 @@ const ready=async path=>{
   await wait('.tg-bar[data-origin="'+path+'"]')
   let current=path.split('/').slice(0,3).join('/')
   if(current.endsWith('/stains'))current=current.slice(0,-7)
-  const target=path.startsWith('slide/')?'.ps-pane[data-slide='+path.slice(6)+'] .ps-plate[data-quality=fine]':
+  const target=path.startsWith('anatomy/plexus/')?(path.includes('/spot-')?'.px-optical canvas[data-source=native]':'.px-photo canvas[data-quality=fine]'):
+    path.startsWith('slide/')?'.ps-pane[data-slide='+path.slice(6)+'] .ps-plate[data-quality=fine]':
     path==='GI-01'?'.model canvas[data-quality=fine][data-backend=volume]':
     path.includes('/stains')?'.td-field[data-state=ready]':
     path.startsWith('anatomy/tissue/')?'.gb-work[data-level='+path.split('/')[2]+'] .gb-solid canvas[data-quality=fine]':
@@ -50,7 +51,7 @@ const ready=async path=>{
     path.includes('/pathway/')?'.mc-stage canvas[data-quality=fine]':
     path.startsWith('atlas/mol/')?'canvas[data-id="'+path.split('/')[2]+'"][data-quality=fine]':
     path.includes('/section/')?'.bf-spatial canvas[data-quality=fine]':'.bf-original img[data-state=ok]'
-  if(path.startsWith('anatomy/')){
+  if(path.startsWith('anatomy/')&&!path.startsWith('anatomy/plexus/')){
     if(!path.includes('/stains')){
       await wait('.gb-plane')
       if(await get('.gb-tabs').isVisible())await btn('3D 재구성')
@@ -88,7 +89,7 @@ try{
   assert.equal(files.some(f=>/\/(?:Tours|courses|StepBar|patho-ui-detail)-/.test(f)),false)
   await click('.sh-title .sh-walk')
   await wait('.tg-library')
-  assert.equal(await get('.tg-choices button').count(),6)
+  assert.equal(await get('.tg-choices button').count(),7)
   assert.equal(await get('.tg-steps li').count(),4)
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('.tg-choices img')).every(el=>el.naturalWidth))
   assert.equal(files.some(f=>/\/wsi\/|\.vol$|\/cases\/|\/(?:Studio|HumanAtlas|Laboratory|StepBar|Resident|CaseViewer|Blood)-/.test(f)),false)

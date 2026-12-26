@@ -11,6 +11,7 @@ import {chapters} from '../../src/cases/topics.ts'
 import {observations} from '../../src/cases/observations.ts'
 import {pairFor,scans} from '../../src/wsi.ts'
 import {organs3d,origin} from '../../src/human/atlas.ts'
+import {details as nativePlanes} from '../../src/plexus/details.ts'
 import {series as tissueSeries} from '../../src/sections/directory.ts'
 import {cellFields} from '../../src/human/cellLinks.ts'
 import {units} from '../../src/human/unitIndex.ts'
@@ -124,6 +125,21 @@ export function inventory(){
   add('colon-3d','인체 조직 3D','대장샘 · 샘염, 샘농양과 구조 왜곡',colon3d.authors.join(', '),cc,'specimens/crypt.html',
     doi(colon3d.doi),'그림 3·5·8과 보충 영상 1–4 · 발췌, 시점 선택, 축소본과 WebP 변환 · '+colon3d.copyright,
     series([...visuals,...sourcePanels].map(k=>'crypt/'+k+'.webp')),[colon3d.title,colon3d.pmc,'궤양성 대장염 PAFhy-3D cryptitis abscess'])
+  const plexus=json('scripts/plexus/volumes.json')
+  assert.equal(plexus.license,'cc-by-4.0')
+  const channels=plexus.fields.flatMap(({id})=>[id+'.vol',id+'.webp',id+'-thumb.webp'])
+  const focal=Object.keys(nativePlanes).map(k=>k+'.vol')
+  add('plexus','인체 조직 3D','결장 근층간신경총 · 히르슈스프룽병',plexus.authors.join(', '),cc,'specimens/plexus.html#confocal',
+    doi(plexus.doi),'SPARC 423 v1 공초점 영상 4영역 · 시야 선별, 2 × 2 평균, 광학면 차분, 투영과 가색',
+    series([...channels,...focal].map(f=>'plexus/'+f)),[plexus.title,'HuC/D nNOS ChAT HSCR SPARC 423'])
+  const captions=['근층간신경총과 장벽의 층 · 면역염색','직장 생검 · 신경절세포와 칼레티닌','직장 생검 · 대조 염색']
+  for(const [index,paper] of json('scripts/plexus/papers.json').entries()){
+    assert.equal(paper.license,'cc-by-4.0')
+    const pmc=paper.pmcid.split('.')[0]
+    add('plexus-'+pmc,'현미경 사진',captions[index],paper.authors.join(', '),cc,'specimens/plexus.html#paper-'+pmc,
+      doi(paper.doi),'PMC 원문 그림 전체 JPEG · 화면에서 영역 선택과 확대',
+      series(paper.images.map(i=>'plexus/'+i.id+'.jpg')),[paper.title,paper.pmcid,paper.journal,'Hirschsprung'])
+  }
   const tissues=json('scripts/sections/sources.json')
   for(const {id,name,method,search} of tissueSeries){
     const study=tissues[id],prefix='tissue-'+id

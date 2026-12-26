@@ -68,6 +68,8 @@ try{
   }
   await row('public/wsi/ccrcc/detail/13/19.webp','slide-ccrcc')
   await row(url+'specimens/barrier-slit.vol','barrier')
+  await row('specimens/plexus/transition-14.vol','plexus')
+  await row('specimens/plexus/biopsy.jpg','plexus-PMC9343274')
   await row('10.18632/oncotarget.10291','paper-cle')
   await row('10.1111/pin.70203','case-13780411')
   await row('public/specimens/cases/papck.webp','case-8606058')

@@ -61,7 +61,7 @@ try{
   }
   await page.goto('about:blank')
   files.length=0
-  const sizes={models:[48,22,7,157,8,30],pairs:[23,39,17],slides:[22,23],hem:[8,9,49],mol:[17,14],stain:[10,14,2]}
+  const sizes={models:[48,26,7,157,8,30],pairs:[23,39,17],slides:[22,23],hem:[8,9,49],mol:[17,14],stain:[10,14,2]}
   let pictures=0
   for(const [mode,counts] of Object.entries(sizes)){
     await goto(mode,counts.reduce((a,b)=>a+b,0))
@@ -98,23 +98,23 @@ try{
   assert.deepEqual(files.filter(f=>f.endsWith('.vol')||f.endsWith('.wasm')||f.includes('/specimens/cases/')||f.includes('/wsi/')),[])
   console.log(pictures,'displayed thumbnails including those reused, no full-size cases, WSI tiles or 3D volumes in the lists')
   await set(390)
-  await goto('models/measured',22)
+  await goto('models/measured',26)
   await get('[aria-label="자료 종류"]').selectOption('회전 영상')
   await ready(4)
   assert.equal(await get('[data-id^="models-crypt-"]').count(),4)
   await get('[aria-label="자료 종류"]').selectOption('인체 조직 3D')
-  await ready(3)
+  await ready(7)
   await button('목록으로 보기').click()
   const search=get('[aria-label="통합 검색"]')
   await search.fill('cml')
   await get('[data-id="hem-cml-cp"]').waitFor()
   await search.press('Escape')
-  await ready(3)
+  await ready(7)
   assert.equal(await button('목록으로 보기').getAttribute('aria-pressed'),'true')
   await get('[data-id="models-tissue-acinus"] .sh-open').click()
   await get('.ha-atlas').waitFor()
   await page.keyboard.press('Escape')
-  await ready(3)
+  await ready(7)
   assert.equal(new URL(page.url()).hash,'#start/models/measured')
   await set(1440)
   await goto('pairs',79)

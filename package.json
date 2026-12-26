@@ -18,6 +18,8 @@
     "bench:barrier": "node tests/barrier-performance.mjs",
     "test:sources": "node tests/sources-browser.mjs",
     "test:fields": "node tests/fields-browser.mjs",
+    "test:plexus": "node tests/plexus-browser.mjs",
+    "bench:plexus": "node tests/plexus-performance.mjs",
     "test:crypt": "node tests/crypt-browser.mjs",
     "test:tour": "node tests/tour-browser.mjs",
     "test:browse": "node tests/browse-browser.mjs",

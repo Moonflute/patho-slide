@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../mark.svg">
+<title>대장 신경총과 직장 생검 · 자료 출처 · Patho Slide</title>
+<style>
+*{box-sizing:border-box}body{max-width:860px;margin:0 auto 55px;padding:0 22px;color:#213142;background:#fff;font:15px/1.64 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:#114e86;text-underline-offset:3px}nav{display:flex;justify-content:space-between;gap:9px;font-size:14px;padding:12px 0;border-bottom:1px solid #bac6d0}
+h1{font-size:23px;margin:23px 0 8px}h2{font-size:18px;border-top:2px solid #8495a6;padding-top:16px;margin:26px 0 5px}
+h3{font-size:16px;line-height:1.47;margin:0}p{margin:7px 0}article{padding:15px 0;border-top:1px solid #ccd3db}article:target{border-top:2px solid #215fa0}
+small,code,summary{font-size:13px;color:#465765}summary{cursor:pointer;text-decoration:underline}code{word-break:break-all}
+ul{margin:10px 0 4px;padding-left:21px}li+li{margin-top:6px}[lang=en]{word-break:normal}
+</style>
+<nav><a href="../#start/guide/plexus">신경총 실습 따라 하기</a><a href="../sources.html">이미지 출처</a></nav>
+<main>
+<h1>대장 신경총과 직장 생검</h1>
+<p><a href="#confocal">공초점 3D</a> · <a href="#wall">근육층 비교</a> · <a href="#biopsy">직장 생검</a> · <a href="#notes">판독 참고</a></p>
+<p>결장벽 근육층 사이의 신경절과 직장 생검의 점막하 신경절은 위치가 다릅니다. 공개한 공초점 자료와 세 논문의 사진은 서로 다른 연구의 예입니다. 한 환자의 연속된 검사로 연결할 수 없습니다.</p>
+<h2 id="confocal">소아 결장 · 공초점 3D</h2>
+<h3><a href="https://sparc.science/datasets/423/version/1" lang="en">Three-dimensional imaging of the enteric nervous system in human pediatric colon reveals new features of Hirschsprung disease</a></h3>
+<p>Joshua D Eisenberg, Rebecca P Bradley, Kahleb D Graham, Rachel H Cerón, Amanda M Lemke, Katherine Beigel, Benjamin J Wilkins, Ali Naji, Robert Heuckeroth<br>SPARC Portal · 자료 423, v1 · 2025 · <a href="https://doi.org/10.26275/whgt-j5vy">DOI 10.26275/whgt-j5vy</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></p>
+<p><a href="https://sparc-prod-aod-discover-publish50-use1.s3.amazonaws.com/423/manifest.json">공개 파일 목록</a> · <a href="https://api.datacite.org/dois/10.26275/whgt-j5vy">DataCite 이용 조건</a> · <a href="../#anatomy/plexus/donor/compare">네 시야 비교</a></p>
+<p>각 시야는 하나의 촬영 범위입니다. 기증 시야와 환자 절제연은 구분합니다. 절제 검체의 세 구역은 서로 떨어진 시야이며 일렬로 맞춘 연속 단면이 아닙니다. 각 검체의 위치는 자료의 <code>samples.xlsx</code>, 표지는 <code>resources.xlsx</code>와 CZI 채널 순서에 근거합니다.</p>
+<p>Patho Slide가 세 채널을 잘라 XY 방향 2 × 2 평균을 반올림하고 압축했습니다. 3D에 쓰인 XY 간격은 약 1.574 μm입니다. 추천 위치에서는 11개 XY 단면의 촬영 픽셀을 별도 차분 자료로 복원합니다. Z는 건너뛰지 않았습니다. 좌표와 파일 번호는 0부터, 화면의 층 번호는 1부터 셉니다.</p>
+<p>주황 HuC/D, 청록 nNOS, 연두 ChAT는 교육용 표시색입니다. 밝기 범위는 시야별로 설정했습니다. XY 잡음 완화를 끄면 평활화하지 않은 단면을 볼 수 있습니다. 입체 표면은 신호를 평활화한 후 밝기 기준으로 계산하고 음영을 더했습니다. 표면만으로 세포 경계, 신경의 연결이나 개수를 판단할 수 없습니다. 네 시야 비교와 썸네일은 각 채널 최대강도 투영을 합성한 WebP입니다.</p>
+<article id="donor">
+    <h3><a href="../#anatomy/plexus/donor">기증 대조군</a> · 근층간신경총의 세포체와 신경섬유</h3>
+    <p>별도 기증 대조군의 원위 결장 · X, Y, Z 축 순서</p>
+    <p>원자료 900 × 900 × 97 px · 촬영 간격 0.787215 × 0.787215 × 1 μm<br>
+      시작점 (420, 264, 0) · 발췌 352 × 352 × 61 px · 3D 격자 176 × 176 × 61<br>
+      원래 XY 간격을 복원하는 층은 화면의 21, 22, 26번입니다.
+      HuC/D, nNOS, ChAT의 표시 범위는 각각 25–150, 57–179, 52–100입니다.</p>
+    <small>N:package:ec972df8-d2fa-4323-a545-09a6a5da3b99 · 파일 목록의 516번 인덱스</small>
+    <details><summary>원본 SHA-256과 배포 파일</summary>
+      <code>977472b01fdc600d85f37a27f674f0c3e0d76a29710665277f9cca31e6c37a5b</code>
+      <p>plexus/ · <code>donor.vol</code>, <code>donor.webp</code>, <code>donor-thumb.webp</code>, <code>donor-20.vol</code>, <code>donor-21.vol</code>, <code>donor-25.vol</code></p>
+    </details>
+  </article>
+<article id="margin">
+    <h3><a href="../#anatomy/plexus/margin">근위 절제연</a> · 신경절과 이어지는 섬유 다발</h3>
+    <p>한 히르슈스프룽병 절제 검체의 근위 절제연 · X, Y, Z 축 순서</p>
+    <p>원자료 900 × 900 × 52 px · 촬영 간격 0.787215 × 0.787215 × 1.044404 μm<br>
+      시작점 (164, 80, 0) · 발췌 320 × 320 × 52 px · 3D 격자 160 × 160 × 52<br>
+      원래 XY 간격을 복원하는 층은 화면의 17, 19, 26번입니다.
+      HuC/D, nNOS, ChAT의 표시 범위는 각각 11–25, 16–26, 14–25입니다.</p>
+    <small>N:package:afa66659-99a2-4760-9461-1f058112bbfb · 파일 목록의 224번 인덱스</small>
+    <details><summary>원본 SHA-256과 배포 파일</summary>
+      <code>70ab8518ab285be647800ad8290299fc40b2cae47a6d3d22d7f3c3c4cda014fd</code>
+      <p>plexus/ · <code>margin.vol</code>, <code>margin.webp</code>, <code>margin-thumb.webp</code>, <code>margin-16.vol</code>, <code>margin-18.vol</code>, <code>margin-25.vol</code></p>
+    </details>
+  </article>
+<article id="transition">
+    <h3><a href="../#anatomy/plexus/transition">이행부</a> · 선형 신호와 점상 신호</h3>
+    <p>한 히르슈스프룽병 절제 검체의 첫 이행부 구역 · X, Y, Z 축 순서</p>
+    <p>원자료 900 × 900 × 71 px · 촬영 간격 0.787215 × 0.787215 × 1 μm<br>
+      시작점 (344, 200, 0) · 발췌 304 × 304 × 71 px · 3D 격자 152 × 152 × 71<br>
+      원래 XY 간격을 복원하는 층은 화면의 9, 15번입니다.
+      HuC/D, nNOS, ChAT의 표시 범위는 각각 33–53, 39–80, 33–69입니다.</p>
+    <small>N:package:d7c70524-8248-49b6-baba-f6909b69383f · 파일 목록의 280번 인덱스</small>
+    <details><summary>원본 SHA-256과 배포 파일</summary>
+      <code>8bf8907226a350845f1956d1b0865a98515bd0e40bedf52a3850f4d469692939</code>
+      <p>plexus/ · <code>transition.vol</code>, <code>transition.webp</code>, <code>transition-thumb.webp</code>, <code>transition-8.vol</code>, <code>transition-14.vol</code></p>
+    </details>
+  </article>
+<article id="distal">
+    <h3><a href="../#anatomy/plexus/distal">원위부</a> · 근육층의 배경과 신경절의 구별</h3>
+    <p>한 히르슈스프룽병 절제 검체의 원위 결장 · X, Y, Z 축 순서</p>
+    <p>원자료 900 × 900 × 49 px · 촬영 간격 0.787215 × 0.787215 × 1 μm<br>
+      시작점 (276, 168, 0) · 발췌 280 × 280 × 49 px · 3D 격자 140 × 140 × 49<br>
+      원래 XY 간격을 복원하는 층은 화면의 3, 8, 44번입니다.
+      HuC/D, nNOS, ChAT의 표시 범위는 각각 24–35, 22–40, 23–45입니다.</p>
+    <small>N:package:c03bd92e-5250-432f-b9fe-0953dde13c99 · 파일 목록의 262번 인덱스</small>
+    <details><summary>원본 SHA-256과 배포 파일</summary>
+      <code>1d76ed049acb7968c84e8a96dd2821ac1c6970e972480ff45d1e526a86705c9b</code>
+      <p>plexus/ · <code>distal.vol</code>, <code>distal.webp</code>, <code>distal-thumb.webp</code>, <code>distal-2.vol</code>, <code>distal-7.vol</code>, <code>distal-43.vol</code></p>
+    </details>
+  </article>
+<h2 id="wall">결장벽 근육층 비교</h2>
+<p><a href="../#anatomy/plexus/donor/wall">신경절 분포</a> · <a href="../#anatomy/plexus/donor/wall-layers">근육층 찾기</a> · <a href="../#anatomy/plexus/donor/wall-distal">원위부 대조</a> · <a href="../#anatomy/plexus/donor/wall-markers">뉴런과 신경교</a></p>
+<p>아래 논문 세 편의 그림은 PMC의 JPEG 파일 그대로 배포합니다. 학습창에서는 패널을 나누고 크기를 조절해 나란히 놓았습니다. 설명과 사용자가 켠 원형 표시는 Patho Slide가 덧붙였습니다. 각 논문의 배율과 범례를 확인하세요.</p>
+<article id="paper-PMC9406109">
+    <h3><a href="https://doi.org/10.3390/biom12081101" lang="en">A Novel Method for Identifying the Transition Zone in Long-Segment Hirschsprung Disease: Investigating the Muscle Unit to Ganglion Ratio</a></h3>
+    <p>Wendy Yang, Jenny Pham, Sebastian K. King, Donald F. Newgreen, Heather M. Young, Lincon A. Stamp, Marlene M. Hao<br><i>Biomolecules</i> · 2022 · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9406109/">PMC9406109.1</a> · DOI 10.3390/biom12081101</p>
+    <p>© 2022 by the authors. Licensee MDPI, Basel, Switzerland. · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></p>
+    <ul><li>그림 1 · 이행부 결장벽 H&E<br>
+      <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC9406109.1/biomolecules-12-01101-g001.jpg">PMC 원본</a> ·
+      <a href="plexus/layers.jpg">전체 그림 layers.jpg</a>
+    </li><li>그림 2A, B와 삽입 사진 B′, C · 근위부, 이행부와 무신경절 구역<br>
+      <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC9406109.1/biomolecules-12-01101-g002.jpg">PMC 원본</a> ·
+      <a href="plexus/wall.jpg">전체 그림 wall.jpg</a>
+    </li><li>그림 3A, B · 신경절의 DAPI, HuC/D, S100B, 합성<br>
+      <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC9406109.1/biomolecules-12-01101-g003.jpg">PMC 원본</a> ·
+      <a href="plexus/markers.jpg">전체 그림 markers.jpg</a>
+    </li></ul>
+  </article>
+<h2 id="biopsy">직장 생검과 내부 대조</h2>
+<p><a href="../#anatomy/plexus/donor/biopsy">H&E</a> · <a href="../#anatomy/plexus/donor/biopsy-ache">AChE</a> · <a href="../#anatomy/plexus/donor/biopsy-cal">칼레티닌</a> · <a href="../#anatomy/plexus/donor/biopsy-control">내부 대조</a> · <a href="../#anatomy/plexus/donor/biopsy-fiber">고배율</a></p>
+<article id="paper-PMC9343274">
+    <h3><a href="https://doi.org/10.1007/s00428-022-03334-3" lang="en">Diagnostic accuracy of calretinin and acetylcholinesterase staining of rectal suction biopsies in Hirschsprung disease examined by unexperienced pathologists</a></h3>
+    <p>L. Beltman, J. D. Windster, J. J. T. H. Roelofs, J. P. van der Voorn, J. P. M. Derikx, R. Bakx<br><i>Virchows Archiv</i> · 2022 · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9343274/">PMC9343274.1</a> · DOI 10.1007/s00428-022-03334-3</p>
+    <p>© The Author(s) 2022 · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></p>
+    <ul><li>그림 1a–f · H&E와 칼레티닌 파라핀 절편, AChE 동결 절편<br>
+      <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC9343274.1/428_2022_3334_Fig1_HTML.jpg">PMC 원본</a> ·
+      <a href="plexus/biopsy.jpg">전체 그림 biopsy.jpg</a>
+    </li></ul>
+  </article>
+<article id="paper-PMC11049477">
+    <h3><a href="https://doi.org/10.3390/children11040428" lang="en">Clinical Relevance of Pathological Diagnosis of Hirschsprung’s Disease with Acetylcholine-Esterase Histochemistry or Calretinin Immunohistochemistry</a></h3>
+    <p>Philipp Romero, Astrid Burger, Erica Wennberg, Stefanie Schmitteckert, Stefan Holland-Cunz, Constantin Schwab, Patrick Günther<br><i>Children</i> · 2024 · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11049477/">PMC11049477.1</a> · DOI 10.3390/children11040428</p>
+    <p>© 2024 by the authors. Licensee MDPI, Basel, Switzerland. · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></p>
+    <ul><li>그림 1A–C · 칼레티닌 양성 신경섬유와 내부 양성 대조<br>
+      <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11049477.1/children-11-00428-g001.jpg">PMC 원본</a> ·
+      <a href="plexus/control.jpg">전체 그림 control.jpg</a>
+    </li></ul>
+  </article>
+<h2 id="notes">판독 참고</h2>
+<p>아래 문헌은 배경 설명에 참고했습니다. 이들 문헌의 그림을 가져오지 않았습니다.</p>
+<ul>
+<li><a href="https://doi.org/10.1053/j.gastro.2024.02.045">Eisenberg 등 · 소아 장신경계 3D 연구</a> · 공초점 영상의 원자료에는 위 SPARC 기탁 자료의 이용 조건이 적용됩니다.</li>
+<li><a href="https://doi.org/10.1002/jpn3.70442">ERNICA 개정 지침</a> · 직장 조직의 채취 위치와 점막하층, 진단의 전제</li>
+<li><a href="https://doi.org/10.1136/wjps-2024-000882">Surgical pathology of Hirschsprung disease</a> · 직장 생검과 절제 검체의 해석</li>
+</ul>
+<p>전공의 학습용이며 전문의 검토 전입니다. 개별 검체의 진단과 치료 결정에는 사용할 수 없습니다. 원저자의 보증이나 검토를 뜻하지 않습니다.</p>
+</main>
+</html>

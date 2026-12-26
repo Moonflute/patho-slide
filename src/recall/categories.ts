@@ -14,7 +14,8 @@ export const guideFeatures:Record<string,Feature[]>={
   breast:['tissue','stain','gene','gene'],
   blood:['cell','plane','cell','gene'],
   pancreas:['tissue','plane','stain','tissue'],
-  lung:['tissue','stain','gene','gene']
+  lung:['tissue','stain','gene','gene'],
+  plexus:['plane','cell','sample','control']
 }
 export const panelFeatures:Record<Investigation,Feature[]>={
   'her2-blocks':['cell','gene','sample'],

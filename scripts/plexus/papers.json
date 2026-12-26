@@ -1,0 +1,96 @@
+[
+  {
+    "title": "A Novel Method for Identifying the Transition Zone in Long-Segment Hirschsprung Disease: Investigating the Muscle Unit to Ganglion Ratio",
+    "journal": "Biomolecules",
+    "authors": [
+      "Wendy Yang",
+      "Jenny Pham",
+      "Sebastian K. King",
+      "Donald F. Newgreen",
+      "Heather M. Young",
+      "Lincon A. Stamp",
+      "Marlene M. Hao"
+    ],
+    "pmcid": "PMC9406109.1",
+    "doi": "10.3390/biom12081101",
+    "year": 2022,
+    "license": "cc-by-4.0",
+    "xmlSha256": "170908f7dbd31e4897a7458b4730ed28be1b5dd287d08a5e29d2dfedde73ad8e",
+    "images": [
+      {
+        "fig": 1,
+        "id": "layers",
+        "file": "biomolecules-12-01101-g001.jpg",
+        "sha256": "10ac0fb780086077adc1da364b71d5c2b710496e75d65c2a7cf0c4a8a68d99fb",
+        "size": 232086
+      },
+      {
+        "fig": 2,
+        "id": "wall",
+        "file": "biomolecules-12-01101-g002.jpg",
+        "sha256": "0e62c838e808c76b2ef3d602bbbd104506655a5cebcb5e2748b6d55b3bb0f53c",
+        "size": 350958
+      },
+      {
+        "fig": 3,
+        "id": "markers",
+        "file": "biomolecules-12-01101-g003.jpg",
+        "sha256": "b805c4a42be5b0900c0b28c7c062ab433fdf70368a3d62aac34a3d26e1a2672d",
+        "size": 187927
+      }
+    ]
+  },
+  {
+    "title": "Diagnostic accuracy of calretinin and acetylcholinesterase staining of rectal suction biopsies in Hirschsprung disease examined by unexperienced pathologists",
+    "journal": "Virchows Archiv",
+    "authors": [
+      "L. Beltman",
+      "J. D. Windster",
+      "J. J. T. H. Roelofs",
+      "J. P. van der Voorn",
+      "J. P. M. Derikx",
+      "R. Bakx"
+    ],
+    "pmcid": "PMC9343274.1",
+    "doi": "10.1007/s00428-022-03334-3",
+    "year": 2022,
+    "license": "cc-by-4.0",
+    "xmlSha256": "d25cc0aec47102ae594e1ea4f4006a998abfd0536314e202129084623ed69e7a",
+    "images": [
+      {
+        "fig": 1,
+        "id": "biopsy",
+        "file": "428_2022_3334_Fig1_HTML.jpg",
+        "sha256": "8e42e887a107b3ed690c595e35d09dd6185430600ebab6e947dc6ed5fdb52c6a",
+        "size": 207897
+      }
+    ]
+  },
+  {
+    "title": "Clinical Relevance of Pathological Diagnosis of Hirschsprung’s Disease with Acetylcholine-Esterase Histochemistry or Calretinin Immunohistochemistry",
+    "journal": "Children",
+    "authors": [
+      "Philipp Romero",
+      "Astrid Burger",
+      "Erica Wennberg",
+      "Stefanie Schmitteckert",
+      "Stefan Holland-Cunz",
+      "Constantin Schwab",
+      "Patrick Günther"
+    ],
+    "pmcid": "PMC11049477.1",
+    "doi": "10.3390/children11040428",
+    "year": 2024,
+    "license": "cc-by-4.0",
+    "xmlSha256": "5c91ad6a84937abb92c44bbd120a8bf747993ddd1ec5c3dafd19d0ce6e8566e9",
+    "images": [
+      {
+        "fig": 1,
+        "id": "control",
+        "file": "children-11-00428-g001.jpg",
+        "sha256": "9233fded002366054ebe792d9e0529534120b948607647c187f64a58291c371c",
+        "size": 262186
+      }
+    ]
+  }
+]

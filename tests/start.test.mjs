@@ -87,7 +87,7 @@ test('photographic and molecular navigation previews retain the actual study ref
   const {modelGroup,groups}=await import('../src/start/groups.ts')
   const {normalForReading}=await import('../src/wsi.ts')
   const list=catalogue(parsePlan(readFileSync('PLAN.md','utf8')))
-  assert.deepEqual(groups.models.map(g=>list.filter(m=>modelGroup(m.type)===g).length),[48,22,7,157,8,30])
+  assert.deepEqual(groups.models.map(g=>list.filter(m=>modelGroup(m.type)===g).length),[48,26,7,157,8,30])
   const names=[...Object.keys(scans).map(k=>'slide-'+k),...molecules.map(r=>'pdb-'+r.pdb),
     ...bloodTerms.filter(r=>!r.id.startsWith('pbc-')).map(r=>'bm-guide-'+r.id)]
   assert.equal(new Set(names).size,117)
@@ -114,7 +114,7 @@ test('each lazy list matches the dictionary, with independent search terms and s
   const menus=buildMenus(parsePlan(readFileSync('PLAN.md','utf-8')))
   const all=menuFor(menus,'all').rows
   assert.equal(all.length,new Set(all.map(r=>r.key)).size)
-  const sizes={slides:45,pairs:79,hem:66,stain:26,models:272,mol:31,practice:1}
+  const sizes={slides:45,pairs:79,hem:66,stain:26,models:276,mol:31,practice:1}
   for(const [id,n] of Object.entries(sizes)){
     const {rows,anatomical}=menuFor(menus,id)
     assert.equal(anatomical.length,id==='models'?organs3d.length:0)

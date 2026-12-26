@@ -11,6 +11,13 @@ and 4:4:4 AVIF. Both are lossy derivatives of decoded RGB pixels.
 Selecting AVIF for an individual tile does not change its dimensions,
 scale, authorship or licensing.
 
+Enteric plexus images and volumes in specimens/plexus/, CC BY 4.0.
+Eisenberg et al., SPARC 423 v1, https://doi.org/10.26275/whgt-j5vy.
+Crops, 2 x 2 means, lossless focal plane deltas, projections and false colour.
+Whole journal figures by Yang et al., Beltman et al. and Romero et al.
+See specimens/plexus.html for the authors, figure numbers, DOI and changes
+and https://creativecommons.org/licenses/by/4.0/ for terms.
+
 Slide browser thumbnails, specimens/slide-*.webp. Square crops of each
 first observation area, 800 micrometres wide, resized to 96 pixels for
 navigation. All 45 previews are derivatives of the corresponding WSI.

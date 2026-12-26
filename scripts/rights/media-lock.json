@@ -744,6 +744,26 @@
     "by/4.0",
     "7221cfe03fdd89c6185f50be67bc523215a154cb5478a0417d9f36afa06d5d6b"
   ],
+  "plexus": [
+    23,
+    "by/4.0",
+    "77adb1b81ec78f91524b9c0b9e3340d2ebe3bf8f9fbcf236a983cfb7a903b0d5"
+  ],
+  "plexus-PMC9406109": [
+    3,
+    "by/4.0",
+    "594dada1fa4eea0f5ff19a03a1e07855b7dff762c1ae3103baf32ea09f40d61e"
+  ],
+  "plexus-PMC9343274": [
+    1,
+    "by/4.0",
+    "8a009cb6f02474ae78f0e14d067481b7f7dfe7786dcc424fe029d2d9534affa3"
+  ],
+  "plexus-PMC11049477": [
+    1,
+    "by/4.0",
+    "966f5ae6534f11d8dfb940e66b6ef019fb94b6ebfc9b3c0005dfe40c130902bd"
+  ],
   "tissue-lobule": [
     2,
     "by/4.0",

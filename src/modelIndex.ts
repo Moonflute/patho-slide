@@ -1,3 +1,4 @@
+import {specimens as plexuses,itemPath,plexusTags,source as plexusImage} from './plexus/directory.ts'
 import {crypts,cryptPath,still,rotationTitle} from './crypt/directory.ts'
 import {series as tissueStudies,tissuePath,tissueTitle} from './sections/directory.ts'
 import {photo,sets,sequence} from './serial/library.ts'
@@ -45,6 +46,11 @@ const measured:ModelEntry[]=tissueStudies.map(s=>({
   description:s.method+' · 다평면과 3D',path:tissuePath(s.id),poster:'./specimens/tissue-'+s.id+'.webp',
   search:s.topic+' '+s.search+' 실제 연속 단면 실측 인체 조직 '+s.method
 }))
+const ganglia:ModelEntry[]=plexuses.map(s=>({
+  id:'plexus-'+s.id,name:'대장 신경총 · '+s.label,topic:'GI-01',type:tissueTitle,source:'SPARC · 소아 결장',
+  description:s.topic,path:itemPath(s.id),poster:plexusImage(s.id+'-thumb.webp'),
+  search:[s.en,s.topic,plexusTags].join(' ')
+}))
 const colon:ModelEntry[]=crypts.map(c=>({
   id:'crypt-'+c.id,name:c.name,topic:'GI-01',type:rotationTitle,source:'Nojima 외 · 공개 회전 영상',
   description:c.detail+' · 96시점',path:cryptPath(c.id),poster:still(c.id,'thumb'),
@@ -71,8 +77,8 @@ export function catalogue(topics:Topic[]):ModelEntry[]{
         m.id==='L-06'?'neutrophil eosinophil basophil 호중구 호산구 호염기구':'' ].join(' ')}
   })
   // Give each imaging scale a visible entry without duplicating any model.
-  const all=[...grossModels,...cells,barrier,...measured,...colon,...blood,...slices,...optical,...diagrams,...lab]
-  const pick=['gross-heart','tissue-lobule','barrier','em-33','tissue-tubule','crypt-abscess','series-colon','blood-neutrophil','tissue-acinus','gross-large-intestine','unit-kidney-renal-corpuscle','chest','L-06','gross-kidney','em-37','gross-lung-ct','brain','em-16','gross-brain']
+  const all=[...grossModels,...cells,barrier,...measured,...colon,...ganglia,...blood,...slices,...optical,...diagrams,...lab]
+  const pick=['gross-heart','tissue-lobule','barrier','em-33','tissue-tubule','crypt-abscess','plexus-donor','series-colon','blood-neutrophil','tissue-acinus','gross-large-intestine','unit-kidney-renal-corpuscle','chest','L-06','gross-kidney','em-37','gross-lung-ct','brain','em-16','gross-brain']
   const priority=(id:string)=>{const i=pick.indexOf(id);return i<0?pick.length:i}
   return all.sort((a,b)=>priority(a.id)-priority(b.id))
 }

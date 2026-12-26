@@ -242,7 +242,7 @@
 @media (max-width:720px){
  .sh-organ{grid-template-columns:1fr 1fr;gap:2px;padding:0 10px}
  .sh-organ button.sh-disclose{display:grid;grid-template-columns:64px 32px minmax(0,1fr) 17px;font-size:14px;width:100%;grid-column:1/-1;min-height:48px;padding-inline:3px;text-align:left;gap:4px}
- .sh-disclose span{font-size:12px;color:var(--dim);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .sh-disclose span{font-size:12px;line-height:1.55;color:var(--dim);white-space:normal;word-break:keep-all;padding-block:5px}
  .sh-disclose svg{color:var(--soft)}
  .sh-organ[data-expanded=true] .sh-disclose svg{transform:rotate(180deg)}
  .sh-organ[data-expanded=true]{padding-bottom:9px}
