@@ -1,5 +1,6 @@
 // Generate each central section and its lossless region map at full size.
 // The six main tabs keep extra spatial detail in the normal section.
+import { regionMap } from './region-png.mjs'
 import { chromium } from 'playwright'
 import { existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
@@ -36,14 +37,13 @@ try {
         const {image,cells}=finishLayer(job.layer,0)
         ctx.putImageData(image,0,0)
         const photo=el.toDataURL('image/webp',high?.94:.91).split(',')[1]
-        const pixels=new Uint32Array(image.data.buffer)
-        for(let k=0;k<cells.length;k++)pixels[k]=0xff000000|cells[k]*0x303030
-        ctx.putImageData(image,0,0)
-        const ids=el.toDataURL('image/png').split(',')[1]
-        return [photo,ids]
+        const bytes=new Uint8Array(cells)
+        let ids=''
+        for(let i=0;i<bytes.length;i+=32768)ids+=String.fromCharCode(...bytes.subarray(i,i+32768))
+        return [photo,{w,h,values:btoa(ids)}]
       },{topic,altered,high})
       await writeFile('public/specimens/'+name+'-hd.webp',Buffer.from(photo,'base64'))
-      await writeFile('public/specimens/'+name+'-ids.png',Buffer.from(ids,'base64'))
+      await writeFile('public/specimens/'+name+'-ids.png',regionMap(ids.w,ids.h,Buffer.from(ids.values,'base64')))
       const preview=await page.evaluate(async({topic,altered})=>{
         const {prepareOrgan}=await import('/src/microanatomy.ts')
         const {finishLayer}=await import('/src/slide.ts')

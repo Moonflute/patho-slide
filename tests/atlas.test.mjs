@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {inflateSync} from 'node:zlib'
+import {regionMap} from '../scripts/region-png.mjs'
 import {parsePlan} from '../src/catalog.ts'
 import {patterns,primary,organLabels,defaultAngle,regionChange} from '../src/atlasCatalog.ts'
 import {prepareOrgan} from '../src/microanatomy.ts'
@@ -116,6 +118,10 @@ test('all variants have a full resolution first section and a matching region ma
     const bytes=suffix=>readFileSync(new URL('../public/specimens/'+code+suffix,import.meta.url))
     const webp=buf=>buf.toString('ascii',12,16)==='VP8X'?[buf.readUIntLE(24,3)+1,buf.readUIntLE(27,3)+1]:[buf.readUInt16LE(26)&16383,buf.readUInt16LE(28)&16383]
     const ids=bytes('-ids.png')
+    assert.equal(ids[24],4)
+    assert.equal(ids[25],3)
+    assert.equal(ids.toString('ascii',37,41),'PLTE')
+    assert.ok(ids.subarray(41,59).every((v,i)=>v===Math.floor(i/3)*48))
     assert.deepEqual(webp(bytes('-hd.webp')),[ids.readUInt32BE(16),ids.readUInt32BE(20)])
   }
 })
@@ -132,4 +138,20 @@ test('thyroid follicles contain acellular colloid and change calibre through ser
   }
   assert.ok(lumen>3000&&dark>300)
   assert.notDeepEqual(centre.cells,deeper.cells)
+})
+
+test('hit-map packing round trips odd and even widths and never aliases region IDs',()=>{
+  for(const w of [1,7,38,1440]){
+    const h=59
+    const data=Uint8Array.from({length:w*h},(_,i)=>(i*5+Math.floor(i/17))%6)
+    const png=regionMap(w,h,data)
+    const i=png.indexOf('IDAT')
+    const bytes=inflateSync(png.subarray(i+4,i+4+png.readUInt32BE(i-4)))
+    const stride=1+Math.ceil(w/2)
+    for(let j=0;j<data.length;j++){
+      const x=j%w,y=Math.floor(j/w),v=bytes[stride*y+1+(x>>1)]
+      assert.equal(x&1?v&15:v>>4,data[j])
+    }
+  }
+  assert.throws(()=>regionMap(1,1,new Uint8Array([6])))
 })
