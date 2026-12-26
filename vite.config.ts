@@ -1,21 +1,67 @@
-import { defineConfig } from 'vite'
+import {readFileSync} from 'node:fs'
+import {defineConfig} from 'vite'
+import {parsePlan} from './src/catalog.ts'
+import {isMode} from './src/start/index.ts'
+import {buildMenus,menuFor} from './src/start/menu.ts'
+
+let lastPlan=''
+let menus:ReturnType<typeof buildMenus>|undefined
 
 // Keep assets and the rendering worker relative to the document on project Pages.
 export default defineConfig({
   base: './',
   plugins: [{
+    name: 'curriculum',
+    enforce: 'pre',
+    // Ship the index, excluding the surrounding planning and audit text.
+    // Keep the markdown as the only source, including in the dev server.
+    load(id){
+      const [path,query]=id.split('?')
+      if(!path.endsWith('/PLAN.md')||!query)return
+      if(query!=='topics'&&!query.startsWith('menu-'))return
+      this.addWatchFile(path)
+      const text=readFileSync(path,'utf8')
+      const topics=parsePlan(text)
+      if(!topics.length)throw Error('No exercises in PLAN.md')
+      if(query==='topics')return 'export default '+JSON.stringify(topics)
+      const name=query.slice('menu-'.length)
+      if(name!=='all'&&!isMode(name))throw Error('Unknown directory '+name)
+      if(!menus||lastPlan!==text){
+        menus=buildMenus(topics)
+        lastPlan=text
+      }
+      return 'export default '+JSON.stringify(menuFor(menus,name))
+    },
+  },{
     name: 'preload-start',
     apply: 'build',
     // Only a start route needs the task selector. Begin fetching its
     // module and styles while React loads. Keep all deep links independent.
     transformIndexHtml(_html, { bundle }) {
-      const start = Object.values(bundle ?? {}).find(c =>
-        c.type === 'chunk' && c.facadeModuleId?.endsWith('/start/Start.tsx'))
-      if (!start || start.type !== 'chunk') return
-      const js = [start.fileName, ...start.imports.filter(name => !_html.includes('./' + name))]
-      const css = [...(start.viteMetadata?.importedCss ?? [])]
+      const chunks=Object.values(bundle??{}).filter(chunk=>chunk.type==='chunk')
+      function resources(ending:string,prior:string[]=[]){
+        const entry=chunks.find(chunk=>chunk.facadeModuleId?.endsWith(ending))
+        if(!entry)return []
+        const paths=[entry.fileName,...entry.imports,...(entry.viteMetadata?.importedCss??[])]
+        return paths.filter(path=>!_html.includes('./'+path)&&!prior.includes(path))
+      }
+      const start=resources('/start/Start.tsx')
+      if(!start.length)return
+      const browse=resources('/start/Browse.tsx',start)
+      const lists=Object.fromEntries(chunks.flatMap(chunk=>{
+        const name=chunk.facadeModuleId?.split('/PLAN.md?menu-')[1]
+        return name&&isMode(name)?[[name,chunk.fileName]]:[]
+      }))
+      const guide=resources('/tour/Tours.tsx',start)
+      const review=resources('/recall/ReviewBoard.tsx',start)
       const preload = `if(!location.hash||location.hash==='#start'||location.hash.startsWith('#start/')){
-  for(const path of ${JSON.stringify([...js,...css])}){
+  const key=location.hash.split('/')[1]
+  const list=${JSON.stringify(lists)}[key]
+  const paths=${JSON.stringify(start)}
+  if(typeof list==='string')paths.push(list,...${JSON.stringify(browse)})
+  if(key==='guide')paths.push(...${JSON.stringify(guide)})
+  if(key==='review')paths.push(...${JSON.stringify(review)})
+  for(const path of paths){
     const link=document.createElement('link')
     link.rel=path.endsWith('.js')?'modulepreload':'preload'
     link.as=path.endsWith('.js')?'script':'style'

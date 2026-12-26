@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Search, X } from 'lucide-react'
 import './lab.css'
-import plan from '../PLAN.md?raw'
+import topics from '../PLAN.md?topics'
 import {dyes} from './stainLab'
-import { parsePlan } from './catalog'
 import { lessons } from './lessons'
 import { cases, micrographs, references, sourceFor, structures } from './pathology'
 import type { Specimen, Stain } from './anatomy'
 
-export const topics = parsePlan(plan)
+export {topics}
 const parts = [...new Set(topics.map(t=>t.part))]
 const paths = ['세포','조직','절편·염색','병리 변화','장기·병변']
 const available = new Map(lessons.map((l,i)=>[l.id,i]))

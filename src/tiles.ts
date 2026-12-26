@@ -1,3 +1,4 @@
+import {imageBlob} from './imageRequest.ts'
 import {tileFile} from './tileFile.ts'
 import {nearby, tilePlan, type Reference, type scanFor} from './wsi.ts'
 
@@ -11,9 +12,7 @@ async function decode(url:string,signal:AbortSignal,low:boolean):Promise<Tile>{
   // Decode a fetched blob off the main thread when supported. Keep a
   // regular image path for older clients and partial bitmap support.
   if(typeof createImageBitmap==='function'){
-    const response=await fetch(url,{signal,priority:low?'low':'auto'})
-    if(!response.ok)throw Error('Missing tile')
-    const blob=await response.blob()
+    const blob=await imageBlob(url,signal,low)
     try{return await createImageBitmap(blob)}
     catch{if(signal.aborted)throw signal.reason}
   }

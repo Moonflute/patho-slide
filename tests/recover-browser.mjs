@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict'
+import {localSite} from './localSite.mjs'
+if(process.env.VERIFY_PAGES)throw Error('Use the local server only')
+const {page,url,close}=await localSite()
+const errors=[],counts={}
+page.on('pageerror',e=>errors.push(e.message))
+try{
+  page.setDefaultTimeout(15000)
+  await page.route('**/specimens/seq-c*.webp',route=>{
+    const file=route.request().url().split('/').at(-1)
+    const n=counts[file]=(counts[file]??0)+1
+    if(n<=({'seq-c1-23-s.webp':1,'seq-c1-19-s.webp':2,'seq-c1-19.webp':1,'seq-c4-19.webp':1}[file]??0))
+      return route.fulfill({status:503,body:'busy'})
+    return route.continue()
+  })
+  await page.goto(url+'#anatomy/series/colon/19')
+  await page.waitForSelector('.ss-left canvas[data-native="40"][data-quality=fine]')
+  await page.waitForFunction(()=>document.querySelector('.ss-caption')?.textContent.includes('10× + 40×'))
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.ss-film img')).filter(img=>img.naturalWidth).length===7)
+  const retry=page.locator('.ss-error')
+  assert.match(await retry.textContent(),/미리보기 1장/)
+  assert.equal(counts['seq-c1-23-s.webp'],2)
+  assert.equal(counts['seq-c1-19-s.webp'],2)
+  await page.getByRole('button',{name:'입체',exact:true}).click()
+  await retry.click()
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.ss-film img')).filter(img=>img.naturalWidth).length===8)
+  assert.equal(counts['seq-c1-19-s.webp'],3)
+  assert.equal(counts['seq-c1-23-s.webp'],2)
+  assert.equal(counts['seq-c1-19.webp'],2)
+  assert.equal(counts['seq-c4-19.webp'],2)
+  assert.equal(Object.keys(counts).length,10)
+  assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),15)
+  assert.equal(await retry.count(),0)
+  console.log('One automatic retry, then targeted manual repair without refetching healthy images')
+  await page.route('**/crypt/abscess-5.webp',route=>route.abort(),{times:1})
+  await page.route('**/crypt/abscess-he.webp',route=>route.abort(),{times:1})
+  await page.goto(url+'#anatomy/crypt/abscess/he-42')
+  await page.waitForSelector('.cr-turn canvas[data-quality=fine]')
+  await page.waitForSelector('.cr-plate canvas[data-quality=fine]')
+  assert.equal(await page.locator('.cr-try').count(),0)
+  console.log('Transient interruption recovered on both the stain and high-resolution rotation view')
+  assert.deepEqual(errors,[])
+}finally{await close()}

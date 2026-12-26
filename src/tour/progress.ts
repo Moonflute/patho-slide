@@ -1,7 +1,7 @@
 import {readLocal,writeLocal} from '../plane.ts'
 import type {Course} from './courses.ts'
 
-export type Ticket={id:string;at:number}
+export type Ticket={id:string;at:number;origin?:'review'}
 export type Grades=Array<boolean|null>
 export type RecordOfCourse={answers:Grades;recent:number|null}
 const key='ps:tour:v1:'
@@ -42,5 +42,5 @@ export function readTicket(value:unknown,hash:string):Ticket|null{
   if(!hash||hash==='#'||/^#start(?:$|\/)/.test(hash))return null
   const v=value as Partial<Ticket>|null
   if(typeof v?.id!=='string'||!(/^[a-z]{2,18}$/).test(v.id)||!good(v.at,4))return null
-  return {id:v.id,at:v.at}
+  return v.origin==='review'?{id:v.id,at:v.at,origin:v.origin}:{id:v.id,at:v.at}
 }

@@ -107,3 +107,30 @@ test('photographic and molecular navigation previews retain the actual study ref
     assert.notEqual(kind(key),'정상 참고')
   }
 })
+
+import {buildMenus,menuFor} from '../src/start/menu.ts'
+import {searchRows} from '../src/start/search.ts'
+test('each lazy list matches the dictionary, with independent search terms and stable IDs',()=>{
+  const menus=buildMenus(parsePlan(readFileSync('PLAN.md','utf-8')))
+  const all=menuFor(menus,'all').rows
+  assert.equal(all.length,new Set(all.map(r=>r.key)).size)
+  const sizes={slides:45,pairs:79,hem:66,stain:26,models:272,mol:31,practice:1}
+  for(const [id,n] of Object.entries(sizes)){
+    const {rows,anatomical}=menuFor(menus,id)
+    assert.equal(anatomical.length,id==='models'?organs3d.length:0)
+    assert.equal(rows.length,n)
+    assert.ok(rows.every(r=>!r.index&&!r.alias&&!r.synonyms))
+    assert.deepEqual(rows.map(r=>r.path),all.filter(r=>r.id===id||id==='mol'&&r.exam).map(r=>r.path))
+    assert.ok(Buffer.byteLength(JSON.stringify(rows))<(id==='models'?84000:32000))
+  }
+  const find=q=>searchRows(all,q).map(x=>x.key)
+  for(const [q,name] of [['콩팥암','ccrcc'],['유방암','brca'],['대장암','coad'],['췌장암','pda'],['폐 샘암','luad'],['전립선암','prad']]){
+    for(const type of ['read','wsi'])assert.ok(find(q).includes(type+'-'+name),q)
+  }
+  for(const [a,b] of [['중성구','호중구'],['샘종','선종'],['갑상선','갑상샘'],['BCR::ABL1','BCR-ABL1'],['HER2','HER-2']])assert.deepEqual(find(a),find(b))
+  assert.equal(find('PS-005')[0],'wsi-kidney')
+  assert.equal(find('GU-01')[0],'lab-GU-01')
+  assert.deepEqual(find('유방 HER2').slice(0,2),['cases-her2-blocks','cases-lobular-her2'])
+  assert.deepEqual(find(' '),[])
+  assert.deepEqual(find('  -  '),[])
+})

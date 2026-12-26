@@ -1,14 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {photo,sequence,type Frame,type Key} from './library'
+import {photoImage as load} from '../imageRequest'
 
-function load(path:string,stop:AbortSignal,priority:'high'|'low'){
-  const img=new Image()
-  img.decoding='async';img.fetchPriority=priority
-  img.src=path
-  const cancel=()=>img.removeAttribute('src')
-  stop.addEventListener('abort',cancel,{once:true})
-  return img.decode().then(()=>img).finally(()=>stop.removeEventListener('abort',cancel))
-}
 function remember(cache:Map<string,HTMLImageElement>,path:string,img:HTMLImageElement){
   cache.delete(path);cache.set(path,img)
   if(cache.size>4)cache.delete(cache.keys().next().value!)
@@ -18,8 +11,10 @@ export function usePhotos(id:Key,frame:Frame,showHigh:boolean,playing:boolean){
   const seq=sequence(id),index=seq.indexOf(frame)
   const [thumbs,change]=useState<Array<HTMLImageElement|undefined>>([])
   const [motion,update]=useState<Array<HTMLImageElement|undefined>>([])
-  const [error,failed]=useState('')
-  const [reload,retry]=useState(0)
+  const [photoError,failed]=useState('')
+  const [reload,again]=useState(0)
+  const [broken,flag]=useState<Set<number>>(()=>new Set())
+  const [attempts,replace]=useState<Record<number,number>>({})
   const full=useRef(new Map<string,HTMLImageElement>())
   const [photos,set]=useState(new Map<string,HTMLImageElement>())
   const lowPath=photo(id,frame,'low')
@@ -64,6 +59,24 @@ export function usePhotos(id:Key,frame:Frame,showHigh:boolean,playing:boolean){
     return ()=>ctrl.abort()
   },[index,playing,seq,id,showHigh])
   const layers={preview:thumbs[index],low,high:high??(highPath?motion[index]:undefined)}
-  const missed=()=>failed('미리보기 일부를 읽지 못했습니다.')
-  return {layers,thumbs,ready,missed,error,reload,retry:()=>retry(n=>n+1),native:!!high}
+  function missed(i:number,img:HTMLImageElement){
+    // A temporary HTTP error in the strip should not invalidate seven
+    // good photographs or interrupt a different section's full-size load.
+    if(img.dataset.tried){flag(prev=>new Set(prev).add(i));return}
+    img.dataset.tried='1'
+    window.setTimeout(()=>{if(img.isConnected)img.src=img.src},240)
+  }
+  function retry(){
+    if(photoError)again(n=>n+1)
+    if(broken.size){
+      replace(prev=>{
+        const next={...prev}
+        for(const i of broken)next[i]=(next[i]??0)+1
+        return next
+      })
+      flag(new Set())
+    }
+  }
+  const error=photoError||(broken.size?'미리보기 '+broken.size+'장을 읽지 못했습니다.':'')
+  return {layers,thumbs,ready,missed,error,attempts,retry,native:!!high}
 }

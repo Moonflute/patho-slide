@@ -6,6 +6,7 @@ const {page,url,close}=await localSite()
 const errors=[],failed=[]
 const routes=[
   ['', '.sh-task',3],
+  ['start/review','.rc-entry'],
   ['start/guide/colon','.tg-choices button[aria-pressed=true] img'],
   ['start/guide/blood','.tg-choices button[aria-pressed=true] img'],
   ['start/slides/kidney','.sh-item',2],
@@ -77,7 +78,11 @@ try{
       assert.equal(await page.locator('.sh-organ[role=group]').count(),18)
       assert.ok(!await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('.vol')||e.name.includes('/wsi/'))))
     }
-    if(route.startsWith('start/')){
+    if(route==='start/review'){
+      assert.equal(await page.locator('.rc-sources button').count(),4)
+      assert.equal(await page.locator('.rc-board canvas,.rc-board img').count(),0)
+      assert.ok(!await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('.vol')||e.name.includes('/wsi/'))))
+    }else if(route.startsWith('start/')){
       const example=page.locator(selector).nth(count-1)
       await example.evaluate(async item=>{
         const image=item instanceof HTMLImageElement?item:item.querySelector('img')

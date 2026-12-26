@@ -6,6 +6,7 @@
 
 | 화면 | 원자료와 가공 |
 |---|---|
+| `recall.jpg` | 직접 제작한 학습 기록 화면과 문항 목록. 표본 사진과 개인 기록을 포함하지 않는다. |
 | `start.jpg` | Clunie, GTEx Consortium 외, [GTEx](https://doi.org/10.5281/zenodo.11099099)의 신장 겉질과 횡행결장 점막. Clifford, Clunie, Fedorov 외, [HCMI-CMDC](https://doi.org/10.5281/zenodo.17381441)의 맹장 관융모샘종. 전장 영상의 첫째 관찰점을 중심으로 정사각형 시야를 발췌해 축소했다. [HuBMAP HRA 심장 v1.3](https://moonflute.github.io/patho-slide/specimens/human.html#heart-female)은 렌더링한 참조 모형이다. |
 | `crypt.jpg` | Satoshi Nojima 외. © 2022 The Authors. [그림 5B 및 보충 영상 3](https://moonflute.github.io/patho-slide/specimens/crypt.html#abscess). [논문](https://doi.org/10.1016/j.jcmgh.2022.07.001)의 그림 발췌와 영상의 한 시점을 보여 준다. 왼쪽 목록은 보충 영상 1–4의 첫 시점을 축소했다. |
 | `tissue.jpg` | Oona Paavolainen, Markus Peurla, Emilia Peuhu, Larissa Mourao, Colinda LGJ Scheele, Pia Boström, Pauliina Hartiala. [BioImage Archive S-BIAD1136](https://doi.org/10.6019/S-BIAD1136), 2024. 우측 표면은 같은 KRT8 부피 영상을 발췌·축소하고 명암을 바탕으로 재구성한 화면. |

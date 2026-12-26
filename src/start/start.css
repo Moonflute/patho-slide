@@ -289,3 +289,21 @@
  .sh-home .sh-title h1{font-size:19px}
  .sh-home button.sh-walk .lucide-chevron-right{display:none}
 }
+
+.sh-header .sh-records[aria-current=page]{color:var(--hot);box-shadow:inset 0 -3px var(--edge);font-weight:650}
+@media(min-width:721px) and (max-width:1080px){
+ .sh-header{gap:13px}
+ .sh-header button{padding-inline:9px}
+ .sh-header>div button{padding-inline:7px}
+}
+@media(max-width:980px){
+ .sh-header>div button[aria-label="사용 안내"] span{display:none}
+}
+@media(max-width:720px){
+ .sh-header>div .sh-records span{display:inline}
+ .sh-header>div button{padding-inline:9px}
+}
+@media(max-width:359px){
+ .sh-header>div button{padding-inline:6px}
+ .sh-header>div .sh-records{font-size:12px}
+}

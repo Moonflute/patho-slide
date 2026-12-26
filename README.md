@@ -13,7 +13,8 @@
 - **실제 표본을 보고 싶을 때** [전장 슬라이드 관찰](https://moonflute.github.io/patho-slide/#start/slides)에서 장기와 분류를 선택합니다. 별표를 단 표본, 열어본 표본, 배율·각도까지 저장한 시야는 시작 화면 아래에 모입니다.
 - **근거를 찾아보고 싶을 때** [정상과 병변 비교](https://moonflute.github.io/patho-slide/#start/pairs)에서 소견 비교 또는 증례 비교를 선택합니다. [판독 연습](https://moonflute.github.io/patho-slide/#slide/practice)을 열면 이름을 가린 표본이 나옵니다.
 - **단면과 기전을 공부할 때** [3D 해부와 절단](https://moonflute.github.io/patho-slide/#start/models), [염색·검사](https://moonflute.github.io/patho-slide/#start/stain), [혈액·골수](https://moonflute.github.io/patho-slide/#start/hem), [분자병리](https://moonflute.github.io/patho-slide/#start/mol)에서 골라 봅니다.
-- **특정 주제를 찾을 때** 시작 화면에서 Ctrl 또는 ⌘와 K를 함께 누르거나 `/`를 누릅니다. 사구체, 과립구, EGFR처럼 검색해 전장 표본·모형·사진·실습을 한 번에 찾습니다. 화면 왼쪽 위 로고로 돌아오거나 브라우저 뒤로가기로 직전 목록을 복원합니다. 기존 자료 링크는 저장한 위치로 바로 열립니다.
+- **틀린 문제를 다시 볼 때** 오른쪽 위 [학습 기록](https://moonflute.github.io/patho-slide/#start/review)에서 **다시 보기**를 누릅니다.
+- **특정 주제를 찾을 때** 시작 화면에서 Ctrl 또는 ⌘와 K를 함께 누르거나 `/`를 누릅니다. 사구체, 과립구, EGFR처럼 검색해 전장 표본·모형·사진·실습을 한 번에 찾습니다. ↑·↓로 결과를 선택하고 Enter로 열거나 Esc로 지웁니다. 화면 왼쪽 위 로고로 돌아오거나 브라우저 뒤로가기로 직전 목록을 복원합니다. 기존 자료 링크는 저장한 위치로 바로 열립니다.
 
 목록 오른쪽에 있는 두 버튼으로 **목록으로 보기**와 **사진으로 보기**를 바꿉니다. 표본 사진은 첫 관찰점에서 잘라낸 영역입니다. 두 장을 함께 보여 주는 소견 비교의 왼쪽은 정상 참고, 오른쪽은 병변입니다. 직교 단면이나 전자현미경을 보려면 [실제 영상·단면](https://moonflute.github.io/patho-slide/#start/models/measured)을, 절단 방향에 따라 조직이 달라지는 원리를 공부하려면 [모의 절단](https://moonflute.github.io/patho-slide/#start/models/virtual)을 고릅니다. [정밀 모형](https://moonflute.github.io/patho-slide/#start/models/fine)과 [조직 도해](https://moonflute.github.io/patho-slide/#start/models/diagrams)도 따로 찾을 수 있습니다.
 
@@ -35,6 +36,14 @@
 위쪽 **관찰 확인**에서 한 문제를 풀고 **시야 다시 보기**로 같은 화면에 돌아갈 수 있습니다. 양옆 화살표로 이전·다음 단계를 이동합니다. 왼쪽 순서 버튼은 주제와 결과를 보여 줍니다. 오른쪽 ×는 현재 자료를 그대로 두고 안내만 끕니다.
 
 각 단계에서 마지막으로 답한 정오와 이어 볼 단계는 현재 브라우저에 저장됩니다. 주제별로 **기록 초기화**가 가능합니다. 실습 주제 주소를 공유하면 안내 목록이 열립니다. 슬라이드 주소를 공유하면 안내와 개인 기록 없이 해당 표본을 엽니다.
+
+## 학습 기록에서 다시 풀기
+
+[![안내 실습, 검사 판독, 가린 표본 분류를 한곳에 모은 학습 기록](docs/recall.jpg)](https://moonflute.github.io/patho-slide/#start/review)
+
+- **실습 따라 하기** 24문항과 **검사 판독** 68문항은 최근 답을 기준으로 분류합니다. **다시 보기**에서 절단 방향, 대조군 등 관찰 주제를 골라 보세요. 누르면 해당 질문을 풀었던 단계가 열립니다.
+- **표본 분류** 45장은 이름을 가립니다. 분류가 달랐거나 확신이 낮을 때, 복습할 때가 되면 다시 보기에 모입니다. 다시 풀 때는 직전 응답과 다른 관찰점에서 엽니다.
+- **미응답**은 풀지 않은 항목, **확인 완료**는 최근 맞힌 문항과 다음 복습을 기다리는 표본입니다. 응답 수는 이 브라우저의 기록입니다. 같은 링크를 열어도 다른 기기에 답과 메모가 공유되지 않습니다.
 
 ## 전장 슬라이드 관찰
 
@@ -267,6 +276,8 @@ npm run dev
 npm test
 npm run test:browser
 npm run test:start
+npm run test:recall
+npm run test:recovery
 npm run test:browse
 npm run test:cases
 npm run test:workups
@@ -297,7 +308,7 @@ npm run test:practical
 npm run test:release
 ```
 
-`npm run test:published`는 첫 화면부터 35개 주요 경로와 출처 페이지 10개를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
+`npm run test:published`는 첫 화면부터 52개 주요 경로와 출처 페이지 11개를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
 
 `npm run bench:tissue`는 실제 인체 조직의 단면 표시, 입체 회전과 정밀 화면 대기 시간을 측정합니다. `npm run bench:cases`는 두 시야를 이동·확대할 때의 갱신 간격과 요청량을, `npm run bench:annotations`는 480개와 2,000개 주석이 쌓인 표본을 움직여 보고, `npm run bench:hematology`는 도말 사진·입체·단면과 골수 시야의 입력 지연과 화면 갱신을 측정합니다.
 
@@ -308,6 +319,7 @@ npm run test:release
 ## 렌더링과 성능 확인
 
 - `npm run test:tour`로 여섯 주제의 단계 이동, 관찰 문항, 기록과 독립적인 표본 바로가기를 확인합니다.
+- `npm run test:recall`은 기록별 이동과 복습·가림을, `npm run test:recovery`는 끊긴 사진의 재요청과 이전 화면 요청 취소를 검사합니다. `npm run bench:menus`로 첫 화면, 개별 목록, 검색까지의 요청 수와 표시 시간을 비교합니다.
 - `npm run bench:start`로 느린 연결에서 메뉴와 표지가 준비되는 시간을 확인합니다. `npm run test:start`는 첫 화면에서 전장 타일, 원본 증례, 입체 데이터를 불러오지 않는지 검사합니다.
 - `npm run bench:tiles`는 로컬에서 동일한 고배율 시야를 번갈아 열어 기본 이미지와 이미지 비트맵의 준비 시간, 타일 수와 전송량을 기록합니다. [타일별 원본 대조](scripts/tiles/README.md)에서는 고배율 사진을 브라우저에 표시한 뒤 색과 구조를 비교합니다. 고배율 타일 4,270개 중 1,579개를 AVIF로 제공하며, 전체를 보려면 AVIF와 WebP를 지원하는 브라우저가 필요합니다.
 - 뇌 단면 두 격자에 [가역 예측](scripts/human/README.md)을 사용하고 `python3 scripts/pack-assets.py --apply`로 미리 만든 3D 자료와 영상의 DEFLATE 스트림을 다시 압축했습니다. 두 작업으로 12,450,351바이트가 줄었습니다. 압축을 푼 뒤 같은 데이터가 나오는지 검사합니다. 이 단계는 일반 빌드에서 실행할 필요가 없습니다.

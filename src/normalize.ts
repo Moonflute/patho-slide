@@ -1,0 +1,7 @@
+export const normalize=(s:string)=>s.normalize('NFC').toLowerCase()
+  .replaceAll('β','beta').replaceAll('α','alpha').replaceAll('µ','u')
+  .replace(/[\s·–\-/]/g,'').replaceAll('갑상선','갑상샘').replaceAll('전립선','전립샘')
+  .replaceAll('샘암','선암').replaceAll('샘종','선종').replaceAll('콩팥','신장')
+  .replace(/호?중성구/g,'호중구').replace(/호?산성구/g,'호산구').replace(/호?염기성구/g,'호염기구')
+  .replaceAll('bcr::abl','bcrabl')
+export const normalizeSlide=(s:string)=>s.toLowerCase().replaceAll('샘','선').replace(/[\s·&-]/g,'')

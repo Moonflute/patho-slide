@@ -8,14 +8,14 @@ import Stage,{original,peer,type Adjustment,type Pane,type StageRef} from './Sta
 import Dock,{organName,readingFor,type DockTab} from './Dock'
 import {Display,Files,Guide,Help} from './Panels'
 import Toolbar,{menuIcons as I,Menubar,toolItems,type Menu} from './Toolbar'
-import {chooseTrial,isLog,opening,reviewKey,type Card,type Trial,type Track} from './review'
+import {recalled,chooseTrial,isLog,opening,reviewKey,type Card,type Trial,type Track} from './review'
 import {loadView} from '../loadView'
 import './studio.css'
 
 const Review=loadView(()=>import('./Review'))
 if(location.hash==='#slide/practice')Review.prepare()
 
-type Props={route:{view:string};dark:boolean;toggle:()=>void;go:(s:string)=>void;library:()=>void;book:(s:string)=>void;covered:boolean}
+type Props={route:{view:string;recall?:ScanKey|'fresh'};dark:boolean;toggle:()=>void;go:(s:string)=>void;library:()=>void;book:(s:string)=>void;covered:boolean}
 type State={views:SlidePose[];active:Pane;lock:boolean}
 const initial=(route:string):State=>{
   const [a,b]=route.split('~')
@@ -69,7 +69,7 @@ function useDeferredSave(key:string,value:unknown,failed:()=>void){
 export default function Studio({route,dark,toggle,go,library,book,covered}:Props){
   const [log,archive]=useState(()=>read(reviewKey,[],isLog))
   const [temporary,volatile]=useState(false)
-  const [trial,ask]=useState(()=>route.view==='practice'?chooseTrial(log):undefined)
+  const [trial,ask]=useState(()=>route.view==='practice'?recalled(log,route.recall):undefined)
   const [{views,active,lock},set]=useState<State>(()=>trial?{views:[opening(trial)],active:0,lock:true}:initial(route.view))
   const [size,setSize]=useState(()=>read('width',281,(v):v is number=>typeof v==='number'&&v>=240&&v<=430))
   const [target,setTarget]=useState(trial?.point??0)
@@ -421,6 +421,9 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
       {(sidebar||inspector)&&<button aria-label="패널 닫기" className="ps-curtain" onClick={()=>{side(false);inspect(false)}}/>}
       <div className="ps-desk">
         <div className="ps-tabs">
+          {route.recall&&<button className="ps-return" onClick={()=>go('start/review')} aria-label="학습 기록으로" title="학습 기록으로">
+            <I.BookOpenText/><span>학습 기록</span>
+          </button>}
           <div ref={strip} className="ps-tab-list" onWheel={e=>{if(e.deltaY)e.currentTarget.scrollLeft+=e.deltaY}}>
             {currentTabs.map(k=><div key={k} data-tab={k} className={'ps-tab'+(key===k?' active':k===other?' partner':'')}>
               <button onClick={()=>{if(!masked)open(k)}} aria-current={key===k}>

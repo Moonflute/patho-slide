@@ -1,7 +1,7 @@
 import {useLayoutEffect,useRef} from 'react'
 import {ChevronRight,Search,X} from 'lucide-react'
 import {related} from './related.ts'
-import {topics} from './Library'
+import topics from '../PLAN.md?topics'
 
 type Props={topic:string;anchor:HTMLElement;close:()=>void;go:(code:string)=>void}
 export default function Related({topic,anchor,close,go}:Props){

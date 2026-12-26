@@ -16,7 +16,7 @@ const short=(t:number)=>{
 }
 const temporaryText='브라우저 저장이 제한되어 이번 창에만 기록됩니다. 복습 기록에서 파일로 내보낼 수 있습니다.'
 function Challenge({trial,view,log,update,visit,reveal,close,next,focus,hidden,ledger,temporary}:Task){
-  const {key,point,prior,track}=trial
+  const {key,prior,track}=trial
   const [claim,note]=useState('')
   const [alternative,compare]=useState('')
   const [certainty,rate]=useState<Report['certainty']>('보통')
@@ -29,7 +29,7 @@ function Challenge({trial,view,log,update,visit,reveal,close,next,focus,hidden,l
   },[!!result])
   function submit(answer:Report['answer']){
     if(result)return
-    const item=record(trial,{view,point,answer,when:Date.now(),certainty,evidence:claim.trim(),differential:alternative.trim(),reason:''})
+    const item=record(trial,{view,point:focus,answer,when:Date.now(),certainty,evidence:claim.trim(),differential:alternative.trim(),reason:''})
     commit(item)
     update([item,...log.filter(v=>v.view.key!==key)])
   }

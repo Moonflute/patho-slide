@@ -2,6 +2,7 @@ import {createRoot} from 'react-dom/client'
 import {Suspense,useEffect,useRef,useState} from 'react'
 import {readLocal,writeLocal} from './plane'
 import type {ScanKey} from './wsi'
+import type {Target} from './recall/records'
 import type {LabRoute} from './Laboratory'
 import type {Stain} from './anatomy'
 import './style.css'
@@ -22,7 +23,7 @@ const Resident=loadView(()=>import('./Resident'))
 const Laboratory=loadView(()=>import('./Laboratory'),<div className="work-loading">실습 자료 읽는 중…</div>)
 const Catalogue=loadView(async()=>({default:(await import('./Library')).Catalogue}))
 
-type Desk={view:string}
+type Desk={view:string;recall?:Target}
 type Page=Desk|LabRoute|{start:string}
 const overlayPath=()=>location.hash.startsWith('#anatomy/')?location.hash.slice(9):
   /^#(?:panel|marrow|blood|atlas)(?:$|\/)/.test(location.hash)?location.hash.slice(1):''
@@ -69,7 +70,7 @@ function App(){
     history.replaceState({psTour:next},'')
     run(next)
     if(again)restart(n=>n+1)
-    back.current='#'+tourPath(next.id)
+    back.current=next.origin==='review'?'#start/review':'#'+tourPath(next.id)
     display(overlayPath())
     update(currentPage())
     if(window.scrollY)window.scrollTo(0,0)
@@ -81,7 +82,7 @@ function App(){
   function overview(){
     if(!ticket)return
     run(null)
-    url('#'+tourPath(ticket.id),true)
+    url(ticket.origin==='review'?'#start/review':'#'+tourPath(ticket.id),true)
     display('')
     update(currentPage())
   }
@@ -101,6 +102,14 @@ function App(){
     if(overlayPath())url(back.current,true)
     if(!page)update(currentPage()??{start:''})
   }
+  // Pass a specific repeat in memory. The public practice URL contains
+  // neither the answer nor a slide identifier, even when copied or shared.
+  function launch(recall:Target){
+    run(null)
+    display('')
+    url('#slide/practice')
+    update({view:'practice',recall})
+  }
   function showSlide(key:ScanKey,view:string=key){
     if(ticket){visit(ticket,'slide/'+view);return}
     display('')
@@ -111,7 +120,7 @@ function App(){
     if(code==='start'||code.startsWith('start/')){
       run(null)
       display('')
-      url('#'+code,!!overlay)
+      url('#'+code,!!overlay||!!(page&&'view' in page&&page.recall&&code==='start/review'))
       update({start:code.slice(6)})
       return
     }
@@ -128,7 +137,7 @@ function App(){
     <div key={reset} className={'app'+(dark?' dark':'')+(!page||'view' in page||'start' in page?' ps-shell':'')}>
     {ticket&&!overlay&&<StepSlot/>}
     {page&&('start' in page?
-      <Start key={page.start} section={page.start} dark={dark} toggle={toggle} go={go} covered={!!overlay} library={()=>open('lessons')}/>:
+      <Start key={page.start} section={page.start} launch={launch} dark={dark} toggle={toggle} go={go} covered={!!overlay} library={()=>open('lessons')}/>:
       'view' in page?
       <Studio route={page} dark={dark} toggle={toggle} go={go} covered={!!overlay} book={path=>open('atlas/'+path)} library={()=>open('lessons')}/>:
       <Suspense fallback={<div className="work-loading">실습 자료 읽는 중…</div>}>

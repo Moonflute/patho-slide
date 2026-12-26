@@ -3,6 +3,7 @@ import {ArrowRight,Check,ChevronLeft,ChevronRight,ClipboardCheck,Columns2,Micros
 import {cryptFor,crypts,still,type CryptId} from './directory'
 import {fieldNote,lessons,type Field} from './observations'
 import {crop,hasPair,pairMode,parse,subfield,turn,viewPath,wrap} from './view'
+import {photoImage} from '../imageRequest'
 import {Sheets} from './sheets'
 import Lens from './Lens'
 import './crypt.css'
@@ -53,12 +54,13 @@ function Photo({id,field,site,setSite,large,expand,paired=false}:{
   const [version,again]=useState(0)
   const [picture,ready]=useState<HTMLImageElement|null>()
   useEffect(()=>{
-    let live=true
-    const image=new Image()
-    image.decoding='async'
-    image.src=still(id,field.key)
-    image.decode().then(()=>{if(live)ready(image)},()=>{if(live)ready(null)})
-    return ()=>{live=false;if(!image.complete)image.removeAttribute('src')}
+    const ctrl=new AbortController()
+    const {signal}=ctrl
+    void photoImage(still(id,field.key),signal).then(
+      image=>{if(!signal.aborted)ready(image)},
+      ()=>{if(!signal.aborted)ready(null)}
+    )
+    return ()=>ctrl.abort()
   },[field,version,id])
   function inspect(x:number,y:number){
     if(site){setSite(0);return}

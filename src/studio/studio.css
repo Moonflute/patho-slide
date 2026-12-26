@@ -460,3 +460,5 @@
 .ps-model[data-human] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .ps-model[data-human] button[title]:not(:last-of-type) {color:var(--deep)}
 .ps-model[data-human] button:last-child:nth-child(odd) {grid-column:1/-1}
+.ps-tabs .ps-return{color:var(--hot);background:var(--paper);border:1px solid var(--heavy);flex:none;font-size:12px;padding:0 7px;gap:4px;margin-left:5px}
+@media(max-width:570px){.ps-tabs .ps-return span{display:none}.ps-tabs .ps-return{padding:0 4px}}

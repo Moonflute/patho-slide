@@ -84,7 +84,9 @@ try{
   const saved=await log()
   assert.ok(isLog(saved))
   const r=saved[0]
-  assert.equal(r.point,start)
+  // Selecting the other field before answering changes the field to
+  // revisit. The exact pan/zoom/rotation is still saved separately.
+  assert.equal(r.point,1-start)
   assert.equal(r.matches,0)
   assert.equal(r.reason,'시야 선택')
   assert.equal(r.view.angle,90)
@@ -112,7 +114,7 @@ try{
   await btn('다른 관찰점에서 풀기')
   await wait('.rv-answers')
   await route('slide/practice')
-  await pressed(name)
+  await pressed('관찰점 '+(1+start))
   assert.equal(await active(),id)
   assert.equal(await fields.nth(0).inputValue(),'')
   assert.ok(!(await page.locator('body').innerText()).includes(evidence))

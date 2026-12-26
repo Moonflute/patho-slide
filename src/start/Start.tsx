@@ -1,18 +1,43 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {BookOpenText,Box,ChevronDown,ChevronLeft,ChevronRight,CircleHelp,Columns2,Dna,Droplet,ExternalLink,FlaskConical,FolderOpen,GraduationCap,History,House,Layers3,LibraryBig,ListOrdered,MapPin,Microscope,Moon,Search,Star,Sun,X} from 'lucide-react'
+import {BookOpenText,Box,ChevronDown,ChevronLeft,ChevronRight,CircleHelp,ClipboardList,Columns2,Dna,Droplet,ExternalLink,FlaskConical,FolderOpen,GraduationCap,History,House,Layers3,LibraryBig,ListOrdered,MapPin,Microscope,Moon,Search,Star,Sun,X} from 'lucide-react'
 import {loadView} from '../loadView'
+import type {Props as BrowseProps} from './Browse'
+import type {Menu} from './menu'
+import type {Target} from '../recall/records'
 import {hasPersonalData} from '../studio/storageKeys'
 import {tissuePath} from '../sections/directory'
 import {caseCount,isMode,modules,organs,readingCount,sampleCount,sectionFor} from './index'
 import {previous,remember,type Leave,type Selection} from './history'
 import './start.css'
 
-type Props={section:string;dark:boolean;toggle:()=>void;go:(path:string)=>void;library:()=>void;covered:boolean}
+type Props={section:string;dark:boolean;toggle:()=>void;go:(path:string)=>void;library:()=>void;covered:boolean;launch:(target:Target)=>void}
 type Go=Leave
+const Board=loadView(()=>import('../recall/ReviewBoard'),<p role="status" className="sh-busy">학습 기록을 여는 중…</p>)
 const Tours=loadView(()=>import('../tour/Tours'),<p role="status" className="sh-busy">실습 안내를 여는 중…</p>)
-const Browse=loadView(()=>import('./Browse'),<p role="status" className="sh-busy">학습 목록을 불러오는 중…</p>)
-if(/^#start\/guide(?:$|\/)/.test(location.hash))Tours.prepare()
-else if(location.hash.startsWith('#start/'))Browse.prepare()
+// Fetch the renderer and the requested list in parallel. Do not bring a
+// model catalogue, slide geometry or full-text search into other lists.
+function collection(load:()=>Promise<{default:Menu}>){
+  return loadView<BrowseProps>(async()=>{
+    const [{default:List},{default:menu}]=await Promise.all([import('./Browse'),load()])
+    return {default:props=><List {...props} menu={menu}/>}
+  },<p role="status" className="sh-busy">학습 목록을 불러오는 중…</p>)
+}
+const lists={
+  slides:collection(()=>import('../../PLAN.md?menu-slides')),
+  pairs:collection(()=>import('../../PLAN.md?menu-pairs')),
+  stain:collection(()=>import('../../PLAN.md?menu-stain')),
+  hem:collection(()=>import('../../PLAN.md?menu-hem')),
+  mol:collection(()=>import('../../PLAN.md?menu-mol')),
+  models:collection(()=>import('../../PLAN.md?menu-models')),
+  practice:collection(()=>import('../../PLAN.md?menu-practice')),
+  all:collection(()=>import('../../PLAN.md?menu-all')),
+}
+if(location.hash.startsWith('#start/')){
+  const key=location.hash.split('/')[1]
+  if(key==='guide')Tours.prepare()
+  else if(key==='review')Board.prepare()
+  else if(isMode(key))lists[key].prepare()
+}
 export const icons={slides:Microscope,pairs:Columns2,models:Box,stain:FlaskConical,hem:Droplet,mol:Dna,practice:GraduationCap}
 const special=[
   ['stain','특수염색·IHC 대조'],
@@ -150,15 +175,16 @@ function Guide({close,go}:{close:()=>void;go:Go}){
     <button className="sh-walk" onClick={()=>{close();go('start/guide')}}><ListOrdered/>실습 따라 하기<ChevronRight/></button>
     <ol>{steps.map(([title,detail,label,path])=><li key={title}><strong>{title}</strong><p>{detail}</p>
       <button onClick={()=>{close();go(path)}}>{label}<ChevronRight/></button></li>)}</ol>
+    <p>학습 기록에서 틀린 문항과 복습할 표본을 다시 열 수 있습니다.</p>
     <p>뷰어 왼쪽 위 로고로 시작 화면에 돌아옵니다. 사전과 아틀라스는 닫기 또는 Esc로 이전 화면을 불러옵니다.</p>
   </dialog>
 }
 
 // Keep the originating list mounted under a dialog. The browser Back action
 // and explicit close both return to the same organ, query and scroll position.
-export default function Start({section,dark,toggle,go,library,covered}:Props){
+export default function Start({section,dark,toggle,go,library,covered,launch}:Props){
   const [mode,group,filter]=section.split('/')
-  const touring=mode==='guide'
+  const touring=mode==='guide',reviewing=mode==='review'
   const page=isMode(mode)?mode:undefined
   const sub=page?modules[page]:undefined
   const [initial]=useState(previous)
@@ -170,8 +196,9 @@ export default function Start({section,dark,toggle,go,library,covered}:Props){
   const input=useRef<HTMLInputElement>(null)
   const body=useRef<HTMLDivElement>(null)
   const finding=!!query.trim()
-  const {data,failed}=usePersonal(!finding&&!page&&!touring&&!covered)
-  const title=finding?'통합 검색':touring?'실습 따라 하기':sub?.[0]??'디지털 병리 실습'
+  const Browse=lists[!finding&&page?page:'all']
+  const {data,failed}=usePersonal(!finding&&!page&&!touring&&!reviewing&&!covered)
+  const title=finding?'통합 검색':reviewing?'학습 기록':touring?'실습 따라 하기':sub?.[0]??'디지털 병리 실습'
   const home=()=>{
     show(false);search('')
     if(section)go('start')
@@ -184,7 +211,18 @@ export default function Start({section,dark,toggle,go,library,covered}:Props){
       if(guide)return
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'||e.key==='/'&&e.target!==input.current){
         e.preventDefault();input.current?.focus();input.current?.select()
-      }else if(e.key==='Escape'&&query){search('');input.current?.focus()}
+      }else if(e.key==='Escape'&&query&&!e.isComposing){search('');input.current?.focus()}
+      else if(query&&!e.isComposing&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+        const rows=Array.from(body.current?.querySelectorAll<HTMLButtonElement>('.sh-open')??[])
+        const at=e.target===input.current?-1:rows.indexOf(e.target as HTMLButtonElement)
+        if(!rows.length||at<0&&e.target!==input.current)return
+        const next=at+(e.key==='ArrowDown'?1:-1)
+        if(next<0&&at<0)return
+        e.preventDefault()
+        if(next<0)input.current?.focus()
+        else if(rows[next])rows[next].focus()
+        else body.current?.querySelector<HTMLButtonElement>('.sh-expand')?.focus()
+      }
     }
     document.addEventListener('keydown',key)
     return ()=>document.removeEventListener('keydown',key)
@@ -212,35 +250,41 @@ export default function Start({section,dark,toggle,go,library,covered}:Props){
     <header className="sh-header">
       <button className="sh-logo" onClick={home} aria-label="Patho Slide 시작 화면"><img src="./mark.svg" alt="" width="24" height="24"/>Patho Slide</button>
       <nav aria-label="학습 공간">
-        <button aria-current={page||finding||touring?undefined:'page'} onClick={home}><House/>학습 시작</button>
+        <button aria-current={page||finding||touring||reviewing?undefined:'page'} onClick={home}><House/>학습 시작</button>
         <button onClick={()=>open('atlas')}><BookOpenText/>병리 사전</button>
         <button onClick={()=>open('anatomy/list')}><Box/>해부 아틀라스</button>
         <button onClick={library}><LibraryBig/>전체 학습 목록</button>
       </nav>
-      <div><button onClick={()=>show(true)} aria-label="사용 안내"><CircleHelp/><span>사용 안내</span></button>
+      <div>
+        <button className="sh-records" aria-label="학습 기록" title="학습 기록과 다시 풀기"
+          aria-current={reviewing&&!finding?'page':undefined} onClick={()=>{search('');if(!reviewing)open('start/review')}}>
+          <ClipboardList/><span>학습 기록</span>
+        </button>
+        <button onClick={()=>show(true)} aria-label="사용 안내"><CircleHelp/><span>사용 안내</span></button>
         <button aria-label={dark?'라이트 모드':'다크 모드'} onClick={toggle}>{dark?<Sun/>:<Moon/>}</button></div>
     </header>
     <div className="sh-scroll" ref={body}>
       <main className="sh-frame">
         <section className="sh-head" aria-label="학습 자료 검색">
           <div>
-            {(page||finding||touring)&&<button className="sh-back" onClick={home}><ChevronLeft/>학습 시작</button>}
+            {(page||finding||touring||reviewing)&&<button className="sh-back" onClick={home}><ChevronLeft/>학습 시작</button>}
             <div className="sh-title"><h1>{title}</h1>
-              {!page&&!finding&&!touring&&<button className="sh-walk" onClick={()=>open('start/guide')}>
+              {!page&&!finding&&!touring&&!reviewing&&<button className="sh-walk" onClick={()=>open('start/guide')}>
                 <ListOrdered/>실습 따라 하기<ChevronRight/>
               </button>}
             </div>
-            {!finding&&<p>{touring?'주제를 고르고 원하는 단계부터 시작하세요. 각 화면에서 관찰한 내용을 한 문제로 확인합니다.':page==='pairs'?'나란히 놓인 사진은 왼쪽이 정상 참고, 오른쪽이 병변입니다.':sub?.[1]??'실제 슬라이드로 소견을 익히고 3D 모형과 절편을 비교하세요.'}</p>}
+            {!finding&&<p>{reviewing?'틀린 문항과 복습할 표본을 모아 주제별로 다시 풀 수 있습니다.':touring?'주제를 고르고 원하는 단계부터 시작하세요. 각 화면에서 관찰한 내용을 한 문제로 확인합니다.':page==='pairs'?'나란히 놓인 사진은 왼쪽이 정상 참고, 오른쪽이 병변입니다.':sub?.[1]??'실제 슬라이드로 소견을 익히고 3D 모형과 절편을 비교하세요.'}</p>}
           </div>
           <div className="sh-search" role="search">
             <Search/>
             <input ref={input} type="search" aria-label="통합 검색" placeholder="장기, 질환, 염색, 유전자 검색" autoComplete="off" spellCheck={false}
-              value={query} maxLength={92} onFocus={Browse.prepare}
+              value={query} maxLength={92} onFocus={lists.all.prepare}
               onChange={e=>{request.current='';search(e.target.value)}} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();submit()}}}/>
             {query?<button aria-label="검색어 지우기" onClick={()=>{search('');input.current?.focus()}}><X/></button>:<kbd>Ctrl K</kbd>}
           </div>
         </section>
-        {touring&&!finding?<Tours key={group} id={group} go={open}/>:finding||page?<Browse key={finding?'query/'+query.trim():section} mode={finding?undefined:page} group={group} filter={filter} query={query.trim()} initial={finding?(query===initial.query?initial:{}):choices.current}
+        {reviewing&&!finding?<Board go={open} launch={launch} covered={covered}/>:
+        touring&&!finding?<Tours key={group} id={group} go={open}/>:finding||page?<Browse key={finding?'query/'+query.trim():section} mode={finding?undefined:page} group={group} filter={filter} query={query.trim()} initial={finding?(query===initial.query?initial:{}):choices.current}
           preserve={state=>{choices.current=state}} ready={ready} go={open}/>:
           <><Launch go={open} counts={data.due}/>{failed&&<p role="status">저장한 기록을 열 수 없습니다. 새로고침 후 다시 확인하세요.</p>}<Shelf go={open} initial={initial} personal={data}/></>}
       </main>

@@ -5,8 +5,8 @@ import {remember,type Ticket} from './progress'
 import {useTour} from './context'
 import './step.css'
 
-type Move={at:number;course:Course;next:()=>void}
-function Question({course,at,next,close,answer,select}:Move&{close:()=>void;answer?:number;select:(n:number)=>void}){
+type Move={at:number;course:Course;next:()=>void;reviewing:boolean}
+function Question({course,at,next,close,answer,select,reviewing}:Move&{close:()=>void;answer?:number;select:(n:number)=>void}){
   const modal=useRef<HTMLDialogElement>(null)
   const step=course.steps[at]
   const feedback=useRef<HTMLDivElement>(null)
@@ -37,14 +37,15 @@ function Question({course,at,next,close,answer,select}:Move&{close:()=>void;answ
     <div className="tg-actions">
       <button onClick={close}><ArrowLeft/>시야 다시 보기</button>
       <button className={answer!==undefined?'tg-primary':''} onClick={next}>
-        {answer===undefined?'건너뛰기':at+1===course.steps.length?'결과 보기':'다음 단계'}<ChevronRight/>
+        {reviewing?'학습 기록으로':answer===undefined?'건너뛰기':at+1===course.steps.length?'결과 보기':'다음 단계'}<ChevronRight/>
       </button>
     </div>
   </dialog>
 }
 
 function Active({course,at}:{course:Course;at:number}){
-  const {visit,leave,overview}=useTour()
+  const {visit,leave,overview,ticket}=useTour()
+  const reviewing=ticket?.origin==='review'
   const item=course.steps[at]
   const [query,ask]=useState(false)
   const [answer,record]=useState<number>()
@@ -53,7 +54,7 @@ function Active({course,at}:{course:Course;at:number}){
   useEffect(()=>{fail(!remember(course,at))},[course,at])
   function step(i:number){
     if(i>=course.steps.length){overview();return}
-    visit({id:course.id,at:i},course.steps[i].path,i===at)
+    visit({...ticket,id:course.id,at:i},course.steps[i].path,i===at)
   }
   const next=()=>step(at+1)
   const last=at+1===course.steps.length
@@ -65,10 +66,10 @@ function Active({course,at}:{course:Course;at:number}){
     ask(false)
     trigger.current?.focus({preventScroll:true})
   }
-  const end=last?'결과 보기':'다음 단계'
+  const end=last&&reviewing?'학습 기록으로':last?'결과 보기':'다음 단계'
   return <div className="tg-bar" data-origin={item.path} role="region" aria-label="실습 안내">
-    <button className="tg-all" onClick={overview} title="실습 순서와 기록" aria-label="실습 순서와 기록">
-      <ListOrdered/><span>{course.name}</span><strong>{at+1} / {course.steps.length}</strong>
+    <button className="tg-all" onClick={overview} title={reviewing?'학습 기록으로':'실습 순서와 기록'} aria-label={reviewing?'학습 기록으로':'실습 순서와 기록'}>
+      <ListOrdered/><span>{reviewing?'학습 기록':course.name}</span><strong>{at+1} / {course.steps.length}</strong>
     </button>
     <div className="tg-target" aria-live="polite"><small>{item.view}</small><strong>{item.title}</strong>
       <span>{item.instruction}</span>
@@ -79,11 +80,11 @@ function Active({course,at}:{course:Course;at:number}){
       <button ref={trigger} className="tg-primary" onClick={()=>ask(true)} aria-haspopup="dialog">
         {answer===undefined?'관찰 확인':'해설 보기'}
       </button>
-      <button onClick={next} title={end} aria-label={end}><span>{last?'결과':'다음'}</span><ChevronRight/></button>
+      <button onClick={next} title={end} aria-label={end}><span>{last?reviewing?'기록':'결과':'다음'}</span><ChevronRight/></button>
       <button className="tg-stop" onClick={leave} aria-label="이 화면에서 안내만 끄기" title="이 화면에서 안내만 끄기"><X/></button>
     </div>
     {failed&&<span className="tg-failed" role="status">기록 저장 불가</span>}
-    {query&&<Question {...{at,course,next,close,answer}} select={answerWith}/>}
+    {query&&<Question {...{at,course,reviewing,close,answer}} next={reviewing?overview:next} select={answerWith}/>}
   </div>
 }
 export default function StepBar({ticket:{at,id}}:{ticket:Ticket}){

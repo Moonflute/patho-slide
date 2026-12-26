@@ -1,3 +1,4 @@
+import {imageBlob} from '../imageRequest.ts'
 import {count,group,wrap} from './view.ts'
 import {still,type CryptId} from './directory.ts'
 
@@ -35,9 +36,7 @@ export class Sheets {
     try{
       let blob=this.blobs.get(key)
       if(!blob){
-        const response=await fetch(still(this.id,key),{signal})
-        if(!response.ok)throw Error('Could not fetch view')
-        blob=await response.blob()
+        blob=await imageBlob(still(this.id,key),signal,key!=='preview'&&key!==this.current)
         if(signal.aborted)return
         this.blobs.set(key,blob)
       }

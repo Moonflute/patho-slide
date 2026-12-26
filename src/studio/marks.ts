@@ -1,4 +1,3 @@
-import {deskStore} from './storageKeys.ts'
 import {areaLabel,at,distance,isScan,lengthLabel,limits,project,scaleBar,scanNumber,slideName,stainFor,type Position,type SlidePose,type Size} from './optics.ts'
 import {pairFor,type ScanKey} from '../wsi.ts'
 
@@ -77,17 +76,7 @@ export function selectMark(p:Position,list:Mark[],tol:number){
     if(enclosed(m)&&inside)return m
   }
 }
-export {deskStore} from './storageKeys.ts'
-export function read<T>(key:string,initial:T,guard:(x:unknown)=>x is T):T{
-  try{
-    const parsed=JSON.parse(localStorage.getItem(deskStore+key)??'null')
-    if(guard(parsed))return parsed
-  }catch{/* Storage is optional. */}
-  return initial
-}
-export function save(key:string,content:unknown){
-  try{localStorage.setItem(deskStore+key,JSON.stringify(content));return true}catch{return false}
-}
+export {deskStore,read,save} from './storage.ts'
 export type SavedView=SlidePose&{id:string;label:string}
 export function validViews(x:unknown):x is SavedView[]{
   return Array.isArray(x)&&x.length<=500&&x.every(s=>

@@ -96,6 +96,11 @@ export function chooseTrial(log:Card[],avoid?:ScanKey,track:Track='auto',now=Dat
   }
   return undefined
 }
+export function recalled(log:Card[],target?:ScanKey|'fresh'):Trial|undefined{
+  if(target==='fresh')return chooseTrial(log,undefined,'fresh')??chooseTrial(log)
+  const prior=target&&log.find(item=>item.view.key===target)
+  return prior?{key:prior.view.key,point:1-prior.point,prior,track:'auto'}:chooseTrial(log)
+}
 export const opening=(trial:Trial)=>begin(trial.key,trial.point)
 export function nextLabel(time:number,now=Date.now()){
   const d=new Date(time)

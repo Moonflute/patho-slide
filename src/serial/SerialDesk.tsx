@@ -29,7 +29,7 @@ export default function SerialDesk({id,start,go,link}:Props){
   const [box,locate]=useState(true)
   const canDetail=!!frame.box
   const photoBox=box&&canDetail
-  const {layers,thumbs,error,retry,ready,reload,missed,native}=usePhotos(id,frame,showHigh||!!frame.box&&camera.zoom>1.65,playing)
+  const {layers,thumbs,error,retry,ready,attempts,missed,native}=usePhotos(id,frame,showHigh||!!frame.box&&camera.zoom>1.65,playing)
   const strip=useRef<HTMLDivElement>(null)
   useEffect(()=>{
     if(!playing)return
@@ -116,7 +116,6 @@ export default function SerialDesk({id,start,go,link}:Props){
           <View frame={frame} image={layers} aligned={linked} guides={guides} selected={selected} photoBox={photoBox}
             camera={camera} change={change} onSelect={model?select:undefined}/>
           <span className="ss-caption">#{frame.n}　{layers.low&&native?'10× + 40× 촬영':layers.high?'40× 미리보기':layers.low?'10× 촬영':'미리보기'}　{linked?'위치 정렬':'원본 방향'}</span>
-          {error&&<button className="ss-error" onClick={retry}>{error} 다시 시도</button>}
         </div>
         <div className="ss-row ss-options">
           {model?<><button aria-pressed={guides} onClick={()=>outline(!guides)}><Layers/>수동 윤곽</button>
@@ -128,10 +127,11 @@ export default function SerialDesk({id,start,go,link}:Props){
       </div>}
       {mode!=='photo'&&<Reconstruction id={id} images={thumbs} index={index} image={layers} selected={selected}
         pick={move} onSelect={select} guides={guides} surface={render} onSurface={onSurface}/>}
+      {error&&<button className="ss-error" onClick={retry}>{error} 다시 시도</button>}
     </div>
     <div className="ss-film" ref={strip} aria-label="절편 순서">
       {list.map((f,i)=><button key={f.n} aria-label={'원본 번호 '+f.n} aria-current={i===index} onClick={()=>move(i)}>
-        <img key={reload} src={photo(id,f,'preview')} onLoad={e=>ready(i,e.currentTarget)} onError={missed}
+        <img key={attempts[i]??0} src={photo(id,f,'preview')} onLoad={e=>ready(i,e.currentTarget)} onError={e=>missed(i,e.currentTarget)}
           fetchPriority="low" decoding="async" alt=""/>
         <span>#{f.n} {f.box&&<b>40×</b>}</span></button>)}
     </div>

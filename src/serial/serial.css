@@ -10,7 +10,7 @@
 .ss-top input[type=range]{width:clamp(110px,15vw,270px);margin-inline:8px}
 .ss-top select{font-weight:600;min-width:216px}
 .ss-top button{background:var(--paper);border:1px solid var(--hairline)}
-.ss-body{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);min-height:0;gap:1px;background:var(--hairline)}
+.ss-body{position:relative;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);min-height:0;gap:1px;background:var(--hairline)}
 .ss-photo>.ss-body,.ss-scene>.ss-body{grid-template-columns:1fr}
 .ss-left,.ss-right{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);min-width:0;min-height:0}
 .ss-geometry,.ss-left>.ss-photo{overflow:hidden;position:relative;isolation:isolate;touch-action:none;background:#c4c9ce;cursor:grab}
@@ -44,7 +44,7 @@
 .ss-notes p{color:var(--dim);margin-top:3px;line-height:1.52}
 .ss-notes>div:last-child{flex:none;min-width:156px}
 .ss-notes button{color:var(--hot);justify-content:space-between}
-.ss-error{position:absolute;bottom:10px;left:10px;max-width:90%;padding:7px 13px;color:var(--hot);background:var(--paper)}
+.ss-error{position:absolute;z-index:1;bottom:44px;left:10px;max-width:90%;padding:7px 13px;color:var(--hot);background:var(--paper)}
 @media(max-width:1120px){
   .ss-top span{display:none}
   .ss-options small{display:none}
