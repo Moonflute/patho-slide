@@ -116,13 +116,16 @@ test('all variants have a full resolution first section and a matching region ma
   for(const topic of Object.keys(patterns))for(const suffix of ['','-alt']){
     const code=topic+suffix
     const bytes=suffix=>readFileSync(new URL('../public/specimens/'+code+suffix,import.meta.url))
-    const webp=buf=>buf.toString('ascii',12,16)==='VP8X'?[buf.readUIntLE(24,3)+1,buf.readUIntLE(27,3)+1]:[buf.readUInt16LE(26)&16383,buf.readUInt16LE(28)&16383]
+    const photo=bytes('-hd.avif')
+    assert.equal(photo.toString('ascii',4,12),'ftypavif')
+    const sizes=photo.indexOf('ispe')
+    assert.ok(sizes>0)
     const ids=bytes('-ids.png')
     assert.equal(ids[24],4)
     assert.equal(ids[25],3)
     assert.equal(ids.toString('ascii',37,41),'PLTE')
     assert.ok(ids.subarray(41,59).every((v,i)=>v===Math.floor(i/3)*48))
-    assert.deepEqual(webp(bytes('-hd.webp')),[ids.readUInt32BE(16),ids.readUInt32BE(20)])
+    assert.deepEqual([photo.readUInt32BE(sizes+8),photo.readUInt32BE(sizes+12)],[ids.readUInt32BE(16),ids.readUInt32BE(20)])
   }
 })
 

@@ -7,11 +7,12 @@ import type {LabRoute} from './Laboratory'
 import type {Stain} from './anatomy'
 import './style.css'
 import './chrome.css'
-import Studio from './studio/Studio'
 import {loadView} from './loadView'
 
 // A deep link should fetch only the material it shows. Keep an existing
 // workstation mounted under an atlas so it retains its camera and annotations.
+const Start=loadView(()=>import('./start/Start'))
+const Studio=loadView(()=>import('./studio/Studio'))
 const Marrow=loadView(()=>import('./marrow/Marrow'))
 const Blood=loadView(()=>import('./blood/Blood'))
 const Panel=loadView(()=>import('./clinical/Panel'))
@@ -21,12 +22,13 @@ const Laboratory=loadView(()=>import('./Laboratory'),<div className="work-loadin
 const Catalogue=loadView(async()=>({default:(await import('./Library')).Catalogue}))
 
 type Desk={view:string}
-type Page=Desk|LabRoute
+type Page=Desk|LabRoute|{start:string}
 const overlayPath=()=>humanPath()||(/^#atlas(?:$|\/)/.test(location.hash)?location.hash.slice(1):'')
 function currentPage(restore=false):Page|null {
   if(overlayPath())return null
   const id=location.hash.slice(1)
-  if(!id||id.startsWith('slide/'))return {view:id.slice(6)||'mucosa'}
+  if(!id||id==='start'||id.startsWith('start/'))return {start:id.slice(6)}
+  if(id.startsWith('slide/'))return {view:id.slice(6)||'mucosa'}
   return {code:id,restore}
 }
 function url(hash:string,replace=false){
@@ -36,7 +38,7 @@ function url(hash:string,replace=false){
 function App(){
   const [page,update]=useState(()=>currentPage(true))
   const [overlay,display]=useState(overlayPath)
-  const back=useRef(overlay?'#slide/mucosa':location.hash)
+  const back=useRef(overlay?'#start':location.hash)
   const [dark,setDark]=useState(()=>readLocal<boolean>('ps:workstation:dark',false)===true)
   const toggle=()=>setDark(!dark)
   useEffect(()=>{writeLocal('ps:workstation:dark',dark)},[dark])
@@ -60,7 +62,7 @@ function App(){
   function close(){
     display('')
     if(overlayPath())url(back.current,true)
-    if(!page)update(currentPage()??{view:'mucosa'})
+    if(!page)update(currentPage()??{start:''})
   }
   function showSlide(key:ScanKey,view:string=key){
     display('')
@@ -68,6 +70,12 @@ function App(){
     update({view})
   }
   function go(code:string,dye?:Stain,field?:LabRoute['field']){
+    if(code==='start'||code.startsWith('start/')){
+      display('')
+      url('#'+code,!!overlay)
+      update({start:code.slice(6)})
+      return
+    }
     if(code.startsWith('anatomy/')){open(code.slice(8));return}
     if(/^(?:panel|marrow|blood|atlas)(?:\/|$)/.test(code)){open(code);return}
     if(code.startsWith('wsi/')&&Object.hasOwn(scans,code.slice(4))){
@@ -84,8 +92,10 @@ function App(){
     update({code,dye,field})
     if(window.scrollY)window.scrollTo(0,0)
   }
-  return <div className={'app'+(dark?' dark':'')+(!page||'view' in page?' ps-shell':'')}>
-    {page&&('view' in page?
+  return <div className={'app'+(dark?' dark':'')+(!page||'view' in page||'start' in page?' ps-shell':'')}>
+    {page&&('start' in page?
+      <Start key={page.start} section={page.start} dark={dark} toggle={toggle} go={go} covered={!!overlay} library={()=>open('lessons')}/>:
+      'view' in page?
       <Studio route={page} dark={dark} toggle={toggle} go={go} covered={!!overlay} book={path=>open('atlas/'+path)} library={()=>open('lessons')}/>:
       <Suspense fallback={<div className="work-loading">실습 자료 읽는 중…</div>}>
         <Laboratory route={page} dark={dark} toggle={toggle} covered={!!overlay} openBook={open} showAtlas={go}/>
@@ -106,5 +116,11 @@ if(entry){
   const view=entry.startsWith('blood')?Blood:entry.startsWith('marrow')?Marrow:
     entry.startsWith('panel')?Panel:entry.startsWith('atlas')?Resident:HumanAtlas
   view.prepare()
-}else if(location.hash&&!location.hash.startsWith('#slide/'))Laboratory.prepare()
+  // On direct entry, fetch the selected workspace with its index. No
+  // case or protein code is preloaded by the primary slide viewer.
+  if(entry.startsWith('atlas/cases'))void import('./cases/CaseViewer').catch(()=>{})
+  if(entry.startsWith('atlas/mol/'))void import('./Protein').catch(()=>{})
+}else if(!location.hash||/^#start(?:$|\/)/.test(location.hash))Start.prepare()
+else if(location.hash.startsWith('#slide/'))Studio.prepare()
+else Laboratory.prepare()
 createRoot(document.getElementById('root')!).render(<App/>)

@@ -29,7 +29,7 @@
 .as-field{height:clamp(225px,min(40dvh,39cqi),440px);overflow:hidden;isolation:isolate;position:relative;display:grid;place-items:center;background:#272b30;color:#dae0e6;touch-action:none;cursor:grab;outline-offset:-2px;user-select:none;contain:strict}
 .as-field:focus-visible{outline:2px solid #5ca3e2}
 .as-field:active{cursor:grabbing}
-.as-field>img{position:absolute;left:0;top:0;max-width:none;max-height:none;transform-origin:0 0;pointer-events:none}
+.as-field>img{will-change:transform;position:absolute;left:0;top:0;max-width:none;max-height:none;transform-origin:0 0;pointer-events:none}
 .as-field[data-state=error]>img{display:none}
 .as-field button{border:1px solid #838d96;padding:6px 11px;color:inherit}
 .as-view.as-one{grid-template-columns:minmax(0,1fr)}

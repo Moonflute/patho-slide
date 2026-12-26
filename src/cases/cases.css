@@ -1,0 +1,94 @@
+.rb-article:has(.dx-lesson){max-width:1300px}
+.dx-lesson .rb-heading{align-items:center;gap:8px;margin-bottom:11px}
+.dx-lesson .rb-heading>div:first-child{flex:1 1 340px}
+.dx-lesson .rb-heading .rb-buttons{flex:0 1 auto}
+.dx-lesson .rb-heading h3{font-size:17px;letter-spacing:-.02em}
+.dx-lesson .rb-heading span{line-height:1.55;color:var(--body)}
+.dx-tools button{white-space:nowrap}
+.dx-lesson .as-sets button:disabled{opacity:.4}
+.dx-key,.dx-message{font-size:12px;display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;background:var(--surface);border-inline:var(--rb-line);color:var(--body);padding:5px 8px}
+.dx-key span{display:inline-flex;align-items:center;gap:5px}
+.dx-key span:first-child svg{color:#077c8a}
+.dx-key i{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #bb8003}
+.dx-message input{font:inherit;width:min(100%,380px)}
+.dx-pane{position:relative}
+.dx-lesson .dx-pane>.as-tools a,.dx-blind{min-width:0;margin-right:auto;white-space:nowrap;overflow:hidden;font-size:12px;text-overflow:ellipsis;color:var(--secondary);font-variant-numeric:tabular-nums}
+.dx-pane .as-bar select{width:0;text-overflow:ellipsis}
+.dx-pane .as-tools{min-height:28px}
+.dx-field{height:clamp(230px,min(42dvh,38cqi),485px);background:#232629;user-select:none;contain:strict}
+.dx-field[data-mark=true]{cursor:crosshair}
+.dx-field .dx-tiles{will-change:transform;position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0;pointer-events:none;background:#faf7f5}
+.dx-tiles img{position:absolute;max-width:none;max-height:none;display:block;pointer-events:none}
+.dx-field[data-state=error] .dx-tiles{display:none}
+.dx-field[data-state=loading] .dx-tiles{visibility:hidden}
+.dx-pane .as-tools a span{overflow:hidden;text-overflow:ellipsis}
+.dx-pane .as-tools .dx-dye{font-size:11.75px;color:var(--text);font-weight:600;flex-shrink:0;max-width:70%;padding-right:6px;border-right:var(--rb-line)}
+.dx-scale{position:absolute;bottom:7px;pointer-events:none;color:white;background:#1e2328db;font-size:11.5px;font-weight:540;line-height:18px}
+.dx-scale{right:9px;white-space:nowrap;text-align:center;line-height:14px;padding-bottom:2px;border:1px solid white;border-width:0 1px 2px;font-variant-numeric:tabular-nums}
+.dx-example,.dx-pin,.dx-cursor{position:absolute;pointer-events:none;transform:translate(-50%,-50%)}
+.dx-example{border-radius:50%;border:2px solid #ffdf52;box-shadow:0 0 0 1px #32291dcc,inset 0 0 0 1px #32291dcc}
+.dx-pin,.dx-cursor{height:23px;width:23px;display:grid;place-items:center;filter:drop-shadow(0 0 1px #101926) drop-shadow(0 0 1px #101926)}
+.dx-pin::before,.dx-pin::after,.dx-cursor::before,.dx-cursor::after{content:'';position:absolute;background:#57f5ff}
+.dx-pin::before,.dx-cursor::before{width:100%;height:2px}
+.dx-pin::after,.dx-cursor::after{width:2px;height:100%}
+.dx-cursor{height:16px;width:16px;left:50%;top:50%;opacity:.6}
+.dx-cursor::before,.dx-cursor::after{background:white}
+.dx-field:not(:focus-visible) .dx-cursor{display:none}
+.dx-hint{padding:7px 10px 9px}
+.dx-hint button{display:inline-flex;text-align:left;color:var(--accent);font-size:12.5px;font-weight:630;min-height:22px;padding:0}
+.dx-hint button svg{width:14px;height:14px}
+.dx-hint button:hover{text-decoration:underline}
+.dx-hint p{line-height:1.54;font-size:12.5px;color:var(--body);margin:3px 0 0}
+.dx-lesson .dx-picker{gap:2px}
+.dx-lesson .as-status{padding:7px 0}
+.dx-lesson .dx-reasons{margin:6px 0 13px}
+.dx-reasons :is(dd,dt){line-height:1.62}
+.dx-recall{display:grid;gap:7px}
+.dx-lesson .dx-links button{margin-left:auto;border:var(--rb-line);min-height:30px;padding:4px 8px;font-weight:550}
+.dx-record{margin:5px 0 15px;background:var(--surface);border-block:var(--rb-line);padding:8px 11px;scroll-margin-block:6px}
+.dx-record p{font-size:12.5px;margin:5px 0 8px}
+.dx-record small{color:var(--secondary);font-size:12px}
+.dx-record article{border-top:var(--rb-line);padding:9px 0 0;margin-top:9px}
+.dx-record article .rb-buttons button:first-of-type{margin-left:auto}
+.dx-record article p{white-space:pre-line;color:var(--body)}
+.dx-form{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-bottom:9px}
+.dx-form label{font-size:12px;display:grid;gap:3px;min-width:0;font-weight:610}
+.dx-form select,.dx-form textarea{color:var(--text);font:inherit;font-size:13px;font-weight:450;line-height:1.45;border:1px solid var(--border);border-radius:2px;background:var(--paper);padding:5px 6px;resize:vertical;width:100%;min-width:0}
+.dx-form textarea{min-height:56px}
+@container assays (max-width:736px){
+  .dx-tools button{padding-inline:4px;gap:4px}
+  .dx-key{font-size:11.5px}
+}
+@container assays (max-width:620px){
+  .dx-field{height:clamp(172px,25dvh,266px)}
+  .dx-lesson .rb-heading{margin-bottom:8px;gap:6px}
+  .dx-lesson .rb-heading h3{font-size:16px}
+  .dx-lesson .rb-heading span{font-size:12.5px}
+  .dx-lesson .rb-heading>div:first-child{flex-basis:100%}
+  .dx-lesson .as-sets{padding:3px}
+  .dx-lesson .as-tools button{height:28px}
+  .dx-hint{padding:4px 7px 5px}
+  .dx-hint p{font-size:12px}
+  /* Stack the fields first so that both remain comparable. Keep both
+     observation buttons and their notes below the images on narrow screens. */
+  .dx-lesson .as-view:not(.as-one){gap:0}
+  .dx-lesson .as-view:not(.as-one) .dx-pane{display:contents}
+  .dx-pane+.dx-pane>.as-bar:first-child{border-top:2px solid var(--heavy)}
+  .dx-lesson .as-view:not(.as-one) .dx-hint{order:1;border-top:var(--rb-line);background:var(--paper)}
+  .dx-hint button{min-height:30px}
+  .dx-lesson .dx-links button{margin-left:0}
+  .dx-lesson .as-actions{padding-left:0;border-left:0}
+  .dx-lesson .rb-buttons button{min-height:30px}
+}
+@container assays (max-width:455px){
+  .dx-form label:has(textarea){grid-column:1/-1}
+  .dx-tools{column-gap:0}
+  .dx-tools button .lucide{height:14px;width:14px}
+  .dx-lesson .as-actions button{gap:2px}
+}
+@container assays (max-width:365px){
+  .dx-lesson .as-actions{margin-left:0}
+  .dx-lesson .rb-heading button{font-size:12px}
+  .dx-tools button{min-height:29px}
+  .dx-lesson .as-sets button{padding-inline:4px}
+}

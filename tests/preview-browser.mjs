@@ -38,7 +38,7 @@ try{
   page.setDefaultTimeout(60000)
   const errors=[],fetched=[]
   page.on('pageerror',e=>errors.push(e.message))
-  page.on('response',r=>{if(r.url().endsWith('.png')||r.url().includes('-hd.webp'))fetched.push(r.url().split('/').at(-1))})
+  page.on('response',r=>{if(r.url().endsWith('.png')||r.url().includes('-hd.avif'))fetched.push(r.url().split('/').at(-1))})
   let unblock,loading
   const gate=new Promise(res=>unblock=res)
   const waiting=new Promise(res=>loading=res)
@@ -74,10 +74,12 @@ try{
   console.log('matching altered mask',fetched)
   let held
   const block=new Promise(res=>held=res)
-  await page.route('**/GI-09-hd.webp',async route=>{await block;await route.abort()})
+  let intercepted=false
+  await page.route('**/GI-09-hd.avif',async route=>{intercepted=true;await block;await route.abort()})
   await page.goto(url+'#GI-09')
   await page.locator('.slide>canvas[data-quality=fine][data-topic=GI-09]').first().waitFor()
   held()
+  assert.equal(intercepted,true)
   assert.deepEqual(errors,[])
   console.log('local fallback completed when HD request held')
 }finally{release();await close()}

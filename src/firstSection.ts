@@ -33,7 +33,7 @@ export function firstSection(v:Drawing) {
   }
   // The worker starts a local fallback while these requests are in flight.
   const timer=setTimeout(()=>request.abort(),15000)
-  const ready=Promise.allSettled([load('-hd.webp'),load('-ids.png')]).then(([a,b])=>{
+  const ready=Promise.allSettled([load('-hd.avif'),load('-ids.png')]).then(([a,b])=>{
     if(a.status==='fulfilled'&&b.status==='fulfilled')return {image:a.value,ids:b.value}
     if(a.status==='fulfilled')a.value.close()
     if(b.status==='fulfilled')b.value.close()

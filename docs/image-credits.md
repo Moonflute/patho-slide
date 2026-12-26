@@ -6,6 +6,8 @@
 
 | 화면 | 원자료와 가공 |
 |---|---|
+| `start.jpg` | Clunie, GTEx Consortium 외, [GTEx](https://doi.org/10.5281/zenodo.11099099)의 신장 겉질과 횡행결장 점막. Clifford, Clunie, Fedorov 외, [HCMI-CMDC](https://doi.org/10.5281/zenodo.17381441)의 맹장 관융모샘종. 전장 영상의 첫째 관찰점을 중심으로 정사각형 시야를 발췌해 축소했다. [HuBMAP HRA 심장 v1.3](https://moonflute.github.io/patho-slide/specimens/human.html#heart-female)은 렌더링한 참조 모형이다. |
+| `cases.jpg` | Gary Tozbikian, Michael George, Debra L. Zynger. © The Author(s). 2019. [그림 1과 2](https://doi.org/10.1186/s13000-019-0842-0)의 생검·절제 현미경 사진을 발췌해 크기를 조절하고 학습용 표시를 덧붙였다. [패널과 원문 표기](https://moonflute.github.io/patho-slide/specimens/cases.html#paper-6599335). |
 | `workstation.jpg`, `review.jpg` | Clunie, GTEx Consortium 외, NCI IDC. [횡행결장 점막](https://moonflute.github.io/patho-slide/sources.html#slide-mucosa)을 축소한 타일과 탐색도. 탐색창의 해부 모형은 [HRA 등 장기 자료](https://moonflute.github.io/patho-slide/specimens/human.html)에서 렌더링했다. |
 | `resident-viewer.jpg` | Clunie 외, CPTAC-COAD, NCI IDC. [대장](https://doi.org/10.5281/zenodo.12666784)의 선택 영역과 실습용 도식. |
 | `assays.jpg` | Forster-Sack 등 (2024), [그림 1](https://doi.org/10.1002/2056-4538.12362). 검사별 원 패널과 표지·주석. |

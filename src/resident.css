@@ -154,3 +154,24 @@ dialog.resident[open]{
   .rb-tabs button{font-size:11.5px;padding-inline:2px}
 }
 @media(max-width:346px){.rb-tabs button{font-size:10.75px;padding-inline:1px}}
+
+/* Keep all six workspaces visible, with touch targets on compact screens. */
+@media(max-width:1020px){
+  .rb-tabs{gap:1px}
+  .rb-tabs button{padding-inline:7px;gap:5px;white-space:nowrap}
+}
+@media(max-width:875px){
+  .rb-tabs button{font-size:12.5px;padding-inline:5px;gap:4px}
+  .rb-tabs button .lucide{display:none}
+}
+@media(max-width:670px){
+  .rb-tabs button{padding-inline:3px}
+  .rb-tabs button span{display:none}
+}
+@media(max-width:485px){
+  .rb-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;padding:0}
+  .rb-tabs button{font-size:12.5px;min-height:33px;padding:4px 1px;gap:4px;line-height:1.25}
+  .rb-tabs button span{display:inline;font-size:10px;padding:0}
+  .resident .rb-tabs button[aria-pressed=true]{box-shadow:inset 0 2px var(--edge)}
+}
+@media(max-width:350px){.rb-tabs button span{display:none}}

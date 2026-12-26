@@ -32,6 +32,7 @@ svg { flex: none }
   display:grid; grid-template-rows:var(--top) minmax(0,1fr) var(--footer); height:100dvh;
   background:var(--bg); color:var(--ink); letter-spacing:-.017em; font-size:14px;
 }
+.app.ps-shell { display:block; height:100dvh; min-width:0; overflow:hidden }
 .dark {color-scheme:dark}
 .topbar,.brand,nav,.title,h2,.section-head,.case-tabs b,.tools,.toolbar,.optics,.zoom-tools,
 .display-tools,.options,.linked,.view-tools,.control-row,.control-name,.slider,.statusbar,
@@ -250,3 +251,9 @@ small { color: var(--secondary); font-size: 13px }
 .note button:first-child { text-align: left; display: grid; flex: 1; gap: 6px; justify-content: start; overflow-wrap: anywhere }
 .note p { margin: 0; white-space: pre-wrap }
 .toast { position: fixed; bottom: 34px; left: 50%; transform: translateX(-50%); background: #242237ef; color: white; padding: 13px 18px; border-radius:2px; font-size: 14px; display: flex; gap: 7px; white-space: nowrap; z-index: 10 }
+
+.ps-home-key{font:550 12px/1.3 'Patho Slide UI',sans-serif;display:inline-flex;align-items:center;gap:4px;border-left:1px solid var(--hairline);padding-left:10px;margin-left:4px;color:var(--hot)}
+.ps-home-key svg{width:14px;height:14px}
+@media(max-width:1170px){.ps-home-key{display:none}}
+@media(max-width:630px){.ps-home-key{display:inline-flex;font-size:11px;padding:0;border:none}.ps-home-key svg{display:none}}
+@media(max-width:374px){.ps-home-key{display:none}}

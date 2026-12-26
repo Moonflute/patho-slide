@@ -7,6 +7,19 @@ See https://creativecommons.org/licenses/by-sa/3.0/ and
 https://creativecommons.org/licenses/by-sa/4.0/.
 For screenshots in the repository see docs/image-credits.md.
 
+Start page miniatures, CC BY 4.0. Crops centred on WSI landmarks, resized
+and encoded in WebP. See wsi/collections.html for author lists and notices.
+  Kidney and colon mucosa. Clunie, GTEx Consortium et al., NCI IDC.
+  https://doi.org/10.5281/zenodo.11099099
+  Tubulovillous adenoma. Clifford, Clunie, Fedorov et al., HCMI-CMDC, NCI IDC.
+  https://doi.org/10.5281/zenodo.17381441
+  Heart model rendered from HuBMAP HRA, specimens/human.html#heart-female.
+  https://creativecommons.org/licenses/by/4.0/
+The repository screenshot docs/cases.jpg includes resized panels with teaching
+overlays from Gary Tozbikian, Michael George and Debra L. Zynger, figures 1
+and 2, © The Author(s). 2019, https://doi.org/10.1186/s13000-019-0842-0,
+CC BY 4.0. See specimens/cases.html#paper-6599335 for details.
+
 PathoSlideUI Variable is a renamed glyph subset of Pretendard Variable (OFL 1.1).
 Source font copyright © 2023 Kil Hyung-jin. Changes include glyph subsetting,
 removal of hints and WOFF2 packaging for the resident teaching workstation.
@@ -448,6 +461,14 @@ image. Unmodified source archives are linked from the per-dataset pages.
   notices, DOI, licence and panel selections for each of the 12 publications are in specimens/assays.html.
   The figure shown in docs/assays.jpg is adapted from Forster-Sack et al.
   (2024), Figure 1, https://doi.org/10.1002/2056-4538.12362, CC BY 4.0.
+- specimens/cases/*.webp. Clinical comparison fields from 21 articles.
+  Figure crops or rendered PDF regions with original annotation layers.
+  See specimens/cases.html for credits, notices, article and figure links,
+  changes and the licence of each field. The same terms apply to the
+  processed photographs. Text, paired display and location markers were
+  added by Patho Slide. CC BY 4.0, 3.0 or 2.0 as indicated.
+  https://creativecommons.org/licenses/by/3.0/
+  https://creativecommons.org/licenses/by/2.0/
 - specimens/bm-*.jpg and selected annotations. Höfener et al. (2026),
   https://doi.org/10.5281/zenodo.14933087 via NCI Imaging Data Commons.
   Native JPEG fragments, selected and translated annotation data, CC BY 4.0.

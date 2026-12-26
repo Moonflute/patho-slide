@@ -81,7 +81,7 @@ try{
     await page.goto('about:blank')
     await page.setViewportSize({width,height:width>800?900:844})
     await cdp.send('Network.clearBrowserCache')
-    await page.goto(url,{waitUntil:'domcontentloaded'})
+    await page.goto(url+'#slide/mucosa',{waitUntil:'domcontentloaded'})
     await stable()
     await page.waitForTimeout(420)
     const start=await page.evaluate(()=>{

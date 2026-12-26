@@ -31,7 +31,7 @@ async function dims(node){
 import {readFileSync} from 'node:fs'
 const lock=JSON.parse(readFileSync('scripts/rights/media-lock.json'))
 try{
-  await page.goto(url)
+  await page.goto(url+'#slide/mucosa')
   await page.getByRole('menuitem',{name:'도움말'}).click()
   const [list]=await Promise.all([
     page.context().waitForEvent('page'),
@@ -69,6 +69,8 @@ try{
   await row('public/wsi/ccrcc/detail/13/19.webp','slide-ccrcc')
   await row(url+'specimens/barrier-slit.vol','barrier')
   await row('10.18632/oncotarget.10291','paper-cle')
+  await row('10.1111/pin.70203','case-13780411')
+  await row('public/specimens/cases/papck.webp','case-8606058')
   await row('card-alc.webp','paper-cle')
   await row('표 피 능 선','unit-skin-epidermal-ridge')
   await query.fill('Fedorov')

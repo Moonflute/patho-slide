@@ -30,6 +30,8 @@ async function dims(node){
 
 import {choices,studies} from '../src/foundations.ts'
 import {field} from '../src/studyFormats.ts'
+import {patterns} from '../src/atlasCatalog.ts'
+const sections=Object.keys(patterns).flatMap(id=>['','-alt'].map(s=>'./specimens/'+id+s+'-hd.avif'))
 const all=Object.keys(studies).flatMap(id=>choices(id).map((_,i)=>field(id,i)))
 const ready=(n=1,render='image')=>page.waitForFunction(([n,render])=>
   document.querySelectorAll('.photo-field>canvas[data-render='+render+'][data-quality=fine]').length===n,[n,render])
@@ -105,16 +107,19 @@ try{
           img.src=url
           try{
             await img.decode()
-            if(img.naturalWidth!==1320||img.naturalHeight!==990)throw Error()
-            const key=url.split('.').at(-1)
+            if(url.endsWith('-hd.avif')){
+              if(![1440,1600].includes(img.naturalWidth)||img.naturalHeight<800)throw Error()
+            }else if(img.naturalWidth!==1320||img.naturalHeight!==990)throw Error()
+            const key=url.endsWith('-hd.avif')?'central':url.split('.').at(-1)
             totals[key]=(totals[key]??0)+1
           }catch{failed.push(url)}
         }
       }
       await Promise.all([run(),run(),run()])
       return {failed,totals}
-    },all)
+    },[...all,...sections])
     assert.deepEqual(summary.failed,[])
+    assert.equal(summary.totals.central,176)
     assert.equal(summary.totals.avif+summary.totals.webp,325)
     console.log('Native Chromium decoders',summary.totals)
   }

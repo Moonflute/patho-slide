@@ -3,11 +3,19 @@
 import { regionMap } from './region-png.mjs'
 import { chromium } from 'playwright'
 import { existsSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
+import { mkdir,writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { createServer } from 'vite'
 import { patterns,regionChange,primary } from '../src/atlasCatalog.ts'
 
-const server=await createServer({server:{host:'127.0.0.1',port:5176,watch:null},logLevel:'error'})
+// Optional offline conversion dependency. The viewer and CI build use
+// the checked-in images. Encode only from the original uncompressed pixels.
+const sharp=createRequire(import.meta.url)('sharp')
+sharp.concurrency(1)
+sharp.cache(false)
+const output=process.env.ATLAS_ROOT||'public/specimens'
+await mkdir(output,{recursive:true})
+const server=await createServer({server:{host:'127.0.0.1',port:5176,watch:null},logLevel:'error',optimizeDeps:{noDiscovery:true,include:[]}})
 await server.listen()
 const browser=await chromium.launch({
   executablePath:process.env.CHROMIUM_PATH||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
@@ -36,14 +44,17 @@ try {
         job.rows(0,h)
         const {image,cells}=finishLayer(job.layer,0)
         ctx.putImageData(image,0,0)
-        const photo=el.toDataURL('image/webp',high?.94:.91).split(',')[1]
+        const photo=el.toDataURL('image/png').split(',')[1]
         const bytes=new Uint8Array(cells)
         let ids=''
         for(let i=0;i<bytes.length;i+=32768)ids+=String.fromCharCode(...bytes.subarray(i,i+32768))
         return [photo,{w,h,values:btoa(ids)}]
       },{topic,altered,high})
-      await writeFile('public/specimens/'+name+'-hd.webp',Buffer.from(photo,'base64'))
-      await writeFile('public/specimens/'+name+'-ids.png',regionMap(ids.w,ids.h,Buffer.from(ids.values,'base64')))
+      const quality=high||name==='GU-06-alt'||name==='EYE-04'?76:72
+      const pixels=await sharp(Buffer.from(photo,'base64')).removeAlpha().raw().toBuffer()
+      await sharp(pixels,{raw:{width:ids.w,height:ids.h,channels:3}})
+        .avif({quality,chromaSubsampling:'4:4:4',effort:6}).toFile(output+'/'+name+'-hd.avif')
+      await writeFile(output+'/'+name+'-ids.png',regionMap(ids.w,ids.h,Buffer.from(ids.values,'base64')))
       const preview=await page.evaluate(async({topic,altered})=>{
         const {prepareOrgan}=await import('/src/microanatomy.ts')
         const {finishLayer}=await import('/src/slide.ts')
@@ -58,7 +69,8 @@ try {
         el.getContext('2d').putImageData(finishLayer(job.layer,0).image,0,0)
         return el.toDataURL('image/webp',.76).split(',')[1]
       },{topic,altered})
-      await writeFile('public/specimens/'+name+'.webp',Buffer.from(preview,'base64'))
+      await writeFile(output+'/'+name+'.webp',Buffer.from(preview,'base64'))
+      console.log(name,ids.w,ids.h)
     }
   }
 }finally{await browser.close();await server.close()}

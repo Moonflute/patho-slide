@@ -20,6 +20,11 @@ export function frame(view:View,size:Size,w:number,h:number){
   const {x,y}=turn(view.turn,-view.x*width,-view.y*height)
   return {width,height,x:x+size.w/2,y:y+size.h/2,scale}
 }
+export function screenPoint(view:View,size:Size,w:number,h:number,point:Point){
+  const {width,height}=frame(view,size,w,h)
+  const {x,y}=turn(view.turn,(point.x-view.x)*width,(point.y-view.y)*height)
+  return {x:x+size.w/2,y:y+size.h/2}
+}
 export function locate(view:View,size:Size,w:number,h:number,point:Point){
   const {width,height}=frame(view,size,w,h)
   const {x,y}=turn(-view.turn,point.x-size.w/2,point.y-size.h/2)

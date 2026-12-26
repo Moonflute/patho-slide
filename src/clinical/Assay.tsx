@@ -1,9 +1,10 @@
-import {useEffect,useLayoutEffect,useRef,useState,type KeyboardEvent,type PointerEvent} from 'react'
+import {useEffect,useState} from 'react'
 import {ArrowLeftRight,BookOpenText,Box,Check,ChevronRight,Columns2,Dna,ExternalLink,Eye,EyeOff,FlaskConical,Link2,Link2Off,Maximize2,Microscope,Minus,Plus,RotateCcw,RotateCw,Scan} from 'lucide-react'
 import {credits,sizes,type Plate} from './plates'
 import {findStudy,photoURL,studies,type Lesson} from './directory'
 import {lessons,openPair,platePath,replacePlate,type Photo,type Study} from './studies'
-import {fit,frame,midpoint,nextView,start,type View,type Point} from './photoView'
+import {start,type View} from './photoView'
+import {usePhoto} from './usePhoto'
 import {readings} from '../reading'
 import {sources} from '../molecules'
 import './assay.css'
@@ -22,80 +23,8 @@ const title=(id:Plate)=>{
 }
 function Pane({photo,list,slot,selected,choose,alone,select,onSize,explain,view,update}:PaneProps){
   const [key,label,note]=photo,[w,h]=sizes[key]
-  const area=useRef<HTMLDivElement>(null)
-  const [size,resize]=useState({w:1,h:1})
-  const [version,retry]=useState(0)
-  const [state,publish]=useState('loading')
-  const points=useRef(new Map<number,Point>())
-  const live=useRef(view)
-  const center={x:size.w/2,y:size.h/2}
-  const pose=fit(view,size,w,h)
-  const {x,y,scale}=frame(pose,size,w,h)
+  const {area,events,pose,x,y,scale,state,publish,version,retry,zoom,change,turnRight}=usePhoto(w,h,view,update,choose)
   const number=(slot+1)+'번 창'
-  useLayoutEffect(()=>{
-    const node=area.current!
-    const observer=new ResizeObserver(()=>{
-      const w=node.clientWidth,h=node.clientHeight
-      if(w&&h)resize({w,h})
-    })
-    observer.observe(node)
-    resize({w:node.clientWidth||1,h:node.clientHeight||1})
-    return ()=>observer.disconnect()
-  },[])
-  useLayoutEffect(()=>{live.current=pose})
-  function change(v:View){
-    live.current=v
-    update(v)
-  }
-  function point(event:{clientX:number;clientY:number}){
-    const r=area.current!.getBoundingClientRect()
-    return {x:event.clientX-r.left,y:event.clientY-r.top}
-  }
-  function zoom(factor:number,p=center){
-    change(nextView(live.current,size,w,h,p,p,factor))
-  }
-  const wheel=useRef<(e:WheelEvent)=>void>(()=>{})
-  useLayoutEffect(()=>{
-    wheel.current=e=>{
-      e.preventDefault()
-      e.stopPropagation()
-      const delta=e.deltaY*(e.deltaMode===1?15:e.deltaMode===2?size.h:1)
-      zoom(Math.exp(-Math.max(-320,Math.min(320,delta))*.0026),point(e))
-    }
-  })
-  useEffect(()=>{
-    const node=area.current!
-    const run=(e:WheelEvent)=>wheel.current(e)
-    node.addEventListener('wheel',run,{passive:false})
-    return ()=>node.removeEventListener('wheel',run)
-  },[])
-  function down(e:PointerEvent<HTMLDivElement>){
-    if(e.button||points.current.size>=2)return
-    e.currentTarget.setPointerCapture(e.pointerId)
-    points.current.set(e.pointerId,point(e))
-    choose()
-  }
-  function move(e:PointerEvent<HTMLDivElement>){
-    const m=points.current
-    if(!m.has(e.pointerId))return
-    const from=midpoint(m)
-    m.set(e.pointerId,point(e))
-    const to=midpoint(m)
-    change(nextView(live.current,size,w,h,from,to,to.d/from.d))
-  }
-  function end(e:PointerEvent<HTMLDivElement>){points.current.delete(e.pointerId)}
-  function keydown(e:KeyboardEvent){
-    if(e.metaKey||e.ctrlKey||e.altKey)return
-    const shifts:Record<string,number[]>={ArrowLeft:[38,0],ArrowRight:[-38,0],ArrowUp:[0,38],ArrowDown:[0,-38]}
-    const delta=shifts[e.key]
-    if(delta)change(nextView(pose,size,w,h,center,{x:center.x+delta[0],y:center.y+delta[1]}))
-    else if(e.key==='+'||e.key==='=')zoom(1.4)
-    else if(e.key==='-')zoom(1/1.4)
-    else if(e.key==='0'||e.key==='Home')change(start)
-    else if(e.key.toLowerCase()==='r')change(fit({...pose,turn:pose.turn+1},size,w,h))
-    else return
-    e.preventDefault();e.stopPropagation()
-  }
   const step=(delta:number)=>select(list[(list.indexOf(photo)+delta+list.length)%list.length][0])
   return <section className="as-pane" data-active={selected} data-plate={key} aria-label={number+' '+label} onPointerDownCapture={choose} onFocusCapture={choose}>
     <div className="as-bar">
@@ -108,8 +37,7 @@ function Pane({photo,list,slot,selected,choose,alone,select,onSize,explain,view,
     </div>
     <div ref={area} className="as-field" data-state={state} style={{touchAction:pose.zoom<=1?'pan-y':'none'}} tabIndex={0} role="group"
       aria-label={label+' 현미경 사진 · 방향키 이동, 더하기와 빼기 확대 축소, R 회전, 0 맞춤'}
-      onPointerDown={down} onPointerMove={move} onPointerCancel={end} onPointerUp={end} onLostPointerCapture={end}
-      onDoubleClick={e=>{if(pose.zoom>1)change(start);else zoom(2.5,point(e))}} onKeyDown={keydown}>
+      {...events}>
       <img key={version} src={photoURL(key)} width={w} height={h} draggable="false" alt={label}
         style={{transform:'translate('+x+'px,'+y+'px) rotate('+pose.turn*90+'deg) scale('+scale+')'}}
         onLoad={e=>publish(e.currentTarget.naturalWidth===w&&e.currentTarget.naturalHeight===h?'ready':'error')}
@@ -122,7 +50,7 @@ function Pane({photo,list,slot,selected,choose,alone,select,onSize,explain,view,
       <button title={number+' 축소'} disabled={pose.zoom<=1} onClick={()=>zoom(1/1.4)}><Minus/></button>
       <output title="창 맞춤을 기준으로 한 확대 비율">{pose.zoom===1?'맞춤':pose.zoom.toFixed(1)+'×'}</output>
       <button title={number+' 확대'} disabled={pose.zoom>=10} onClick={()=>zoom(1.4)}><Plus/></button>
-      <button title={number+' 오른쪽 90° 회전'} onClick={()=>change(fit({...pose,turn:pose.turn+1},size,w,h))}><RotateCw/></button>
+      <button title={number+' 오른쪽 90° 회전'} onClick={turnRight}><RotateCw/></button>
       <button title={number+' 원위치'} onClick={()=>change(start)}><Scan/></button>
     </div>
     {explain&&<p className="as-note">{note}</p>}

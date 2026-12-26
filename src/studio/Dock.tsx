@@ -1,24 +1,15 @@
+import {caseEntry} from '../cases/topics'
 import {stainPath} from '../clinical/directory'
 import {memo,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import {ArrowUpRight,BookOpenText,Box,ChevronDown,ChevronLeft,ChevronRight,Columns2,Dna,Eye,EyeOff,FlaskConical,FolderOpen,LocateFixed,MapPin,Microscope,Plus,Search,Star,Trash2,X,type LucideIcon} from 'lucide-react'
-import {readings} from '../reading.ts'
-import {scans,pairFor,type ScanKey} from '../wsi.ts'
+import {pairFor,type ScanKey} from '../wsi.ts'
 import {scanKeys,slideName,scanNumber,kind,scanTopic,slidesFor,fields,stainFor,alternative,powerText,type SlidePose} from './optics.ts'
 import {center,measurement,toolName,inkTypes,type Mark,type SavedView} from './marks.ts'
 import {thumbnail} from './Stage.tsx'
 import AnatomyDock from './AnatomyDock'
 
-export const groupNames:Partial<Record<ScanKey,string>>={colon:'대장',stomach:'위',small:'소장',kidney:'신장',cortex:'대뇌',skin:'피부',pancreas:'췌장',thyroid:'갑상샘',prostate:'전립샘',uterus:'자궁',breast:'유방'}
-const groups=scanKeys.filter(k=>pairFor(k).first===k)
-export function organName(key:ScanKey){const k=pairFor(key).first;return groupNames[k]??scans[k].name}
-export const readingFor=(key:ScanKey)=>readings.find(r=>r.key===key)??readings.find(r=>r.key===pairFor(key).other)
-const clean=(s:string)=>s.toLowerCase().replaceAll('샘','선').replace(/[\s·&-]/g,'')
-const recommended:ScanKey[]=['mucosa','adenoma','coad','wall','colon']
-const groupSort=['정상 참고','염증','양성','악성']
-const english:Partial<Record<ScanKey,string>>={colon:'colon',stomach:'stomach',small:'small intestine ileum',liver:'liver',kidney:'kidney renal',lung:'lung',breast:'breast',cortex:'cerebral cortex',skin:'skin',thyroid:'thyroid',pancreas:'pancreas',prostate:'prostate',bladder:'bladder',ovary:'ovary',uterus:'uterus',esophagus:'esophagus',cerebellum:'cerebellum',spleen:'spleen'}
-const normalized=new Map(scanKeys.map(k=>[k,clean([scans[k].name,scanTopic(k),english[pairFor(k).first],slideName(k),k,organName(k),kind(k),stainFor(k),'PS'+scanNumber(k),...readings.filter(r=>r.key===k).flatMap(r=>[r.title,r.english])].join(' '))]))
-export const matchRows=(group:string,filter:string,query:string,stars:ScanKey[])=>scanKeys.filter(k=>
-  (!group||pairFor(k).first===group)&&(!filter||(filter==='star'?stars.includes(k):kind(k)===filter))&&normalized.get(k)!.includes(clean(query)))
+import {groups,organName,readingFor,matchRows,recommended,groupSort} from './slideIndex'
+export {organName,readingFor,matchRows,groupNames} from './slideIndex'
 export const options=groups.map(k=><option key={k} value={k}>{organName(k)} ({slidesFor(k).length})</option>)
 export const categoryOptions=<><option value="">전체 분류</option>{groupSort.map(s=><option key={s}>{s}</option>)}<option value="star">즐겨찾기</option></>
 export type FileProps={current:ScanKey;other?:ScanKey;open:(key:ScanKey,split?:boolean)=>void;stars:ScanKey[];toggleStar:(key:ScanKey)=>void;masked:boolean}
@@ -150,6 +141,7 @@ function Notes({marks,current:key,selected,locate,edit,remove,showLabels,labels}
 const Contents=memo(function Contents(props:Props){
   const {current:id,book,go,anatomy,tab,choose,hide,masked,reveal}=props
   const r=readingFor(id)
+  const study=caseEntry[pairFor(id).first]
   const {credit,link}=pairFor(id)
   const topic=scanTopic(id)
   return <aside className="ps-dock" aria-label="표본 탐색">
@@ -165,6 +157,7 @@ const Contents=memo(function Contents(props:Props){
             <div className="ps-guide">
               <p>{kind(id)==='정상 참고'?r?.normal??fields(id)[0].note:r?.low??fields(id)[0].note}</p>
               <div className="ps-locations">{fields(id).map((f,i)=><button key={i} title={f.note} onClick={()=>props.visit(i)}><LocateFixed/>{f.title}</button>)}</div>
+              {study&&<div className="ps-locations ps-cases"><button onClick={()=>book('cases/'+study)}><Columns2/>{organName(id)} 증례 비교</button></div>}
             </div>
           </Drawer>
           <Drawer title="3D 해부 · 조직" icon={Box} action={()=>book('models/'+topic)} label="모델 목록">

@@ -4,15 +4,39 @@
 
 병리과 1년차 전공의가 실제 H&E 표본과 3D 모델을 비교하며 공부하는 대화형 병리 사전입니다. 디지털 슬라이드 뷰어에서 조직을 여러 방향으로 자르고 정상 구조와 병적 변화를 비교할 수 있습니다. [기획서](PLAN.md)의 186개 주제를 모두 열어 실습할 수 있습니다. 장기·병변 실습 90개, 대장 모형을 활용하는 기초 실습 11개, 기초 비교 실습 85개로 구성합니다. 모든 시각화와 측정은 학습용입니다.
 
-[![횡행결장 점막의 실제 H&E 전장 슬라이드와 장기 해부 탐색창](docs/workstation.jpg)](https://moonflute.github.io/patho-slide/#slide/mucosa)
+[![표본을 열기 전에 실습을 고르는 시작 화면](docs/start.jpg)](https://moonflute.github.io/patho-slide/)
 
 ## 처음 열었을 때
 
-[횡행결장 점막](https://moonflute.github.io/patho-slide/#slide/mucosa)에서 시작합니다. 샘의 방향과 표면 성숙을 확인한 다음 왼쪽 슬라이드 목록에서 [관융모샘종](https://moonflute.github.io/patho-slide/#slide/adenoma)의 비교 버튼을 누릅니다. 두 표본의 같은 물리적 범위를 대조하고, 눈금을 보면서 측정합니다. 시야를 옮기고 휠로 확대하거나 Shift와 휠로 회전합니다. 작은 화면에서는 왼쪽 창과 판독 가이드를 필요할 때 엽니다.
+첫 화면에서 학습 목적이나 장기를 선택합니다. 오른쪽 위 **사용 안내**에서 대장 점막을 예로 든 네 단계 실습을 시작할 수 있습니다.
+
+- **실제 표본을 보고 싶을 때** [전장 슬라이드 관찰](https://moonflute.github.io/patho-slide/#start/slides)에서 장기와 분류를 선택합니다. 별표를 단 표본, 열어본 표본, 배율·각도까지 저장한 시야는 시작 화면 아래에 모입니다.
+- **근거를 찾아보고 싶을 때** [정상과 병변 비교](https://moonflute.github.io/patho-slide/#start/pairs)에서 소견 비교 또는 증례 비교를 선택합니다. [판독 연습](https://moonflute.github.io/patho-slide/#slide/practice)을 열면 이름을 가린 표본이 나옵니다.
+- **단면과 기전을 공부할 때** [3D 해부와 절단](https://moonflute.github.io/patho-slide/#start/models), [염색·검사](https://moonflute.github.io/patho-slide/#start/stain), [혈액·골수](https://moonflute.github.io/patho-slide/#start/hem), [분자기전](https://moonflute.github.io/patho-slide/#start/mol)에서 골라 봅니다.
+- **특정 주제를 찾을 때** 시작 화면에서 Ctrl 또는 ⌘와 K를 함께 누르거나 `/`를 누릅니다. 사구체, 과립구, EGFR처럼 검색해 전장 표본·모형·사진·실습을 한 번에 찾습니다. 화면 왼쪽 위 로고로 돌아오거나 브라우저 뒤로가기로 직전 목록을 복원합니다. 기존 자료 링크는 저장한 위치로 바로 열립니다.
+
+## 전장 슬라이드 관찰
+
+[![횡행결장 점막의 실제 H&E 전장 슬라이드와 장기 해부 탐색창](docs/workstation.jpg)](https://moonflute.github.io/patho-slide/#slide/mucosa)
+
+장기별 학습의 **대장 → 정상 참고**를 선택하면 [횡행결장 점막](https://moonflute.github.io/patho-slide/#slide/mucosa)이 열립니다. 샘의 방향과 표면 성숙을 확인한 다음 왼쪽 슬라이드 목록에서 [관융모샘종](https://moonflute.github.io/patho-slide/#slide/adenoma)의 비교 버튼을 누릅니다. 두 표본의 같은 물리적 범위를 대조하고, 눈금을 보면서 측정합니다. 시야를 옮기고 휠로 확대하거나 Shift와 휠로 회전합니다. 작은 화면에서는 왼쪽 창과 판독 가이드를 필요할 때 엽니다.
 
 - **주석**에서 선 길이·면적·계수와 메모를 관리합니다. 각 위치는 슬라이드 좌표로 저장합니다. 화면 PNG와 기록 JSON·CSV를 내려받을 수 있습니다. PNG 하단에 표본의 출처와 이용 조건을 확인할 링크가 표시됩니다. 공유 링크는 시야의 위치, 배율과 회전을 재현합니다. 환자 정보는 입력하지 마세요.
 - **장기 해부**를 열어 육안 구조를 찾고 **조직 단위**에서 해당 부위의 도해를 살펴봅니다. **절단 실습**은 교육용 모형을 직접 자르는 별도 화면입니다. 전장 슬라이드와 다른 출처의 모형은 같은 환자의 위치로 연동하지 않습니다.
 - [림프종 염색 비교](https://moonflute.github.io/patho-slide/#panel)에서 한 증례의 H&E, 면역조직화학 9종, EBER ISH를 최대 네 칸에서 비교합니다. 세 구역을 바꾸고 원본 방향과 유사한 방향을 대조해 보세요. 같은 세포인지, 양성률이나 유전자형은 확인할 수 없습니다. [비교 화면](docs/panel.jpg) · [원자료와 문헌](public/specimens/markers.html) · [재현 절차](scripts/clinical/README.md)
+
+## 두 시야에서 판독 근거 찾기
+
+[![같은 환자에서 유방 생검과 절제 표본을 비교하는 실습](docs/cases.jpg)](https://moonflute.github.io/patho-slide/#atlas/cases/sampling)
+
+**병리 사전 → 증례 비교**에서 39개 과제를 엽니다. [위샘의 분기](https://moonflute.github.io/patho-slide/#atlas/cases/branching), [신장 간질](https://moonflute.github.io/patho-slide/#atlas/cases/interstitium), [유방의 생검과 절제](https://moonflute.github.io/patho-slide/#atlas/cases/sampling), [갑상샘 피막](https://moonflute.github.io/patho-slide/#atlas/cases/capsule), [췌장 관내 증식과 침윤](https://moonflute.github.io/patho-slide/#atlas/cases/invasion), [폐 EGFR 대조](https://moonflute.github.io/patho-slide/#atlas/cases/egfr-control)를 예로 볼 수 있습니다.
+
+1. 두 사진의 증례 관계와 질문을 확인합니다. 독립적으로 돌리고 확대하거나 **확대 연동**으로 화면 맞춤 배율의 배수를 맞춥니다. 원래 물리적 배율과 위치는 다를 수 있습니다.
+2. **스스로 찾기**로 해설을 가립니다. **내 표시**로 양쪽에서 근거를 한 곳씩 짚습니다. 드래그하면 이동하고 Enter를 누르면 가운데에 표시합니다. 원 논문의 글자나 화살표는 남을 수 있습니다.
+3. 해설과 **예시 위치**를 열어 근거와 한계를 대조합니다. 한 점으로 정답을 판정하지 않습니다. 전장 표본이 연결된 예시는 해당 좌표를 뷰어에서 열 수 있습니다.
+4. **검토 기록**에 시야와 표시·의견을 남겨 복원하거나 JSON으로 내보냅니다. 이 브라우저에 최대 240건을 저장합니다. 공유 주소에는 두 자료의 식별자만 넣습니다. 검토자 역할은 본인이 선택하며 전문의의 공식 검수를 뜻하지 않습니다. 개인 식별정보는 입력하지 마세요.
+
+[원 논문 21편과 그림별 이용 조건](https://moonflute.github.io/patho-slide/specimens/cases.html) · [사진 93장과 전장 시야 9개의 제작·검증 절차](scripts/cases/README.md)
 
 ## 표본을 가리고 판독 연습하기
 
@@ -179,6 +203,8 @@ npm ci
 npm run dev
 npm test
 npm run test:browser
+npm run test:start
+npm run test:cases
 npm run test:studio
 npm run test:review
 npm run test:barrier
@@ -203,9 +229,9 @@ npm run test:practical
 npm run test:release
 ```
 
-`npm run test:published`는 첫 화면부터 24개 주요 경로와 출처 페이지 8개를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
+`npm run test:published`는 첫 화면부터 30개 주요 경로와 출처 페이지 9개를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
 
-`npm run bench:annotations`는 480개와 2,000개 주석이 쌓인 표본을 움직여 보고, `npm run bench:hematology`는 도말 사진·입체·단면과 골수 시야의 입력 지연과 화면 갱신을 측정합니다.
+`npm run bench:cases`는 두 시야를 이동·확대할 때의 갱신 간격과 요청량을, `npm run bench:annotations`는 480개와 2,000개 주석이 쌓인 표본을 움직여 보고, `npm run bench:hematology`는 도말 사진·입체·단면과 골수 시야의 입력 지연과 화면 갱신을 측정합니다.
 
 브라우저 테스트는 실제 빌드를 임시 HTTP 서버의 `/patho-slide/` 경로에서 실행합니다. 시스템 Chromium이 없으면 `npx playwright install chromium`으로 설치하거나 `CHROMIUM_PATH`로 경로를 지정합니다. 별도 서버 없이 빌드만 하려면 `npm run build`를 사용합니다.
 
@@ -219,14 +245,14 @@ npm run test:release
 
 
 - `npm run plates`로 모의 실습 영상을 미리 만듭니다. 특정 실습만 갱신할 때는 `npm run plates -- L-06 C-06`처럼 주제 코드를 지정합니다. AVIF 재생성에는 별도로 설치한 `sharp@0.35.6`이 필요합니다. `NODE_PATH=../tools/node_modules PLATE_ROOT=../baked npm run plates -- C-04`로 배포 파일을 덮어쓰지 않고 시험할 수 있습니다. 모의 시야 325장 중 241장은 AVIF, 84장은 WebP입니다. 기본 화면은 선택한 이미지를 읽고, 포인터나 키보드가 한 선택지에 잠시 머물 때 해당 이미지를 미리 읽습니다. 저속 연결과 데이터 절약 모드에서는 미리 읽지 않습니다.
-- `npm run test:fields`로 모의 실습 파일 325장의 디코딩과 주석 복원을 검사합니다. `npm run bench:barrier`로 사구체 전자현미경 3단계의 회전과 단면 전환 속도를 측정합니다.
+- `npm run test:fields`로 모의 실습 파일 325장의 디코딩·주석 복원과 고해상도 중앙 절편 AVIF 176장의 디코딩을 검사합니다. `npm run bench:barrier`로 사구체 전자현미경 3단계의 회전과 단면 전환 속도를 측정합니다.
 - `npm run bench:interaction`은 1440px과 390px 너비에서 이동과 확대를 반복하며 애니메이션 프레임 간격을 측정합니다. 물리 기기의 발열이나 주사율을 측정하는 테스트가 아닙니다.
 
 - `src/microanatomy.ts`는 장기별 구조와 모의 염색을, `src/anatomy.ts`는 대장샘의 축과 내강을 정의합니다. `src/volumeData.ts`에서 공간을 표본화하고 `src/tissueVolume.ts`에서 시선마다 처음 만나는 조직의 재질과 표면 방향, 주변 조직에 가려지는 빛을 계산합니다. 절단 각도, 위치, 방위는 모의 슬라이드와 같은 좌표계를 씁니다. 3D 표면의 미세한 요철과 색은 관찰을 돕는 표현이며 2D의 개별 세포와 일대일로 대응하지 않습니다.
 - 말초혈액은 기본 입체 화면에서 도말 중앙을 6배로 확대합니다. 단면 보기에서는 전체 범위를 사용합니다.
 - 3D 기본 시점은 같은 렌더러에서 미리 계산한 WebP입니다. 큰 화면에서는 정밀 렌더링이 끝날 때까지 이 이미지를 표시합니다. 대장 네 유형과 장기 88개 주제의 기본형·변화형에 각각 압축 격자가 있습니다. 현재 주제만 읽고, 파일을 읽을 수 없는 경우에는 워커에서 직접 표본화합니다. 회전 중에는 입력 지연에 맞춰 미리보기 해상도를 조정합니다. 동작이 멈추면 같은 데이터로 정밀 화면을 그립니다. 지원되는 큰 화면에서는 두 워커가 위아래 영역을 나누어 계산합니다.
-- 모든 주제의 중앙 H&E 절편은 기본형과 변화형 각각에 고해상도 이미지와 영역 지도가 있습니다. 다운로드 중 다른 절단면을 요청하면 앞선 결과를 버립니다. 다운로드가 늦으면 로컬 계산도 시작해 먼저 완성된 화면을 표시합니다.
-- 조직 구조를 변경하면 `npm run atlas`, `npm run previews`, `npm run volumes`, `npm run volume-previews` 순서로 갱신합니다. 한 장기만 바꿨다면 `npm run atlas -- GU-01`, `npm run previews`, `npm run volumes -- GU-01`, `npm run volume-previews -- GU-01`처럼 범위를 좁힐 수 있습니다.
+- 사전 생성한 고해상도 중앙 H&E 절편 176장에는 구조 지도가 대응합니다. AVIF를 지원하지 않으면 원래 렌더러가 모의 절편을 계산합니다. 다운로드 중 다른 절단면을 요청하면 앞선 결과를 버립니다. 다운로드가 늦으면 로컬 계산도 시작해 먼저 완성된 화면을 표시합니다.
+- `npm run atlas`의 고해상도 AVIF 생성에도 sharp 0.35.6을 사용합니다. 별도 폴더에 출력하려면 `NODE_PATH=../tools/node_modules ATLAS_ROOT=../baked npm run atlas -- GU-01`로 실행합니다. 조직 구조를 변경하면 `npm run atlas`, `npm run previews`, `npm run volumes`, `npm run volume-previews` 순서로 갱신합니다. 한 장기만 바꿨다면 `npm run atlas -- GU-01`, `npm run previews`, `npm run volumes -- GU-01`, `npm run volume-previews -- GU-01`처럼 범위를 좁힐 수 있습니다.
 
 - 데스크톱은 처음 절편이 완성된 뒤 주요 장기 6개의 미리보기를 유휴 시간에 준비합니다. 그 전에 탭을 바꾸면 앱에 포함된 176픽셀 미리보기를 먼저 표시합니다. 기본 장기 이미지를 다시 생성한 뒤에는 `npm run previews`로 탭 미리보기를 갱신합니다. 작은 화면이나 데이터 절약 모드에서는 선택 직전에 요청합니다. 기본 위치의 H&E 횡단면, 사선면, 종단면은 미리 생성한 WebP로 먼저 볼 수 있습니다. 이동 중에는 기존 화면과 전체 절편 지도를 함께 사용합니다. Web Worker가 바뀐 영역을 계산하고 마지막 입력에 맞게 고해상도 화면을 갱신합니다. 염색과 초점은 절편의 같은 픽셀과 세포 주소를 재사용합니다. 주요 6개 장기의 기본 시야는 첫 정밀 이미지와 무손실 구조 지도를 함께 불러옵니다. 이동과 자유 절단은 같은 모형을 사용해 다시 계산합니다. 미리 만든 파일을 불러오지 못하면 워커에서 직접 계산합니다.
 - 최근 정밀 화면은 세포 번호와 함께 저장합니다. 단일 보기에서는 최대 320만 픽셀, 비교 보기에서는 표본마다 최대 71만 픽셀을 유지합니다. 시야를 다시 열 때 위치, 배율, 표본, 절단면, 염색, 초점과 픽셀 크기가 일치하는 것만 재사용합니다.

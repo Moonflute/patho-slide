@@ -1,5 +1,4 @@
 /* Clinical work surface. The slide is the only canvas with free-floating controls. */
-.app.ps-shell { display:block; height:100dvh; min-width:0; overflow:hidden }
 .ps-desktop {
   --paper:#fff;--panel:#f6f7f9;--steel:#eceef1;--rail:#e3e6ea;--line:#c5cad1;--fine:#dde1e6;
   --heavy:#a6aeb7;--text:#202730;--dim:#525f6c;--soft:#6a7581;--hot:#145ba3;--edge:#236fbb;
@@ -457,3 +456,4 @@
 .ps-page select {flex:1;min-width:0;border:1px solid var(--hairline);height:25px}
 .ps-page button {height:25px;width:26px}
 .ps-page span {min-width:43px;text-align:center;font-variant-numeric:tabular-nums}
+.ps-cases{margin-top:6px}

@@ -1,6 +1,6 @@
 import { startTransition, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {readLocal,writeLocal} from './plane'
-import { Star,PanelsTopLeft, ArrowUpRight, Bookmark, BookOpen, Box, Check, CircleHelp, History, Lightbulb,
+import { Star,PanelsTopLeft, ArrowUpRight, Bookmark, BookOpen, Box, Check, CircleHelp, History, House, Lightbulb,
   Link2, Link2Off, Microscope, Maximize, Minimize, GraduationCap, Pause, Play, Moon, RotateCcw, Sun, Trash2, X } from 'lucide-react'
 import {dyes} from './stainLab'
 import { goblet, intersection, startView, type Specimen, type Cut, type Stain, type View } from './anatomy'
@@ -377,8 +377,8 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
             pickLabel={(s,id)=>{if(organ)return highlight(id??0);if(id) patch({cell:id,selected:null});inspect(s)}}/>
   return <>
     <header className="topbar">
-      <a href="#slide/mucosa" title="슬라이드 뷰어로 돌아가기" className="brand">
-        <img src="./mark.svg" alt="" width="29" height="29"/>Patho Slide
+      <a href="#start" aria-label="학습 시작 화면으로" title="학습 시작 화면으로" className="brand">
+        <img src="./mark.svg" alt="" width="29" height="29"/>Patho Slide<span className="ps-home-key"><House/>시작</span>
       </a>
       <div className="title">
         <span className="code">{item.id}</span><h1>{item.name}</h1><span className="english" lang="en">{item.english}</span>

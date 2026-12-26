@@ -15,9 +15,9 @@
     "01aa656f7fb8a939ee2c81b7f345af9b01aa87708594c601670845df8d914e84"
   ],
   "slide-kidney": [
-    504,
+    505,
     "by/4.0",
-    "1fab8c07275511e7b3324407691b78114d2e7edca308c3c578419bb042b8fb3f"
+    "3fc764cf1a8a6909dc573f296c5596d1ee252823a071355c61fb0087d3babcd7"
   ],
   "slide-lung": [
     201,
@@ -35,9 +35,9 @@
     "200302d44e9ab87633c6cb408b56a53dfafe736934888246dde3606897d21845"
   ],
   "slide-mucosa": [
-    314,
+    315,
     "by/4.0",
-    "898ab5b73a73d2415fdc70d77551388bd9fb801e72a39bc1ddace09d30f60a4c"
+    "31a0a9908e720d3f06dbd35f42ba0230f18f7b9adfd75a8e2a78b17072537a8a"
   ],
   "slide-wall": [
     313,
@@ -220,9 +220,9 @@
     "8e06ed3d0831872b2f407dee94173ecab5a27e70931f946874d9a1206e335d37"
   ],
   "slide-adenoma": [
-    507,
+    508,
     "by/4.0",
-    "ebecf7bdfb16c8a015c1931b727111de8d5ae47cde5503bce7bf3bcd40e6c963"
+    "4ed4fe19ae03efba2fe75164af8ddc6ea054aaebf9ac273bfa20bfe17ce1e442"
   ],
   "photo-0": [
     1,
@@ -518,6 +518,111 @@
     8,
     "by/4.0",
     "328cb946363715c78500b26e79d9e067264fca7c78950e6bda06d835a7a7da61"
+  ],
+  "case-3982269": [
+    11,
+    "by/3.0",
+    "bb08f684b903493575949826e093b9c3a278a503efa543cb375995fee3259673"
+  ],
+  "case-4071798": [
+    1,
+    "by/2.0",
+    "1a4f740faf5fd11551e7731ef5cbbd29d64f3d474c2f625df24ad97971dd1fe3"
+  ],
+  "case-5735624": [
+    2,
+    "by/4.0",
+    "b54af79eaac14a8f9acadf3ed46f221d6e81931c8472884bae142e55d5d90178"
+  ],
+  "case-5932853": [
+    2,
+    "by/4.0",
+    "3b1c49e98a48e5e2f6f48fc0f8389c08a35a5cff9a9fad99730aefc8ab435ebd"
+  ],
+  "case-6599335": [
+    6,
+    "by/4.0",
+    "345b11015bc4462d1954a11ffe361ae799d8c066ac1991675ea2786939a3a6c2"
+  ],
+  "case-8418853": [
+    2,
+    "by/3.0",
+    "d5aa1d1813413e14b69e1840d247df05d19776cbb226b0d7dd7a7e38759e7242"
+  ],
+  "case-8606058": [
+    7,
+    "by/4.0",
+    "517868711c34c503c03a2edeb94ec839ebf85ec84b4a61b566b8c11719dc39a8"
+  ],
+  "case-10417051": [
+    3,
+    "by/4.0",
+    "855c7a609f7e8a7da4e6b4071e10c22a47279734ea3cc5aea5010c310eae4e1e"
+  ],
+  "case-11434461": [
+    6,
+    "by/4.0",
+    "be1ef58fda37e0c083a83a99ea2ddca68486ff6dae2c862e88ef1c717a7f3b8f"
+  ],
+  "case-11632396": [
+    3,
+    "by/4.0",
+    "c599889b89b27298e2ce90fdfca775c9bf6cca37d58ccaebd1a5703b76990417"
+  ],
+  "case-11964577": [
+    4,
+    "by/4.0",
+    "d4fd796e1666536ab1c6c706c89c903d9c9f3d6a8fecf683b53f15a0f566e156"
+  ],
+  "case-12346545": [
+    9,
+    "by/4.0",
+    "acd3135786ff74ece91e7a627463f4f4ba9725e6e5a8cb12dd7dac0e7e96ee80"
+  ],
+  "case-12386785": [
+    6,
+    "by/4.0",
+    "ef1c3aed130c22b4f814426fc7ac5848dec192101a25c2eb1275d86173f085c4"
+  ],
+  "case-12563940": [
+    2,
+    "by/4.0",
+    "9a7d5192a86d07cae89e93991f36703a956e0e4ce71ece60f8f81c9957a5d34c"
+  ],
+  "case-12876452": [
+    14,
+    "by/4.0",
+    "aa5586b24d03366d4f9477872a39f77be4ae3fb51b99c7530f0793b425ebe538"
+  ],
+  "case-12983402": [
+    2,
+    "by/4.0",
+    "581c8b6d67d963d310d5f0a61fced3cdc27342bef09afecb54a7c683d20ed13e"
+  ],
+  "case-13225409": [
+    2,
+    "by/4.0",
+    "ad410dac2e9b542303b47b75190727699c4e572b0f8b98bf27d2c6688c30eb1c"
+  ],
+  "case-13733657": [
+    3,
+    "by/4.0",
+    "5401fd304133588519b106edbd1e10f6ee44505c3fbabe431a4f01a5df458cb2"
+  ],
+  "case-13753937": [
+    1,
+    "by/4.0",
+    "cabe75d5364cafdb73bc60de4344e85535cd7fb9d37f884c54cc993134bd7ad5"
+  ],
+  "case-13780411": [
+    4,
+    "by/4.0",
+    "e68a5adf57f77e632cc7fc56548bbb73f4512caeaacc2e934f1cf0f604d3b9b7"
+  ],
+  "case-13814638": [
+    3,
+    "by/4.0",
+    "52f8de1e1c8ce4f07d6350cf00d350b52f41ae84a7ef294451863ccb4d802d03"
   ],
   "markers": [
     77,
@@ -1032,7 +1137,7 @@
   "organs": [
     962,
     "original",
-    "da95b6ab717eb8eef78a64410d1c50440a75e2a78104f3fb094d1a53b120d8df"
+    "60e0e0c652f6ba3c06f0da87783400607b144b9dae210467c6177761bbe2d944"
   ],
   "colon": [
     45,

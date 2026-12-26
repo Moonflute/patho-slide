@@ -4,21 +4,15 @@ import type {Mechanism} from './molecules'
 import type {Specimen} from './sculptCatalog'
 import {orbit,type Orbit,type Frame} from './sculptGL'
 import {palette,pockets} from './molecular/pockets'
-import {structures,type Pdb} from './molecular/structures'
+import {structures} from './molecular/structures'
 import {Details,Provenance,SiteList,Zoom,type Mode,type ModeLink} from './molecular/Controls'
+import {moleculePath} from './molecular/route'
 import {comparison} from './molecular/comparison'
 import {lengthStep} from './molecular/marks'
 import './molecular/workbench.css'
 
 const Pathway=lazy(()=>import('./molecular/Pathway'))
 const Atoms=lazy(()=>import('./molecular/Atoms'))
-export function moleculePath(pdb:Pdb,tail:string){
-  const [mode,n,kind]=tail.split('/')
-  if(mode==='pathway')return 'pathway/'+(/^[1234]$/.test(n)?n:'1')+(kind==='variant'?'/variant':'')
-  if(mode!=='ribbon'&&mode!=='atoms'&&!(mode==='compare'&&comparison(pdb)))return ''
-  return mode+'/'+(/^[123]$/.test(n)?n:mode==='compare'?'2':'1')
-}
-
 function Ribbon({data,site,open}:{data:Mechanism;site:number;open:ModeLink}){
   const {pdb,parts}=data
   const ref=useRef<HTMLCanvasElement>(null)

@@ -1,0 +1,197 @@
+import {localSite} from './localSite.mjs'
+import assert from 'node:assert/strict'
+const {page,url,close}=await localSite()
+const live=!!process.env.VERIFY_PAGES
+page.setDefaultTimeout(live?55000:16000)
+const errors=[],files=[]
+page.on('pageerror',e=>errors.push(e.message))
+page.on('response',r=>{
+  if(r.status()>=400)errors.push([r.status(),r.url()])
+  files.push(new URL(r.url()).pathname)
+})
+const get=s=>page.locator(s)
+const wait=s=>get(s).first().waitFor()
+const button=name=>page.getByRole('button',{name,exact:true})
+const btn=name=>button(name).click()
+const jump=path=>page.goto(url+'#'+path,{waitUntil:'domcontentloaded'})
+const route=hash=>page.waitForFunction(hash=>location.hash==='#'+hash,hash)
+const pressed=async name=>assert.equal(await button(name).getAttribute('aria-pressed'),'true',name)
+async function layout(){
+  const issues=await page.evaluate(()=>{
+    const sel='body,.sh-home,.sh-header,.sh-header nav,.sh-frame,.sh-head,.sh-scroll,.sh-primary,.sh-other,.sh-select,.sh-caption,.sh-foot,.sh-organ,.sh-organ button,.sh-browse,.sh-filters,.sh-open,.sh-kind,.sh-open strong,.sh-list,.sh-guide,.ps-menubar,.topbar'
+    return [...document.querySelectorAll(sel)].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.clientWidth,e.scrollWidth])
+  })
+  assert.deepEqual(issues,[])
+}
+async function dims(node){
+  const b=await node.boundingBox()
+  return {x:b.x+b.width/2,y:b.y+b.height/2,w:b.width,h:b.height}
+}
+
+const size=async(width,height)=>page.setViewportSize({width,height})
+const home=()=>get('.sh-logo').click()
+const search=get('input[aria-label="통합 검색"]')
+const count=n=>page.waitForFunction(n=>document.querySelector('.sh-filters output')?.textContent===n+'개 항목',n)
+const group=k=>get('.sh-organ[aria-label="'+k+'"]')
+const category=get('[aria-label="자료 종류"]')
+const organ=get('[aria-label="장기 선택"]')
+const result=id=>get('.sh-item[data-id="'+id+'"] .sh-open')
+const sleepFrame=()=>page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))))
+try{
+  await page.goto(url,{waitUntil:'networkidle'})
+  await wait('.sh-home .sh-task')
+  await page.evaluate(()=>document.fonts.ready)
+  assert.equal(await get('.sh-task').count(),3)
+  assert.equal(await get('.sh-other button').count(),4)
+  assert.equal(await get('.sh-organ[role=group]').count(),18)
+  assert.equal(await get('canvas,.ps-pane,dialog').count(),0)
+  assert.equal(await page.evaluate(()=>localStorage.getItem("ps:workstation:tabs")),null)
+  const downloads=await page.evaluate(()=>{
+    const list=performance.getEntriesByType('resource')
+    return {kb:Math.round(list.reduce((n,r)=>n+r.encodedBodySize,0)/1024),requests:list.length,
+      first:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime),
+      assets:list.filter(r=>r.name.includes('/specimens/')).map(r=>r.name.split('/').pop()).sort()}
+  })
+  console.log('Home on cold local load',downloads)
+  assert.deepEqual(downloads.assets,['home-adenoma.webp','home-kidney.webp','home-mucosa.webp','human-heart.webp'])
+  assert.deepEqual(files.filter(f=>/\/wsi\/|\.vol$|\.wasm$|\/assets\/(Studio|HumanAtlas|Laboratory|Resident|Browse|Protein|CaseViewer)-/.test(f)),[])
+  for(const w of [1920,1280,1221,1130,1021,980,861,820,780,721,720,627,540,410,390,374,360,320]){
+    await size(w,Math.max(608,Math.min(w,875)))
+    await layout()
+  }
+  await size(390,844)
+  const renal=group('신장')
+  await renal.locator('.sh-disclose').click()
+  await layout()
+  assert.equal(await renal.locator('.sh-name').isVisible(),true)
+  await renal.getByText('병변 1장').click()
+  await route('start/slides/kidney/lesion')
+  await count(1)
+  assert.equal(await get('.sh-item').getAttribute('data-id'),'wsi-ccrcc')
+  await layout()
+  await home()
+  await btn('사용 안내')
+  await wait('.sh-guide')
+  assert.equal(await get('.sh-guide li').count(),4)
+  await layout()
+  await page.keyboard.press('Escape')
+  await get('.sh-guide').waitFor({state:'detached'})
+  await size(1440,900)
+  await btn('다크 모드')
+  await wait('.app.dark')
+  await btn('라이트 모드')
+  await btn('전체 학습 목록')
+  await wait('.library .topic')
+  assert.equal(await get('.library .topic').count(),186)
+  await btn('닫기')
+  await page.keyboard.press('Control+k')
+  assert.equal(await search.evaluate(n=>document.activeElement===n),true)
+  for(const [q,match] of [['사구체','models-barrier'],['과립구','hem-'],['EGFR','mol-'],['PAS','stain-'],['PS-005','wsi-kidney']]){
+    await search.fill(q)
+    await wait('.sh-item[data-id^="'+match+'"]')
+    await layout()
+  }
+  await search.fill('사구체')
+  await category.selectOption('전장 슬라이드')
+  await wait('.sh-item[data-id="wsi-kidney"]')
+  await search.fill('EGFR')
+  assert.equal(await category.inputValue(),'')
+  await search.fill('not-an-entry-aabbxx')
+  await wait('.sh-nothing')
+  await page.keyboard.press('Escape')
+  await wait('.sh-task')
+  await page.keyboard.press('/')
+  await search.fill('GU-01')
+  assert.equal(await get('.sh-item').first().getAttribute('data-id'),'lab-GU-01')
+  await search.dispatchEvent('keydown',{key:'Enter',code:'Enter',isComposing:true,bubbles:true})
+  await sleepFrame()
+  assert.equal(await search.isVisible(),true)
+  await search.press('Enter')
+  await wait('.topbar .brand')
+  await route('GU-01')
+  await page.goBack()
+  await wait('.sh-browse')
+  assert.equal(await search.inputValue(),'GU-01')
+  assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(history.state)),/GU-01/)
+  await result('lab-GU-01').click()
+  await get('.brand').click()
+  await wait('.sh-home')
+  assert.equal(await search.inputValue(),'')
+  const modes=['slides','pairs','models','stain','hem','mol']
+  const counts=[45,62,265,25,66,14]
+  for(const [i,m] of modes.entries()){
+    if(i<3)await get('.sh-'+m).click()
+    else await get('.sh-other button').nth(i-3).click()
+    await route('start/'+m)
+    await count(counts[i])
+    for(const w of [1440,930,725,668,390,320]){
+      await size(w,790)
+      await layout()
+    }
+    await size(1440,900)
+    if(m==='models'){
+      assert.equal(await organ.locator('option').count(),49)
+      await organ.selectOption('kidney')
+      await wait('.sh-item[data-id="models-gross-kidney"]')
+      await wait('.sh-item[data-id="models-barrier"]')
+    }
+    if(m==='pairs'){
+      await organ.selectOption('breast')
+      await count(9)
+      await category.selectOption('증례 비교')
+      await count(8)
+      await result('cases-sampling').click()
+      await wait('.dx-pane')
+      await btn('사전 닫기')
+      await count(8)
+      assert.equal(await organ.inputValue(),'breast')
+    }
+    await home()
+  }
+  await group('대장').locator('.sh-name').click()
+  await count(5)
+  await get('[data-id="wsi-mucosa"] .sh-star').click()
+  await result('wsi-mucosa').click()
+  await wait('.ps-pane[data-slide=mucosa] .ps-plate[data-quality=fine]')
+  await page.goBack()
+  await count(5)
+  assert.equal(await organ.inputValue(),'colon')
+  assert.equal(await get('[data-id="wsi-mucosa"] .sh-star').getAttribute('aria-pressed'),'true')
+  await result('wsi-mucosa').click()
+  await wait('.ps-pane[data-slide=mucosa] .ps-plate[data-quality=fine]')
+  await page.keyboard.press('g')
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem("ps:workstation:positions")||"[]").length>0)
+  for(const w of [1440,1171,1130,980,801,721,640,630,560,410,390,375,320]){
+    await size(w,820)
+    await layout()
+  }
+  await size(1440,900)
+  await get('.ps-logo').click()
+  await wait('.sh-task')
+  for(const i of [1,2,3]){
+    await get('.sh-select button').nth(i).click()
+    assert.match(await get('.sh-list button').first().innerText(),/횡행결장 점막/)
+  }
+  await get('.sh-list button').first().click()
+  await wait('.ps-pane[data-slide=mucosa] .ps-plate[data-quality=fine]')
+  assert.match(page.url(),/#slide\/mucosa\/.+/)
+  await get('.ps-logo').click()
+  await wait('.sh-task')
+  await get('.sh-other button').nth(3).click()
+  await wait('.rv-answers')
+  await get('.ps-logo').click()
+  await wait('.sh-task')
+  await page.goto('about:blank')
+  await jump('atlas/read/adenoma')
+  await wait('.rb-pair')
+  await btn('사전 닫기')
+  await wait('.sh-task')
+  await route('start')
+  await sleepFrame()
+  assert.deepEqual(errors,[])
+  console.log('Start, no automatic slide, all seven tasks, search, filters, guide, 18 widths, saved views and return paths passed')
+}finally{
+  if(errors.length)console.log(errors.slice(0,4))
+  console.log(page.url(),await get('.sh-filters').first().textContent({timeout:80}).catch(()=>''))
+  await close()
+}

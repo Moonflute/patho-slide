@@ -16,7 +16,7 @@ export async function localSite(root=process.env.TEST_ROOT||'dist') {
   }
   const types = { '.txt':'text/plain', '.avif':'image/avif', '.wasm':'application/wasm', '.vol':'application/octet-stream', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.js':'text/javascript', '.css':'text/css', '.html':'text/html', '.woff2':'font/woff2', '.svg':'image/svg+xml' }
   const server = createServer(async (req,res) => {
-    const match = /^\/patho-slide\/((?:(?:assets|specimens|lesions|wsi|wsi\/[a-z]+\/(?:[0-6]|detail)\/[0-9]+)\/)?[A-Za-z0-9_.-]*)$/.exec(req.url)
+    const match = /^\/patho-slide\/((?:(?:assets|specimens|specimens\/cases|lesions|wsi|wsi\/[a-z]+\/(?:[0-6]|detail)\/[0-9]+)\/)?[A-Za-z0-9_.-]*)$/.exec(req.url)
     const file = match?.[1] || 'index.html'
     try {
       if (!match || !types[extname(file)]) throw new Error()

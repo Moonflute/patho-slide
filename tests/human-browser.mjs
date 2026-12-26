@@ -38,7 +38,7 @@ async function rulerTest(id){
   assert.ok(Math.abs(bar.ratio-want.width)<.4&&Math.abs(bar.width-bar.ratio)<.1&&bar.padding>=0,JSON.stringify(bar))
 }
 try{
-  await page.goto(url)
+  await page.goto(url+'#slide/mucosa')
   const poster=get('.ha-thumb')
   await poster.scrollIntoViewIfNeeded()
   assert.equal(await poster.locator('canvas').count(),0)

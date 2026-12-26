@@ -330,7 +330,8 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
       ['시야 이미지 저장',capture,I.Camera,'PNG'],
       ['주석 표 내보내기',()=>download(new Blob([toCSV(marks)],{type:'text/csv;charset=utf-8'}),'patho-slide.csv'),I.Download,'CSV',undefined,!marks.length],
       ['주석·관찰점 백업',()=>download(new Blob([JSON.stringify({format:'patho-slide-1',marks,spots:saved})],{type:'application/json'}),'patho-slide.json'),I.FileDown,'JSON'],
-      ['백업 불러오기',()=>importer.current?.click(),I.FileUp,'JSON']
+      ['백업 불러오기',()=>importer.current?.click(),I.FileUp,'JSON'],null,
+      ['학습 시작 화면으로',()=>go('start'),I.BookOpenText]
     ]],
     ['보기',[
       ['슬라이드 맞춤',fitScan,I.Scan,'0'],['처음 시야로',reset,I.RotateCcw],['영상 설정',display,I.Contrast],null,

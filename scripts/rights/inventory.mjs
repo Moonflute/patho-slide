@@ -5,6 +5,9 @@ import assert from 'node:assert/strict'
 import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {collections} from './slides.mjs'
+import {groups as caseGroups} from '../cases/catalog.mjs'
+import {chapters} from '../../src/cases/topics.ts'
+import {observations} from '../../src/cases/observations.ts'
 import {pairFor,scans} from '../../src/wsi.ts'
 import {organs3d,origin} from '../../src/human/atlas.ts'
 import {cellFields} from '../../src/human/cellLinks.ts'
@@ -69,6 +72,8 @@ export function inventory(){
       const id='slide-'+k
       const files=groups.filter(f=>f.startsWith('public/wsi/'+k+'/'))
       assert.ok(files.length>1&&files.every(f=>/\/(?:detail|[0-6])\/\d+\/\d+\.webp$/.test(f)),id)
+      const home=p+'home-'+k+'.webp'
+      if(present.has(home))files.push(home)
       const i=organs.indexOf(k),other=organs.indexOf(pairFor(k).first)
       if(i!==-1)files.push(l+'normal-'+i+'.webp',l+'second-'+i+'.webp')
       if(other!==-1&&i===-1&&['coad','stad','ileum','lihc','ccrcc','luad','brca'].includes(k))files.push(l+'second-'+(other+7)+'.webp')
@@ -92,6 +97,12 @@ export function inventory(){
     if(names.includes('cle-C'))files.push(p+'card-alc.webp')
     add('paper-'+key,'염색 비교',lesson.title+' · '+a.figure,a.authors[0]+' 외',a.license.slice('https://creativecommons.org/licenses/'.length,-1),
       'specimens/assays.html#'+key,doi(a.doi),'논문 패널 발췌·미리보기 · WebP',files,[a.title,a.pmc,...a.authors])
+  }
+  for(const a of caseGroups){
+    const {chapter}=observations[a.items[0]]
+    add('case-'+a.id,'증례 비교',chapters[chapter][0]+' · '+a.by+' · PMC'+a.id,a.authors[0]+(a.authors.length>1?' 외':''),a.license,
+      'specimens/cases.html#paper-'+a.id,doi(a.doi),'원그림 또는 PDF 패널 발췌 · WebP · '+(a.copyright||a.citation),
+      a.items.map(k=>p+'cases/'+k+'.webp'),[a.title,'PMC'+a.id,a.doi,...a.authors,...a.items.map(k=>observations[k].title)])
   }
   add('markers','염색 비교','DLBCL · H&E, IHC, EBER ISH','Clifford, Clunie, Fedorov · NCI IDC',cc,
     'specimens/markers.html',doi('10.5281/zenodo.17381412'),'11개 절편 · 확대 시야와 축소 영상',groups.filter(f=>f.startsWith(p+'lymph-')))

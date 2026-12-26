@@ -1,45 +1,32 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react'
-import {ArrowUpRight,BookOpenText,Box,Droplet,ChevronLeft,ChevronRight,Dna,ExternalLink,Eye,EyeOff,FlaskConical,Microscope,Search,Star,X} from 'lucide-react'
-import {topics} from './Library'
+import {ArrowUpRight,BookOpenText,Box,Droplet,ChevronLeft,ChevronRight,Columns2,Dna,ExternalLink,Eye,EyeOff,FlaskConical,Microscope,Search,Star,X} from 'lucide-react'
+import {sections,byID,terms,normalize,flagKey} from './residentIndex'
 import {readLocal,writeLocal} from './plane'
 import {pairFor,scans,scanNotes,type ScanKey} from './wsi'
 import {dyes} from './stainLab'
 import {stains} from './gallery'
 import {hasSculpt} from './SculptLink'
-import {catalogue,categories as filters} from './modelIndex'
+import {categories as filters} from './modelIndex'
 import {forScan,hasUnit} from './human/route'
 import {staining,windowTiles} from './atlasIndex'
 import {readings,type Reading} from './reading'
 import {molecules,sources} from './molecules'
-import {Protein,moleculePath} from './Protein'
-import {pockets} from './molecular/pockets'
+import {moleculePath} from './molecular/route'
 import type {Stain} from './anatomy'
 import {studies,findStudy,type Lesson} from './clinical/directory'
-import {bloodTerms} from './marrow/dictionary'
+import {findCase,type Course} from './cases/directory'
+import {caseEntry} from './cases/topics'
 import './resident.css'
 
 import {loadView} from './loadView'
+const Protein=loadView(async()=>({default:(await import('./Protein')).Protein}),<p role="status">분자 구조 불러오는 중…</p>)
+const CaseViewer=loadView(()=>import('./cases/CaseViewer'),<p role="status">증례 비교 불러오는 중…</p>)
+if(/^#atlas\/cases(?:$|\/)/.test(location.hash))CaseViewer.prepare()
 const Assay=loadView(()=>import('./clinical/Assay'),<p role="status">염색 비교 불러오는 중…</p>)
 if(location.hash.startsWith('#atlas/stain/')&&findStudy(location.hash.split('/')[2]))Assay.prepare()
 const Hematology=loadView(()=>import('./marrow/Hematology'),<p>혈액·골수 자료 불러오는 중…</p>)
 if(/^#atlas\/hem(?:$|\/)/.test(location.hash))Hematology.prepare()
 
-const models=catalogue(topics)
-const normalize=(s:string)=>s.toLowerCase().replaceAll('β','beta').replaceAll('α','alpha').replaceAll('µ','u').replace(/[\s·–\-/]/g,'').replaceAll('갑상선','갑상샘').replaceAll('전립선','전립샘').replaceAll('샘암','선암')
-const sections=[
-  {id:'read',label:'소견 비교',icon:Microscope,rows:readings.map(r=>({
-    id:r.key,title:r.title,sub:r.english,tags:[r.topic,scans[r.key].name,r.normal,r.low,r.high,r.genetics,r.panel,r.pitfall,r.pdb].join(' ')}))},
-  {id:'models',label:'3D 모델·도해',icon:Box,rows:models.map(m=>({
-    id:m.id,title:m.name,sub:m.description,tags:[m.type,m.search,m.source].join(' ')}))},
-  {id:'stain',label:'염색·검사',icon:FlaskConical,rows:[...studies,...stains.map(([id,title,,note,topic])=>({
-    id,title,sub:staining[id][0],tags:topic+' '+note+' '+staining[id][1]}))]},
-  {id:'hem',label:'혈액·골수',icon:Droplet,rows:bloodTerms},
-  {id:'mol',label:'분자기전',icon:Dna,rows:molecules.map(m=>({
-    id:m.pdb,title:m.title,sub:m.subtitle,tags:[m.pdb,m.parts.join(' '),m.biology,m.reading,pockets[m.pdb].labels.join(' '),pockets[m.pdb].notes.join(' ')].join(' ')}))},
-]
-const byID=new Map(models.map(m=>[m.id,m]))
-const terms=new Map(sections.flatMap(s=>s.rows.map(r=>[r,normalize([r.title,r.sub,r.tags].join(' '))] as const)))
-const flagKey='patho-slide:reading-stars:v1'
 type Props={path:string;close:()=>void;go:(code:string,stain?:Stain,field?:{point:number;um:number})=>void}
 type Jump=(tab:string,key:string)=>void
 function Source({href,children}:{href:string;children:ReactNode}){
@@ -113,6 +100,7 @@ function Compare({entry:r,go,jump}:{entry:Reading;go:Props['go'];jump:Jump}){
       <Notes rows={[[r.key==='myoma'?'정상 근층':'정상 기준',r.normal],['저배율',r.low],['고배율',r.high],['감별 함정',r.pitfall],['보조검사',r.panel],['분자 소견',r.genetics]]}/>}
     <div className="rb-buttons">
       <button onClick={pair}><Microscope/>두 전장 표본 비교</button>
+      {caseEntry[base]&&<button onClick={()=>jump('cases',caseEntry[base]!)}><Columns2/>증례 비교</button>}
       {model&&<button onClick={()=>go('anatomy/'+model)}><Box/>장기 해부</button>}
       {model&&hasUnit(model)&&<button onClick={()=>go('anatomy/unit/'+model)}>조직 도해</button>}
       {base==='kidney'&&<button onClick={()=>go('anatomy/barrier')}><Microscope/>여과장벽 · 생쥐 EM</button>}
@@ -179,6 +167,7 @@ export default function Resident({path,close,go}:Props){
   const dialog=useRef<HTMLDialogElement>(null)
   const [,initial,key,...rest]=path.split('/')
   const [tail,setTail]=useState(()=>{
+    if(initial==='cases'&&findCase(key)&&rest.length===1&&rest[0].length<=60)return rest[0]
     if(initial==='stain'&&findStudy(key)&&rest.length===1&&rest[0].length<=50)return rest[0]
     const m=initial==='mol'&&molecules.find(e=>e.pdb===key)
     return m?moleculePath(m.pdb,rest.join('/')):''
@@ -221,7 +210,7 @@ export default function Resident({path,close,go}:Props){
     // Keep an explicit selection addressable. Typing a search must not
     // replace the linked entry or reveal partial search text in the URL.
     if(!/^#atlas(?:\/|$)/.test(location.hash))return
-    const link='#atlas/'+section.id+(item&&detail?'/'+item+((section.id==='mol'||section.id==='stain')&&tail?'/'+tail:''):'')
+    const link='#atlas/'+section.id+(item&&detail?'/'+item+((section.id==='mol'||section.id==='stain'||section.id==='cases')&&tail?'/'+tail:''):'')
     if(location.hash!==link)history.replaceState(history.state,'',location.pathname+location.search+link)
   },[section,item,detail,tail])
   useEffect(()=>{if(scroller.current)scroller.current.scrollTop=0},[section.id,current?.id])
@@ -269,6 +258,8 @@ export default function Resident({path,close,go}:Props){
         {current?<div className="rb-article" key={section.id+current.id}>
           <button className="rb-back" onClick={()=>open(false)}><ChevronLeft/>목록으로</button>
           {section.id==='read'?<Compare entry={readings.find(r=>r.key===current.id)!} jump={switchSection} go={go}/>:
+            section.id==='cases'?<CaseViewer id={current.id as Course} jump={switchSection} go={go}
+              tail={current.id===item?tail:''} link={next=>{select(current.id);setTail(next);open(true)}}/>:
             section.id==='hem'?<Hematology id={current.id} go={go} jump={id=>switchSection('hem',id)}/>:
             section.id==='stain'&&findStudy(current.id)?<Assay id={current.id as Lesson} jump={switchSection} go={go}
               tail={current.id===item?tail:''} link={next=>{select(current.id);setTail(next);open(true)}}/>:
