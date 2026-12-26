@@ -1,4 +1,7 @@
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type PointerEvent} from 'react'
+import {finish,useFinish} from './cutSurface'
+import {mapAxes} from './framing'
+import {ruler} from './ruler'
 import {regions} from './loops'
 import type {Outline} from '../meshSlice'
 import {project,useProjection} from './projection'
@@ -6,7 +9,8 @@ import type {Frame,MeshData} from '../sculptGL'
 import {clamp} from '../anatomy'
 import {pigments,type Flags,type Plane} from './AnatomyView'
 import type {Anatomy} from './atlas'
-import type {Data} from './tomogram'
+import {basis,type Data} from './tomogram'
+import {Minus,Plus} from 'lucide-react'
 
 type Section={paths:Outline[];axis:number;cut:number;angle:number;serial:number;preset:number;ct?:{size:number;span:number;rgba:Uint32Array<ArrayBuffer>}}
 export function useSection(mesh:MeshData|undefined,{axis,angle,depth}:Plane,registration:Data|undefined,mm:number,preset:number){
@@ -53,7 +57,7 @@ export function useRegistered(slice:Section|undefined,preset:number){
   },[slice,preset])
 }
 type Props={model:Anatomy;slice?:Section;flags:Flags;image?:Registered;exam?:boolean;items:Shape[]}
-type Shape={path:Path2D;id:number;closed:boolean;area:number;shared?:boolean}
+type Shape={path:Path2D;id:number;closed:boolean;area:number;angle:number;shared?:boolean}
 
 export function useShapes(slice:Section|undefined,flags:Flags){
   return useMemo(()=>geometry(slice,flags),[slice,flags.focus,flags.hidden,flags.choice])
@@ -63,17 +67,19 @@ function geometry(slice:Section|undefined,flags:Flags):Shape[]{
   const visible=(id:number)=>!flags.hidden.includes(id)&&(!flags.focus||!flags.choice||id===flags.choice)
   return regions(slice.paths,visible).map(({arcs,...item})=>{
     const path=new Path2D()
+    let x=0,y=0
     for(const outline of arcs){
       const a=outline.path
+      for(let j=0;j<a.length;j+=2){x+=a[j];y+=a[j+1]}
       path.moveTo(a[0],a[1])
       for(let j=2;j<a.length;j+=2)path.lineTo(a[j],a[j+1])
       if(outline.closed)path.closePath()
     }
-    return {...item,path}
+    return {...item,path,angle:Math.atan2(y,x)}
   })
 }
 
-function ink(ctx:CanvasRenderingContext2D,{model,flags,image}:Props,items:Shape[],scale:number,cap:boolean,fast=false){
+function ink(ctx:CanvasRenderingContext2D,{model,flags,image}:Props,items:Shape[],scale:number,cap:boolean,fast=false,material?:ReturnType<typeof useFinish>){
   const colors=pigments(model,flags)
   if(image){
     // Build one union of the closed, visible regions. The original CT
@@ -86,20 +92,17 @@ function ink(ctx:CanvasRenderingContext2D,{model,flags,image}:Props,items:Shape[
     ctx.drawImage(el,-span/2,-span/2,span,span)
     ctx.restore()
   }
-  for(const {id,path,closed,shared} of items){
+  const shade=cap&&!image&&!fast?finish(ctx,model,material,scale):undefined
+  ctx.lineJoin='round'
+  for(const item of items){
+    const {id,path,closed,shared}=item
     const color='#'+(shared?model.parts[id-1].color:colors[id-1]),hot=!shared&&flags.choice===id
     if(closed&&!image){
       ctx.fillStyle=color+(cap?'fe':'ed')
       ctx.fill(path,'evenodd')
-      if(cap&&!fast){
-        ctx.save();ctx.clip(path,'evenodd')
-        const light=ctx.createLinearGradient(-.75,-.7,.6,.8)
-        light.addColorStop(0,'#fff3c756');light.addColorStop(.43,'#fbb18828');light.addColorStop(1,'#64202275')
-        ctx.fillStyle=light;ctx.fillRect(-1.8,-1.8,3.6,3.6)
-        ctx.restore()
-      }
+      shade?.(item,hot)
     }
-    ctx.strokeStyle=hot?'#ffdb76':image?color+'ad':closed?cap?'#552621d0':'#221e29c0':color
+    ctx.strokeStyle=hot?(cap||image?'#ffdb76':'#9a4c08'):image?color+'ad':closed?cap?'#55262190':'#221e29c0':color
     ctx.lineWidth=(hot?2.2:closed?.95:1.55)/scale
     ctx.stroke(path)
   }
@@ -111,7 +114,7 @@ function useBox(){
     const el=ref.current!
     const resize=()=>{
       const r=Math.min(2,devicePixelRatio*1.15)
-      if(!el.clientWidth||!el.clientHeight)return
+      if(!el.clientWidth||!el.clientHeight){set({w:0,h:0,r});return}
       el.width=Math.round(el.clientWidth*r);el.height=Math.round(el.clientHeight*r)
       set({w:el.width,h:el.height,r})
     }
@@ -121,12 +124,22 @@ function useBox(){
   },[])
   return {ref,box}
 }
-export function SectionMap(props:Props&{onPick:(id:number)=>void}){
+type Pin={zoom:number;pivot:[number,number,number]}
+const home={zoom:1,x:0,y:0}
+export function SectionMap(props:Props&{pin?:Pin;onPick:(id:number)=>void}){
+  const {pin}=props
   const {ref,box:{w,h,r}}=useBox()
-  const [zoom,set]=useState(1)
-  const [offset,pan]=useState([0,0])
+  const [{zoom,x,y,anchor},move]=useState<typeof home&{anchor?:Pin}>(home)
+  useLayoutEffect(()=>{move({...home,zoom:pin?.zoom??1,anchor:pin})},[pin])
   const [over,hover]=useState(0)
-  const drag=useRef<[number,number,number,number]>(null)
+  const points=useRef(new Map<number,[number,number]>())
+  const tap=useRef<[number,number]>(null)
+  function magnify(factor:number,x=0,y=0,dx=0,dy=0){
+    move(p=>{
+      const zoom=clamp(p.zoom*factor,.5,64),k=zoom/p.zoom
+      return {...p,zoom,x:x+(p.x-x)*k+dx,y:y+(p.y-y)*k+dy}
+    })
+  }
   const shapes=useRef<Shape[]>([])
   const {model,flags,slice,onPick,image,exam}=props
   const [empty,clear]=useState(false)
@@ -135,54 +148,83 @@ export function SectionMap(props:Props&{onPick:(id:number)=>void}){
     if(!w||!h)return
     const el=ref.current!,ctx=el.getContext('2d')!
     ctx.resetTransform();ctx.clearRect(0,0,w,h)
-    ctx.setTransform(k,0,0,k,w/2+offset[0]*r,h/2+offset[1]*r)
+    const [u,v]=mapAxes(flags.plane)
+    let left=w/2+x*r,top=h/2+y*r
+    if(anchor){
+      const ax=basis(flags.plane.axis,flags.plane.angle)
+      const dot=(vec:number[])=>anchor.pivot.reduce((sum,n,i)=>sum+n*vec[i],0)
+      left-=k*u*dot(ax.u);top-=k*v*dot(ax.v)
+    }
+    ctx.setTransform(k*u,0,0,k*v,left,top)
+    el.dataset.orientation=[u,v].join('/')
     const {items}=props
     shapes.current=items
     clear(!items.length)
     ink(ctx,props,items,k/r,false)
     el.dataset.paths=String(items.length)
     el.dataset.plane=slice?[slice.axis,slice.cut,slice.angle].join('/'):''
-  },[model,slice,flags,w,h,r,zoom,offset,image])
+  },[model,slice,flags,w,h,r,zoom,x,y,anchor,image])
+  useLayoutEffect(()=>hover(0),[slice,flags.focus,flags.hidden,zoom])
   useEffect(()=>{
     const el=ref.current!
     const wheel=(e:WheelEvent)=>{
-      e.preventDefault();set(z=>clamp(z*Math.exp(-e.deltaY*.002),.5,12))
+      e.preventDefault()
+      const b=el.getBoundingClientRect()
+      magnify(Math.exp(-clamp(e.deltaY,-260,260)*.002),e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)
     }
     el.addEventListener('wheel',wheel,{passive:false})
     return ()=>el.removeEventListener('wheel',wheel)
   },[])
   function pick(e:PointerEvent<HTMLCanvasElement>){
     const el=e.currentTarget,b=el.getBoundingClientRect(),ctx=el.getContext('2d')!
-    const x=(e.clientX-b.left)*r,y=(e.clientY-b.top)*r
+    const x=(e.clientX-b.left)*el.width/b.width,y=(e.clientY-b.top)*el.height/b.height
     for(let i=shapes.current.length-1;i>=0;i--){
       const item=shapes.current[i]
       if(item.closed&&ctx.isPointInPath(item.path,x,y,'evenodd')||ctx.isPointInStroke(item.path,x,y))return item.shared?-1:item.id
     }
     return 0
   }
-  const mm=[100,50,20,10,5,2,1,.5,.2,.1].find(u=>u*k/(model.mm*r)<67)??.1
+  const scale=ruler(k/(model.mm*r))
   return <div className="ha-map" data-ct={!!image}>
     <canvas ref={ref} aria-label="모델 절단선과 같은 위치의 단면도"
-      onPointerDown={e=>{drag.current=[e.clientX,e.clientY,...offset] as [number,number,number,number];e.currentTarget.setPointerCapture(e.pointerId)}}
-      onPointerMove={e=>{
-        const d=drag.current
-        if(d)pan([d[2]+e.clientX-d[0],d[3]+e.clientY-d[1]])
-        else hover(pick(e))
+      onPointerDown={e=>{
+        points.current.set(e.pointerId,[e.clientX,e.clientY])
+        tap.current=points.current.size===1?[e.clientX,e.clientY]:null
+        e.currentTarget.setPointerCapture(e.pointerId);hover(0)
       }}
-      onPointerCancel={()=>{drag.current=null}}
+      onPointerMove={e=>{
+        const d=points.current.get(e.pointerId)
+        if(!d){if(!exam)hover(pick(e));return}
+        const dx=e.clientX-d[0],dy=e.clientY-d[1]
+        if(tap.current&&Math.hypot(dx,dy)<4)return
+        tap.current=null
+        if(points.current.size===1)move(p=>({...p,x:p.x+dx,y:p.y+dy}))
+        else if(points.current.size===2){
+          const b=e.currentTarget.getBoundingClientRect()
+          const [a,z]=Array.from(points.current.values()).find(p=>p!==d)!
+          const factor=Math.hypot(e.clientX-a,e.clientY-z)/Math.max(1,Math.hypot(d[0]-a,d[1]-z))
+          magnify(factor,(a+d[0]-b.width)/2-b.left,(z+d[1]-b.height)/2-b.top,dx/2,dy/2)
+        }
+        points.current.set(e.pointerId,[e.clientX,e.clientY])
+      }}
+      onLostPointerCapture={e=>{points.current.delete(e.pointerId);tap.current=null}}
       onPointerLeave={()=>hover(0)}
       onPointerUp={e=>{
-        const d=drag.current
-        if(d&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<4){
+        const d=tap.current
+        if(!exam&&d&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<4){
           const id=pick(e)
           if(id>=0)onPick(id)
         }
-        drag.current=null
+        points.current.delete(e.pointerId);tap.current=null
       }}/>
     {slice&&empty&&<span>현재 면을 지나는 구조가 없습니다.</span>}
     {!slice&&<span>단면 계산 중…</span>}
-    <output><i style={{width:mm*k/(model.mm*r)}}/>{mm} mm</output>
-    <button title="단면도 맞춤" onClick={()=>{set(1);pan([0,0])}}>{Math.round(zoom*100)}%</button>
+    <output><i style={{width:scale.width}}/>{scale.label}</output>
+    <div className="ha-map-zoom">
+      <button title="단면도 축소" onClick={()=>magnify(.75)}><Minus/></button>
+      <button title="단면도 맞춤" onClick={()=>move(home)}>{Math.round(zoom*100)}%</button>
+      <button title="단면도 확대" onClick={()=>magnify(4/3)}><Plus/></button>
+    </div>
     {!exam&&!!over&&<strong>{over<0?'여러 부위의 외곽을 이은 면':model.parts[over-1]?.ko}</strong>}
   </div>
 }
@@ -191,6 +233,7 @@ export function SectionMap(props:Props&{onPick:(id:number)=>void}){
 // moving frame and redraw the vector paths at exact scale once motion stops.
 export function CutFace(props:Props){
   const {slice,flags,model,image}=props
+  const material=useFinish(!image&&!flags.atlas)
   const reverse=flags.plane.reverse
   const layers=useMemo(()=>{
     if(!slice)return
@@ -206,12 +249,12 @@ export function CutFace(props:Props){
         el.width=el.height=size
         const ctx=el.getContext('2d')!
         ctx.setTransform(size/span,0,0,size/span,size/2,size/2)
-        ink(ctx,props,items,size/span,true)
+        ink(ctx,props,items,size/span,true,false,material)
       }
       c.drawImage(el,-span/2,-span/2,span,span)
     }
     return {items,preview}
-  },[slice,model,flags,image])
+  },[slice,model,flags,image,material])
   const mask=useCallback((c:CanvasRenderingContext2D,f:Frame)=>{
     if(!slice||!layers||!project(c,f,slice.axis,slice.angle,slice.cut,reverse))return false
     for(const item of layers.items){
@@ -225,7 +268,7 @@ export function CutFace(props:Props){
   const ref=useProjection((c,frame,k)=>{
     if(!slice||!layers||!project(c,frame,slice.axis,slice.angle,slice.cut,reverse))return false
     if(frame.motion)layers.preview(c,k)
-    else ink(c,props,layers.items,k,true)
+    else ink(c,props,layers.items,k,true,false,material)
     return true
   },(c,x,y)=>{
     if(!layers)return

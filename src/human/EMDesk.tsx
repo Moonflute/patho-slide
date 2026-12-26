@@ -70,14 +70,16 @@ export default function EMDesk({id,start,go,link,embedded:lesson}:Props){
   const {current,count}=cut
   const code=choice?g.units[choice-1] as Structure:undefined
   const [what,where,why]=context[key]
+  const visible=useMemo(()=>!hidden.length&&(!focus||!choice)?table:
+    table.map(id=>hidden.includes(id)||focus&&choice&&choice!==id?0:id),[hidden,focus,choice,table])
   const section=useMemo(()=>{
     if(!source)return
-    const pixels=pixelsFor(source,cut,table,model.parts.map(p=>p.color),tone,tint,choice)
+    const pixels=pixelsFor(source,cut,visible,model.parts.map(p=>p.color),tone,tint,choice)
     const el=document.createElement('canvas')
     el.width=cut.w;el.height=cut.h
     el.getContext('2d')!.putImageData(new ImageData(pixels,cut.w,cut.h),0,0)
     return el
-  },[source,table,cut,model,tone,tint,choice])
+  },[source,visible,cut,model,tone,tint,choice])
   const planeDepth=cutting?cut.depth:0
   const flags=useMemo(()=>({...initial,choice,hidden,focus,names:names&&!quiz,
     clip:cutting,plane:{axis,depth:planeDepth,angle:0,reverse}}),[choice,hidden,focus,names,cutting,axis,planeDepth,reverse,quiz])
@@ -143,7 +145,11 @@ export default function EMDesk({id,start,go,link,embedded:lesson}:Props){
   function shift(n:number){play(false);depth(current+n)}
   function toggleAxis(n:Axis){
     play(false);setAxis(n)
-    if(cutting)face(n,reverse)
+    // Keep X/Z increasing to the right and Y/-Z increasing down on the
+    // default frontal view, matching the untouched 2D acquisition.
+    const back=n!==2
+    flip(back)
+    if(cutting)face(n,back)
   }
   return <div className={'em-desk em-mode-'+mobile}>
     {!lesson&&<div className="em-series" ref={strip} aria-label="세포주 전자현미경 구역">
@@ -197,7 +203,7 @@ export default function EMDesk({id,start,go,link,embedded:lesson}:Props){
         </div>
         <div className="ha-viewport">
           {useMesh&&<AnatomyView ref={camera} model={model} flags={flags} onPick={n=>{if(!quiz||answer)choose(n,n>0)}} cap={cutting&&embedded&&section&&source?
-              <Embedded g={g} table={table} source={source} cut={cut} el={section} flip={reverse} mark={marker} onPoint={p=>{
+              <Embedded g={g} table={visible} source={source} cut={cut} el={section} flip={reverse} mark={marker} onPoint={p=>{
                 if(quiz&&!answer)return
                 choose(table[source.ids[(p[0]*g.axes[1]+p[1])*g.axes[2]+p[2]]])
                 setPoint(p);cross(true)
@@ -218,7 +224,7 @@ export default function EMDesk({id,start,go,link,embedded:lesson}:Props){
             <button onClick={()=>{solo(false);hide([]);if(!quiz)select(0)}}>모두 표시</button>
             <button className="em-push" onClick={()=>{if(quiz){exam(0);reply(0)}else test()}}><GraduationCap/>{quiz?'복습 종료':'구조 맞히기'}</button>
           </div>
-          <p>{cutting?'왼쪽 단면 위치에 맞춰 자릅니다. 단면을 보려면 절단된 면 쪽에서 보세요.':'원본 주석에서 추출한 표면입니다. 색은 구조 구별용이며 편평한 외곽은 촬영 영역의 경계입니다.'}</p>
+          <p>{focus||hidden.length?'숨긴 구조는 3D 표면과 색 주석에서 제외합니다. 원본 흑백 영상에는 모든 구조가 남습니다.':cutting?'전자현미경 단면과 같은 위치에서 자릅니다. 단면을 보려면 절단된 면 쪽에서 보세요.':'원본 주석에서 추출한 표면입니다. 색은 구조 구별용이며 편평한 외곽은 촬영 영역의 경계입니다.'}</p>
         </div>
       </div>
       <div className="em-side">
@@ -235,7 +241,7 @@ export default function EMDesk({id,start,go,link,embedded:lesson}:Props){
               <button title={label} aria-label={ko} aria-pressed={(!quiz||!!answer)&&i===choice} onClick={()=>choose(i,true)}>
                 <i style={{background:quiz&&!answer?'#a5aabd':'#'+color}}/><span>{ko}<small>{label}</small></span>
               </button>
-              <button disabled={focus||!!quiz} title={ko+(hidden.includes(i)?' 표시':' 숨기기')} onClick={()=>toggle(i)}>{hidden.includes(i)?<EyeOff/>:<Eye/>}</button>
+              <button disabled={focus||!!quiz||!hidden.includes(i)&&hidden.length===model.parts.length-1} title={ko+(hidden.includes(i)?' 표시':' 숨기기')} onClick={()=>toggle(i)}>{hidden.includes(i)?<EyeOff/>:<Eye/>}</button>
             </div>)}
           </div>
           {(!quiz||!!answer)&&<div className="em-notes">

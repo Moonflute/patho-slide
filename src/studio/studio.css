@@ -414,7 +414,7 @@
 .ha-thumb>.ha-info {left:5px;right:auto;top:auto;bottom:4px;font-size:12px;font-weight:540}
 .ha-poster {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .ha-thumb:has([data-status=ready]) .ha-poster {visibility:hidden}
-.ha-thumb {cursor:grab}
+.ha-thumb {cursor:grab;touch-action:none}
 .ha-thumb button .lucide {width:15px;height:15px}
 .ha-thumb button {border-radius:2px;gap:5px;transition:none;white-space:nowrap}
 

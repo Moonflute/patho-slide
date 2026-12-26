@@ -31,7 +31,7 @@ export function appearance(id:string,label=''):Finish{
   if(id.startsWith('em-'))return 'membrane'
   if(id.startsWith('L-06'))return 'blood'
   if(!label)return 'membrane'
-  if(/vein|vena cava|artery|aorta|venous|coronary sinus|pulmonary trunk|ventricular branch|placental vessel/.test(label))return 'vessel'
+  if(/vein|vena cava|artery|aorta|venous|coronary sinus|pulmonary trunk|ventricular branch|celiac trunk|placenta[l]? vessel/.test(label))return 'vessel'
   if(/adipose|omentum|epiploic|omental/.test(label))return 'fat'
   if(/cartilage|articular disc/.test(label))return 'cartilage'
   if(/ligament|valve|tendon/.test(label))return 'connective'

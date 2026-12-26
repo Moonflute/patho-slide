@@ -1,10 +1,12 @@
-import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react'
+import {lazy,Suspense,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {ArrowUpRight,Box,ChevronDown,ChevronLeft,ChevronRight,Columns2,Eye,EyeOff,Focus,Grid2X2,Layers,Maximize,Microscope,Minus,MousePointer2,Pause,Play,Plus,RotateCcw,Scan,Search,Slice,Tags,Undo2,X} from 'lucide-react'
 import type {MeshData,Pose} from '../sculptGL'
 import type {ScanKey} from '../wsi'
-import {AnatomyView,basePlane,initial,opening,isVessel,type CameraRef,type Flags,type Plane} from './AnatomyView'
+import {AnatomyView,basePlane,initial,opening,type CameraRef,type Flags,type Plane} from './AnatomyView'
 import {CutFace,SectionMap,useRegistered,useSection,useShapes} from './Section'
-import {origin,disclaimer,associated,gross,groups,modelSource,organs3d,poster,type Anatomy} from './atlas'
+import {origin,isBloodVessel,isLymphVessel,disclaimer,associated,gross,groups,modelSource,organs3d,poster,type Anatomy} from './atlas'
+import {scope,facing,seesCut,through} from './framing'
+import {guides,guideView} from './guides'
 import {grossTitle} from './route'
 import UnitDesk,{UnitOptions} from './UnitDesk'
 import {units,unitFor} from './unitIndex'
@@ -50,15 +52,18 @@ function Shelf({close,select,plates=false}:{plates?:boolean;close:()=>void;selec
   </div>
 }
 
-function Gross({model,go,openSlide,link}:{model:Anatomy}&Pick<Props,'go'|'openSlide'|'link'>){
+function Gross({model,go,openSlide,link,position}:{model:Anatomy;position:number}&Pick<Props,'go'|'openSlide'|'link'>){
   const [flags,change]=useState<Flags>(()=>opening(model)),[mesh,data]=useState<MeshData>(),[pose,track]=useState<Pose>()
   const [side,showSide]=useState<'parts'|'section'|'main'>('main'),[query,search]=useState('')
   const [auto,play]=useState(false),[partQuiz,quiz]=useState(false),[guess,answer]=useState(0)
   const [answerId,secret]=useState(0)
+  const plan=guides[model.id],guide=plan[position-1]
+  const bounds=useMemo(()=>mesh?scope(mesh):undefined,[mesh])
   const cam=useRef<CameraRef>(null),current=useRef<HTMLDivElement>(null)
   const {choice,focus,hidden,names,plane,clip,atlas}=flags
   const part=model.parts[choice-1]
   const [preset,windowing]=useState(-1)
+  const [pin,center]=useState<{zoom:number;pivot:[number,number,number]}>()
   const study=useStudy(model.id==='lung-ct'&&preset>=0?'chest':undefined)
   const slice=useSection(mesh,plane,study.ready?.data,model.mm,preset)
   const {axis:drawAxis,angle:drawAngle,cut:drawDepth}=slice??{axis:plane.axis,angle:plane.angle,cut:plane.depth}
@@ -69,32 +74,91 @@ function Gross({model,go,openSlide,link}:{model:Anatomy}&Pick<Props,'go'|'openSl
   const items=useShapes(slice,display)
   const selected=useMemo(()=>model.parts.filter(p=>normalize(p.ko+p.label+p.code).includes(normalize(query))),[model,query])
   const update=(v:Partial<Flags>)=>change(old=>({...old,...v}))
-  function cut(options:Partial<Plane>){
-    change(old=>({...old,clip:true,plane:{...old.plane,...options}}))
+  function face(p:Plane,exact=false){
+    const view=cam.current?.get()
+    play(false)
+    if(view)cam.current?.pose({...view,...facing(p,exact),x:0,y:0})
   }
+  function cut(options:Partial<Plane>){
+    const next={...plane,...options}
+    const view=cam.current?.get()
+    if(view&&(options.reverse!==undefined||options.axis!==undefined||!seesCut(view,next)))face(next)
+    play(false)
+    update({clip:true,plane:next})
+  }
+  function toggleCut(){if(clip)update({clip:false});else cut({})}
+  function zoomTo(id:number,neighbors=false){
+    const view=cam.current?.get()
+    if(bounds&&view){
+      const {zoom,pivot}=bounds([id],true)
+      cam.current?.pose({...view,pivot,zoom:neighbors?Math.max(1,zoom/3.5):zoom,x:0,y:0})
+    }
+    play(false);showSide('main')
+  }
+  function quizContext(){
+    zoomTo(answerId,focus);showSide('parts')
+    update({focus:!focus,names:focus,clip:false})
+  }
+  function cutThrough(id:number){
+    if(!bounds||!mesh||!cam.current)return
+    const location=bounds([id],true)
+    const depth=through(mesh,id,plane,location.pivot)
+    const next={...plane,depth}
+    cam.current.pose({...location,...facing(next),x:0,y:0})
+    play(false);center(location);showSide('main')
+    update({clip:true,plane:next})
+  }
+  function layers(ids:number[]){
+    play(false);center(undefined);showSide('main')
+    const view=cam.current?.get()
+    if(view)cam.current?.pose({...view,pivot:undefined,zoom:1,x:0,y:0})
+    update({hidden:ids,focus:false,choice:0})
+  }
+  function selectView(next:number){
+    if(next===position)return
+    link(model.id+(next?'/'+next:''))
+  }
+  const applied=useRef(0)
+  useLayoutEffect(()=>{
+    if(!bounds||applied.current===position)return
+    applied.current=position
+    center(undefined);showSide('main')
+    if(!guide){reset();return}
+    const {pose,plane,hidden}=guideView(model,guide,bounds,opening(model).hidden)
+    windowing(guide.window??-1);play(false);quiz(false);answer(0);search('')
+    cam.current?.pose(pose)
+    change({...initial,names,hidden,plane,clip:!!guide.cut,atlas:!!guide.atlas})
+  },[bounds,guide,model,position])
   function pick(id:number){
     if(partQuiz){
       if(id&&!guess)answer(id)
       return
     }
+    if(focus){if(id&&id!==choice)zoomTo(id);else{cam.current?.home();center(undefined)}}
     update({choice:id===choice?0:id,hidden:hidden.filter(x=>x!==id),focus:!!id&&id!==choice&&focus})
   }
   function reset(){
-    windowing(-1);change(opening(model));play(false);quiz(false);answer(0);search('');cam.current?.home()
+    if(guide){selectView(0);return}
+    center(undefined);windowing(-1);change(opening(model));play(false);quiz(false);answer(0);search('');showSide('main');cam.current?.home()
   }
   function isolate(id:number){
-    update({choice:id,focus:!(choice===id&&focus),hidden:hidden.filter(n=>n!==id)})
+    if(focus&&id===choice)cam.current?.home();else zoomTo(id)
+    center(undefined);showSide('main')
+    update({choice:id,focus:!(choice===id&&focus),hidden:hidden.filter(n=>n!==id),clip:false})
   }
   function hide(id:number){
     const already=hidden.includes(id)
     const next=already?hidden.filter(x=>x!==id):[...hidden,id]
     if(next.length===model.parts.length)return
+    if(focus||!already&&id===choice){cam.current?.home();center(undefined)}
     update({hidden:next,choice:!already&&id===choice?0:choice,focus:false})
   }
   function start(){
     let id=1+Math.floor(Math.random()*model.parts.length)
     if(id===answerId)id=id%model.parts.length+1
-    windowing(-1);secret(id);quiz(true);answer(0);change({...initial,choice:id,focus:true,names:false});search('');showSide('parts')
+    const neighbors=model.id==='spinal-cord'
+    center(undefined);zoomTo(id,neighbors);windowing(-1);secret(id);quiz(true);answer(0)
+    change({...initial,choice:id,focus:!neighbors,names:neighbors});search('');showSide('parts')
   }
   useEffect(()=>{if(choice&&!partQuiz)current.current?.scrollIntoView({block:'nearest'})},[choice,partQuiz])
   useEffect(()=>{
@@ -108,7 +172,10 @@ function Gross({model,go,openSlide,link}:{model:Anatomy}&Pick<Props,'go'|'openSl
     raf=requestAnimationFrame(run)
     return ()=>cancelAnimationFrame(raf)
   },[auto])
-  const vessels=model.parts.filter(isVessel).map(p=>p.index)
+  const lymph=model.id==='lymph-node'
+  const vessels=model.parts.filter(lymph?isLymphVessel:isBloodVessel).map(p=>p.index)
+  const layer=lymph?'림프관':'혈관'
+  const noVessels=hidden.length===vessels.length&&vessels.every(n=>hidden.includes(n))
   const vascularOnly=!!vessels.length&&!!hidden.length&&model.parts.every(p=>vessels.includes(p.index)!==hidden.includes(p.index))
   const maxDepth=Math.max(.025,Math.abs((model.size[plane.axis]*Math.cos(plane.angle*Math.PI/180)+
     model.size[plane.axis===2?0:2]*Math.abs(Math.sin(plane.angle*Math.PI/180)))/(2*model.mm)))
@@ -118,9 +185,9 @@ function Gross({model,go,openSlide,link}:{model:Anatomy}&Pick<Props,'go'|'openSl
   const rows=useMemo(()=><div className="ha-list">
         {selected.map(p=>{
           const absent=hidden.includes(p.index)
-          return <div className={'ha-row'+(!partQuiz&&p.index===choice?' active':'')+(absent?' blank':'')} key={p.index} ref={p.index===choice?current:null}>
-            <button onClick={()=>pick(p.index)} aria-pressed={!partQuiz&&choice===p.index}>
-              <i style={{background:'#'+p.color}}/><span><b>{p.ko}</b><small>{p.label}</small></span>
+          return <div className={'ha-row'+((!partQuiz||!!guess)&&p.index===choice?' active':'')+(absent?' blank':'')} key={p.index} ref={p.index===choice?current:null}>
+            <button onClick={()=>pick(p.index)} aria-pressed={(!partQuiz||!!guess)&&choice===p.index} disabled={partQuiz&&!!guess}>
+              <i style={{background:partQuiz&&!guess?'var(--heavy)':'#'+p.color}}/><span><b>{p.ko}</b><small>{p.label}</small></span>
             </button>
             {!partQuiz&&<><button title={absent?p.ko+' 표시':p.ko+' 숨기기'} disabled={!absent&&hidden.length===model.parts.length-1} onClick={()=>hide(p.index)}>
               {absent?<EyeOff/>:<Eye/>}</button>
@@ -128,27 +195,29 @@ function Gross({model,go,openSlide,link}:{model:Anatomy}&Pick<Props,'go'|'openSl
           </div>
         })}
         {!selected.length&&<p className="ha-note">일치하는 구조가 없습니다.</p>}
-      </div>,[model,selected,hidden,focus,choice,partQuiz,guess])
-  return <div className={'ha-work ha-mode-'+side}>
+      </div>,[model,selected,hidden,focus,choice,partQuiz,guess,bounds])
+  return <div className={'ha-work ha-mode-'+side+(partQuiz?' ha-quiz':'')}>
     <aside className="ha-parts">
       <div className="ha-head"><b>해부 구조</b><span>{selected.length} / {model.parts.length}</span>
-        <button aria-label="모든 구조 표시" onClick={()=>update({hidden:[],focus:false})} disabled={partQuiz||!hidden.length&&!focus}><Undo2/>모두 표시</button></div>
+        <button aria-label="모든 구조 표시" onClick={()=>layers([])} disabled={partQuiz||!hidden.length&&!focus}><Undo2/>모두 표시</button></div>
       <label className="ha-filter"><Search/><input aria-label="구조 검색" type="search" placeholder="구조명, 용어 코드" value={query} onChange={e=>search(e.target.value)}/></label>
-      {!!vessels.length&&!partQuiz&&<div className="ha-layer">
-        <button aria-pressed={vascularOnly} onClick={()=>update({choice:0,focus:false,hidden:vascularOnly?[]:model.parts.filter(p=>!vessels.includes(p.index)).map(p=>p.index)})}>혈관만 보기</button>
-        <button aria-pressed={hidden.length===vessels.length&&vessels.every(n=>hidden.includes(n))} onClick={()=>update({choice:0,focus:false,hidden:hidden.length===vessels.length&&vessels.every(n=>hidden.includes(n))?[]:vessels})}>혈관 숨김</button>
+      {!!vessels.length&&vessels.length<model.parts.length&&!partQuiz&&<div className="ha-layer">
+        <button aria-pressed={vascularOnly} onClick={()=>layers(vascularOnly?[]:model.parts.filter(p=>!vessels.includes(p.index)).map(p=>p.index))}>{layer}만 보기</button>
+        <button aria-pressed={noVessels} onClick={()=>layers(noVessels?[]:vessels)}>{layer} 숨김</button>
       </div>}
       {rows}
       {partQuiz?<div className="ha-challenge">
-        <strong>{guess?(guess===answerId?'맞았습니다.':'다시 관찰해 보세요.'):'표시된 구조는 무엇인가요?'}</strong>
+        <strong role="status">{guess?(guess===answerId?'맞았습니다.':'다시 관찰해 보세요.'):'표시된 구조는 무엇인가요?'}</strong>
         <p>{guess?'정답은 '+model.parts[answerId-1].ko+'입니다.':'모형을 돌려가며 확인하고 목록에서 구조를 고르세요.'}</p>
         <button onClick={start}>다음 구조</button><button onClick={reset}>연습 마치기</button>
       </div>:<div className="ha-card">
         {part?<><b>{part.ko}</b><small>{part.label}</small>
           {part.code&&<a target="_blank" rel="noreferrer" href={part.code.startsWith('FMA:')?'https://identifiers.org/fma:'+part.code.split(':')[1]:'https://purl.obolibrary.org/obo/'+part.code.replace(':','_')}>{part.code}<ArrowUpRight/></a>}
+          <button disabled={!bounds} onClick={()=>zoomTo(choice)}><Maximize/>선택 구조 중심으로</button>
+          <button disabled={!bounds} onClick={()=>cutThrough(choice)}><Slice/>선택한 구조 절단</button>
           <button onClick={()=>isolate(choice)}><Focus/>{focus?'다른 구조도 보기':'이 구조만 보기'}</button></>:<>
-          <b>{model.name}</b><small>{model.english}</small><p>{model.task}</p></>}
-        {model.parts.length>1&&<button onClick={start}><MousePointer2/>구조 맞히기</button>}
+          <b>{guide?.title??model.name}</b><small>{model.english}</small><p>{guide?.tip??model.task}</p></>}
+        {model.parts.length>1&&<button disabled={!bounds} onClick={start}><MousePointer2/>구조 맞히기</button>}
       </div>}
     </aside>
     <div className="ha-stage">
@@ -158,14 +227,23 @@ function Gross({model,go,openSlide,link}:{model:Anatomy}&Pick<Props,'go'|'openSl
         <span>{Math.round((pose?.zoom??1)*100)}%</span>
         <button title="모형 확대" onClick={()=>cam.current?.zoom(1.25)}><Plus/></button>
         <i/><button title="자동 회전" aria-pressed={auto} onClick={()=>play(!auto)}>{auto?<Pause/>:<Play/>}</button>
-        <button title="구조 라벨" aria-pressed={names&&!partQuiz} disabled={partQuiz} onClick={()=>update({names:!names})}><Tags/>명칭</button>
-        <button title="구조별 색" aria-pressed={atlas} onClick={()=>update({atlas:!atlas})}><Layers/>구조색</button>
-        <button title="절단면 표시" aria-pressed={clip} onClick={()=>update({clip:!clip})}><Slice/>절단</button>
+        {partQuiz?<button title="주변 구조도 표시" aria-pressed={!focus} onClick={quizContext}><Tags/>주변 구조</button>:
+          <button title="구조 라벨" aria-pressed={names} onClick={()=>update({names:!names})}><Tags/>명칭</button>}
+        {!partQuiz&&<button title="구조별 색" aria-pressed={atlas} onClick={()=>update({atlas:!atlas})}><Layers/>구조색</button>}
+        <button title="절단면 표시" aria-pressed={clip} onClick={toggleCut}><Slice/>절단</button>
+        <div className="ha-positions">
+          <button title="이전 관찰 위치" disabled={!bounds||!guide||partQuiz} onClick={()=>selectView(position-1)}><ChevronLeft/></button>
+          <select aria-label="장기별 관찰 위치" value={guide?position:0} disabled={!bounds||partQuiz} onChange={e=>selectView(+e.target.value)}>
+            <option value={0}>관찰 위치 · {plan.length}곳</option>
+            {plan.map((g,i)=><option value={i+1} key={g.title}>{g.title}</option>)}
+          </select>
+          <button title="다음 관찰 위치" disabled={!bounds||position>=plan.length||partQuiz} onClick={()=>selectView(position+1)}><ChevronRight/></button>
+        </div>
       </div>
       <div className="ha-viewport" onPointerDown={()=>play(false)}>
-        <AnatomyView ref={cam} model={model} flags={display} onData={data} onPose={track}
+        <AnatomyView ref={cam} model={model} flags={display} blind={partQuiz&&!guess} onData={data} onPose={track}
           cap={clip&&<CutFace image={image} flags={display} model={model} slice={slice} items={items}/>} onPick={partQuiz?()=>{}:pick}/>
-        <div className="ha-caption"><b>{partQuiz?'구조 맞히기':part?.ko||model.name}</b>
+        <div className="ha-caption"><b>{partQuiz?'금색 구조 맞히기':part?.ko||model.name}</b>
           {!partQuiz&&<span>{part?.label||model.english}</span>}
           {partQuiz&&guess>0&&<span>{guess===answerId?'정답':'정답은 '+model.parts[answerId-1].ko}</span>}
         </div>
@@ -177,23 +255,24 @@ function Gross({model,go,openSlide,link}:{model:Anatomy}&Pick<Props,'go'|'openSl
     </div>
     <aside className="ha-inspect">
       <div className="ha-head"><b><Slice/>절단면</b>
-        <button title="절단 설정 초기화" onClick={()=>update({plane:basePlane,clip:false})}><RotateCcw/>초기화</button></div>
+        <button title="절단 설정 초기화" onClick={()=>{center(undefined);update({plane:basePlane,clip:false})}}><RotateCcw/>초기화</button></div>
       <div className="ha-section">
-        <div className="ha-axes">{axes.map((a,i)=><button key={a} aria-pressed={plane.axis===i} onClick={()=>cut({axis:i,angle:0,depth:0})}>{a}면</button>)}</div>
+        <div className="ha-axes">{axes.map((a,i)=><button key={a} aria-pressed={plane.axis===i} onClick={()=>cut({axis:i,angle:0,depth:0,reverse:i===1})}>{a}면</button>)}</div>
         {model.id==='lung-ct'&&!partQuiz&&<>
           <div className="ha-axes ha-ct">{['모식도','폐 창','종격동 창'].map((a,i)=><button key={a}
             aria-pressed={preset===i-1} onClick={()=>windowing(i-1)}>{a}</button>)}</div>
           {preset>=0&&study.error&&<button onClick={study.retry}>CT 다시 불러오기</button>}
           {preset>=0&&!study.error&&!study.ready&&<div>CT {Math.round(study.progress*100)}%</div>}
         </>}
-        <SectionMap exam={partQuiz} image={image} flags={display} model={model} slice={slice} items={items} onPick={partQuiz?()=>{}:pick}/>
+        <SectionMap key={position+'-'+plane.axis} pin={pin} exam={partQuiz} image={image} flags={display} model={model} slice={slice} items={items} onPick={partQuiz?()=>{}:pick}/>
         <div className="ha-track"><label>깊이 <output>{unit.toFixed(1)} mm</output></label>
           <input type="range" aria-label="장기 절단 깊이" min={-maxDepth} max={maxDepth} step={maxDepth/200} value={plane.depth} onChange={e=>cut({depth:+e.target.value})}/></div>
         <div className="ha-track"><label>기울기 <output>{plane.angle}°</output></label>
           <input type="range" aria-label="장기 절단 기울기" min="-89" max="89" step="1" value={plane.angle} onChange={e=>cut({angle:+e.target.value,depth:0})}/></div>
-        <div className="ha-apply"><button aria-pressed={clip} onClick={()=>update({clip:!clip})}><Slice/>3D에 적용</button>
+        <div className="ha-apply"><button aria-pressed={clip} onClick={toggleCut}><Slice/>3D에 적용</button>
           <button onClick={()=>cut({reverse:!plane.reverse})} aria-pressed={plane.reverse}>반대쪽 보기</button></div>
-        <p>{image?'CT를 절단면에 맞춰 보간했습니다. 색 선은 평활화한 자동 분할 경계입니다.':'중심에서 잰 깊이와 절단 윤곽입니다. 닫힌 경계는 색을 채우고 열린 표면은 선으로 표시합니다.'}</p>
+        {clip&&<button className="ha-sight" onClick={()=>face(plane,true)}><Focus/>절단면 정면으로</button>}
+        <p>{image?'CT를 절단면에 맞춰 보간했습니다. 색 선은 평활화한 자동 분할 경계입니다.':'깊이는 중심에서 잰 값입니다. 닫힌 면의 색과 질감은 학습용이며 열린 경계는 선으로 표시합니다.'}</p>
       </div>
       <div className="ha-head"><b><Microscope/>관련 실습</b></div>
       <div className="ha-actions">
@@ -249,7 +328,7 @@ export default function HumanAtlas(props:Props){
     </div>
     {series?<Suspense fallback={<p>연속 절편 여는 중…</p>}>
       <SerialDesk key={series.id+'-'+start} id={series.id} start={start} go={props.go} link={link}/>
-    </Suspense>:cell?<Suspense fallback={<p>세포 단면 읽는 중…</p>}><EMDesk key={cell[0]+(start??'')} id={cell[0]} start={start} go={props.go} link={link}/></Suspense>:volume?<Suspense fallback={<p>연속 단면 여는 중…</p>}><MultiPlanar key={slug} chest={chest} {...props}/></Suspense>:unit?<UnitDesk key={unit.key+'/'+start} unit={unit} start={start} {...props}/>:list?<Shelf key={id} plates={plates} close={()=>link(model.id)} select={link}/>:<Gross key={model.id} model={model} {...props}/>}
+    </Suspense>:cell?<Suspense fallback={<p>세포 단면 읽는 중…</p>}><EMDesk key={cell[0]+(start??'')} id={cell[0]} start={start} go={props.go} link={link}/></Suspense>:volume?<Suspense fallback={<p>연속 단면 여는 중…</p>}><MultiPlanar key={slug} chest={chest} {...props}/></Suspense>:unit?<UnitDesk key={unit.key+'/'+start} unit={unit} start={start} {...props}/>:list?<Shelf key={id} plates={plates} close={()=>link(model.id)} select={link}/>:<Gross key={model.id} model={model} position={guides[model.id][Number(slug)-1]?Number(slug):0} {...props}/>}
     <div className="ha-source">
       {series?<span>광학현미경 연속 절편 · 번호 순서로 선별 · 절편 간격과 염색명 미제공</span>:cell?<span>배양 세포주 일부 · 주석에서 재구성한 교육용 표면과 실제 전자현미경 단면</span>:volume?<span>{chest?'연구용 CT · 같은 증례의 H&E와 채취 위치를 맞출 수 없습니다.':'기증 뇌 평균 참조 영상 · H&E와 해부 모형은 별도 자료입니다.'}</span>:unit?<span>HRA 조직 도해 · {unit.parts.length}종 선택 가능</span>:<span>{list?'교육용 해부 자료 · 구조 이름으로 검색할 수 있습니다.':disclaimer(model)}</span>}
       {!series&&!cell&&!volume&&!list&&!unit&&<span>{model.size.map(n=>n.toFixed(1)).join(' × ')} mm</span>}

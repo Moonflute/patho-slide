@@ -126,3 +126,85 @@ test('all 30 functional tissue diagrams include a visible pixel for each named s
     }
   }
 })
+
+import {scope,planeVector,mapAxes,facing,seesCut} from '../src/human/framing.ts'
+import {guides,guideView} from '../src/human/guides.ts'
+import {basis} from '../src/human/tomogram.ts'
+test('anatomy guides show known structures, rotate about real bounds and use valid sections',()=>{
+  assert.deepEqual(new Set(Object.keys(guides)),new Set(organs3d.map(m=>m.id)))
+  assert.equal(Object.values(guides).flat().length,97)
+  for(const model of organs3d){
+    const mesh=read(model.id),bounds=scope(mesh)
+    for(const g of guides[model.id]){
+      const key=model.id+' / '+g.title
+      for(const id of [...g.show??[],...g.hide??[],...g.fit??[]])assert.equal(model.parts[id-1]?.index,id,key)
+      const {pose,hidden,plane}=guideView(model,g,bounds,[])
+      assert.ok(g.tip.length>19&&g.title.length>2,key)
+      assert.ok((g.fit??[]).every(index=>!hidden.includes(index)),key)
+      assert.ok(pose.zoom>=.6&&pose.zoom<=6&&Number.isFinite(pose.yaw)&&Math.abs(pose.pitch)<=Math.PI/2,key)
+      if(pose.pivot)assert.ok(pose.pivot.every(x=>Math.abs(x)<=1.01),key)
+      if(g.window!==undefined)assert.equal(model.id,'lung-ct')
+      if(!g.cut)continue
+      assert.ok(seesCut(pose,plane),key)
+      const outlines=contours(mesh,plane.axis,plane.depth,plane.angle)
+      assert.ok(regions(outlines,n=>!hidden.includes(n)).length>0,key)
+    }
+  }
+})
+test('frontal 3D and the section map have identical orientation for either retained side',()=>{
+  for(const axis of [0,1,2])for(const angle of [-89,-39,0,17,89])for(const reverse of [false,true]){
+    const plane={axis,angle,reverse,depth:.1}
+    const {yaw:y,pitch:p}=facing(plane,true),{n,u,v}=basis(axis,angle)
+    const [sx,sy]=mapAxes(plane)
+    const right=[Math.cos(y),0,-Math.sin(y)]
+    const down=[Math.sin(y)*Math.sin(p),-Math.cos(p),Math.cos(y)*Math.sin(p)]
+    const eye=[Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p)]
+    for(let i=0;i<3;i++){
+      assert.ok(Math.abs(planeVector(plane)[i]-eye[i])<1e-8)
+      assert.ok(Math.abs(n[i]*(reverse?-1:1)-eye[i])<1e-8)
+      assert.ok(Math.abs(u[i]*sx-right[i])<1e-8)
+      assert.ok(Math.abs(v[i]*sy-down[i])<1e-8)
+    }
+  }
+})
+
+import {ruler} from '../src/human/ruler.ts'
+import {through} from '../src/human/framing.ts'
+import {isBloodVessel,isLymphVessel} from '../src/human/atlas.ts'
+
+test('physical scale spans gross, micrometre and FIB-SEM views',()=>{
+  for(const [px,label] of [[10,'5 mm'],[178,'200 μm'],[163000,'200 nm']]){
+    const bar=ruler(px)
+    assert.equal(bar.label,label)
+    assert.ok(bar.width<=66&&bar.width>=25)
+  }
+  assert.deepEqual(ruler(0),{width:0,label:''})
+})
+
+test('layer toggles keep lymphatic vessels distinct from blood vessels and valves',()=>{
+  assert.equal(gross('aorta').parts.filter(isBloodVessel).length,12)
+  assert.equal(gross('lymph-node').parts.filter(isLymphVessel).length,3)
+  for(const organ of organs3d)for(const part of organ.parts){
+    if(isLymphVessel(part)||part.label.endsWith('valve'))assert.ok(!isBloodVessel(part))
+  }
+})
+
+test('targeted cuts meet each selected label including thin and discontinuous surfaces',()=>{
+  const full=process.env.FULL_SECTIONS==='1'
+  let total=0
+  for(const model of organs3d){
+    const mesh=read(model.id),bounds=scope(mesh)
+    for(const {index:id,ko} of model.parts){
+      const {pivot,zoom}=bounds([id],true)
+      assert.ok(pivot.every(Number.isFinite)&&zoom>=1&&zoom<=64)
+      for(const axis of full?[0,1,2]:[id%3])for(const angle of full?[0,39]:[id%2?39:0]){
+        total++
+        const d=through(mesh,id,{axis,angle,reverse:true,depth:0},pivot)
+        const items=regions(contours(mesh,axis,d,angle),()=>true)
+        const hit=items.some(r=>r.id===id||r.arcs.some(a=>a.material===id-1||a.patches?.includes(id-1)))
+        assert.ok(hit,model.id+' '+ko+' '+axis+' '+angle)
+      }
+    }
+  }
+  assert.equal(total,648*(full?6:1))
+})

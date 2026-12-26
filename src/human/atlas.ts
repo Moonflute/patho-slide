@@ -86,11 +86,15 @@ const stains:Record<string,[RegExp,string][]>={
   'uterus':[[/cervi/,'b0716a'],[/abdominal|cornua/,'d39b77']],
   'pelvis':[[/trabecular/,'bb9265']]
 }
+const vein=/vein|vena cava|coronary sinus/
+const artery=/artery|aorta|pulmonary trunk|ventricular branch|celiac trunk/
+export const isBloodVessel=({label}:{label:string})=>vein.test(label)||artery.test(label)||label==='placenta vessels'
+export const isLymphVessel=({label}:{label:string})=>/lymphatic vessel|lymph vasculature/.test(label)
 export const organs3d=directory.map(([id,name,english,section,topic,base,scan,task,yaw=0,pitch=.13,fill=1])=>{
   const data=anatomy[id]
   const parts=data.parts.map(([label,code,ko],i)=>{
-    const main=/epiploic/.test(label)?'daae61':/vein|venous|vena cava|coronary sinus/.test(label)?'556e88':
-      /artery|aorta|pulmonary trunk|ventricular branch/.test(label)?'ab4138':label.includes('cartilage')?cartilage:label.includes('bone')&&id!=='pelvis'?bone:stains[id]?.find(([rx])=>rx.test(label))?.[1]??base
+    const main=/epiploic/.test(label)?'daae61':vein.test(label)?'556e88':
+      artery.test(label)?'ab4138':label.includes('cartilage')?cartilage:label.includes('bone')&&id!=='pelvis'?bone:stains[id]?.find(([rx])=>rx.test(label))?.[1]??base
     const color=main.match(/../g)!.map((m,j)=>Math.min(255,Math.round(parseInt(m,16)*(1+.042*Math.sin((i+1)*5+j*.32)))).toString(16).padStart(2,'0')).join('')
     return {label,code,ko,color,index:i+1}
   })

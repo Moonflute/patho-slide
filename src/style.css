@@ -138,7 +138,8 @@ p {font-size:14px; line-height:1.6; color:var(--secondary); word-break:keep-all}
 .options button[aria-pressed=true] {color:var(--accent); background:var(--selected); box-shadow:0 0 0 1px var(--edge); border-color:transparent; z-index:1}
 .options button:hover {color:var(--accent)}
 .slider {gap:11px; flex:1; min-width:0}
-output {flex:none; width:43px; text-align:center; line-height:24px; font-size:12px; color:var(--body); border-radius:2px; background:var(--bg); font-variant-numeric:tabular-nums; white-space:nowrap}
+output {flex:none; text-align:center; line-height:24px; font-size:12px; color:var(--body); border-radius:2px; background:var(--bg); font-variant-numeric:tabular-nums; white-space:nowrap}
+.slider output {min-width:43px}
 input[type=range] {
   --fill: linear-gradient(to right, var(--accent) var(--pct), var(--track) var(--pct));
   min-width: 0; width: 100%; margin: 0; height: 26px; background: none; cursor: pointer; appearance: none;

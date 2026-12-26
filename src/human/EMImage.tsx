@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useLayoutEffect,useRef,useState,type PointerEvent} from 'react'
+import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type PointerEvent} from 'react'
 import {Crosshair,Minus,Plus,RotateCcw} from 'lucide-react'
 import type {Frame} from '../sculptGL'
 import {project,useProjection} from './projection'
@@ -109,10 +109,11 @@ export function ImagePlane({g,el,cut,source,table,mark,pick,exam,move,toggle,ove
 type FaceProps={g:Field;cut:Section;source:Images;table:Uint8Array;el:HTMLCanvasElement;flip:boolean;mark:boolean;onPoint:(p:Point)=>void}
 export function Embedded({g,cut,el,flip,mark,table,source,onPoint}:FaceProps){
   const {left,top,width,height}=cut
-  const mask=useCallback((c:CanvasRenderingContext2D,f:Frame)=>{
-    if(!project(c,f,cut.axis,0,cut.depth,flip))return false
+  const {w,h,origin,stepU,stepV}=cut
+  // Labels change with the acquisition plane and the visible channels.
+  // Reuse their bitmap when moving the marker or orbiting a static plane.
+  const maskImage=useMemo(()=>{
     const t=document.createElement('canvas'),ctx=t.getContext('2d')!
-    const {w,h,origin,stepU,stepV}=cut
     t.width=w;t.height=h
     const img=ctx.createImageData(w,h),data=img.data
     for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){
@@ -120,10 +121,14 @@ export function Embedded({g,cut,el,flip,mark,table,source,onPoint}:FaceProps){
       data[k]=id;data[k+1]=id*67&255;data[k+3]=255
     }
     ctx.putImageData(img,0,0)
+    return t
+  },[w,h,origin,stepU,stepV,source,table])
+  const mask=useCallback((c:CanvasRenderingContext2D,f:Frame)=>{
+    if(!project(c,f,cut.axis,0,cut.depth,flip))return false
     c.imageSmoothingEnabled=false
-    c.drawImage(t,cut.left,cut.top,cut.width/g.nm,cut.height/g.nm)
+    c.drawImage(maskImage,cut.left,cut.top,cut.width/g.nm,cut.height/g.nm)
     return true
-  },[cut,flip,g,source,table])
+  },[cut,flip,g,maskImage])
   const canvas=useProjection((c,frame,scale)=>{
     if(!project(c,frame,cut.axis,0,cut.depth,flip))return false
     c.globalAlpha=.7

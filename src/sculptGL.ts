@@ -208,7 +208,7 @@ export function camera({yaw,pitch}:Pose){
   return [c,-s*b,s*a, 0,a,b, -s,-c*b,c*a]
 }
 export type Display={group:number;cut:number|null;axis:number;separation?:number;palette?:Float32Array;focus?:number;direction?:number[]}
-export type Pose={yaw:number;pitch:number;zoom:number;x:number;y:number}
+export type Pose={yaw:number;pitch:number;zoom:number;x:number;y:number;pivot?:[number,number,number]}
 type Hooks={
   url?:string
   labelsByMaterial?:string[]
@@ -229,7 +229,7 @@ type Hooks={
 export type MeshData=ReturnType<typeof unpackMesh>
 export type Frame=Display&{
   width:number;height:number;matrix:number[];transform:[number,number,number,number]
-  motion:boolean;fine:boolean;serial:number;pose:string
+  motion:boolean;fine:boolean;serial:number;pose:string;pxPerUnit:number
 }
 export type Picture={pixels:Uint8ClampedArray<ArrayBuffer>;ids:Uint8Array}
 type Drawable={paint:(frame:Frame)=>void;dispose:()=>void}
@@ -414,6 +414,17 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
   const gl=hasAcceleration()?canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'high-performance'}):null
   const context=gl?null:canvas.getContext('2d')
   canvas.dataset.engine=gl?'webgl2':'worker'
+  // When a thumbnail lazy-loads on the first gesture its picking buffer
+  // is not ready yet. Consume one pending tap on the first matching frame.
+  let pendingTap:[number,number]|undefined
+  function pick(x:number,y:number){
+    if(x<=-1||x>=1||y<=-1||y>=1)return
+    if(!valid){if(hooks.small)pendingTap=[x,y];return}
+    const cover=hooks.cover?.((1+x)/2,(1-y)/2)
+    if(cover===-1)return
+    const part=cover??ids[Math.floor((1-y)*mapH/2)*mapW+Math.floor((1+x)*mapW/2)]
+    hooks.pick(part||0)
+  }
   const output:Output={
     show(f,pixels){
       if(signal.aborted||(f.serial!==generation&&!(dragging&&f.motion)))return
@@ -438,6 +449,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
       mapW=w
       mapH=h
       valid=true
+      if(pendingTap){pick(...pendingTap);pendingTap=undefined}
       if(hooks.onIDs)hooks.onIDs(f,ids,w,h)
       else hooks.labels(anchors(ids,w,h,4,f.focus))
     },
@@ -446,7 +458,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
   const finishes=materials(id,spec.materials.length,hooks.labelsByMaterial)
   const renderer=gl?hardware(gl,colors,output,finishes):software(colors,output,finishes)
   const pattern=withLobes(finishes)?tissueField():undefined
-  const initial=()=>({yaw:spec.view[0],pitch:spec.view[1],zoom:1,x:0,y:0})
+  const initial=():Pose=>({yaw:spec.view[0],pitch:spec.view[1],zoom:1,x:0,y:0})
   let pose=hooks.pose?{...hooks.pose}:initial()
   let display:Display={group:0,cut:null,axis:2}
   let draft:Drawable|undefined,detail:typeof draft
@@ -461,9 +473,14 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     const dpr=Math.min(devicePixelRatio*(dragging?1:1.16),Math.sqrt((dragging?budget:1760000)/(w*h)))
     const width=Math.round(w*dpr),height=Math.round(h*dpr)
     const scale=Math.min(w*.91,h*.926)*pose.zoom*spec.view[2]/(1+.37*(display.separation??0))
-    const requested:Frame={...display,width,height,matrix:camera(pose),transform:[scale/w,scale/h,pose.x,pose.y],
-      motion:dragging,fine:mesh===detail,serial:generation,
-      pose:[pose.yaw,pose.pitch,pose.zoom,pose.x,pose.y].map(x=>x.toFixed(4)).join(',')}
+    const matrix=camera(pose)
+    // For close-ups, rotate about the selected anatomy, not the centre of
+    // the entire body region. Projection, labels, cut and picks share this.
+    const pivot=pose.pivot
+    const anchor=(k:number)=>pivot?scale*(pivot[0]*matrix[k]+pivot[1]*matrix[k+3]+pivot[2]*matrix[k+6]):0
+    const requested:Frame={...display,width,height,matrix,transform:[scale/w,scale/h,pose.x-anchor(0)/w,pose.y-anchor(1)/h],
+      motion:dragging,fine:mesh===detail,serial:generation,pxPerUnit:scale/2,
+      pose:[pose.yaw,pose.pitch,pose.zoom,pose.x,pose.y,...(pivot??[])].map(x=>x.toFixed(4)).join(',')}
     hooks.preparing?.(requested)
     mesh.paint(requested)
   }
@@ -541,7 +558,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
   const clamp=(v:number,l:number,h:number)=>Math.max(l,Math.min(h,v))
   const pan=(v:number)=>clamp(v,-Math.max(0,pose.zoom-.75),Math.max(0,pose.zoom-.75))
   function zoom(factor:number,x=0,y=0){
-    const next=clamp(pose.zoom*factor,.6,6)
+    const next=clamp(pose.zoom*factor,.6,hooks.preview&&!hooks.small?64:6)
     const ratio=next/pose.zoom
     pose.zoom=next
     pose.x=pan(x+(pose.x-x)*ratio)
@@ -587,13 +604,8 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     }else rotate(-dx*.008,dy*.008)
   },{signal})
   canvas.addEventListener('pointerup',e=>{
-    if(!fingers.delete(e.pointerId)||moved||!valid)return
-    const [x,y]=relative(e.clientX,e.clientY)
-    if(x<=-1||x>=1||y<=-1||y>=1)return
-    const cover=hooks.cover?.((1+x)/2,(1-y)/2)
-    if(cover===-1)return // a joined or unlabelled face has no unique index
-    const part=cover??ids[Math.floor((1-y)*mapH/2)*mapW+Math.floor((1+x)*mapW/2)]
-    hooks.pick(part||0)
+    if(!fingers.delete(e.pointerId)||moved)return
+    pick(...relative(e.clientX,e.clientY))
   },{signal})
   canvas.addEventListener('lostpointercapture',e=>fingers.delete(e.pointerId),{signal})
   canvas.addEventListener('contextmenu',e=>e.preventDefault(),{signal})
@@ -601,7 +613,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     e.preventDefault()
     zoom(Math.exp(-clamp(e.deltaY,-200,200)*.00166),...relative(e.clientX,e.clientY))
   },{signal,passive:false})
-  const reset=()=>{pose=initial();hooks.zoom(1);request()}
+  const reset=()=>{pendingTap=undefined;pose=initial();hooks.zoom(1);request()}
   canvas.addEventListener('keydown',e=>{
     switch(e.key){
       case 'ArrowLeft':rotate(.108,0);break
@@ -617,7 +629,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
   },{signal})
   const observer=new ResizeObserver(()=>request())
   observer.observe(canvas)
-  return {zoom,reset,rotate,orient(p:Partial<Pose>,motion=false){
+  return {zoom,reset,rotate,pick,orient(p:Partial<Pose>,motion=false){
     pose={...pose,...p}
     hooks.zoom(pose.zoom)
     request(motion)
