@@ -14,6 +14,7 @@ import {useStudy} from './useStudy'
 import './anatomy.css'
 import {cellFields,cellField} from './cellLinks'
 import {getSet,isColon} from '../serial/library'
+const Barrier=lazy(()=>import('../barrier/Barrier'))
 const SerialDesk=lazy(()=>import('../serial/SerialDesk'))
 const EMDesk=lazy(()=>import('./EMDesk'))
 const MultiPlanar=lazy(()=>import('./MultiPlanar'))
@@ -277,6 +278,7 @@ function Gross({model,go,openSlide,link,position}:{model:Anatomy;position:number
       <div className="ha-head"><b><Microscope/>관련 실습</b></div>
       <div className="ha-actions">
         {(model.id==='large-intestine'||model.id==='pancreas')&&<button onClick={()=>link('series/'+(model.id==='pancreas'?'pancreas':'colon'))}><Columns2/>연속 절편 · 광학현미경<ChevronRight/></button>}
+        {model.id==='kidney'&&<button onClick={()=>link('barrier')}><Microscope/>사구체 여과장벽 · 전자현미경<ChevronRight/></button>}
         {model.id==='lung-ct'&&<button onClick={()=>link('volume/chest')}><Scan/>흉부 CT · 연속 단면<ChevronRight/></button>}
         {model.id==='lymph-node'&&<button onClick={()=>go('panel')}><Microscope/>림프종 염색 비교<ChevronRight/></button>}
         {model.id==='brain'&&<button onClick={()=>link('volume/brain')}><Scan/>기증 뇌 HiP-CT · 연속 단면<ChevronRight/></button>}
@@ -297,15 +299,16 @@ export default function HumanAtlas(props:Props){
   const series=id==='series'?getSet(slug):undefined
   const cell=id==='cell'||id==='cells'?cellField(slug):undefined
   const unit=id==='unit'?(unitFor(slug)??units[0]):undefined
+  const barrier=id==='barrier'
   const plates=id==='units',volume=id==='volume',chest=slug!=='brain'
-  const model=gross(series?(isColon(series.id)?'large-intestine':'pancreas'):volume?(chest?'lung-ct':'brain'):unit?.organ??(id==='list'||plates?slug:id))
+  const model=gross(barrier?'kidney':series?(isColon(series.id)?'large-intestine':'pancreas'):volume?(chest?'lung-ct':'brain'):unit?.organ??(id==='list'||plates?slug:id))
   const ref=useRef<HTMLDialogElement>(null)
   const list=id==='list'||plates
   useEffect(()=>{
     const previous=document.title
-    document.title=(series?series.title+' · 연속 절편':cell?cell[1]+' · 전자현미경':volume?(chest?'흉부 CT':'뇌 HiP-CT')+' · 다평면 재구성':list?grossTitle:unit?unit.ko+' · 조직 단위':model.name+' · 장기 해부')+' — Patho Slide'
+    document.title=(barrier?'사구체 여과장벽 · FIB-SEM':series?series.title+' · 연속 절편':cell?cell[1]+' · 전자현미경':volume?(chest?'흉부 CT':'뇌 HiP-CT')+' · 다평면 재구성':list?grossTitle:unit?unit.ko+' · 조직 단위':model.name+' · 장기 해부')+' — Patho Slide'
     return ()=>{document.title=previous}
-  },[model,list,unit,volume,chest,cell,series])
+  },[model,list,unit,volume,chest,cell,series,barrier])
   useEffect(()=>{
     const el=ref.current!
     el.showModal()
@@ -313,7 +316,7 @@ export default function HumanAtlas(props:Props){
   },[])
   return <dialog ref={ref} className={'ha-atlas'+(unit?' hu-view':'')} aria-label={grossTitle} onCancel={close}>
     <div className="ha-top">
-      <h2><Box/>{cell?"세포 미세구조":grossTitle}</h2>
+      <h2><Box/>{barrier?'조직 미세구조':cell?"세포 미세구조":grossTitle}</h2>
       <button title="장기 모형 전체 목록" aria-pressed={list&&!plates} onClick={()=>link(id==='list'?model.id:'list/'+model.id)}><Grid2X2/>장기 {organs3d.length}</button>
       <button title="기능적 조직 단위 전체 목록" aria-pressed={plates} onClick={()=>link(plates?model.id:'units/'+model.id)}>
         <Layers/>조직 {units.length}</button>
@@ -321,18 +324,18 @@ export default function HumanAtlas(props:Props){
       <button title="연속 단면과 3D 영상" aria-pressed={volume} onClick={()=>link(volume?model.id:'volume/'+(model.id==='brain'?'brain':'chest'))}><Scan/><span>연속 단면</span></button>
       <button aria-label="연속 절편 사진" title="실제 대장·췌장 연속 절편" aria-pressed={!!series}
         onClick={()=>link(series?model.id:'series/'+(model.id==='pancreas'?'pancreas':'colon'))}><Columns2/><span>연속 절편</span></button>
-      {series||cell?null:volume?<select aria-label="연속 단면 자료" value={chest?'chest':'brain'} onChange={e=>link('volume/'+e.target.value)}>
+      {barrier?<button onClick={()=>link('kidney')}><Box/>신장</button>:series||cell?null:volume?<select aria-label="연속 단면 자료" value={chest?'chest':'brain'} onChange={e=>link('volume/'+e.target.value)}>
         <option value="chest">흉부 CT　CPTAC-LUAD</option><option value="brain">뇌 HiP-CT　SRB 2026a</option>
       </select>:unit?<UnitOptions unit={unit} select={link}/>:!list&&<Options id={model.id} select={link}/>}
       <button title="닫기" aria-label="장기 해부 닫기" onClick={close}><X/></button>
     </div>
-    {series?<Suspense fallback={<p>연속 절편 여는 중…</p>}>
+    {barrier?<Suspense fallback={<p>사구체 여는 중…</p>}><Barrier slug={slug} start={start} link={link} go={props.go}/></Suspense>:series?<Suspense fallback={<p>연속 절편 여는 중…</p>}>
       <SerialDesk key={series.id+'-'+start} id={series.id} start={start} go={props.go} link={link}/>
     </Suspense>:cell?<Suspense fallback={<p>세포 단면 읽는 중…</p>}><EMDesk key={cell[0]+(start??'')} id={cell[0]} start={start} go={props.go} link={link}/></Suspense>:volume?<Suspense fallback={<p>연속 단면 여는 중…</p>}><MultiPlanar key={slug} chest={chest} {...props}/></Suspense>:unit?<UnitDesk key={unit.key+'/'+start} unit={unit} start={start} {...props}/>:list?<Shelf key={id} plates={plates} close={()=>link(model.id)} select={link}/>:<Gross key={model.id} model={model} position={guides[model.id][Number(slug)-1]?Number(slug):0} {...props}/>}
     <div className="ha-source">
-      {series?<span>광학현미경 연속 절편 · 번호 순서로 선별 · 절편 간격과 염색명 미제공</span>:cell?<span>배양 세포주 일부 · 주석에서 재구성한 교육용 표면과 실제 전자현미경 단면</span>:volume?<span>{chest?'연구용 CT · 같은 증례의 H&E와 채취 위치를 맞출 수 없습니다.':'기증 뇌 평균 참조 영상 · H&E와 해부 모형은 별도 자료입니다.'}</span>:unit?<span>HRA 조직 도해 · {unit.parts.length}종 선택 가능</span>:<span>{list?'교육용 해부 자료 · 구조 이름으로 검색할 수 있습니다.':disclaimer(model)}</span>}
-      {!series&&!cell&&!volume&&!list&&!unit&&<span>{model.size.map(n=>n.toFixed(1)).join(' × ')} mm</span>}
-      <a href={series?'./specimens/serial.html#'+series.id:cell?"./specimens/em.html#em-"+cell[0]:volume&&!chest?'./specimens/human.html#srb':unit?'./specimens/human.html#'+unit.key:list?'./specimens/human.html':modelSource(model)} target="_blank" rel="noreferrer">{series?'Roy et al.':cell?'Janelia CellMap':list?'출처':volume&&!chest?'UCL':unit?'HuBMAP':origin(model)} · CC BY 4.0<ArrowUpRight/></a>
+      {barrier?<span>생쥐 · 원본 단면과 명암 기반 추정 표면<span className="gb-source-extra"> · 세포 경계와 다를 수 있습니다.</span></span>:series?<span>광학현미경 연속 절편 · 번호 순서로 선별 · 절편 간격과 염색명 미제공</span>:cell?<span>배양 세포주 일부 · 주석에서 재구성한 교육용 표면과 실제 전자현미경 단면</span>:volume?<span>{chest?'연구용 CT · 같은 증례의 H&E와 채취 위치를 맞출 수 없습니다.':'기증 뇌 평균 참조 영상 · H&E와 해부 모형은 별도 자료입니다.'}</span>:unit?<span>HRA 조직 도해 · {unit.parts.length}종 선택 가능</span>:<span>{list?'교육용 해부 자료 · 구조 이름으로 검색할 수 있습니다.':disclaimer(model)}</span>}
+      {!barrier&&!series&&!cell&&!volume&&!list&&!unit&&<span>{model.size.map(n=>n.toFixed(1)).join(' × ')} mm</span>}
+      <a href={barrier?'./specimens/barrier.html':series?'./specimens/serial.html#'+series.id:cell?"./specimens/em.html#em-"+cell[0]:volume&&!chest?'./specimens/human.html#srb':unit?'./specimens/human.html#'+unit.key:list?'./specimens/human.html':modelSource(model)} target="_blank" rel="noreferrer">{series?'Roy et al.':cell||barrier?'Janelia CellMap':list?'출처':volume&&!chest?'UCL':unit?'HuBMAP':origin(model)} · CC BY 4.0<ArrowUpRight/></a>
     </div>
   </dialog>
 }

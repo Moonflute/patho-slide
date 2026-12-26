@@ -17,6 +17,8 @@ export const studies=[
     tags:'폐암 폐선암 편평세포암 허파 비소세포암 NSCLC lung adenocarcinoma squamous carcinoma napsinA NKX2-1 TP63'},
   {id:'mucin',title:'폐 · 점액의 위치',sub:'PAS-D · AB–PAS · Mucicarmine',poster:'mucin-J',reading:'luad',topic:'TH-03',related:['alc','pas'],
     tags:'폐 선암 편평세포암 기관지 mucin PASD Alcian blue ABPAS 점액소 점액염색 뮤시카민 뮤시카르민 알시안블루 글리코겐 봉입 상피 기질'},
+  {id:'barrett',title:'식도 · 장상피화생',sub:'Alcian–PAS · Ki-67 · MUC2 · MUC5AC · MUC6',poster:'cle-C',reading:'esca',topic:'GI-04',related:['alc','pas'],
+    tags:'바렛식도 술잔세포 원주상피 고블렛세포 알시안 식도염 Barrett esophagus oesophagus intestinal metaplasia pyloric glands goblet mucin'},
   {id:'receptor',title:'유방 · 핵과 세포막',sub:'H&E · ER · PR · HER2',poster:'nst1-B',reading:'brca',topic:'BR-01',related:['her','fish'],
     tags:'유방암 침윤성 유방암 NST hormone receptor estrogen progesterone ERBB2 에스트로겐 프로게스테론 호르몬 수용체'},
   {id:'er-low',title:'유방 · 국소적인 ER 발현',sub:'생검과 절제 · 내부 대조',poster:'er-B',reading:'brca',topic:'BR-01',related:[],
@@ -30,4 +32,5 @@ export function stainPath(reading?:{key:ScanKey;stain?:string}){
   const key=studies.find(s=>s.reading===reading?.key)?.id??reading?.stain
   return key?'stain/'+key:'stain'
 }
-export const photoURL=(id:Plate)=>'./specimens/ih-'+id+'.webp'
+// Share the original panel with the H-03 stain viewer and old direct links.
+export const photoURL=(id:Plate)=>id==='cle-C'?'./lesions/alc.webp':'./specimens/ih-'+id+'.webp'

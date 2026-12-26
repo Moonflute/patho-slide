@@ -29,11 +29,15 @@ const cells:ModelEntry[]=cellFields.map(([key,title,topic,line])=>{
 })
 const diagrams:ModelEntry[]=units.map(unit=>{
   const m=gross(unit.organ)
-  return {id:'unit-'+unit.key,name:unit.ko,type:'조직 도해',source:'HRA · 조직 도해',topic:m.topic,
+  return {id:'unit-'+unit.key,name:unit.ko,type:'조직 도해',source:'HuBMAP HRA · 공개 도해',topic:m.topic,
     path:'anatomy/unit/'+unit.key,poster:'./specimens/guide-'+unit.key+'.webp',
     description:unit.en+' · '+unit.parts.length+'개 구조',
     search:[unit.en,m.name,m.english,m.topic,...unit.parts.flatMap(p=>[p.ko,p.en,p.code])].join(' ')}
 })
+const barrier:ModelEntry={id:'barrier',name:'사구체 여과장벽',topic:'GU-01',type:'연속 단면',
+  source:'CellMap · 생쥐 FIB-SEM',poster:'./specimens/barrier.webp',path:'anatomy/barrier',
+  description:'전자현미경 · 세 시야와 추정 표면',
+  search:'GU-01 신장 내피 창 기저막 여과틈새 발세포 발돌기 혈관벽 전자현미경 glomerular filtration barrier kidney podocyte GBM'}
 const optical:ModelEntry[]=sets.map(group=>{
   const list=sequence(group.id),high=list.filter(f=>f.box).length
   return {id:'series-'+group.id,name:group.title,type:'연속 단면',source:'광학현미경 · Roy 외',topic:group.study,
@@ -50,13 +54,13 @@ export function catalogue(topics:Topic[]):ModelEntry[]{
   const lab:ModelEntry[]=modelList(topics).map(m=>{
     const name=m.id==='L-06'?'과립구 3종':specimens[m.id]?.title??m.name
     return {id:m.id,topic:m.id,name,path:m.path,poster:m.poster,type:m.precise?'정밀 해부':m.type,
-      source:m.id+' · '+(m.precise?'미세구조 모형':'절편 실습'),description:specimens[m.id]?.parts.join(' · ')??(m.precise?m.structures:m.english||m.structures),
+      source:m.id+' · '+(m.id==='GU-01'?'HRA 모형 가공':m.precise?'교육용 재구성':'모의 절편'),description:specimens[m.id]?.parts.join(' · ')??(m.precise?m.structures:m.english||m.structures),
       search:[m.id,m.name,m.english,m.group,m.structures,m.task,m.type,specimens[m.id]?.latin,
         m.id==='L-06'?'neutrophil eosinophil basophil 호중구 호산구 호염기구':'' ].join(' ')}
   })
   // Give each imaging scale a visible entry without duplicating any model.
-  const all=[...grossModels,...cells,...blood,...slices,...optical,...diagrams,...lab]
-  const pick=['gross-heart','em-33','series-colon','blood-neutrophil','gross-large-intestine','unit-kidney-renal-corpuscle','chest','L-06','gross-kidney','em-37','gross-lung-ct','brain','em-16','gross-brain']
+  const all=[...grossModels,...cells,barrier,...blood,...slices,...optical,...diagrams,...lab]
+  const pick=['gross-heart','barrier','em-33','series-colon','blood-neutrophil','gross-large-intestine','unit-kidney-renal-corpuscle','chest','L-06','gross-kidney','em-37','gross-lung-ct','brain','em-16','gross-brain']
   const priority=(id:string)=>{const i=pick.indexOf(id);return i<0?pick.length:i}
   return all.sort((a,b)=>priority(a.id)-priority(b.id))
 }

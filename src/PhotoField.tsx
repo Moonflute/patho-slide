@@ -1,6 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {clamp} from './anatomy'
 import {planeBox} from './plane'
+import {openField} from './fieldAssets'
 import {Ink} from './Ink'
 
 type Source=HTMLImageElement|HTMLCanvasElement
@@ -14,7 +15,7 @@ export function PhotoField({source,compare,split=.5,zoom,setZoom,caption,credit,
 }){
   const canvas=useRef<HTMLCanvasElement>(null)
   const [image,show]=useState<Source|null>(typeof source==='string'?null:source)
-  const [second,showSecond]=useState<HTMLImageElement|null>(null)
+  const [second,showSecond]=useState<Source|null>(null)
   const [guide,locate]=useState(false)
   const press=useRef<{x:number;y:number}|null>(null)
   const fingers=useRef(new Map<number,{x:number;y:number}>())
@@ -24,13 +25,8 @@ export function PhotoField({source,compare,split=.5,zoom,setZoom,caption,credit,
   useEffect(()=>{
     if(typeof source!=='string'){show(source);return}
     let aborted=false
-    const fetchImage=(url:string)=>{
-      const img=new Image()
-      img.decoding='async';img.src=url
-      return img.decode().then(()=>img)
-    }
     error(false)
-    Promise.all([fetchImage(source),compare?fetchImage(compare):null]).then(([a,b])=>{
+    Promise.all([openField(source),compare?openField(compare):null]).then(([a,b])=>{
       if(!aborted){show(a);showSecond(b)}
     },()=>{if(!aborted)error(true)})
     return ()=>{aborted=true}
@@ -55,6 +51,7 @@ export function PhotoField({source,compare,split=.5,zoom,setZoom,caption,credit,
     if(el.width!==w)el.width=w
     if(el.height!==h)el.height=h
     const width=w/span
+    el.dataset.render=image instanceof HTMLCanvasElement?'canvas':'image'
     if(image instanceof HTMLCanvasElement){
       c.drawImage(image,0,0,1,1,0,0,w,h)
     }else{
@@ -133,7 +130,7 @@ export function PhotoField({source,compare,split=.5,zoom,setZoom,caption,credit,
         left:50+(target[0]-.5-u)*100/span+'%',top:50+((target[1]-.5)*aspect-v)*100/height+'%'
       }}/></div>}
     </>}
-    {image?<Ink storage={typeof source==='string'&&!compare?source:caption} canvas={canvas} center={{u,v}} span={span} caption={caption} credit={credit}/>:
+    {image?<Ink storage={typeof source==='string'&&!compare?source.replace(/\.avif$/,'.webp'):caption} canvas={canvas} center={{u,v}} span={span} caption={caption} credit={credit}/>:
       <small className="photo-state">{failed?'사진을 열지 못했습니다. 새로고침해 주세요.':'불러오는 중…'}</small>}
   </div>
 }

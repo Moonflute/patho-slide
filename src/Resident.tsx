@@ -115,6 +115,7 @@ function Compare({entry:r,go,jump}:{entry:Reading;go:Props['go'];jump:Jump}){
       <button onClick={pair}><Microscope/>두 전장 표본 비교</button>
       {model&&<button onClick={()=>go('anatomy/'+model)}><Box/>장기 해부</button>}
       {model&&hasUnit(model)&&<button onClick={()=>go('anatomy/unit/'+model)}>조직 도해</button>}
+      {base==='kidney'&&<button onClick={()=>go('anatomy/barrier')}><Microscope/>여과장벽 · 생쥐 EM</button>}
       {(base==='colon'||base==='pancreas')&&<button onClick={()=>go('anatomy/series/'+base)}><Microscope/>다른 표본 · 연속 절편</button>}
       <button onClick={()=>go(r.topic)}><Box/>{r.topic} 절편 실습</button>
       {hasSculpt(r.topic)&&<button onClick={()=>go('model/'+r.topic)}>정밀 해부</button>}

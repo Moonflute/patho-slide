@@ -27,6 +27,8 @@ test('45 calibrated whole slides, 90 addressable fields and shareable poses',()=
     assert.ok(ids.includes(scanTopic(key)) && kind(key))
     assert.ok(s.mpp>0 && s.mpp<2.1)
     assert.equal(points.length,2)
+    assert.notEqual(points[0].title,points[1].title,key)
+    assert.ok(points.every(p=>p.title.length<=10&&!p.title.startsWith('관찰점')),key)
     for(const [i,p] of points.entries()){
       assert.ok(p.x>0&&p.x<w&&p.y>0&&p.y<h&&p.title&&p.note,key)
       const v=begin(key,i)

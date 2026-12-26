@@ -36,9 +36,56 @@ export const slidesFor=(key:ScanKey)=>{
 }
 export const alternative=(key:ScanKey)=>key==='luad'?'alveoli':key==='coad'||key==='adenoma'?'mucosa':pairFor(key).other===key?null:pairFor(key).other
 export type Landmark=Position&{title:string;note:string;k:number}
+const fieldNames:Record<ScanKey,[string,string]>={
+  alveoli:['폐포와 중격','작은 기도와 혈관'],
+  mucosa:['샘의 세로 단면','샘의 가로 단면'],
+  wall:['점막과 점막하층','고유근층'],
+  cortex:['신경망과 핵','조직 가장자리'],
+  gbm:['핵과 빈 공간','성긴 조직'],
+  skin:['진피 속 관','진피 섬유'],
+  melanoma:['진한 띠','핵의 크기'],
+  thyroid:['콜로이드','소포의 벽'],
+  thca:['소포의 크기','핵의 밀도'],
+  pancreas:['소엽 사이 지방','샘꽈리'],
+  pda:['세포와 기질','섬유 다발'],
+  prostate:['샘과 기질','샘의 윤곽'],
+  prad:['세포 밀집부','좁은 내강'],
+  bladder:['다발 사이 틈','근육 다발'],
+  blca:['상피 가장자리','접힌 상피'],
+  ovary:['기질 속 혈관','기질의 방향'],
+  ovca:['세포 사이 틈','세포층과 기질'],
+  uterus:['내막 기질','내막샘'],
+  ucec:['밀집된 샘','방추형 핵'],
+  esophagus:['편평상피','상피와 기질'],
+  esca:['상피 주름','샘과 기질'],
+  cerebellum:['과립층','층의 경계'],
+  spleen:['작은 핵 무리','혈구와 핵'],
+  thyroiditis:['소포 사이 핵','소포의 크기'],
+  pancreatitis:['소엽의 경계','샘꽈리 사이'],
+  prostatitis:['작은 핵 무리','주름진 샘'],
+  esophagitis:['상피 아래 핵','상피와 유두'],
+  bph:['샘의 내강','섬유근성 기질'],
+  myoma:['세포 밀집부','교차하는 다발'],
+  adenoma:['돌기 중심부','핵과 세포질'],
+  goiter:['콜로이드','소포와 중격'],
+  colon:['샘의 가로 단면','샘의 세로 단면'],
+  stomach:['위샘의 단면','세로로 긴 샘'],
+  small:['융모 끝','작은 핵 무리'],
+  liver:['간세포판','간세포의 핵'],
+  kidney:['사구체','혈관 속 적혈구'],
+  lung:['폐포중격','중격 속 혈구'],
+  breast:['섬유조직 속 관','지방세포'],
+  coad:['겹쳐 보이는 핵','샘과 기질'],
+  stad:['혈관과 세포','핵 주변'],
+  ileum:['점막 조각','성긴 기질'],
+  lihc:['세포질의 색','둥근 빈 공간'],
+  ccrcc:['옅은 세포질','혈액과 조직'],
+  luad:['세포 군집','옅은 기질'],
+  brca:['군집의 경계','기질 속 핵'],
+}
 export function fields(key:ScanKey):Landmark[]{
   const scan=scans[key]
-  return scan.points.map(([x,y],i)=>({x:x*scan.mpp,y:y*scan.mpp,k:.5,title:key==='alveoli'?['폐포와 중격','작은 기도와 혈관'][i]:key==='mucosa'?['샘의 세로 단면','샘의 가로 단면'][i]:key==='wall'?['점막과 점막하층','고유근층'][i]:key==='colon'?['샘의 가로 단면','샘의 세로 단면'][i]:'관찰점 '+(i+1),note:scanNotes[key][i]}))
+  return scan.points.map(([x,y],i)=>({x:x*scan.mpp,y:y*scan.mpp,k:.5,title:fieldNames[key][i],note:scanNotes[key][i]}))
 }
 export function begin(key:ScanKey,n=0):SlidePose{
   const field=fields(key)[n]??fields(key)[0]

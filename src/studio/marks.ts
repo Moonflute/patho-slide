@@ -175,14 +175,16 @@ export function drawMarks(ctx:CanvasRenderingContext2D,v:SlidePose,box:Size,list
 export function drawLegend(ctx:CanvasRenderingContext2D,v:SlidePose,{w,h}:Size,detail:string){
   const {label,pixels}=scaleBar(v.k,w)
   ctx.save()
-  ctx.fillStyle='#18202be6';ctx.fillRect(0,h-46,w,46)
+  ctx.fillStyle='#18202be6';ctx.fillRect(0,h-64,w,64)
   ctx.font='600 12px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff'
-  ctx.fillText(label,18+pixels/2,h-23)
-  ctx.fillRect(18,h-14,pixels,2);ctx.fillRect(18,h-20,2,8);ctx.fillRect(16+pixels,h-20,2,8)
+  ctx.fillText(label,18+pixels/2,h-41)
+  ctx.fillRect(18,h-32,pixels,2);ctx.fillRect(18,h-38,2,8);ctx.fillRect(16+pixels,h-38,2,8)
   ctx.textAlign='left'
-  ctx.fillText('PS '+scanNumber(v.key)+'   '+slideName(v.key)+'   '+stainFor(v.key)+'    '+detail,pixels+42,h-27,Math.max(1,w-pixels-48))
+  ctx.fillText('PS '+scanNumber(v.key)+'   '+slideName(v.key)+'   '+stainFor(v.key)+'    '+detail,pixels+42,h-45,Math.max(1,w-pixels-48))
   ctx.font='11px sans-serif'
-  ctx.fillText(pairFor(v.key).credit+'  ·  교육용   /   '+v.key+'   x '+v.x.toFixed(1)+'  y '+v.y.toFixed(1)+' µm',pixels+42,h-10,Math.max(1,w-pixels-48))
+  ctx.fillText(pairFor(v.key).credit+'  ·  교육용   /   '+v.key+'   x '+v.x.toFixed(1)+'  y '+v.y.toFixed(1)+' µm',pixels+42,h-28,Math.max(1,w-pixels-48))
+  ctx.fillStyle='#e5ecf8'
+  ctx.fillText('Patho Slide · 발췌 및 주석  https://moonflute.github.io/patho-slide/sources.html#slide-'+v.key,18,h-10,Math.max(1,w-26))
   ctx.restore()
 }
 export function download(data:Blob,name:string){

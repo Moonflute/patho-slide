@@ -143,14 +143,14 @@ export default function Stage({ref,view,idx,active,dual,lock,masked,map,bar,acti
     export(){
       if(state.status!=='fine'||canvas.current?.dataset.quality!=='fine'){report('타일이 모두 로드되면 다시 시도하세요.');return}
       const c=document.createElement('canvas'),ctx=c.getContext('2d')!,r=Math.min(2,Math.max(1,canvas.current!.width/canvas.current!.clientWidth))
-      c.width=Math.round(box.w*r);c.height=Math.round((box.h+46)*r)
+      c.width=Math.round(box.w*r);c.height=Math.round((box.h+64)*r)
       ctx.scale(r,r);ctx.save()
       ctx.translate(box.w/2,box.h/2);ctx.rotate(view.angle*Math.PI/180);ctx.filter=surface
       const image=canvas.current!
       ctx.drawImage(image,-image.clientWidth/2,-image.clientHeight/2,image.clientWidth,image.clientHeight)
       ctx.restore()
       drawMarks(ctx,view,box,list)
-      drawLegend(ctx,view,{w:box.w,h:box.h+46},info+(surface!=='none'?' · 표시 조정':''))
+      drawLegend(ctx,view,{w:box.w,h:box.h+64},info+(surface!=='none'?' · 표시 조정':''))
       c.toBlob(b=>{if(b)download(b,'PS-'+key+'-'+Date.now()+'.png')})
     }
   }))

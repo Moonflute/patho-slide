@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState,type KeyboardEvent,type PointerEvent} from 'react'
 import {ArrowLeftRight,BookOpenText,Box,Check,ChevronRight,Columns2,Dna,ExternalLink,Eye,EyeOff,FlaskConical,Link2,Link2Off,Maximize2,Microscope,Minus,Plus,RotateCcw,RotateCw,Scan} from 'lucide-react'
-import {sizes,type Plate} from './plates'
+import {credits,sizes,type Plate} from './plates'
 import {findStudy,photoURL,studies,type Lesson} from './directory'
 import {lessons,openPair,platePath,replacePlate,type Photo,type Study} from './studies'
 import {fit,frame,midpoint,nextView,start,type View,type Point} from './photoView'
@@ -16,6 +16,7 @@ type PaneProps={
 }
 const title=(id:Plate)=>{
   const [main,panel]=id.split('-')
+  if(main==='muc')return '그림 4'+panel[0]+' ('+panel.slice(1)+')'
   if(main==='fibrosis')return '그림 1 · '+['Masson','H&E','세망섬유'][Math.floor((panel.charCodeAt(0)-65)/4)]
   return (['mmr','artifact','gbm','nst2','ilc2'].includes(main)?'그림 2':main==='mucin'?'그림 4':'그림 1')+panel
 }
@@ -226,6 +227,7 @@ export default function Assay({id,tail,link,jump,go}:Props){
     <div className="rb-buttons">
       {siblings.map(s=><button key={s.id} onClick={()=>jump('stain',s.id)}><FlaskConical/>{s.title}</button>)}
       {id==='membrane'||id==='crescent'?<>
+        <button onClick={()=>go('anatomy/barrier/wall')}><Microscope/>여과장벽 · 생쥐 EM</button>
         <button onClick={()=>go('model/GU-01')}><Box/>사구체 단면</button>
         <button onClick={()=>go('slide/kidney')}><Microscope/>신장 H&amp;E</button>
       </>:<button onClick={()=>jump('read',reading.key)}><BookOpenText/>다른 증례 · {reading.title}</button>}
@@ -235,7 +237,7 @@ export default function Assay({id,tail,link,jump,go}:Props){
     </div>
     <div className="rb-links">
       {[...new Set(study.photos.map(([file])=>file.split('-')[0]))].map((k,index)=>
-        <a key={k} href={'./specimens/assays.html#'+k} target="_blank" rel="noreferrer">사진 출처{study.photos.some(([file])=>!file.startsWith(k+'-'))?' '+(index+1):''} · CC BY 4.0<ExternalLink/></a>)}
+        <a key={k} href={'./specimens/assays.html#'+k} target="_blank" rel="noreferrer">사진 출처{study.photos.some(([file])=>!file.startsWith(k+'-'))?' '+(index+1):''} · {credits[k]}<ExternalLink/></a>)}
       {guide&&<a href={guide[1]} target="_blank" rel="noreferrer">{guide[0]}<ExternalLink/></a>}
       <button onClick={()=>go('panel')}>림프종 염색 비교<ChevronRight/></button>
     </div>

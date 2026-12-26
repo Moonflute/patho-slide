@@ -1,0 +1,22 @@
+# 소개 화면의 자료 출처
+
+이 폴더의 JPG와 WebP는 Patho Slide의 학습 화면을 캡처하거나 배열한 이미지다. 화면에는 표본의 일부, 축소 미리보기, 한글 설명, 선택 표시와 교육용 해석이 포함된다. 원자료별 저자·판본·출처·변경 사항은 아래 링크와 [검색 가능한 전체 목록](https://moonflute.github.io/patho-slide/sources.html)에 있다.
+
+아래 표에서 별도 표시하지 않은 외부 영상 및 모형의 조건은 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)이다. 단백질 좌표에는 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)이 적용된다. 제공처의 검수나 추천을 뜻하지 않는다.
+
+| 화면 | 원자료와 가공 |
+|---|---|
+| `workstation.jpg`, `review.jpg` | Clunie, GTEx Consortium 외, NCI IDC. [횡행결장 점막](https://moonflute.github.io/patho-slide/sources.html#slide-mucosa)을 축소한 타일과 탐색도. 탐색창의 해부 모형은 [HRA 등 장기 자료](https://moonflute.github.io/patho-slide/specimens/human.html)에서 렌더링했다. |
+| `resident-viewer.jpg` | Clunie 외, CPTAC-COAD, NCI IDC. [대장](https://doi.org/10.5281/zenodo.12666784)의 선택 영역과 실습용 도식. |
+| `assays.jpg` | Forster-Sack 등 (2024), [그림 1](https://doi.org/10.1002/2056-4538.12362). 검사별 원 패널과 표지·주석. |
+| `panel.jpg` | Clifford, Clunie, Fedorov, NCI IDC. [림프종](https://moonflute.github.io/patho-slide/specimens/markers.html)의 H&E 및 다른 절편에 시행한 검사 영상. |
+| `blood.jpg` | Andrea Acevedo 외. [말초혈액](https://doi.org/10.17632/snkd93bnjr.1) 호중구 사진과 앞면의 윤곽을 참고한 모형. |
+| `marrow.jpg` | Höfener 등. [골수도말](https://doi.org/10.5281/zenodo.14933087) 발췌, 표지 및 주석 선택. |
+| `serial.jpg` | B. Roy, M. Gupta, B. Goswami. [연속 절편](https://doi.org/10.17632/fzskwpzs5j.1) 정합과 샘 윤곽 보간. |
+| `kidney.jpg`, `mpr.jpg` | [HuBMAP HRA와 NCI CPTAC, NCI IDC](https://moonflute.github.io/patho-slide/specimens/human.html)의 신장 메시와 흉부 CT 발췌·분할 표면, 절단면 및 광원 적용. |
+| `mitochondria.jpg` | Janelia CellMap / COSEM. [HeLa 세포](https://moonflute.github.io/patho-slide/specimens/em.html#em-33)의 원단면과 주석 기반 메시. |
+| `barrier.jpg` | CellMap Project Team, Iyer 외. HHMI Janelia. [생쥐 사구체](https://doi.org/10.25378/janelia.24164004.v1)의 선택 영역과 기준 밝기에 따른 추정 표면. |
+| `models.jpg` | 위의 사진과 데이터, [HRA, BodyParts3D와 CT 분할](https://moonflute.github.io/patho-slide/specimens/human.html), [단백질](https://moonflute.github.io/patho-slide/specimens/sculpt.html#pdb)의 축소 목록. |
+| `abl1.jpg`, `bcr-abl1.jpg`, `resident-protein.jpg` | [wwPDB와 구조별 연구진](https://moonflute.github.io/patho-slide/specimens/sculpt.html#pdb)의 공개 좌표(CC0)를 렌더링했다. 결합부 강조와 경로 설명을 추가했다. |
+| `resident-catalogue.jpg`, `resident-section.jpg`, `sculpt.jpg` | 코드로 만든 실습용 모형과 목록. 사구체는 Heidi Schlehlein, HuBMAP HRA의 [3D Glomerulus](https://doi.org/10.48539/HBM523.RDFD.869)를 단순화하고 구조별로 채색했다. |
+| `organ-atlas.jpg`, `organ-comparison.jpg`, `tissue-models.jpg`, `slide-comparison.webp` | Patho Slide의 모의 절편과 모형을 렌더링했다. |

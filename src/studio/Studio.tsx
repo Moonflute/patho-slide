@@ -345,10 +345,11 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
     ]],
     ['학습',[
       ['판독 가이드',showGuide,I.PanelRight,'',inspector],['표본 분류 연습',quiz,I.Microscope],['복습 기록',ledger,I.BookOpenText],['병리 사전',()=>book('read'),I.BookOpenText,'D'],['학습 목록',library,I.BookOpen],null,
-      ['장기 해부 아틀라스',()=>go('anatomy/list'),I.Box],['세포 전자현미경',()=>go('anatomy/cell/33'),I.Microscope],['연속 절편 · 광학현미경',()=>go('anatomy/series/'+(topic==='HPB-06'?'pancreas':'colon')),I.Microscope],['연속 단면 · CT',()=>go('anatomy/volume/chest'),I.Scan],['절단면 실습',lab,I.Box],['3D 모델 목록',()=>book('models/'+topic),I.Box],['장기별 염색 비교',()=>book('stain/mmr'),I.FlaskConical],['실제 염색 비교',()=>go('panel'),I.FlaskConical],['말초혈액 · 사진과 3D',()=>go('blood'),I.Microscope],['골수도말 · 백혈병',()=>go('marrow'),I.Microscope],['혈액·골수 사전',()=>book('hem'),I.BookOpenText],['염색·검사',()=>book('stain'),I.FlaskConical],['분자기전',()=>book('mol'),I.Dna]
+      ['장기 해부 아틀라스',()=>go('anatomy/list'),I.Box],['세포 전자현미경',()=>go('anatomy/cell/33'),I.Microscope],['사구체 여과장벽 · 생쥐 EM',()=>go('anatomy/barrier'),I.Microscope],['연속 절편 · 광학현미경',()=>go('anatomy/series/'+(topic==='HPB-06'?'pancreas':'colon')),I.Microscope],['연속 단면 · CT',()=>go('anatomy/volume/chest'),I.Scan],['절단면 실습',lab,I.Box],['3D 모델 목록',()=>book('models/'+topic),I.Box],['장기별 염색 비교',()=>book('stain/mmr'),I.FlaskConical],['실제 염색 비교',()=>go('panel'),I.FlaskConical],['말초혈액 · 사진과 3D',()=>go('blood'),I.Microscope],['골수도말 · 백혈병',()=>go('marrow'),I.Microscope],['혈액·골수 사전',()=>book('hem'),I.BookOpenText],['염색·검사',()=>book('stain'),I.FlaskConical],['분자기전',()=>book('mol'),I.Dna]
     ]],
     ['도움말',[
-      ['사용 가이드',help,I.CircleHelp,'?'],['현재 표본 출처',()=>window.open(pairFor(key).link,'_blank','noopener,noreferrer'),I.ArrowUpRight]
+      ['사용 가이드',help,I.CircleHelp,'?'],['현재 표본 출처',()=>window.open(pairFor(key).link,'_blank','noopener,noreferrer'),I.ArrowUpRight],
+      ['이미지 출처와 이용 조건',()=>window.open('./sources.html','_blank','noopener,noreferrer'),I.ArrowUpRight]
     ]]
   ]
   useEffect(()=>{

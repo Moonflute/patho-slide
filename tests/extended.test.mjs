@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync,statSync} from 'node:fs'
+import {existsSync,readFileSync,statSync} from 'node:fs'
+import {field} from '../src/studyFormats.ts'
 import {studies,choices} from '../src/foundations.ts'
 import {organs,photo,fields} from '../src/caseCatalog.ts'
 import {createHash} from 'node:crypto'
@@ -23,11 +24,22 @@ test('the 85 additional practical lessons have distinct drawings and complete la
     const results=new Map()
     for(let i=0;i<modes.length;i++){
       // Test the exact field served to learners, including the optical pass.
-      const frame=readFileSync('public/specimens/field-'+id+'-'+i+'.webp')
+      const path='public/'+field(id,i).slice(2)
+      const frame=readFileSync(path)
       const type=frame.toString('ascii',8,16)
-      assert.match(type,/^WEBPVP8[ X]$/)
-      const size=type==='WEBPVP8X'?[frame.readUIntLE(24,3)+1,frame.readUIntLE(27,3)+1]
-        :[frame.readUInt16LE(26)&16383,frame.readUInt16LE(28)&16383]
+      let size
+      if(path.endsWith('.avif')){
+        assert.ok(!existsSync(path.replace('.avif','.webp')))
+        assert.ok(type.startsWith('avif'))
+        const offset=frame.indexOf('ispe')
+        assert.ok(offset>0)
+        size=[frame.readUInt32BE(offset+8),frame.readUInt32BE(offset+12)]
+      }else{
+        assert.ok(!existsSync(path.replace('.webp','.avif')))
+        assert.match(type,/^WEBPVP8[ X]$/)
+        size=type==='WEBPVP8X'?[frame.readUIntLE(24,3)+1,frame.readUIntLE(27,3)+1]
+          :[frame.readUInt16LE(26)&16383,frame.readUInt16LE(28)&16383]
+      }
       assert.deepEqual(size,[1320,990])
       const signature=createHash('sha256').update(frame).digest('hex')
       if(results.has(signature))duplicates.push([id,results.get(signature),i])

@@ -3,6 +3,8 @@ import {ArrowLeftRight,ChevronLeft,ChevronRight,Lightbulb,Scan} from 'lucide-rea
 import {cellFocus} from './cellNotes'
 import {emFor} from './human/cellLinks'
 import {topics} from './Library'
+import {hintField,cancelHint} from './fieldAssets'
+import {field} from './studyFormats'
 import {PhotoField} from './PhotoField'
 import {choices,studies,type Study,type StudyID} from './foundations'
 
@@ -20,7 +22,11 @@ const blood:Record<string,readonly [string,string]>={
   'L-07-0':['lymph','둥근 핵이 차지하는 면적과 세포 가장자리의 좁은 푸른 띠를 관찰하세요.'],
   'L-08-0':['monocyte','접힌 핵의 오목한 윤곽과 넓은 회청색 세포질을 관찰하세요.'],
 }
-const field=(id:string,i:number)=>'./specimens/field-'+id+'-'+i+'.webp'
+function anticipate(id:string,index:number,skip=false){
+  if(skip)return {}
+  const offer=()=>hintField(field(id,index))
+  return {onPointerEnter:offer,onPointerLeave:cancelHint,onFocus:offer,onBlur:cancelHint,onClickCapture:cancelHint}
+}
 function Diagram({id,index,choose,zoom,setZoom,label,blend,other}:{
   blend?:number;other?:number
   id:StudyID;index:number;choose:(i:number)=>void;zoom:number;setZoom:(n:number)=>void;label:string
@@ -36,14 +42,14 @@ function Diagram({id,index,choose,zoom,setZoom,label,blend,other}:{
   return <section className="work-pane">
     <header><b>{label}</b><select aria-label={label+' 도식 선택'} value={index} onChange={e=>choose(+e.target.value)}>
       {items.map((s,i)=><option value={i} key={s}>{s}</option>)}</select>
-      {reference&&other===undefined&&<button className="field-toggle" onClick={()=>simulate(!model)}>{image?'모의 도말':'실제 사진'}</button>}
+      {reference&&other===undefined&&<button className="field-toggle" {...anticipate(id,index,!image)} onClick={()=>simulate(!model)}>{image?'모의 도말':'실제 사진'}</button>}
       {image?<a href="./wsi/library.html#blood" target="_blank" rel="noreferrer">실제 도말 ↗</a>:<small>교육용 모형</small>}</header>
     <PhotoField key={id+index+'-'+other+'-'+image} source={source} compare={compare} split={blend} zoom={zoom} setZoom={setZoom}
       credit={credit} target={image?[.5,.5]:focus?.target} caption={id+' · '+items[index]+(image?' · 실제 도말':' · 모형')+(other===undefined?'':' / '+items[other])}/>
     <div>
       {focus&&<p className="smear-hint"><strong lang="en">{focus.term}</strong>　{focus.note}</p>}
       {reference&&other===undefined&&<p className="smear-hint">{reference[1]}</p>}
-      <div className="plate-choices">{items.map((name,i)=><button key={i} aria-pressed={i===index} onClick={()=>choose(i)}>{name}</button>)}</div>
+      <div className="plate-choices">{items.map((name,i)=><button key={i} {...anticipate(id,i,i===index||!!(blood[id+'-'+i]&&!model&&other===undefined))} aria-pressed={i===index} onClick={()=>choose(i)}>{name}</button>)}</div>
     </div>
   </section>
 }
@@ -79,10 +85,11 @@ export default function StudyLab({value,set,go,back}:{back?:()=>void;value:Study
     </aside>
     <section className="lab-work">
       <div className="lab-controls">
+        {id==='H-11'&&<button onClick={()=>go('anatomy/barrier')}>사구체 EM</button>}
         {target&&<button className="lab-em" aria-pressed={!!microscope} title="실제 FIB-SEM 단면과 주석에서 만든 3D 모델" onClick={()=>change({mode:'em'})}>전자현미경 · 3D</button>}
         <button aria-pressed={!mode&&!pair} onClick={()=>change({pair:false,mode:undefined})}>단일</button>
-        <button aria-pressed={!mode&&pair} onClick={()=>change({pair:true,mode:undefined})}>나란히</button>
-        <button aria-pressed={overlay} onClick={()=>change({pair:true,mode:'overlay'})}>밀어서 비교</button>
+        <button {...anticipate(id,right,!!blood[id+'-'+right]||!mode&&pair)} aria-pressed={!mode&&pair} onClick={()=>change({pair:true,mode:undefined})}>나란히</button>
+        <button {...anticipate(id,right,overlay)} aria-pressed={overlay} onClick={()=>change({pair:true,mode:'overlay'})}>밀어서 비교</button>
         {hasVolume(id)&&<button aria-pressed={volume} onClick={()=>change({mode:'volume',zoom:1})}>입체 관찰</button>}
         {id.startsWith('H-')&&<button aria-pressed={photo} onClick={()=>change({mode:'photo',zoom:1,left:stains[stainId][4]===id?stains[stainId][5]:left})}>실제 사진</button>}
 

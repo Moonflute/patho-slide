@@ -130,6 +130,7 @@ export default function UnitDesk({unit,start,link,openSlide,go}:Props){
         <span>{zoom}%</span>
         <button title="도해 확대" onClick={()=>plate.current?.zoom(1.333)}><Plus/></button>
         <i/><button title="도해의 구조별 색상" disabled={!!correct} aria-pressed={!correct&&colored} onClick={()=>paint(!colored)}><Layers/>구조색</button>
+        {model.id==='kidney'&&<button onClick={()=>link('barrier')}><Microscope/>여과장벽 · 생쥐 EM<ChevronRight/></button>}
         {model.scan&&<button title="같은 장기의 실제 표본과 나란히 보기" aria-pressed={compare} onClick={()=>pair(!compare)}><Columns2/>H&E 비교</button>}
       </div>
       <div className="hu-scene">
@@ -145,11 +146,12 @@ export default function UnitDesk({unit,start,link,openSlide,go}:Props){
       <div className="ha-head"><b>{unit.ko}</b></div>
       <div className="hu-reading">
         <small>{unit.en}</small><b>정상 구조</b><p>{unit.training}</p><b>판독 포인트</b><p>{unit.clinic}</p>
-        <small>도해의 종류와 색은 HRA 주석을 따릅니다. 실제 조직의 세포 비율이나 염색 강도를 나타내지 않습니다.</small>
+        <small>HuBMAP HRA 공개 도해에 한글 설명과 선택 기능을 더했습니다. 실제 조직의 세포 비율이나 염색 강도를 나타내지 않습니다.</small>
       </div>
       <div className="ha-head"><b>이어서 보기</b></div>
       <div className="ha-actions">
         <button onClick={()=>link(model.id)}><Box/>{model.name} 3D<ChevronRight/></button>
+        {model.id==='kidney'&&<button onClick={()=>link('barrier')}><Microscope/>여과장벽 · 생쥐 EM<ChevronRight/></button>}
         {model.scan&&<button onClick={()=>openSlide(model.scan!)}><Microscope/>전장 슬라이드<ChevronRight/></button>}
         <button onClick={()=>go(model.topic)}><Slice/>{model.topic}　조직 실습<ChevronRight/></button>
         {other.map(u=><button key={u.key} onClick={()=>link('unit/'+u.key)}><Layers/>{u.ko}<ChevronRight/></button>)}

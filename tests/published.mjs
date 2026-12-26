@@ -17,10 +17,12 @@ const routes=[
   ['atlas/mol/2HYY/compare/2','.ma-two canvas[data-quality=fine]',2],
   ['atlas/mol/2GQG/pathway/4/variant','.mc-stage canvas[data-stage="4"][data-condition=alternate][data-quality=fine]'],
   ['anatomy/cell/33','.ha-render[data-model=em-33] canvas[data-quality=fine]'],
+  ['anatomy/barrier/wall','.gb-volume canvas[data-quality=fine]'],
   ['anatomy/series/colon','.ss-right canvas[data-quality=fine]'],
   ['anatomy/volume/chest','.mp-panels[data-study=chest] .mp-ray canvas[data-quality=fine]'],
   ['anatomy/volume/brain','.mp-panels[data-study=brain] .mp-ray canvas[data-quality=fine]'],
   ['atlas/stain/mmr/artifact-b~artifact-c','.as-field[data-state=ready]',2],
+  ['atlas/stain/barrett/cle-C~muc-Biv','.as-field[data-state=ready]',2],
   ['atlas/stain/lobular','.as-field[data-state=ready]',2],
   ['atlas/mol/1N8Z','canvas[data-id="1N8Z"][data-quality=fine]'],
   ['atlas/mol/1M17/atoms/2','.ma-views canvas[data-id="1M17"][data-quality=fine]'],
@@ -60,6 +62,22 @@ try{
     assert.ok(source.ok())
     assert.match(await page.locator('body').textContent(),doc==='blood'?/snkd93bnjr/:doc==='marrow'?/14933087/:doc==='assays'?/10\.7717\/peerj\.4341/:/2HYY/)
   }
+  assert.ok((await page.goto(url+'specimens/barrier.html')).ok())
+  assert.match(await page.locator('body').textContent(),/janelia.24164004.v1/)
+  assert.ok((await page.goto(url+'wsi/collections.html')).ok())
+  assert.equal(await page.locator('article[id]').count(),17)
+  assert.ok((await page.goto(url+'sources.html')).ok())
+  assert.equal(await page.locator('tbody tr').count(),Object.keys(JSON.parse(readFileSync('scripts/rights/media-lock.json'))).length)
+  const search=page.getByLabel('자료 검색')
+  await search.fill(url+'wsi/ccrcc/detail/13/19.webp')
+  assert.equal(await page.locator('tbody tr:visible').count(),1)
+  assert.equal(await page.locator('tbody tr:visible').getAttribute('data-term'),'by/3.0')
+  await search.fill('barrier-slit.vol')
+  await page.locator('#barrier').waitFor()
+  await search.fill('10.18632/oncotarget.10291')
+  await page.locator('#paper-cle').waitFor()
+  assert.equal(await page.locator('tbody tr:visible').getAttribute('data-term'),'by/2.5')
+  console.log('✓ Source search and attribution')
   assert.deepEqual(errors,[])
 }finally{
   if(errors.length||failed.length)console.log({errors:errors.slice(-9),failed:failed.slice(-5)})

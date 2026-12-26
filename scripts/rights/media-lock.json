@@ -1,0 +1,1052 @@
+{
+  "slide-stomach": [
+    192,
+    "by/4.0",
+    "11732cf9190fd53c06af87e8be24637496785f75ee665269b861288a11940604"
+  ],
+  "slide-small": [
+    315,
+    "by/4.0",
+    "a4ed1a75c6f29064200ecb7cc7d28c631197e43ee59ebfc1802df5dee3c7740d"
+  ],
+  "slide-liver": [
+    494,
+    "by/4.0",
+    "01aa656f7fb8a939ee2c81b7f345af9b01aa87708594c601670845df8d914e84"
+  ],
+  "slide-kidney": [
+    504,
+    "by/4.0",
+    "1fab8c07275511e7b3324407691b78114d2e7edca308c3c578419bb042b8fb3f"
+  ],
+  "slide-lung": [
+    201,
+    "by/4.0",
+    "94a73e9176a992f5086850b0cb1505b84d055affa50f978e9ffa4b1f95b4e5b8"
+  ],
+  "slide-breast": [
+    192,
+    "by/4.0",
+    "5a70190c1d65d0dd1e7fe481fe9a07b1287996168f1d9d9c999b2a926e247265"
+  ],
+  "slide-ileum": [
+    251,
+    "by/4.0",
+    "200302d44e9ab87633c6cb408b56a53dfafe736934888246dde3606897d21845"
+  ],
+  "slide-mucosa": [
+    314,
+    "by/4.0",
+    "898ab5b73a73d2415fdc70d77551388bd9fb801e72a39bc1ddace09d30f60a4c"
+  ],
+  "slide-wall": [
+    313,
+    "by/4.0",
+    "50573f0451d52d7139681b9f22bd56ab77fffcf47f22e1f80867ac0cc041eae8"
+  ],
+  "slide-cortex": [
+    355,
+    "by/4.0",
+    "3766bcdb4a40a7332e7a6704ac9d275c66d8553930a0de64d82dd9ad180685f0"
+  ],
+  "slide-skin": [
+    190,
+    "by/4.0",
+    "8326c5db4b12e9b702e2c0d68baf2cb7d6056b761dffd2aac832305595ea0da3"
+  ],
+  "slide-thyroid": [
+    402,
+    "by/4.0",
+    "73ab151bda4668b16bce78609dc8e37f66cff58b6cc229611862a42471c79436"
+  ],
+  "slide-pancreas": [
+    280,
+    "by/4.0",
+    "4af81e72fcdd669af7212b804bdc161cb757cbdbf88d0868e6ebf80b230b1880"
+  ],
+  "slide-prostate": [
+    157,
+    "by/4.0",
+    "780b0cadc46624aa35d3fe9080e8cbfad74ba0db1fb86e45c99a5a77a766df5c"
+  ],
+  "slide-bladder": [
+    595,
+    "by/4.0",
+    "10ddc237985dff8222bdaee8b7550589db74bf28468dd2829e6019d1a2300c31"
+  ],
+  "slide-ovary": [
+    502,
+    "by/4.0",
+    "463e773400dd2f1ecfa24d38f79967fcb487b85c2a63f00a54d62222cadd067f"
+  ],
+  "slide-uterus": [
+    369,
+    "by/4.0",
+    "1f52cd6eb8df1c90e13e0b6ff10948fbcf579f996cd11ffd1ab4c236bcc41216"
+  ],
+  "slide-esophagus": [
+    143,
+    "by/4.0",
+    "7477baa7511f8c8fbef1124ba43c8a85c393e2638b6b87ff65a7d57aa970a5c2"
+  ],
+  "slide-cerebellum": [
+    320,
+    "by/4.0",
+    "574559a694387b69d0eb82aefef746b1c444cf2cbf429abf95ce436a86e97b27"
+  ],
+  "slide-spleen": [
+    390,
+    "by/4.0",
+    "dfbed742e4cffb3ecc8e62e8fb4fdf352858abff0ebc9ad819c745008b4d0c2d"
+  ],
+  "slide-thyroiditis": [
+    542,
+    "by/4.0",
+    "c16d9988659c9321c7575465bde6983f0f58eae2feea332f7cda71e53cb3f04e"
+  ],
+  "slide-pancreatitis": [
+    422,
+    "by/4.0",
+    "1de6ec1794b959430f03c591fe62e23eee855461e2fef049e8bf9a506ef82fd2"
+  ],
+  "slide-prostatitis": [
+    350,
+    "by/4.0",
+    "6cf12750f26f18def429cd0109a6599a3534aacea08b42ae4f6b7d18abed38da"
+  ],
+  "slide-esophagitis": [
+    658,
+    "by/4.0",
+    "6ecf434b76325f125484714dab9798f257027a5722dec2fb3a20607d1fc88c70"
+  ],
+  "slide-bph": [
+    218,
+    "by/4.0",
+    "011fa9e9f6c1876ada7d401d453cd66bfb5608f006e79105b8fe15e5058ed3c7"
+  ],
+  "slide-myoma": [
+    697,
+    "by/4.0",
+    "31a5f37eed14b9a3a27ad26237a46d8eef2d1966b00f1f7d1cec181e547ee41d"
+  ],
+  "slide-goiter": [
+    502,
+    "by/4.0",
+    "457cfd4757fe414b12117a8082fdb043311391018ad4c6f7241b5a8ff40c8e8c"
+  ],
+  "slide-brca": [
+    424,
+    "by/4.0",
+    "8eaefa580f2efa416675ef57d271024cf32cdd2bc0717094f19852ac955e54a1"
+  ],
+  "slide-ccrcc": [
+    176,
+    "by/3.0",
+    "b0e2978851c6e7da15868e971478b9eb4143636a8bc7bd0925aaa7594b732071"
+  ],
+  "slide-melanoma": [
+    207,
+    "by/4.0",
+    "3ef734ccc0b9463918a2c7410b43d063b32ac7f6ecd179f779f2d99285477e84"
+  ],
+  "slide-colon": [
+    3649,
+    "by/4.0",
+    "fc624e76a7efeb0d6d004068003b19039068161e0dbb464259c937b8e3e7bcf0"
+  ],
+  "slide-coad": [
+    314,
+    "by/4.0",
+    "4a85ab843492d10ea6f8609e6abc7d69f0878439d1018be8c83d3db539f5c39a"
+  ],
+  "slide-gbm": [
+    153,
+    "by/3.0",
+    "a00027c8a59ced6b34d8a13ff5fbd927f1be24422eaebfbd72daea72fc6a3f9d"
+  ],
+  "slide-luad": [
+    188,
+    "by/4.0",
+    "cac1858dfa9224a6a11b8dc809328e69f7d59732a7ccee17ce2db0f70f505197"
+  ],
+  "slide-alveoli": [
+    191,
+    "by/4.0",
+    "de7f7687083b69a8846c36b93bd674e8549f9a3cfa4396310ba85c81fdbe6beb"
+  ],
+  "slide-pda": [
+    150,
+    "by/3.0",
+    "f01effb8dec9cd4659ab768a10be8a09ebbfa9365213efea48366afbfbb020fb"
+  ],
+  "slide-prad": [
+    190,
+    "by/3.0",
+    "aa6408ee868e092666b1e63ac5c3bdfcd1a9bff7baee0cd8faf1fd5cdeebc9c1"
+  ],
+  "slide-ovca": [
+    300,
+    "by/3.0",
+    "1d15b20c24a2150d2f61963b1db58bdf41835d05684a9973e397a9bc0f337730"
+  ],
+  "slide-thca": [
+    197,
+    "by/3.0",
+    "2487b7b510877b8f96e82c16f659aba106edd4fe4a1c2e072284fc0da22ad05b"
+  ],
+  "slide-ucec": [
+    227,
+    "by/3.0",
+    "ebfbdd0fd07da3c6691c274a7d53b8c6b058b7e34c012a01813d41cf550d4eba"
+  ],
+  "slide-lihc": [
+    301,
+    "by/3.0",
+    "d37f8ef0c07e49f003454756aeba9621e630397a3596e6821664e1ee6f6f01c6"
+  ],
+  "slide-esca": [
+    385,
+    "by/3.0",
+    "90af7ba621c01460a8631dc03d9fa243d92cd2806a947834e602c63168173eff"
+  ],
+  "slide-stad": [
+    219,
+    "by/3.0",
+    "c3e3e983293edcf7d1cbac9324421283008b575f04abe08bf503af6be46b9515"
+  ],
+  "slide-blca": [
+    241,
+    "by/3.0",
+    "8e06ed3d0831872b2f407dee94173ecab5a27e70931f946874d9a1206e335d37"
+  ],
+  "slide-adenoma": [
+    507,
+    "by/4.0",
+    "ebecf7bdfb16c8a015c1931b727111de8d5ae47cde5503bce7bf3bcd40e6c963"
+  ],
+  "photo-0": [
+    1,
+    "by-sa/3.0",
+    "8c220dba235b68e26ba9381dee9a879a3f7094f427be8574f454e99d037f81ff"
+  ],
+  "photo-1": [
+    1,
+    "by-sa/3.0",
+    "559c5c6386d6dec5378ad49680792f0efc7dd40f314f5890165d612a394507ff"
+  ],
+  "photo-2": [
+    1,
+    "by-sa/3.0",
+    "982833dce20d0e79a01a717966df14636e0a7c7c83c2c8413cac00f3bc804176"
+  ],
+  "photo-3": [
+    1,
+    "by-sa/3.0",
+    "8aeb06ec8221fd1d439043ab1dd43157d433fa2e379c19357a10ae0185fe6d2d"
+  ],
+  "photo-4": [
+    1,
+    "by-sa/3.0",
+    "66e71e3da50b706fa7be53916bd1488b31d8e6c3e1e46787ce9c59d1ad2b6cf9"
+  ],
+  "photo-5": [
+    1,
+    "by-sa/3.0",
+    "13f08eeabbd8bfe6e1cfa13ad89ee80c03c1798ca1e84ab1b0fa40bf748831fb"
+  ],
+  "photo-6": [
+    1,
+    "by-sa/3.0",
+    "2e030febdf7fc28bbb262b41d4eb0e4c881c1c42eeaf31bdd698e8705b7cb215"
+  ],
+  "photo-7": [
+    1,
+    "by/4.0",
+    "e1807b20e1fe1f87d12384b9fd9271fbf531c8494bd9f4ddf1050f6fab4afe9f"
+  ],
+  "photo-8": [
+    1,
+    "by-sa/3.0",
+    "b70e2571304e431cb475f00e4a5d1b2a6b53d6b2af3553a64327a02cee899cf2"
+  ],
+  "photo-9": [
+    2,
+    "by-sa/3.0",
+    "6822b8ce854c41cf5ffe1c0385fa2e1094bfde1078c7fa6a8527465376f3ba88"
+  ],
+  "photo-10": [
+    1,
+    "by-sa/3.0",
+    "7fa5aa01c4c4f21f817c3833acf3d19da84458c12317a7a5ca69b9fd4cfc749c"
+  ],
+  "photo-11": [
+    1,
+    "by-sa/3.0",
+    "13ce836865778f270b8c84cab2489b6de6cc1d67ea9d6c5719c91b14e5027e35"
+  ],
+  "photo-12": [
+    1,
+    "by-sa/3.0",
+    "3ba4a662986809d947b31d689e684fa48fe22a9e6296a91a3c1bb0ee2a12c84b"
+  ],
+  "photo-13": [
+    1,
+    "by-sa/3.0",
+    "820c30e308273ee1c16de057dce6ce06b6d732f93eb9ca23658000ee191c6b31"
+  ],
+  "photo-14": [
+    1,
+    "by-sa/3.0",
+    "57a28cb0e792914a8f37659b60373c1436dadd6415b015df63f5d9c8ce7514d8"
+  ],
+  "photo-15": [
+    1,
+    "by-sa/3.0",
+    "3b774062e94357215484ecc48050ef6d48ca57a0ae302cdf1c693397f54cb52d"
+  ],
+  "photo-16": [
+    1,
+    "by-sa/3.0",
+    "bbf4ae782c0cf9f45db50c90a1b09e8e4094539c083bd793ed019adda4916279"
+  ],
+  "photo-17": [
+    1,
+    "by-sa/3.0",
+    "bb92c84267b735a7d1d481c7b65a4534fcb49e57a7ca71fc4e9c9eccba730827"
+  ],
+  "photo-18": [
+    1,
+    "by/3.0",
+    "65a66963a7c11c5e51bd1420ab36f9eb6819fbe998e463098a5de9812f412c15"
+  ],
+  "photo-19": [
+    1,
+    "by-sa/3.0",
+    "28be86ba8186968687b5ad740ddb12c4281c59af65b97d440e4d6fc7d90e743e"
+  ],
+  "photo-20": [
+    1,
+    "zero/1.0",
+    "bbc7923f6c5ef9a69f3ec4f8cce1c22ef84f194cebc50be13fff11c0fe514c41"
+  ],
+  "photo-alt4": [
+    1,
+    "by-sa/3.0",
+    "f251eedae8873e5171a4ae4cb7bff9d409f64fead48fd0fa1f810a6fd90b0e9a"
+  ],
+  "photo-alt3": [
+    1,
+    "by-sa/3.0",
+    "ea8d590f55769941331d3bd78d62a67f191ce24513c59879d864d573e3b72f83"
+  ],
+  "photo-alt2": [
+    1,
+    "by-sa/3.0",
+    "576318b5478d3dd3c7d862138f0440c73aa327d5735ad38c375744da956ade7c"
+  ],
+  "photo-alt5": [
+    1,
+    "by-sa/3.0",
+    "4858adecc6c2a0c8b7e450891bbd0a010298c37b4988489a621a6fad9109222d"
+  ],
+  "photo-alt0": [
+    1,
+    "by-sa/3.0",
+    "7b6a2f7f66b26ffcb1f6ac0c4e8595da9da174b2ba7e8b2648c351089431573d"
+  ],
+  "photo-ret": [
+    2,
+    "by-sa/3.0",
+    "444979a34bfd576abf8ef6790f3c773c333d954923b9afb0940ef82d2bdc7afc"
+  ],
+  "photo-pas2": [
+    2,
+    "by-sa/4.0",
+    "e9cfa0f45b23f6cb3bff19be59f417fc21266aac9360096627853dd233a48be0"
+  ],
+  "photo-basophil": [
+    1,
+    "zero/1.0",
+    "0df8843c3585f1d961685a250b78dabab133b9a557048fed9566d8803a9769b9"
+  ],
+  "photo-pap": [
+    2,
+    "by-sa/3.0",
+    "e2c3e416e3c9e4a358e0b76e7cef6b2b781fb47c7482115b9c9e578fb8aae972"
+  ],
+  "photo-if": [
+    2,
+    "by/3.0",
+    "1fade686d03024b24397fc956013c76ed7484760fe4d881ac320f077ab1b4e02"
+  ],
+  "photo-neutrophil": [
+    2,
+    "zero/1.0",
+    "6bbeff48e4efda9c9165969eb3e61cbc6e7dceabc246225056a87cf79bccebee"
+  ],
+  "photo-ck": [
+    2,
+    "by-sa/3.0",
+    "15f114509eca2b19b9c9249c0daf639bee3279664104876ab74856af7ab5ff77"
+  ],
+  "photo-ihc": [
+    2,
+    "zero/1.0",
+    "7a9d5c0ad072496d083efe687481d322311a1280ac73004bc3b62d38e3d98f8b"
+  ],
+  "photo-sem": [
+    2,
+    "mark/1.0",
+    "befe6bdade7dbd04f61e0c9404e0fcb326f5b7e144e0d468374b5bf2e3647a18"
+  ],
+  "photo-iron": [
+    2,
+    "zero/1.0",
+    "27797be0e0c1ec47cb7d35d31853e2184d526f6fe6cda3edb9e8c1f33c9c895d"
+  ],
+  "photo-eosinophil": [
+    1,
+    "zero/1.0",
+    "ef3eb3d7c5502ec162e5c686d9f21953a0ad2adaef5a90bf22b215f43131d3b9"
+  ],
+  "photo-alt1": [
+    1,
+    "by-sa/3.0",
+    "f126dd5d7a8a4d7e2239d831e8800f02afb5b78206dfca12c7d4f538f8c42b59"
+  ],
+  "photo-fish": [
+    2,
+    "by/4.0",
+    "e12c79f1cd2f84bf47f810fe6e18e5bf72bc2038a4f17308d740f11f709f5c50"
+  ],
+  "photo-alt6": [
+    1,
+    "by-sa/3.0",
+    "40412989f0037bcb449bd222133291202f3fd9ad126f7ffc6f009d3b509fe90a"
+  ],
+  "photo-her": [
+    2,
+    "by/2.5",
+    "d420685d37c1eef4bc30b27df5a9936f5db3e5d47ce2b833ba64553617e73322"
+  ],
+  "photo-pas": [
+    2,
+    "by-sa/3.0",
+    "b1b6976f47deb6ad81cc88c8fd64e265f25ffcfdcadc72ab5e5e7608fe2d2deb"
+  ],
+  "photo-monocyte": [
+    1,
+    "zero/1.0",
+    "d7f821fdb83b341dd7546ec8eab0683e41d154f06a1c2a6d6434027549e2ebe8"
+  ],
+  "photo-lymph": [
+    1,
+    "zero/1.0",
+    "e8e467ca07959161c008d3022201f0faad683f0671f5ed4dff3579e898e35a7a"
+  ],
+  "photo-congo": [
+    2,
+    "by/2.0",
+    "30c56ecac6c91eaa4d799e5e587eb0d6ecd89c387ddc4c626d603cbdf1209bc2"
+  ],
+  "paper-mmr": [
+    5,
+    "by/4.0",
+    "c09a978688c5448d9f561fd76fc55f765dbfdcf4d3630a5678b41f86397489dd"
+  ],
+  "paper-artifact": [
+    3,
+    "by/4.0",
+    "e5b156c12487f8ebd3d93e5ab7d4e573c06047994c292eb5b816b6d7a2d90cae"
+  ],
+  "paper-fibrosis": [
+    13,
+    "by/4.0",
+    "bae670d9eb5cc6f82c7203fabf2ee0f95eca6aa896965284bf154a62ef28e8da"
+  ],
+  "paper-spike": [
+    6,
+    "by/4.0",
+    "8c44b20cb56038ae2f1730c0cdcddc94e3570fe394b1f3c97b7ec893ea309231"
+  ],
+  "paper-gbm": [
+    9,
+    "by/4.0",
+    "a999bebd5306c327dc40b2370d59d3393d2583abdd80b06385d2002ccc5bb3fc"
+  ],
+  "paper-lung": [
+    11,
+    "by/4.0",
+    "392fdc5556c1de08d7a73b9a2eed9af718cf8107477b21defdd8cb246488396a"
+  ],
+  "paper-mucin": [
+    10,
+    "by/4.0",
+    "b9ecf9ad956e9165b03014711bc855731b5222b52ed6f1bcf5e58eae7589eebc"
+  ],
+  "paper-nst1": [
+    5,
+    "by/4.0",
+    "70f4b937eddcf3cafa1b1676c77e31aa1789d52d6d3e9508e1258eb6a73ffae7"
+  ],
+  "paper-nst2": [
+    4,
+    "by/4.0",
+    "7b95467279e643009f0d946f133e4e38893710c4ac8a3aca4d933279dc59af01"
+  ],
+  "paper-er": [
+    7,
+    "by/4.0",
+    "077ab91a005c4464d15c812b3d5624f4a4624e840c265d97fca65017dc043197"
+  ],
+  "paper-ilc1": [
+    5,
+    "by/4.0",
+    "adfe77bcb3eede3f2376c52ee9d71df91c28432d583c44f2599635ea64f16e0b"
+  ],
+  "paper-ilc2": [
+    4,
+    "by/4.0",
+    "7a630976bb4ff053c1f6b2d4ac5167d1008ca1e4f34004383d3d992e3e8e1985"
+  ],
+  "paper-cle": [
+    5,
+    "by/2.5",
+    "401b2f0d294ca67ee26b164e719d7f035d0ff1da3ffc4a68beca9188212a1f0a"
+  ],
+  "paper-muc": [
+    8,
+    "by/4.0",
+    "328cb946363715c78500b26e79d9e067264fca7c78950e6bda06d835a7a7da61"
+  ],
+  "markers": [
+    77,
+    "by/4.0",
+    "50c54137273a699c184ce283250ecf7af3d9c08a870857a4ce9d64c7d7240276"
+  ],
+  "blood-neutrophil": [
+    41,
+    "by/4.0",
+    "d7c6ff9d11e21abc2ec6cdcef081c4111c7813a4027faf70337a1bad7ed94c39"
+  ],
+  "blood-eosinophil": [
+    41,
+    "by/4.0",
+    "3c605f38bf4a46e55305f5aeea3142b2b21e2099018c02a2f7e940329712bcb8"
+  ],
+  "blood-basophil": [
+    41,
+    "by/4.0",
+    "f394d8ddbc1269b6c243f34aa504266f20d3dfde8bbef691d3e56c4a2f2f70b3"
+  ],
+  "blood-lymphocyte": [
+    41,
+    "by/4.0",
+    "816e277672789747dd5c61c570584946d149d475dd63403981382dd3e86c678a"
+  ],
+  "blood-monocyte": [
+    41,
+    "by/4.0",
+    "82c86a6a5a7f7461732301ef5db0847f56dade30427972b2b25b3221c2df6497"
+  ],
+  "blood-ig": [
+    41,
+    "by/4.0",
+    "e94b54e271b25e5e92e5d3cad5eb59bc44f9487dc8200362a9112e306fb4d6b2"
+  ],
+  "blood-erythroblast": [
+    41,
+    "by/4.0",
+    "9e34473737ab16d9a33608e8e8c7bde73b3877072e6921cd44dab00840ea58ea"
+  ],
+  "blood-platelet": [
+    41,
+    "by/4.0",
+    "453415db2fd04f61a8b2a405a3ce1271d300d1bca968acca7213d79c19bb2d00"
+  ],
+  "marrow": [
+    45,
+    "by/4.0",
+    "de2a9525ffe387fb04c25c91d9234beb1a80a622346123d8e3f64ca7bdd9b0f6"
+  ],
+  "serial": [
+    109,
+    "by/4.0",
+    "2b20fba6d1ee7d98cd0892248128c6286df9da6f9e1c6d4791453bd40f6df19a"
+  ],
+  "barrier": [
+    4,
+    "by/4.0",
+    "e4df6f0ef58315a34ca70932453a505ec1a6b67c194b3ba801eb1ac91a1b5def"
+  ],
+  "chest": [
+    2,
+    "by/4.0",
+    "f11ed8fb904949307bd6f753e4ebd1243b66412ee6cde8f61bf4fc45e9555de9"
+  ],
+  "brain": [
+    3,
+    "by/4.0",
+    "59098d3a84b9ee18e199ae3ff99b78690aa4abccb2448ebc56e0223f78d2e60c"
+  ],
+  "em-33": [
+    4,
+    "by/4.0",
+    "908c9bf102d0aa8a9959c5de8e8ad4d28284282b881b3d6d846f2a2777766aba"
+  ],
+  "em-37": [
+    4,
+    "by/4.0",
+    "6fdbbd71ed9d0b0b9a8e085128677ec31c0ba88a65e921a24be172e29aef73ba"
+  ],
+  "em-16": [
+    4,
+    "by/4.0",
+    "5e92cf2d1a7fc45440471a0b9282c956b77ab24031bbe915851ad9b760de6f9b"
+  ],
+  "em-14": [
+    4,
+    "by/4.0",
+    "25a29be9663f208af7d71c07d9c69c5026445dae54095381d10f6c9ebb464f31"
+  ],
+  "em-4": [
+    4,
+    "by/4.0",
+    "c01cbb1e9d41e3e5bea2cf454c3f5a81812ba5ea95992cc1e9d7f1f1456191bc"
+  ],
+  "em-19": [
+    4,
+    "by/4.0",
+    "8d014089e09e04a8c64adb78b1e94b7feab4ba7b4c1c6a674392be7b7a40bef7"
+  ],
+  "unit-large-intestine-crypt-lieberkuhn": [
+    3,
+    "by/4.0",
+    "2dc5dbc4ff0b2cb72d61278ec6fa73742f66955f3f6b5f6893f0ba76c0a31a6e"
+  ],
+  "unit-small-intestine-villus": [
+    3,
+    "by/4.0",
+    "f8485f19db8558345a4c4f1ff04104f544b443d9ae172fd001f784bfa75119a6"
+  ],
+  "unit-liver-liver-lobule": [
+    3,
+    "by/4.0",
+    "0801f53dde09b19b95982a378f338d79dd3c1a3ad68bbf72d6d64a5012cbb944"
+  ],
+  "unit-pancreas-pancreatic-acinus": [
+    3,
+    "by/4.0",
+    "2fa15d7bd8dc46d39b2ba5fca13f638ce7a5780d1d7ab5b6d1ebca4a1e4f3e07"
+  ],
+  "unit-pancreas-intercalated-duct": [
+    3,
+    "by/4.0",
+    "f2d6eafbcabd43b624969870f3ef79287d2fed4142014dde4726c4250cdd63db"
+  ],
+  "unit-pancreas-exocrine-pancreas": [
+    3,
+    "by/4.0",
+    "df7084fd1c87973cd43a983e2f31cf52dce6233e72f2a16b42e26ff880b19b9c"
+  ],
+  "unit-pancreas-islets-langerhans": [
+    3,
+    "by/4.0",
+    "3be053071507e3d13cef12e0ecd73b9b3ad3661d31a200750f979b615dab515c"
+  ],
+  "unit-pancreas-endocrine-pancreas": [
+    3,
+    "by/4.0",
+    "8a6f32bb8932e5d9c9c951090cbfbcf9f064e18d02404d810a1bcb49853aad01"
+  ],
+  "unit-lung-pulmonary-alveolus": [
+    3,
+    "by/4.0",
+    "88a83d83d5ed53fa478cee1a88e764f434f1ac82e070b32c9ace77e81738587f"
+  ],
+  "unit-lung-bronchial-submucosal-gland": [
+    3,
+    "by/4.0",
+    "e72b691c81eb94d51f88a1d3b8e47f8428067be990d0247af408252257dda2e6"
+  ],
+  "unit-kidney-nephron": [
+    3,
+    "by/4.0",
+    "4a7ab259a6331c12e8e034f16052bb00b09d22c279c6a6887ffb29c1d4f89a0a"
+  ],
+  "unit-kidney-renal-corpuscle": [
+    3,
+    "by/4.0",
+    "998177331caaac074f2a5cf2efb4ac92b108ac061c64df6c462410f0cc385874"
+  ],
+  "unit-kidney-descending-thin-loop-of-henle": [
+    3,
+    "by/4.0",
+    "7ebe7bdae55c91b368c4ff4e4753cb1ad386775dc11ab0374853fd18bf669515"
+  ],
+  "unit-kidney-ascending-thin-loop-of-henle": [
+    3,
+    "by/4.0",
+    "39d5cdab2a15e9bd5b324f4eb0c9355b9b6ca093fc32d9c92dfea295e561ce66"
+  ],
+  "unit-kidney-thick-ascending-loop-of-henle": [
+    3,
+    "by/4.0",
+    "03fd7dbb10a4ec9132977e99af7ee600c6cdb842479966fb0b8fe203e2369063"
+  ],
+  "unit-kidney-cortical-collecting-duct": [
+    3,
+    "by/4.0",
+    "4ae7867b8b59162ac22250ace9f84ae2c6336ae501719a5808434836b69f5e78"
+  ],
+  "unit-kidney-outer-medullary-collecting-duct": [
+    3,
+    "by/4.0",
+    "3666ea7c7719a7cc79be9b4c34bc45a86c691b43bba148f6848435d5812fd5a9"
+  ],
+  "unit-kidney-inner-medullary-collecting-duct": [
+    3,
+    "by/4.0",
+    "98b26de205b35f217ec0c8cd02c6b234f4d180f0e1a0be403978312645e53c96"
+  ],
+  "unit-mouth-gingival-attachment": [
+    3,
+    "by/4.0",
+    "33f19582c1cbe389cbca73a5e5b860a6018cc468ef7476624e08ba88564adc58"
+  ],
+  "unit-mouth-parotid-gland": [
+    3,
+    "by/4.0",
+    "40e9f9b3ca42d7aea7565e10ac69bcebd2bd118c3d3929ebac8e6a15a482de64"
+  ],
+  "unit-mouth-submandibular-gland": [
+    3,
+    "by/4.0",
+    "60dfa85d9f9b24ada79905d7136778bee2e2fb9fc4742355a63ea2f9c117bc61"
+  ],
+  "unit-mouth-sublingual-gland": [
+    3,
+    "by/4.0",
+    "2195cffb499c902445341d7e8004f11411d98bdae5442c43f07f2bb78eff0d67"
+  ],
+  "unit-prostate-prostate-glandular-acinus": [
+    3,
+    "by/4.0",
+    "0aad5a1de139e7e1ba5bd23b0573f55ac880ed3b71425c611851792496dc4371"
+  ],
+  "unit-placenta-chorionic-terminal-villus": [
+    3,
+    "by/4.0",
+    "651f95806712450d5db9624b3679e370c41902314b6abb3392a2242e5db7310e"
+  ],
+  "unit-spleen-white-pulp": [
+    3,
+    "by/4.0",
+    "71b289ce52b59a292310b388257a21ada6245b7f2cde48747d86753e763bbce8"
+  ],
+  "unit-spleen-red-pulp": [
+    3,
+    "by/4.0",
+    "5f5b5644f1986b0c44fd51e25a8c1366a593b549bdadfede8ab987f416e06a09"
+  ],
+  "unit-thymus-thymus-lobule": [
+    3,
+    "by/4.0",
+    "0f2c7441908af05c137871a463453f8a482780ef708fb3c57f7a2a9975561526"
+  ],
+  "unit-skin-epidermal-ridge": [
+    3,
+    "by/4.0",
+    "b7ca6332e29cbcd2d518c9dd217d662232961719702bac652f06f5b2d56b8b62"
+  ],
+  "unit-skin-dermal-papilla": [
+    3,
+    "by/4.0",
+    "f6fe74542752c2938676e4b11e09363957e309c4f7dce83843d01f60c83c53e1"
+  ],
+  "unit-skin-hair-follicle": [
+    3,
+    "by/4.0",
+    "b38d1dde5166c57208b3ebb4ecbffb8a1a25b1cdc575be8e84b51aaf352b79ab"
+  ],
+  "organ-large-intestine": [
+    3,
+    "by/4.0",
+    "ccf6a364abc54579594f887afcd295cb44424f9937d66c744291b243844be47b"
+  ],
+  "organ-small-intestine": [
+    3,
+    "by/4.0",
+    "4adf94069adf793f92bf55d2c5535ab71a2befa82077f78ec425b61482f1cca9"
+  ],
+  "organ-liver": [
+    3,
+    "by/4.0",
+    "01e2bff817886256447d6cac663bfbd59b4edcd1a40c2f4f4d7b49c6507670aa"
+  ],
+  "organ-pancreas": [
+    3,
+    "by/4.0",
+    "dd95f814c522c8db1226eb07290320b62b08661fcb5daa1bf2545d5490de3f37"
+  ],
+  "organ-stomach": [
+    3,
+    "by/4.0",
+    "27cc938383b2f5843423f3a5c921a723d5974dd03593479b7de2225c8d544407"
+  ],
+  "organ-gastric-vessels": [
+    3,
+    "by/4.0",
+    "3ade677186ebfd13cdff226bff6ff2965ec61e9d9dc2416956bcfcb14ff91ce6"
+  ],
+  "organ-esophagus": [
+    3,
+    "by/4.0",
+    "0054c78d0cbdd6f4756387fc07384745b3ca636548e510f59fd5b865def721be"
+  ],
+  "organ-gallbladder": [
+    3,
+    "by/4.0",
+    "c72cf319bf1dc01a2a6b917625c4a0d2052598db21663ccca0e3e7d40b956f3a"
+  ],
+  "organ-upper-abdomen": [
+    3,
+    "by/4.0",
+    "3c6c813e438394cb7611127aa94297a6d3211480cbc7b46a95e58b56625b2b1b"
+  ],
+  "organ-bowel": [
+    3,
+    "by/4.0",
+    "381232345bfb22bcde0e2fb443086ece3a4c013ee7f2680c8d13cafa038c39f3"
+  ],
+  "organ-omentum": [
+    3,
+    "by/4.0",
+    "aabb85765cb263ab505bc7f84422ca33ace56c57b777f0fb065d4255e9f5d927"
+  ],
+  "organ-mouth": [
+    3,
+    "by/4.0",
+    "db1cc14e1b2980741a5275d6f58e092090af6cf40dc4cc3ddede93208497b581"
+  ],
+  "organ-palatine-tonsil": [
+    3,
+    "by/4.0",
+    "eeb020a9f7db70a390cba61611c8227b7fa496c0061e8bfe9337cdf4443cfb9a"
+  ],
+  "organ-nasal-cavity": [
+    3,
+    "by/4.0",
+    "41687ded1c97b5c7adb19652d6e8a2bf65ff4d6840a78180ef38d3f9f1991fe5"
+  ],
+  "organ-larynx": [
+    3,
+    "by/4.0",
+    "41903c4b237ab624e0fbd67e0c340ab889782706a57ff1f488b7e14de654268e"
+  ],
+  "organ-eye": [
+    3,
+    "by/4.0",
+    "b70457cfc362d0b80b4533945019132b98a91ea5ec89ed991b708ab75a449352"
+  ],
+  "organ-thyroid": [
+    3,
+    "by/4.0",
+    "9f518df2f3414d88bef0dbc0c079a39e53dccdcb0e98b20c43779b01d78561a1"
+  ],
+  "organ-pituitary": [
+    3,
+    "by/4.0",
+    "c93938946ce33f4200b4546178c625059c960db0a2a02cd388caee2762f730c3"
+  ],
+  "organ-adrenal": [
+    3,
+    "by/4.0",
+    "0fb0d248f256521d905df9cf69becc4fd48b8195cee087989a06d2f684d8bb41"
+  ],
+  "organ-trachea": [
+    3,
+    "by/4.0",
+    "56960b6d69f9e291739f77400a77ef7278b51b05d502ae7770f620b5f08d0dfd"
+  ],
+  "organ-main-bronchus": [
+    3,
+    "by/4.0",
+    "b87bf91eb41c75b74164bcb14f26c0c12337719eef6348f4b51a9edb752c0a1e"
+  ],
+  "organ-lung": [
+    3,
+    "by/4.0",
+    "b099b15e5c80cdd8b4bdca7c835af046b3a5f1a265cb70a6fbc5229f581c3af0"
+  ],
+  "organ-lung-ct": [
+    3,
+    "by/4.0",
+    "ca62cfd0dc88160dc3f0136b91f009029dd783c4f979541e40eebe5db767c5ea"
+  ],
+  "organ-aorta": [
+    3,
+    "by/4.0",
+    "579e8a9eb4d8c1c9532e79c8dc113987e69546540ef7ab576916307cf05d2cf4"
+  ],
+  "organ-heart": [
+    3,
+    "by/4.0",
+    "404dff38511e31107adb806162d308495a20362e4d7059783c1577bfbd771e28"
+  ],
+  "organ-mammary-gland": [
+    3,
+    "by/4.0",
+    "9a13bd875f2a32f4ab4599dd1818c9a28848239cb40694f4b406f7494eeda094"
+  ],
+  "organ-kidney": [
+    3,
+    "by/4.0",
+    "8ea6e10adb2c2599b180416975444debfeb206286ae59a4fc432c2afb1826bfd"
+  ],
+  "organ-renal-pelvis": [
+    3,
+    "by/4.0",
+    "1f1538ece945260117ec5eca549964f2069593a75e88959dc3727b9e6375ac4b"
+  ],
+  "organ-ureter": [
+    3,
+    "by/4.0",
+    "bc0e08b2031180d0009390d7061a0c6bf90068e6ca708ede16187c00a56dfce6"
+  ],
+  "organ-urinary-bladder": [
+    3,
+    "by/4.0",
+    "210578b30180e45ac65a2b4dabc55bed4c9636bbadea0f5e6b1c76e4b78bc744"
+  ],
+  "organ-testis": [
+    3,
+    "by/4.0",
+    "36b13170224b5e7f4dd5e907fb3e5c49b6c86f8d9507995c2ddf713c212a7b59"
+  ],
+  "organ-spermatic-duct": [
+    3,
+    "by/4.0",
+    "b2e880935289746a36a496e6c5330f46011efb3958f64d09f937f750ec0d29ff"
+  ],
+  "organ-prostate": [
+    3,
+    "by/4.0",
+    "34758f8991d0db7808b319cd96314a6ed2bb3fe881bfad1575f4bf751f5b2e14"
+  ],
+  "organ-uterus": [
+    3,
+    "by/4.0",
+    "61a0426c6aba8cdd7d82904fdaeb715ff6b9ba06edb319ff103667839fdae217"
+  ],
+  "organ-fallopian-tube": [
+    3,
+    "by/4.0",
+    "e49ec0ad0d20b56c563b1547392c2026653caf1e41e7eb68888f0ae893b071bd"
+  ],
+  "organ-ovary": [
+    3,
+    "by/4.0",
+    "48ee2e61908e2c2a37b87d10be739ff399f22d12806b9af9891df33e90dce3a3"
+  ],
+  "organ-placenta-full-term": [
+    3,
+    "by/4.0",
+    "65d4c460a143043daf5c91823e16d221ea1b24ead4d935bb284eb3ef01332e64"
+  ],
+  "organ-lymph-node": [
+    3,
+    "by/4.0",
+    "5e2a8ae19fc07e94c44bee795adacbdb31b7d22462c0df6bef9ae951ca738af6"
+  ],
+  "organ-spleen": [
+    3,
+    "by/4.0",
+    "92bf62dcfa63fa51919f3c512d0beeac01692e74daaa61bcf4938f82d2565402"
+  ],
+  "organ-thymus": [
+    3,
+    "by/4.0",
+    "8202a86ca3eccf6721b60974e951b68a61bc56506f94b8def9952703bb366d1c"
+  ],
+  "organ-brain": [
+    3,
+    "by/4.0",
+    "8ddec4a1fb3005ab76bf101c9ba305735cc7207ec5b5854acf8cf75cbde65704"
+  ],
+  "organ-spine": [
+    3,
+    "by/4.0",
+    "4f1d81558f0d75941beee10c2496598e86ac1f8a2b78a9f040d01b0521603db8"
+  ],
+  "organ-spinal-cord": [
+    3,
+    "by/4.0",
+    "35009bd26068f994ac2dba0737a77421d077b44e0de9371b8f53a3054c89cba5"
+  ],
+  "organ-skin": [
+    3,
+    "by/4.0",
+    "86541e43b807a3ebe21e0b6a2ea6a9460d8ab6617bfb22cf5eab2977fdc0195b"
+  ],
+  "organ-knee": [
+    3,
+    "by/4.0",
+    "78b766266ed91d983be495528c3c079f1e9a0c601300a427b8725a7cfe122189"
+  ],
+  "organ-pelvis": [
+    3,
+    "by/4.0",
+    "f4d56e920f4693a190a684c1b46520bca684e93478644623c3e5187e7c3570bc"
+  ],
+  "organ-sternum": [
+    3,
+    "by/4.0",
+    "fbc285489dd22f8f4f0233484c09703e3b8593c9ef9ff5c511ec42fe904bd840"
+  ],
+  "organ-manubrium": [
+    3,
+    "by/4.0",
+    "136c63c52812f33cd571373eb83609779e95c3b533b906bde447d7f3a125fe72"
+  ],
+  "glomerulus": [
+    4,
+    "by/4.0",
+    "f155e67c75062e82a682d585a2b9c19fe35cc2f503659c416120a143b0751199"
+  ],
+  "atoms": [
+    42,
+    "zero/1.0",
+    "af4f10313c3e5aed6e00b1a08e2eb6888c429af9ee6768c193baf0be0cdd0f17"
+  ],
+  "pathway": [
+    1,
+    "zero/1.0",
+    "abc496e56c10f54bd9998073533de6393def6dfb23b55e86e22052446fba1fc6"
+  ],
+  "slides": [
+    399,
+    "original",
+    "946966dbf5de9f1780a3419e69f6d6fed9aa027816bf7bd208cd09567356e728"
+  ],
+  "organs": [
+    962,
+    "original",
+    "da95b6ab717eb8eef78a64410d1c50440a75e2a78104f3fb094d1a53b120d8df"
+  ],
+  "colon": [
+    45,
+    "original",
+    "e4c23ac128a39ad2d352920802758249f7147ed57b9a4c998bcaf5c565d54d68"
+  ],
+  "sculpt": [
+    36,
+    "original",
+    "f866b626175b7d2dcfca1eb1a1cb7219abc766b421b85d88e6f139752c66019d"
+  ],
+  "mark": [
+    1,
+    "original",
+    "f56b8395aff0352a48447d477bf46fafe93f9da766d557c87dccbc46a0e9f779"
+  ]
+}

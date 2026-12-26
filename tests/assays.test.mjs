@@ -4,8 +4,8 @@ import {readFileSync,readdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {frames} from '../scripts/assays/frames.mjs'
 import {lessons,openPair,platePath,replacePlate} from '../src/clinical/studies.ts'
-import {studies,stainPath} from '../src/clinical/directory.ts'
-import {sizes} from '../src/clinical/plates.ts'
+import {studies,stainPath,photoURL} from '../src/clinical/directory.ts'
+import {credits,sizes} from '../src/clinical/plates.ts'
 import {fit,frame,locate,midpoint,nextView,start} from '../src/clinical/photoView.ts'
 import {readings} from '../src/reading.ts'
 import {stains} from '../src/gallery.ts'
@@ -16,12 +16,15 @@ const folder='public/specimens/'
 const credit=readFileSync(folder+'assays.html','utf8')
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' vs '+b)
 
-test('73 native panel sizes and web derivatives are traceable to CC BY figures in 10 publications',()=>{
+test('84 native panel sizes and web derivatives are traceable to CC BY figures in 12 publications',()=>{
   const books=new Set()
   const seen=[]
-  assert.equal(Object.keys(articles).length,12)
+  assert.equal(Object.keys(articles).length,14)
   for(const [source,item] of Object.entries(articles)){
-    assert.equal(item.license,'https://creativecommons.org/licenses/by/4.0/')
+    const version=source==='cle'?'2.5':'4.0'
+    assert.equal(item.license,'https://creativecommons.org/licenses/by/'+version+'/')
+    assert.equal(credits[source],'CC BY '+version)
+    assert.ok(credit.split('id="'+source+'"')[1].split('</article>')[0].includes(item.license+'">'+credits[source]))
     assert.ok(credit.includes(item.doi)&&credit.includes(item.pmc+'/#'+item.anchor))
     assert.ok(credit.includes('id="'+source+'"')&&credit.includes(item.authors.join(', ')))
     assert.match(item.sha256,/^[a-f0-9]{64}$/)
@@ -32,7 +35,7 @@ test('73 native panel sizes and web derivatives are traceable to CC BY figures i
       assert.ok(credit.includes('#atlas/stain/'+item.lesson+'/'+id+'"'))
       assert.ok(lessons[item.lesson].photos.some(row=>row[0]===id))
       assert.ok(x>=0&&y>=0&&r>x&&b>y)
-      const data=readFileSync(folder+'ih-'+id+'.webp')
+      const data=readFileSync('public/'+photoURL(id))
       const [w,h,n,digest]=assets[id]
       assert.equal(data.length,n)
       assert.equal(createHash('sha256').update(data).digest('hex'),digest)
@@ -44,17 +47,18 @@ test('73 native panel sizes and web derivatives are traceable to CC BY figures i
       seen.push(id)
     }
   }
-  assert.equal(books.size,10)
-  assert.equal(seen.length,73)
+  assert.equal(books.size,12)
+  assert.equal(seen.length,84)
   assert.deepEqual(seen.sort(),Object.keys(sizes).sort())
-  assert.deepEqual(seen.map(id=>'ih-'+id+'.webp'),readdirSync(folder).filter(k=>/^ih-/.test(k)).sort())
+  assert.equal(photoURL('cle-C'),'./lesions/alc.webp')
+  assert.deepEqual(seen.filter(id=>id!=='cle-C').map(id=>'ih-'+id+'.webp'),readdirSync(folder).filter(k=>/^ih-/.test(k)).sort())
   assert.ok(!sizes['spike-F']&&!sizes['mucin-L'])
 })
 
 test('guided pairs, single-field routes, notes, review questions and independent WSI links are total',()=>{
   const all=[]
-  assert.equal(studies.length,9)
-  assert.equal(new Set(studies.map(s=>s.reading)).size,5)
+  assert.equal(studies.length,10)
+  assert.equal(new Set(studies.map(s=>s.reading)).size,6)
   for(const row of studies){
     const lesson=lessons[row.id]
     const {photos,pairs,check}=lesson

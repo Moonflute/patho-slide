@@ -25,7 +25,7 @@ export function another(i:number) {
   }
 }
 export const stains=[
-  ['alc','PAS · Alcian blue','AFIP · Public domain','바렛 점막에서 푸른 점액과 자홍색 영역을 비교하세요.','H-03',0],
+  ['alc','PAS · Alcian blue','Cabibi et al. · CC BY 2.5','장상피화생이 있는 식도 원주상피에서 진한 청색 점액을 담은 술잔세포를 찾으세요.','H-03',0],
   ['pas','PAS','KGH · CC BY-SA 3.0','위샘암에서 세포질의 자홍색 점액을 찾으세요.','H-03',2],
   ['9','삼색염색','Nephron · CC BY-SA 3.0','지방간염에서 푸른 섬유와 붉은 간세포를 비교하세요.','H-04',0],
   ['ret','세망섬유','Nephron · CC BY-SA 3.0','간세포선종에서 간세포판 사이의 그물 모양을 따라가세요.','H-04',1],

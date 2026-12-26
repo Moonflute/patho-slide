@@ -1,0 +1,407 @@
+{
+  "0": {
+    "title": "Ulcerative colitis (2) active.jpg",
+    "author": "KGH",
+    "url": "https://commons.wikimedia.org/wiki/File:Ulcerative_colitis_(2)_active.jpg",
+    "revision": 1310719505,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "d67db92efbcca05724bc9bb392fb5ea2889da675a21d70c5ff46a3eac561f14c",
+    "credit": "wsi/lesions.html#case0"
+  },
+  "1": {
+    "title": "Tubular adenoma 2 intermed mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Tubular_adenoma_2_intermed_mag.jpg",
+    "revision": 1085682344,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "6d38a50c4d3b716b77db5913c831711958049497a413eb94f27aea480d9d82cb",
+    "credit": "wsi/lesions.html#case1"
+  },
+  "2": {
+    "title": "Colorectal adenocarcinoma - alt -- intermed mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Colorectal_adenocarcinoma_-_alt_--_intermed_mag.jpg",
+    "revision": 865199418,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "bd70fb6cc1388a10dbdad05125ff4252ddb33c8142dbc6058ca61f4e76f759b3",
+    "credit": "wsi/lesions.html#case2"
+  },
+  "3": {
+    "title": "Gastritis helicobacter - high mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Gastritis_helicobacter_-_high_mag.jpg",
+    "revision": 1183490345,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "90f29be7bd00652ab4a04618eb3f5029613b86013d8a7e7838d27f68d5437291",
+    "credit": "wsi/lesions.html#case3"
+  },
+  "4": {
+    "title": "Fundic gland polyp (1).jpg",
+    "author": "KGH (attributed on Wikimedia Commons)",
+    "url": "https://commons.wikimedia.org/wiki/File:Fundic_gland_polyp_(1).jpg",
+    "revision": 899769156,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "c2105baaf97c2c44c9a597c6fd10f1f6c300b1a27c450042e7b3471a32aa6672",
+    "credit": "wsi/lesions.html#case4"
+  },
+  "5": {
+    "title": "Signet ring cell carcinoma - very high mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Signet_ring_cell_carcinoma_-_very_high_mag.jpg",
+    "revision": 1316884087,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "090047160edcb765263d9af19eb04997910edcf9eb8ae2de51a5f9726c4f5f66",
+    "credit": "wsi/lesions.html#case5"
+  },
+  "6": {
+    "title": "Celiac disease - high mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Celiac_disease_-_high_mag.jpg",
+    "revision": 852233882,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "732d1858cf11aec67c27ca4a41f896bb303a2cb2938472505baa0f9cca521835",
+    "credit": "wsi/lesions.html#case6"
+  },
+  "7": {
+    "title": "A giant Brunner gland hamartoma successfully treated by endoscopic excision followed by transanal retrieval · Figure 4 B, C",
+    "author": "Motonobu Maruo, Tomomitsu Tahara, Fumihiro Inoue, Takeshi Kasai, Natsuko Saito, Kazunori Aoi, Masahiro Takeo, Kimi Sumimoto, Masao Yamashina, Miki Murata, Masanori Koyabu, Takahiro Wakamatsu, Noriyo Yamashiki, Akiyoshi Nishio, Kazuichi Okazaki, Makoto Naganuma",
+    "copyright": "Copyright © 2021 the Author(s). Published by Wolters Kluwer Health, Inc.",
+    "url": "https://doi.org/10.1097/MD.0000000000025048",
+    "license": "by/4.0",
+    "sourceSHA256": "ea7af67cf29c9f8670daf1ef5230b66a86fa0bed6c214f4710fbff2d74fe5857",
+    "credit": "wsi/lesions.html#case7"
+  },
+  "8": {
+    "title": "Small intestine neuroendocrine tumour intermed mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Small_intestine_neuroendocrine_tumour_intermed_mag.jpg",
+    "revision": 1088363240,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "bd9e841526548d1952900f549fcc9899dbe3a656cca74f597aa4691944dde61f",
+    "credit": "wsi/lesions.html#case8"
+  },
+  "9": {
+    "title": "Steatohepatitis high mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Steatohepatitis_high_mag.jpg",
+    "revision": 1213084437,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "a3a58c631c029ffb364455b7804fc476f03f0c9443c6ead70476ba08cd090fab",
+    "credit": "wsi/lesions.html#case9"
+  },
+  "10": {
+    "title": "Hepatic adenoma high mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Hepatic_adenoma_high_mag.jpg",
+    "revision": 1082742880,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "de6bd604fac0b115ce3cf0a551150328f3ad486e692007f34d13af76f67f0386",
+    "credit": "wsi/lesions.html#case10"
+  },
+  "11": {
+    "title": "Hepatocellular carcinoma intermed mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Hepatocellular_carcinoma_intermed_mag.jpg",
+    "revision": 1196350303,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "d6202611248a2acf5006210fc31769d858d6409a5416405b809803224d6e48d5",
+    "credit": "wsi/lesions.html#case11"
+  },
+  "12": {
+    "title": "Acute pyelonephritis - 2 - high mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Acute_pyelonephritis_-_2_-_high_mag.jpg",
+    "revision": 781843044,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "631b01a7b192d539c82536d6f52cb420ff9c08159917d347f612bc08587a79ad",
+    "credit": "wsi/lesions.html#case12"
+  },
+  "13": {
+    "title": "Renal oncocytoma -- intermed mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Renal_oncocytoma_--_intermed_mag.jpg",
+    "revision": 1072067830,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "b8d8be139c83006afeb028ba5a83aafe253bc9723b394e9198836a6360d32b24",
+    "credit": "wsi/lesions.html#case13"
+  },
+  "14": {
+    "title": "Clear cell renal cell carcinoma - 2 -- high mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Clear_cell_renal_cell_carcinoma_-_2_--_high_mag.jpg",
+    "revision": 948847118,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "6b6462523c792ce06d560f4aba527437eaeeeb119753eb781a3f1baabc5a168a",
+    "credit": "wsi/lesions.html#case14"
+  },
+  "15": {
+    "title": "Acute pneumonia - i -- low mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Acute_pneumonia_-_i_--_low_mag.jpg",
+    "revision": 781842816,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "7f28b14fc1a63a371da1eb9b24bd987d87fcc201c13fd92e3cc854a719293ace",
+    "credit": "wsi/lesions.html#case15"
+  },
+  "16": {
+    "title": "Pulmonary hamartoma - intermed mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Pulmonary_hamartoma_-_intermed_mag.jpg",
+    "revision": 1220172831,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "1a2c6dae34a74dd668955c23e4ef2a2c90f0baea4fa1cc9976873e3756e96cb7",
+    "credit": "wsi/lesions.html#case16"
+  },
+  "17": {
+    "title": "Acinar pattern adenocarcinoma of lung -- low mag.jpg",
+    "author": "Librepath",
+    "url": "https://commons.wikimedia.org/wiki/File:Acinar_pattern_adenocarcinoma_of_lung_--_low_mag.jpg",
+    "revision": 781303072,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "937002642fea5696080240ef277cb3290954c414fd1b68a025057bed84b07bc4",
+    "credit": "wsi/lesions.html#case17"
+  },
+  "18": {
+    "title": "Granulomatous Mastitis With Breast Abscess Caused by Salmonella · Figure 3",
+    "author": "Lina Alsaket, Sara Hassan, Nahla Eltai, Emad Elmagboul, Amal Alobadli",
+    "copyright": "Copyright © 2023, Alsaket et al.",
+    "url": "https://doi.org/10.7759/cureus.39585",
+    "license": "by/3.0",
+    "sourceSHA256": "00414a24aa67fac385321bfd73e30df5d8b17214ab9fedc626da36a4990e5c2d",
+    "credit": "wsi/lesions.html#case18"
+  },
+  "19": {
+    "title": "Breast fibradenoma (1).jpg",
+    "author": "KGH (attributed on Wikimedia Commons)",
+    "url": "https://commons.wikimedia.org/wiki/File:Breast_fibradenoma_(1).jpg",
+    "revision": 1047289765,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "e27157767f511592a7164eb62cabf1ecc99002aac32b06e690f594df07f744cd",
+    "credit": "wsi/lesions.html#case19"
+  },
+  "20": {
+    "title": "Histopathology of secretory carcinoma, high magnification.jpg",
+    "author": "Mikael Häggström",
+    "url": "https://commons.wikimedia.org/wiki/File:Histopathology_of_secretory_carcinoma,_high_magnification.jpg",
+    "revision": 901820352,
+    "license": "zero/1.0",
+    "sourceSHA256": "8e7d62b2c5c16677a097a08a35dfd5af3918cf9ec24a44362d1d9bd5f8f5e533",
+    "credit": "wsi/lesions.html#case20"
+  },
+  "alt4": {
+    "title": "Renal oncocytoma (3).jpg",
+    "author": "KGH (attributed on Wikimedia Commons)",
+    "url": "https://commons.wikimedia.org/wiki/File:Renal_oncocytoma_%283%29.jpg",
+    "revision": 1226623700,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "dc4fcdf9dcd038f3718b719606f59667c03a40239fdb117875618ab7d2b4b7d1",
+    "credit": "wsi/extra.html#alt4"
+  },
+  "alt3": {
+    "title": "Hepatic adenoma low mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Hepatic_adenoma_low_mag.jpg",
+    "revision": 1296681985,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "f0cc7080f7dcb2ed614b8acc7f60eee46e6086bd704745875f7b928c362e6c2d",
+    "credit": "wsi/extra.html#alt3"
+  },
+  "alt2": {
+    "title": "Small intestine neuroendocrine tumour high mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Small_intestine_neuroendocrine_tumour_high_mag.jpg",
+    "revision": 1222597378,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "51b36733d8a7865cccd863de3a2c9bd2e04868424967608a99e428efd31469ab",
+    "credit": "wsi/extra.html#alt2"
+  },
+  "alt5": {
+    "title": "Pulmonary hamartoma - high mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Pulmonary_hamartoma_-_high_mag.jpg",
+    "revision": 1213548474,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "93d520a9d2cdea608c9933b565b8b69fb221717382879e20b5f97a66bfe94096",
+    "credit": "wsi/extra.html#alt5"
+  },
+  "alt0": {
+    "title": "Tubular adenoma 4 high mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Tubular_adenoma_4_high_mag.jpg",
+    "revision": 1213560104,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "4916aec784c1120d00baff1d02aa9b52d852a149fbf11511dcffe15563e06be6",
+    "credit": "wsi/extra.html#alt0"
+  },
+  "ret": {
+    "title": "Hepatic adenoma high mag reticulin.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Hepatic_adenoma_high_mag_reticulin.jpg",
+    "revision": 1095369719,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "6a5604c5049b466892aef716c22fe205e2930d6057bc7b9321b97dd7b1d3fdb2",
+    "credit": "wsi/extra.html#ret"
+  },
+  "pas2": {
+    "title": "Candidiasis esophagus high mag.jpg",
+    "author": "CoRus13",
+    "url": "https://commons.wikimedia.org/wiki/File:Candidiasis_esophagus_high_mag.jpg",
+    "revision": 1112347388,
+    "license": "by-sa/4.0",
+    "sourceSHA256": "81d557e22fc9b2983746fd8ee826bf77d4864a2c2923ae94e6f226901e4e8fca",
+    "credit": "wsi/extra.html#pas2"
+  },
+  "basophil": {
+    "title": "Basophil (cell).jpg",
+    "author": "Makysm",
+    "url": "https://commons.wikimedia.org/wiki/File:Basophil_(cell).jpg",
+    "revision": 1180654141,
+    "license": "zero/1.0",
+    "sourceSHA256": "ac94f54eaf074de3a7286475761fad46b168b859f29e0af2903cd8a062ccd216",
+    "credit": "wsi/library.html#blood"
+  },
+  "pap": {
+    "title": "Benign urine cytology - 2a -- very high mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Benign_urine_cytology_-_2a_--_very_high_mag.jpg",
+    "revision": 821182490,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "6b2ee48fad235c7d9c2e93c0baad40964aa347ad16cf5bf617519a7913affa94",
+    "credit": "wsi/extra.html#pap"
+  },
+  "if": {
+    "title": "Lupus band test.jpg",
+    "author": "Emmanuelm at en.wikipedia",
+    "url": "https://commons.wikimedia.org/wiki/File:Lupus_band_test.jpg",
+    "revision": 1134391557,
+    "license": "by/3.0",
+    "sourceSHA256": "6e69ca68dc1c9a351da9c5c00711c3f82c4e33297cb2432aabafc9bd7fe68ae4",
+    "credit": "wsi/extra.html#if"
+  },
+  "neutrophil": {
+    "title": "Segmented neutrophil.jpg",
+    "author": "Makysm",
+    "url": "https://commons.wikimedia.org/wiki/File:Segmented_neutrophil.jpg",
+    "revision": 1209794306,
+    "license": "zero/1.0",
+    "sourceSHA256": "95a46c15b5cbe992f6ccf03328c790adad9bddeb2bdadd58a0ebd519a4811f4f",
+    "credit": "wsi/library.html#blood"
+  },
+  "ck": {
+    "title": "Intermediate trophoblast - lmwk - high mag.jpg",
+    "author": "Nephron",
+    "url": "https://commons.wikimedia.org/wiki/File:Intermediate_trophoblast_-_lmwk_-_high_mag.jpg",
+    "revision": 1213567678,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "45f73f6b7d20e30de575a07e616e251e1d0a77bc17f0de8cd8b005732dea236d",
+    "credit": "wsi/extra.html#ck"
+  },
+  "ihc": {
+    "title": "Immunohistochemistry for p16 in uterine papillary serous adenocarcinoma showing both nuclear and cytoplasmic staining.jpg",
+    "author": "Mikael Häggström",
+    "url": "https://commons.wikimedia.org/wiki/File:Immunohistochemistry_for_p16_in_uterine_papillary_serous_adenocarcinoma_showing_both_nuclear_and_cytoplasmic_staining.jpg",
+    "revision": 884073197,
+    "license": "zero/1.0",
+    "sourceSHA256": "ef222a43fbda93beb40bb9a1ec29957ce6584f88aa7d5bdbf362dd0b6c23906a",
+    "credit": "wsi/extra.html#ihc"
+  },
+  "sem": {
+    "title": "Bronchiolar epithelium 3 - SEM.jpg",
+    "author": "Charles Daghlian",
+    "url": "https://commons.wikimedia.org/wiki/File:Bronchiolar_epithelium_3_-_SEM.jpg",
+    "revision": 834894388,
+    "license": "mark/1.0",
+    "sourceSHA256": "f67a4a40017b284d48384b10f85299f54605eccd6f7c34acfbb5a0cdc613346e",
+    "credit": "wsi/extra.html#sem"
+  },
+  "iron": {
+    "title": "Kupffer cell with hemosiderin and hepatocyte with lipofuscin, iron stain.jpg",
+    "author": "Mikael Häggström",
+    "url": "https://commons.wikimedia.org/wiki/File:Kupffer_cell_with_hemosiderin_and_hepatocyte_with_lipofuscin%2C_iron_stain.jpg",
+    "revision": 1056149359,
+    "license": "zero/1.0",
+    "sourceSHA256": "9b171d531a9f08bbece31860c2988701cbfdeb189cb74fa1bb94b0937fcfa19c",
+    "credit": "wsi/extra.html#iron"
+  },
+  "eosinophil": {
+    "title": "Eosinophil (cell).jpg",
+    "author": "Makysm",
+    "url": "https://commons.wikimedia.org/wiki/File:Eosinophil_(cell).jpg",
+    "revision": 1198830732,
+    "license": "zero/1.0",
+    "sourceSHA256": "aa51cc222348b638b24b11139ad51de7c4a1d23bbf240c732bc7c59fa01ec6d5",
+    "credit": "wsi/library.html#blood"
+  },
+  "alt1": {
+    "title": "Fundic gland polyp (2).jpg",
+    "author": "KGH (attributed on Wikimedia Commons)",
+    "url": "https://commons.wikimedia.org/wiki/File:Fundic_gland_polyp_%282%29.jpg",
+    "revision": 1263002915,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "45d8f4a47c4194bfbe43efec1f73e76aa234ae869d1cf8f5fe4513d5a06c566e",
+    "credit": "wsi/extra.html#alt1"
+  },
+  "fish": {
+    "title": "HER2 FISH with 2 HER2 signals and 3 CEP17 signals.png",
+    "author": "Halilovic A, Verweij DI, Simons A, Stevens-Kroef MJPL, Vermeulen S, Elsink J · cropped and annotated by Mikael Häggström",
+    "url": "https://commons.wikimedia.org/wiki/File:HER2_FISH_with_2_HER2_signals_and_3_CEP17_signals.png",
+    "revision": 1268363806,
+    "license": "by/4.0",
+    "sourceSHA256": "4f7af2f8330355f55299a00fe94818fae95fbd1a7c50b98b863def29c95ae355",
+    "credit": "wsi/extra.html#fish"
+  },
+  "alt6": {
+    "title": "Breast fibradenoma (2).jpg",
+    "author": "KGH (attributed on Wikimedia Commons)",
+    "url": "https://commons.wikimedia.org/wiki/File:Breast_fibradenoma_%282%29.jpg",
+    "revision": 977637674,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "2b3ccdba8adedc95f7c73f0d238996b0312caa3bf101cb108fee4456b70cb379",
+    "credit": "wsi/extra.html#alt6"
+  },
+  "her": {
+    "title": "HER2 immunohistochemistry with 3 plus pattern.png",
+    "author": "Nitta H, Kelly BD, Padilla M, Wick N, Brunhoeber P, Bai I",
+    "url": "https://commons.wikimedia.org/wiki/File:HER2_immunohistochemistry_with_3_plus_pattern.png",
+    "revision": 1139218324,
+    "license": "by/2.5",
+    "sourceSHA256": "74ea388c7ef02db6a0a49799b9eed964bfd13a28d97d734afb24f329da11b560",
+    "credit": "wsi/extra.html#her"
+  },
+  "pas": {
+    "title": "Gastric signet ring cell carcinoma histopatholgy (2) PAS stain.jpg",
+    "author": "KGH (attributed on Wikimedia Commons)",
+    "url": "https://commons.wikimedia.org/wiki/File:Gastric_signet_ring_cell_carcinoma_histopatholgy_%282%29_PAS_stain.jpg",
+    "revision": 1268069196,
+    "license": "by-sa/3.0",
+    "sourceSHA256": "50bc7d445a20c4b0c98b768f825b376d382c4efa71cb6fae9502b71a11e28ad7",
+    "credit": "wsi/extra.html#pas"
+  },
+  "monocyte": {
+    "title": "Monocyte (cell).jpg",
+    "author": "Makysm",
+    "url": "https://commons.wikimedia.org/wiki/File:Monocyte_(cell).jpg",
+    "revision": 1194151931,
+    "license": "zero/1.0",
+    "sourceSHA256": "bcb478da462702d632cd91b2a05a1a5103b3660c2d8e518ee754bf4483aba4cc",
+    "credit": "wsi/library.html#blood"
+  },
+  "lymph": {
+    "title": "Lymph.jpg",
+    "author": "Makysm",
+    "url": "https://commons.wikimedia.org/wiki/File:Lymph.jpg",
+    "revision": 1201840035,
+    "license": "zero/1.0",
+    "sourceSHA256": "1071157c3dcc556b6345e9c707d9e8872c16e4db2836f25a16e72c7373b77072",
+    "credit": "wsi/library.html#blood"
+  },
+  "congo": {
+    "title": "Small bowel duodenum with amyloid deposition congo red 10X.jpg",
+    "author": "Michael Feldman, MD, PhD University of Pennsylvania School of Medicine",
+    "url": "https://commons.wikimedia.org/wiki/File:Small_bowel_duodenum_with_amyloid_deposition_congo_red_10X.jpg",
+    "revision": 953200003,
+    "license": "by/2.0",
+    "sourceSHA256": "5b278ef7879e40ba8772112f6a23e815f5bec640a0a85a41624b155b99ee1e73",
+    "credit": "wsi/extra.html#congo"
+  }
+}

@@ -1,3 +1,12 @@
+Media credits and reuse
+Search sources.html by name, file, folder or licence. Follow the individual
+links for creator names, source records, changes, citations and terms.
+CC BY-SA media retain the indicated version of their source licence across
+all adapted image files, including crops and smaller preview images.
+See https://creativecommons.org/licenses/by-sa/3.0/ and
+https://creativecommons.org/licenses/by-sa/4.0/.
+For screenshots in the repository see docs/image-credits.md.
+
 PathoSlideUI Variable is a renamed glyph subset of Pretendard Variable (OFL 1.1).
 Source font copyright © 2023 Kil Hyung-jin. Changes include glyph subsetting,
 removal of hints and WOFF2 packaging for the resident teaching workstation.
@@ -376,7 +385,7 @@ CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
 
 Additional tissue images and microscopy in wsi/ and lesions/
 See wsi/extra.html for individual authors, DOI, source links, transformations and licenses.
-NCI IDC whole slides and crops. GTEx and HCMI-CMDC CC BY 4.0, TCGA CC BY 3.0. CPTAC-CCRCC (including lesions/second-11.webp), CPTAC-GBM and CPTAC-PDA CC BY 3.0. Other included CPTAC slides CC BY 4.0. See wsi/collections.html for DICOM dataset authors, titles, identifiers, licenses and changes. KGH and Nephron photographs CC BY-SA 3.0, Michael Feldman CC BY 2.0, AFIP public domain. The original licenses apply to the derived image files.
+NCI IDC whole slides and crops. GTEx and HCMI-CMDC CC BY 4.0, TCGA CC BY 3.0. CPTAC-CCRCC (including lesions/second-11.webp), CPTAC-GBM and CPTAC-PDA CC BY 3.0. Other included CPTAC slides CC BY 4.0. See wsi/collections.html for DICOM dataset authors, titles, identifiers, licenses and changes. KGH and Nephron photographs CC BY-SA 3.0, Michael Feldman CC BY 2.0. The original licenses apply to the derived image files.
 lesions/ihc.webp — Mikael Häggström, CC0. See wsi/extra.html#ihc.
 lesions/if.webp — Emmanuelm at English Wikipedia, CC BY 3.0. See wsi/extra.html#if.
 lesions/fish.webp — Halilovic A, Verweij DI, Simons A, Stevens-Kroef MJPL, Vermeulen S, Elsink J (2019). doi:10.1038/s41598-019-48212-2. Cropped and annotated by Mikael Häggström., CC BY 4.0. See wsi/extra.html#fish.
@@ -408,6 +417,12 @@ image. Unmodified source archives are linked from the per-dataset pages.
   Human Reference Atlas, BodyParts3D, NCI Imaging Data Commons and UCL
   Synchrotron Reference Brain Template. See specimens/human.html for the
   individual credits, DOI, license, selection and changes to each resource.
+- specimens/barrier-*.vol and barrier.webp. CellMap Project Team, Nirmala
+  Iyer, Wei-Ping Li, Kayvon Pedram, Stephan Preibisch, Wei Qiu, Eric T.
+  Trautman and Guoqiang Yu (2024), © Howard Hughes Medical Institute,
+  Janelia Research Campus, https://doi.org/10.25378/janelia.24164004.v1.
+  Mouse kidney glomerulus FIB-SEM. Three nested fields, lossless compression,
+  estimated surfaces and preview, CC BY 4.0. See specimens/barrier.html.
 - specimens/em-*, human-em-*. HHMI Janelia CellMap, COSEM. Selected FIB-SEM
   image and annotation subvolumes, surface meshes, and rendered previews.
   See specimens/em.html for authors, source identifiers and CC BY 4.0.
@@ -426,8 +441,11 @@ image. Unmodified source archives are linked from the per-dataset pages.
   names, credits and limitations are listed in specimens/blood.html.
 - specimens/ih-*.webp and specimens/assay-*.webp. Selected journal figure
   panels, cropped and encoded as WebP. Navigation previews are resized.
-  CC BY 4.0. Credits, copyright notices, DOI, licence and panel selections
-  for each of the 10 publications are in specimens/assays.html.
+  CC BY 4.0 except Cabibi et al., © 2016, Figure 1A–C (ih-cle-A,
+  ih-cle-B, lesions/alc.webp, card-alc and assay-barrett previews),
+  https://doi.org/10.18632/oncotarget.10291, CC BY 2.5,
+  https://creativecommons.org/licenses/by/2.5/. Full credits, copyright
+  notices, DOI, licence and panel selections for each of the 12 publications are in specimens/assays.html.
   The figure shown in docs/assays.jpg is adapted from Forster-Sack et al.
   (2024), Figure 1, https://doi.org/10.1002/2056-4538.12362, CC BY 4.0.
 - specimens/bm-*.jpg and selected annotations. Höfener et al. (2026),

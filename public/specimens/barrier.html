@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사구체 여과장벽 · 영상 출처와 이용 조건 · Patho Slide</title>
+<style>
+body{margin:5vh auto;max-width:810px;padding:0 5%;font:15px/1.7 system-ui;color:#202c37;word-break:keep-all;overflow-wrap:anywhere}
+a{color:#155594}h1{font-size:24px}h2{font-size:18px;margin-top:1.8em}th,td{text-align:left;border-bottom:1px solid #cdd5dc;padding:6px 12px 6px 0}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+@media(max-width:540px){th,td{font-size:12px;padding-right:5px}}
+</style>
+<main>
+<a href="../#anatomy/barrier">여과장벽 실습으로</a>
+<h1>생쥐 사구체 · 연속 전자현미경 영상</h1>
+<p lang="en">CellMap Project Team, Nirmala Iyer, Wei-Ping Li, Kayvon Pedram, Stephan Preibisch, Wei Qiu, Eric T. Trautman, Guoqiang Yu (2024).
+<cite>Near-isotropic, reconstructed volume electron microscopy (FIB-SEM) of mouse kidney glomerulus (jrc_mus-kidney-glomerulus-2)</cite>, v1. Howard Hughes Medical Institute, Janelia Research Campus.
+<a href="https://doi.org/10.25378/janelia.24164004.v1">doi.org/10.25378/janelia.24164004.v1</a>.</p>
+<p>© Howard Hughes Medical Institute, Janelia Research Campus, CellMap.
+원영상과 발췌 구역, 미리보기, 추정 표면은 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 조건을 따릅니다.
+<a href="https://registry.opendata.aws/janelia-cosem/">AWS Open Data</a> ·
+<a href="https://janelia-cosem-datasets.s3.us-east-1.amazonaws.com/jrc_mus-kidney-glomerulus-2/jrc_mus-kidney-glomerulus-2.zarr/recon-1/em/fibsem-uint8/.zattrs">원자료 좌표계</a> ·
+<a href="https://github.com/Moonflute/patho-slide/tree/main/scripts/barrier">가공 코드와 원자료 범위</a></p>
+<h2>세 시야의 관계</h2>
+<p>3개월령 야생형 C57BL/6 생쥐의 사구체 한 부분입니다. 같은 모세혈관 고리의 일부를 서로 다른 간격으로 관찰합니다.</p>
+<table>
+<thead><tr><th>시야</th><th>간격</th><th>가로 × 세로 × 깊이</th><th>시작점 X, Y, Z (nm)</th></tr></thead>
+<tbody>
+<tr><td><a href="../#anatomy/barrier">고리</a> s4</td><td>64 nm</td><td>192 × 176 × 80</td><td>4126, 9118, 3870</td></tr>
+<tr><td><a href="../#anatomy/barrier/wall">여과장벽</a> s2</td><td>16 nm</td><td>272 × 176 × 128</td><td>7430, 17350, 5318</td></tr>
+<tr><td><a href="../#anatomy/barrier/slit">발돌기</a> s0</td><td>4 nm</td><td>320 × 320 × 128</td><td>9344, 18304, 6144</td></tr>
+</tbody></table>
+<p>Patho Slide가 원본 피라미드의 8비트 값과 격자 중심 좌표를 유지해 세 구역을 잘라 무손실 압축했습니다. 간격은 이웃한 격자 중심의 거리입니다. s2와 s4는 원저자가 제공한 축소 영상입니다. 확대 시 기준 위치에서 가장 가까운 격자를 표시합니다. 점선은 다음 시야의 범위를 가리킵니다.</p>
+<h2>보이는 것과 해석의 한계</h2>
+<p>왼쪽 단면은 원자료의 명암 범위를 화면에 맞춰 표시합니다. 블록과 입체 모형의 흑백 절단면은 좌표에 따라 보간합니다. 입체 표면에는 평활화, 밝기 기준, 조명과 음영을 적용했습니다. 밝기 조절에 따라 구멍이 생기거나 닫힐 수 있습니다. 구조별 분할 주석은 사용하지 않았습니다.</p>
+<p>십자선은 같은 위치를 두 화면에 투영합니다. 입체 표면 뒤에 가려진 위치도 표시합니다. 거리는 단면에서 두 격자 중심 사이의 직선으로 잽니다. 절단 방향, 표본 수축, 구역 선택의 영향을 받으므로 진단과 정량 연구에 사용할 수 없습니다. 관찰 지점과 질문은 학습용이며 원저자나 병리 전문의가 검수한 주석이 아닙니다.</p>
+<p>사람 신장 H&amp;E, 특수염색, 면역형광, 전자현미경 사진은 각각 별도 자료입니다. 종과 표본이 다르며 병변의 전후 변화로 해석하지 않습니다.</p>
+<h2>형태 해설 참고 문헌</h2>
+<ul>
+<li><a href="https://doi.org/10.1007/s00441-019-03118-3">발세포의 입체 미세구조와 FIB-SEM</a></li>
+<li><a href="https://doi.org/10.1186/1471-2369-15-24">사구체 여과장벽의 구성 요소와 입체 관찰</a></li>
+</ul>
+</main></html>

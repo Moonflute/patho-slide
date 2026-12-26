@@ -101,7 +101,12 @@ try{
     await btn('다시 풀기')
     assert.equal(await get('.as-check p').count(),0)
   }
-  assert.equal(seen.size,73)
+  assert.equal(seen.size,84)
+  await jump('atlas/stain/barrett/cle-C~muc-Biv')
+  await ready('cle-C')
+  await ready('muc-Biv')
+  assert.deepEqual(await get('.rb-links a[href*="assays.html"]').evaluateAll(e=>e.map(a=>[a.hash,a.textContent.slice(-9)])),
+    [['#cle','CC BY 2.5'],['#muc','CC BY 4.0']])
   await jump('atlas/stain/lobular/ilc2-B~ilc1-D')
   await ready('ilc2-B')
   await ready('ilc1-D')
@@ -134,7 +139,7 @@ try{
   await btn('HER2 구조')
   await route('atlas/mol/1N8Z')
   assert.deepEqual(errors,[])
-  console.log('Verified',seen.size,'panels, 9 quizzes, independent pan, linked zoom, keyboard, links and 14 widths')
+  console.log('Verified',seen.size,'panels, 10 quizzes, independent pan, linked zoom, keyboard, links and 14 widths')
 }finally{
   if(errors.length)console.log(errors.slice(-4))
   await close()

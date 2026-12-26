@@ -6,6 +6,10 @@ const grid=(ids,columns,rows)=>{
   return Object.fromEntries(boxes.map((box,i)=>[ids[i],box]))
 }
 export const frames={
+  cle:grid('ABC',[[35,647],[703,1295],[1349,1962]],[[37,496]]),
+  // Lavery et al. Fig 4 A and B only. Keep all original on-image labels.
+  muc:grid(['Ai','Aii','Aiii','Aiv','Bi','Bii','Biii','Biv'],
+    [[46,348],[356,646],[653,938],[944,1250]],[[0,600],[608,1209]]),
   mmr:grid('ABCD',[[0,944],[959,1893]],[[0,826],[839,1662]]),
   artifact:{a:[0,0,415,1001],b:[424,0,898,553],c:[424,564,898,1001]},
   fibrosis:grid('ABCD'+'EFGH'+'IJKL',[[52,483],[490,919],[925,1353],[1359,1793]],[[44,402],[409,766],[774,1131]]),

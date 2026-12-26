@@ -249,6 +249,7 @@ export default function EMDesk({id,start,go,link,embedded:lesson}:Props){
             <p>{code?labels[code][3]:where}</p>
             <h3>광학현미경과 연결</h3><p>{why}</p>
             <button onClick={()=>go('diagram/'+(code==='lyso'?'C-07':topic))}>{lesson?'도식 나란히 비교':(code==='lyso'?'C-07':topic)+'　관련 실습'}<ChevronRight/></button>
+            <button onClick={()=>link('barrier')}>생쥐 사구체 · FIB-SEM<ChevronRight/></button>
             <a href={'./specimens/em.html#'+g.key} target="_blank" rel="noreferrer">원자료 및 가공 내역<ArrowUpRight/></a>
           </div>}
         </div>

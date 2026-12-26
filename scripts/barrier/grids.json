@@ -1,0 +1,44 @@
+{
+  "loop": {
+    "level": 4,
+    "offset": [
+      60,
+      142,
+      64
+    ],
+    "shape": [
+      80,
+      176,
+      192
+    ],
+    "sha256": "ace3c3c08f9c545235dcc728c6b77513674b3258c726f59b61af2bdb282402d8"
+  },
+  "wall": {
+    "level": 2,
+    "offset": [
+      332,
+      1084,
+      464
+    ],
+    "shape": [
+      128,
+      176,
+      272
+    ],
+    "sha256": "9155fc3dad951a5fbebb966594c1bd80576ea321ee40aca15fbce82adee12998"
+  },
+  "slit": {
+    "level": 0,
+    "offset": [
+      1536,
+      4576,
+      2336
+    ],
+    "shape": [
+      128,
+      320,
+      320
+    ],
+    "sha256": "baecf4ee8a18aa39353152cd0dd65b2514d7d63e5dcb17d8f13158cff4a3f40e"
+  }
+}

@@ -73,5 +73,17 @@ export const sizes={
   "ilc2-B":[1969,1197],
   "ilc2-C":[1987,1192],
   "ilc2-D":[1969,1192],
+  "cle-A":[612,459],
+  "cle-B":[592,459],
+  "cle-C":[613,459],
+  "muc-Ai":[302,600],
+  "muc-Aii":[290,600],
+  "muc-Aiii":[285,600],
+  "muc-Aiv":[306,600],
+  "muc-Bi":[302,601],
+  "muc-Bii":[290,601],
+  "muc-Biii":[285,601],
+  "muc-Biv":[306,601],
 } as const
 export type Plate=keyof typeof sizes
+export const credits:Record<string,string>={"mmr":"CC BY 4.0","artifact":"CC BY 4.0","fibrosis":"CC BY 4.0","spike":"CC BY 4.0","gbm":"CC BY 4.0","lung":"CC BY 4.0","mucin":"CC BY 4.0","nst1":"CC BY 4.0","nst2":"CC BY 4.0","er":"CC BY 4.0","ilc1":"CC BY 4.0","ilc2":"CC BY 4.0","cle":"CC BY 2.5","muc":"CC BY 4.0"}
