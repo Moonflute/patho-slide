@@ -11,6 +11,7 @@
     "test:browser": "npm run build && node tests/browser.mjs",
     "test:atlas": "node tests/atlas-browser.mjs && node tests/preview-browser.mjs",
     "test:human": "node tests/human-browser.mjs",
+    "test:published": "node tests/published.mjs",
     "test:serial": "node tests/serial-browser.mjs",
     "test:sections": "FULL_SECTIONS=1 node tests/human.test.mjs",
     "test:resident": "node tests/resident-browser.mjs",

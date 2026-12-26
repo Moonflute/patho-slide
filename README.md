@@ -165,6 +165,8 @@ npm run test:practical
 npm run test:release
 ```
 
+`npm run test:published`는 첫 화면부터 8개 주요 경로와 비교 패널의 출처를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
+
 브라우저 테스트는 실제 빌드를 임시 HTTP 서버의 `/patho-slide/` 경로에서 실행합니다. 시스템 Chromium이 없으면 `npx playwright install chromium`으로 설치하거나 `CHROMIUM_PATH`로 경로를 지정합니다. 별도 서버 없이 빌드만 하려면 `npm run build`를 사용합니다.
 
 ## 렌더링과 성능 확인

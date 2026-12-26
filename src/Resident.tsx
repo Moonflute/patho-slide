@@ -183,6 +183,19 @@ export default function Resident({path,close,go}:Props){
     rows.sort((a,b)=>rank(a.id)-rank(b.id))
   }
   const current=rows.find(r=>r.id===item)??rows[0]
+  useEffect(()=>{
+    const old=document.title
+    const selected=section.id!=='models'&&current
+    document.title=(selected?selected.title+' · ':'')+section.label+' — Patho Slide'
+    return ()=>{document.title=old}
+  },[section,current])
+  useEffect(()=>{
+    // Keep an explicit selection addressable. Typing a search must not
+    // replace the linked entry or reveal partial search text in the URL.
+    if(!/^#atlas(?:\/|$)/.test(location.hash))return
+    const link='#atlas/'+section.id+(item&&detail?'/'+item:'')
+    if(location.hash!==link)history.replaceState(history.state,'',location.pathname+location.search+link)
+  },[section,item,detail])
   useEffect(()=>{if(scroller.current)scroller.current.scrollTop=0},[section.id,current?.id])
   useEffect(()=>{
     dialog.current?.querySelector('.rb-index button[aria-current=true]')?.scrollIntoView({block:'nearest'})

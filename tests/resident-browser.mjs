@@ -122,6 +122,8 @@ try{
   for(const {pdb} of (live?molecules.slice(0,2):molecules)){
     await get('.rb-index button').filter({hasText:pdb}).first().click()
     await fine(pdb)
+    assert.equal(new URL(page.url()).hash,'#atlas/mol/'+pdb)
+    assert.match(await page.title(),/분자기전/)
     await get('.rb-parts button').nth(2).click()
     await wait('.rb-stage canvas[data-group="2"][data-quality=fine]')
   }
