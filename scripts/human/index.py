@@ -31,10 +31,16 @@ for name,spec in geo.items():out+='  '+json.dumps(name)+':'+json.dumps(spec,sepa
 records=[srb,*more]
 for name,it in sources.items():
  assert 'creativecommons.org/licenses/by/4.0' in str(it['license'])
- ref=it['source'];citation=html.escape(it['citation'])
+ # The LOD identifiers can return 404. Use the versioned publisher records.
+ ref=it['links'][0].split('/assets/')[0]+'/metadata.json'
+ citation=html.escape(it['citation'])
+ if name=='skin-epidermal-ridge':
+  # The supplied DOI resolves to Hair Follicle v1.2. Keep the original
+  # publisher metadata in sources.json, but cite the actual v1.3 record.
+  citation=citation.replace(it['doi']+'. ', '')+' <span lang="ko">원자료에 적힌 DOI는 다른 도해를 가리켜 이 판본의 HRA 등록 정보로 연결합니다.</span>'
  note='\n'.join(line.rstrip() for line in html.escape(it['change']).splitlines())
  links=' · '.join(f'<a href="{html.escape(link)}">{link.rsplit(".",1)[-1].upper()}</a>' for link in it['links'])
- records.append(f'<article id="{name}"><h2>{name} v{it["ver"]}</h2><p lang="en">{citation}</p><p><a href="{ref}">HRA 원자료</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · {links}</p><p class="source" lang="en">{note}</p></article>')
+ records.append(f'<article id="{name}"><h2>{name} v{it["ver"]}</h2><p lang="en">{citation}</p><p><a href="{ref}">HRA 등록 정보</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · {links}</p><p class="source" lang="en">{note}</p></article>')
 page="""<!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>해부 모델 및 조직 단위 출처 · Patho Slide</title>

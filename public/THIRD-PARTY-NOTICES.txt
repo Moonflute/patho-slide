@@ -376,7 +376,7 @@ CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
 
 Additional tissue images and microscopy in wsi/ and lesions/
 See wsi/extra.html for individual authors, DOI, source links, transformations and licenses.
-NCI IDC / CPTAC / GTEx CC BY 4.0, TCGA CC BY 3.0. KGH and Nephron photographs CC BY-SA 3.0, Michael Feldman CC BY 2.0, AFIP public domain. The original licenses apply to the derived image files.
+NCI IDC whole slides and crops. GTEx and HCMI-CMDC CC BY 4.0, TCGA CC BY 3.0. CPTAC-CCRCC (including lesions/second-11.webp), CPTAC-GBM and CPTAC-PDA CC BY 3.0. Other included CPTAC slides CC BY 4.0. See wsi/collections.html for DICOM dataset authors, titles, identifiers, licenses and changes. KGH and Nephron photographs CC BY-SA 3.0, Michael Feldman CC BY 2.0, AFIP public domain. The original licenses apply to the derived image files.
 lesions/ihc.webp — Mikael Häggström, CC0. See wsi/extra.html#ihc.
 lesions/if.webp — Emmanuelm at English Wikipedia, CC BY 3.0. See wsi/extra.html#if.
 lesions/fish.webp — Halilovic A, Verweij DI, Simons A, Stevens-Kroef MJPL, Vermeulen S, Elsink J (2019). doi:10.1038/s41598-019-48212-2. Cropped and annotated by Mikael Häggström., CC BY 4.0. See wsi/extra.html#fish.
@@ -388,7 +388,7 @@ lesions/sem.webp — Charles Daghlian, Dartmouth College, Public domain. See wsi
 lesions/pas2.webp — CoRus13, CC BY-SA 4.0. See wsi/extra.html#pas2.
 
 Additional whole-slide specimens and blood-smear images (release 20)
-See wsi/library.html for individual sources, authors, DOIs, original DICOM
+See wsi/collections.html and wsi/library.html for authors, DOIs, original DICOM
 objects and CC BY 3.0 / 4.0 licenses. GTEx Consortium, NCI CPTAC, TCGA
 Research Network and NCI HCMI-CMDC via NCI Imaging Data Commons. Tissue
 volumes only, rescaled or cropped and transcoded to WebP. Neutrophil,

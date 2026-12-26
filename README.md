@@ -100,7 +100,7 @@
 
 ## 실제 표본과 비교하기
 
-상단의 **전장 표본**에는 45장의 H&E 전장 스캔이 있습니다. 정상 참고 22장, 염증 4장, 양성 4장, 악성 15장입니다. 장기 이름이나 제공처를 검색하고, **관찰점 1·2**를 눌러 해설과 함께 관찰하세요. 각 분류는 원자료의 표본 설명을 따릅니다. 정상 참고는 비교용 표본으로 병리적 이상이 없음을 보증하지 않습니다.
+상단의 **전장 표본**에는 45장의 H&E 전장 스캔이 있습니다. [17개 DICOM 자료의 저자와 이용 조건](public/wsi/collections.html)을 표본별로 확인할 수 있습니다. 정상 참고 22장, 염증 4장, 양성 4장, 악성 15장입니다. 장기 이름이나 제공처를 검색하고, **관찰점 1·2**를 눌러 해설과 함께 관찰하세요. 각 분류는 원자료의 표본 설명을 따릅니다. 정상 참고는 비교용 표본으로 병리적 이상이 없음을 보증하지 않습니다.
 
 - [대뇌 피질](https://moonflute.github.io/patho-slide/#wsi/cortex), [피부](https://moonflute.github.io/patho-slide/#wsi/skin), [갑상선염](https://moonflute.github.io/patho-slide/#wsi/thyroiditis), [췌장염](https://moonflute.github.io/patho-slide/#wsi/pancreatitis), [전립선 샘 증식](https://moonflute.github.io/patho-slide/#wsi/bph), [관융모샘종](https://moonflute.github.io/patho-slide/#wsi/adenoma) 등 [추가 28장과 도말 사진 출처](https://moonflute.github.io/patho-slide/wsi/library.html)를 확인할 수 있습니다.
 - 위의 일곱 장기에서 **실제 표본**을 누르면 모의 절편 옆에 H&E 전장 슬라이드(WSI)가 열립니다. 대장 표본은 [CPTAC-COAD](https://doi.org/10.7937/TCIA.YZWQ-ZZ63)에서 정상 조직으로 분류한 스캔 한 장입니다. 실제 표본의 **가로 샘**과 **세로 샘**을 누르면 미리 찾은 위치를 열고 모형의 절단 방향을 맞춥니다.

@@ -35,13 +35,13 @@ export const newScans={
 } as const
 export const descriptions={
   cortex:{"topic":"CNS-01","group":"정상 참고","first":"cortex","other":"gbm","credit":"GTEx · CC BY 4.0","fit":[0.5056,0.5033,0.8867,0.8199]},
-  gbm:{"topic":"CNS-01","group":"악성","first":"cortex","other":"cortex","credit":"CPTAC · CC BY 4.0","fit":[0.497,0.5316,0.3109,0.4395]},
+  gbm:{"topic":"CNS-01","group":"악성","first":"cortex","other":"cortex","credit":"CPTAC · CC BY 3.0","fit":[0.497,0.5316,0.3109,0.4395]},
   skin:{"topic":"SK-01","group":"정상 참고","first":"skin","other":"melanoma","credit":"GTEx · CC BY 4.0","fit":[0.5085,0.5392,0.5616,0.7258]},
   melanoma:{"topic":"SK-01","group":"악성","first":"skin","other":"skin","credit":"CPTAC · CC BY 4.0","fit":[0.4764,0.4878,0.9111,0.9475]},
   thyroid:{"topic":"EN-01","group":"정상 참고","first":"thyroid","other":"thca","credit":"GTEx · CC BY 4.0","fit":[0.5326,0.5507,0.8114,0.5672]},
   thca:{"topic":"EN-01","group":"악성","first":"thyroid","other":"thyroid","credit":"TCGA · CC BY 3.0","fit":[0.5264,0.5059,0.8743,0.8841]},
   pancreas:{"topic":"HPB-06","group":"정상 참고","first":"pancreas","other":"pda","credit":"GTEx · CC BY 4.0","fit":[0.5129,0.4625,0.8435,0.834]},
-  pda:{"topic":"HPB-06","group":"악성","first":"pancreas","other":"pancreas","credit":"CPTAC · CC BY 4.0","fit":[0.529,0.4821,0.464,0.5395]},
+  pda:{"topic":"HPB-06","group":"악성","first":"pancreas","other":"pancreas","credit":"CPTAC · CC BY 3.0","fit":[0.529,0.4821,0.464,0.5395]},
   prostate:{"topic":"AND-01","group":"정상 참고","first":"prostate","other":"prad","credit":"GTEx · CC BY 4.0","fit":[0.4861,0.5211,0.5709,0.5905]},
   prad:{"topic":"AND-01","group":"악성","first":"prostate","other":"prostate","credit":"TCGA · CC BY 3.0","fit":[0.5207,0.5025,0.9784,0.9951]},
   bladder:{"topic":"GU-05","group":"정상 참고","first":"bladder","other":"blca","credit":"GTEx · CC BY 4.0","fit":[0.5008,0.4957,0.9769,0.8328]},

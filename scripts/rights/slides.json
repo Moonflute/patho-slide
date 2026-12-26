@@ -1,0 +1,333 @@
+[
+  {
+    "doi": "10.5281/zenodo.11099099",
+    "title": "GTEx: DICOM converted whole slide hematoxylin and eosin stained images from the Genotype-Tissue Expression (GTEx) Project",
+    "authors": [
+      "Clunie, David",
+      "GTEx Consortium",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Kim, Erika",
+      "Sutton, Granger",
+      "Fedorov, Andrey"
+    ],
+    "year": 2024,
+    "license": "cc-by-4.0",
+    "scans": [
+      "stomach",
+      "small",
+      "liver",
+      "kidney",
+      "lung",
+      "breast",
+      "ileum",
+      "mucosa",
+      "wall",
+      "cortex",
+      "skin",
+      "thyroid",
+      "pancreas",
+      "prostate",
+      "bladder",
+      "ovary",
+      "uterus",
+      "esophagus",
+      "cerebellum",
+      "spleen",
+      "thyroiditis",
+      "pancreatitis",
+      "prostatitis",
+      "esophagitis",
+      "bph",
+      "myoma",
+      "goiter"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12666759",
+    "title": "DICOM converted Slide Microscopy images for the CPTAC-BRCA collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2026,
+    "license": "cc-by-4.0",
+    "scans": [
+      "brca"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12666768",
+    "title": "DICOM converted Slide Microscopy images for the CPTAC-CCRCC collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2024,
+    "license": "cc-by-3.0",
+    "scans": [
+      "ccrcc"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12666775",
+    "title": "DICOM converted Slide Microscopy images for the CPTAC-CM collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2026,
+    "license": "cc-by-4.0",
+    "scans": [
+      "melanoma"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12666784",
+    "title": "DICOM converted Slide Microscopy images for the CPTAC-COAD collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2026,
+    "license": "cc-by-4.0",
+    "scans": [
+      "colon",
+      "coad"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12666788",
+    "title": "DICOM converted Slide Microscopy images for the CPTAC-GBM collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2024,
+    "license": "cc-by-3.0",
+    "scans": [
+      "gbm"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12666813",
+    "title": "DICOM converted Slide Microscopy images for the CPTAC-LUAD collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2026,
+    "license": "cc-by-4.0",
+    "scans": [
+      "luad",
+      "alveoli"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12666859",
+    "title": "DICOM converted Slide Microscopy images for the CPTAC-PDA collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2024,
+    "license": "cc-by-3.0",
+    "scans": [
+      "pda"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12689935",
+    "title": "DICOM converted Slide Microscopy images for the TCGA-PRAD collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2026,
+    "license": "cc-by-3.0",
+    "scans": [
+      "prad"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12689954",
+    "title": "DICOM converted Slide Microscopy images for the TCGA-OV collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2026,
+    "license": "cc-by-3.0",
+    "scans": [
+      "ovca"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12689958",
+    "title": "DICOM converted Slide Microscopy images for the TCGA-THCA collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2026,
+    "license": "cc-by-3.0",
+    "scans": [
+      "thca"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12689968",
+    "title": "DICOM converted Slide Microscopy images for the TCGA-UCEC collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2026,
+    "license": "cc-by-3.0",
+    "scans": [
+      "ucec"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12690002",
+    "title": "DICOM converted Slide Microscopy images for the TCGA-LIHC collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2026,
+    "license": "cc-by-3.0",
+    "scans": [
+      "lihc"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12690012",
+    "title": "DICOM converted Slide Microscopy images for the TCGA-ESCA collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2026,
+    "license": "cc-by-3.0",
+    "scans": [
+      "esca"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12690037",
+    "title": "DICOM converted Slide Microscopy images for the TCGA-STAD collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2026,
+    "license": "cc-by-3.0",
+    "scans": [
+      "stad"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.12690045",
+    "title": "DICOM converted Slide Microscopy images for the TCGA-BLCA collection",
+    "authors": [
+      "Clunie, David",
+      "Clifford, William",
+      "Pot, David",
+      "Wagner, Ulrike",
+      "Farahani, Keyvan",
+      "Kim, Erika",
+      "Fedorov, Andrey"
+    ],
+    "year": 2026,
+    "license": "cc-by-3.0",
+    "scans": [
+      "blca"
+    ]
+  },
+  {
+    "doi": "10.5281/zenodo.17381441",
+    "title": "HCMI-CMDC: DICOM converted whole slide images from the Human Cancer Models Initiative (HCMI) Cancer Model Development Center (CMDC)",
+    "authors": [
+      "Clifford, William",
+      "Clunie, David",
+      "Fedorov, Andrey"
+    ],
+    "year": 2026,
+    "license": "cc-by-4.0",
+    "scans": [
+      "adenoma"
+    ]
+  }
+]

@@ -29,7 +29,7 @@ export function pairFor(key:ScanKey){
   const base=Object.keys(companions) as (keyof typeof companions)[]
   const first=base.find(k=>k===key||companions[k]===key)!
   const extra=key!==first
-  const credit=key==='lihc'||key==='stad'?'TCGA · CC BY 3.0':
+  const credit=key==='lihc'||key==='stad'?'TCGA · CC BY 3.0':key==='ccrcc'?'CPTAC · CC BY 3.0':
     (extra?key!=='ileum':key==='colon')?'CPTAC · CC BY 4.0':'GTEx · CC BY 4.0'
   const link=extra?'./wsi/extra.html#'+key:'./wsi/source.html'+(first==='colon'?'':'#gtex')
   return {extra,first,other:extra?first:companions[first],credit,link}
