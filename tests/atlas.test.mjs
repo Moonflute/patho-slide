@@ -1,3 +1,4 @@
+import {tileFile} from '../src/tileFile.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -90,12 +91,21 @@ test('high-resolution windows are complete and meet the base level at every edge
     const scan=scanFor(key)
     for(let y=0;y*detailSpan<scan.height;y++)for(let x=0;x*detailSpan<scan.width;x++){
       if(!detailed(key,x,y))continue
-      const file='../public/wsi/'+key+'/detail/'+y+'/'+x+'.webp'
+      const file='../public/wsi/'+key+'/'+tileFile(key,'detail/'+y+'/'+x)
       const b=readFileSync(new URL(file,import.meta.url))
-      assert.equal(b.toString('ascii',8,16),'WEBPVP8 ')
-      assert.equal(b.readUInt32LE(16)+20+(b.readUInt32LE(16)%2),b.length)
-      assert.ok(Math.abs((b.readUInt16LE(26)&16383)-4*Math.min(detailSpan,scan.width-x*detailSpan))<=1)
-      assert.ok(Math.abs((b.readUInt16LE(28)&16383)-4*Math.min(detailSpan,scan.height-y*detailSpan))<=1)
+      let w,h
+      if(file.endsWith('.avif')){
+        assert.equal(b.toString('ascii',4,12),'ftypavif')
+        const pos=b.indexOf('ispe')
+        assert.ok(pos>0)
+        w=b.readUInt32BE(pos+8);h=b.readUInt32BE(pos+12)
+      }else{
+        assert.equal(b.toString('ascii',8,16),'WEBPVP8 ')
+        assert.equal(b.readUInt32LE(16)+20+(b.readUInt32LE(16)%2),b.length)
+        w=b.readUInt16LE(26)&16383;h=b.readUInt16LE(28)&16383
+      }
+      assert.ok(Math.abs(w-4*Math.min(detailSpan,scan.width-x*detailSpan))<=1)
+      assert.ok(Math.abs(h-4*Math.min(detailSpan,scan.height-y*detailSpan))<=1)
       count++
     }
     for(const second of [true,false]){
@@ -105,7 +115,7 @@ test('high-resolution windows are complete and meet the base level at every edge
         if(!shift)assert.equal(quality,'detail')
         assert.ok(tiles.length<=64)
         assert.equal(tiles.length,new Set(tiles.map(t=>t.key)).size)
-        for(const {key:tile} of tiles)readFileSync(new URL('../public/wsi/'+key+'/'+tile+'.webp',import.meta.url))
+        for(const {key:tile} of tiles)readFileSync(new URL('../public/wsi/'+key+'/'+tileFile(key,tile),import.meta.url))
       }
     }
   }

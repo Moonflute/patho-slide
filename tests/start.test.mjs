@@ -10,6 +10,8 @@ import {kind} from '../src/studio/optics.ts'
 import {findCase} from '../src/cases/directory.ts'
 import {findStudy,studies} from '../src/clinical/directory.ts'
 import {stains} from '../src/gallery.ts'
+import {startIndex} from '../scripts/start-index.mjs'
+import * as shelf from '../src/start/shelf.ts'
 
 test('all seven tasks are opt-in and all entry previews are small',()=>{
   const list=Object.keys(modules)
@@ -29,7 +31,7 @@ test('all seven tasks are opt-in and all entry previews are small',()=>{
 })
 test('organ shelf covers every WSI exactly once, with real links and no false pairs',()=>{
   const topics=parsePlan(readFileSync('PLAN.md','utf8'))
-  assert.deepEqual([organs.length,sampleCount,readingCount,caseCount],[18,45,23,39])
+  assert.deepEqual([organs.length,sampleCount,readingCount,caseCount],[18,45,23,56])
   const keys=organs.flatMap(o=>o.list)
   assert.deepEqual(keys.toSorted(),Object.keys(scans).toSorted())
   assert.ok(codes(keys))
@@ -51,5 +53,57 @@ test('organ shelf covers every WSI exactly once, with real links and no false pa
       assert.ok(o.task)
       assert.equal(findCase(o.caseId).organ,o.key)
     }
+  }
+})
+
+test('the generated first screen has the latest links without loading each content module',()=>{
+  assert.equal(readFileSync('src/start/shelfData.ts','utf8'),startIndex())
+  assert.deepEqual(organs,JSON.parse(JSON.stringify(shelf.organs)))
+})
+test('Korean used on the start screen is included in the first of two disjoint font ranges',()=>{
+  const css=readFileSync('src/font.css','utf8')
+  const ranges=[...css.matchAll(/unicode-range:([A-F0-9U+,-]+)/g)].map(([,list])=>{
+    const points=new Set()
+    for(const span of list.split(',')){
+      const [a,b=a]=span.slice(2).split('-').map(s=>parseInt(s,16))
+      assert.ok(a<=b)
+      for(let i=a;i<=b;i++)points.add(i)
+    }
+    return points
+  })
+  assert.equal(ranges.length,2)
+  const [home,detail]=ranges
+  assert.ok(detail.size&&home.isDisjointFrom(detail))
+  for(const file of ['src/start/Start.tsx','src/start/index.ts','src/start/shelfData.ts','src/main.tsx','src/loadView.tsx','index.html']){
+    const korean=readFileSync(file,'utf8').match(/[가-힣]/g)
+    for(const char of new Set(korean))assert.ok(home.has(char.charCodeAt(0)),file+' '+char)
+  }
+})
+
+test('photographic and molecular navigation previews retain the actual study references',async()=>{
+  const {catalogue}=await import('../src/modelIndex.ts')
+  const {molecules}=await import('../src/molecules.ts')
+  const {bloodTerms}=await import('../src/marrow/dictionary.ts')
+  const {modelGroup,groups}=await import('../src/start/groups.ts')
+  const {normalForReading}=await import('../src/wsi.ts')
+  const list=catalogue(parsePlan(readFileSync('PLAN.md','utf8')))
+  assert.deepEqual(groups.models.map(g=>list.filter(m=>modelGroup(m.type)===g).length),[48,18,7,157,8,30])
+  const names=[...Object.keys(scans).map(k=>'slide-'+k),...molecules.map(r=>'pdb-'+r.pdb),
+    ...bloodTerms.filter(r=>!r.id.startsWith('pbc-')).map(r=>'bm-guide-'+r.id)]
+  assert.equal(new Set(names).size,117)
+  let bytes=0
+  for(const name of names){
+    const file=readFileSync('public/specimens/'+name+'.webp')
+    assert.equal(file.toString('ascii',8,16),'WEBPVP8 ')
+    assert.equal(file.readUInt16LE(26)&16383,96)
+    assert.equal(file.readUInt16LE(28)&16383,96)
+    bytes+=file.length
+  }
+  assert.ok(bytes<265000)
+  for(const {key} of readings){
+    const normal=normalForReading(key)
+    assert.equal(kind(normal),'정상 참고')
+    assert.equal(pairFor(normal).first,pairFor(key).first)
+    assert.notEqual(kind(key),'정상 참고')
   }
 })

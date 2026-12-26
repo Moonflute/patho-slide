@@ -18,7 +18,7 @@ const route=hash=>page.waitForFunction(hash=>location.hash==='#'+hash,hash)
 const pressed=async name=>assert.equal(await button(name).getAttribute('aria-pressed'),'true',name)
 async function layout(){
   const issues=await page.evaluate(()=>{
-    const sel='body,.sh-home,.sh-header,.sh-header nav,.sh-frame,.sh-head,.sh-scroll,.sh-primary,.sh-other,.sh-select,.sh-caption,.sh-foot,.sh-organ,.sh-organ button,.sh-browse,.sh-filters,.sh-open,.sh-kind,.sh-open strong,.sh-list,.sh-guide,.ps-menubar,.topbar'
+    const sel='body,.sh-home,.sh-header,.sh-header nav,.sh-frame,.sh-head,.sh-scroll,.sh-primary,.sh-other,.sh-select,.sh-caption,.sh-foot,.sh-organ,.sh-organ button,.sh-browse,.sh-filters,.sh-open,.sh-kind,.sh-open strong,.sh-scores,.sh-groups,.sh-shortcuts,.sh-list,.sh-guide,.ps-menubar,.topbar'
     return [...document.querySelectorAll(sel)].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.clientWidth,e.scrollWidth])
   })
   assert.deepEqual(issues,[])
@@ -54,7 +54,7 @@ try{
   })
   console.log('Home on cold local load',downloads)
   assert.deepEqual(downloads.assets,['home-adenoma.webp','home-kidney.webp','home-mucosa.webp','human-heart.webp'])
-  assert.deepEqual(files.filter(f=>/\/wsi\/|\.vol$|\.wasm$|\/assets\/(Studio|HumanAtlas|Laboratory|Resident|Browse|Protein|CaseViewer)-/.test(f)),[])
+  assert.deepEqual(files.filter(f=>/\/wsi\/|\.vol$|\.wasm$|\/assets\/(patho-ui-detail|reading|wsi|caseCatalog|personal|Studio|HumanAtlas|Laboratory|Resident|Browse|Protein|CaseViewer)-/.test(f)),[])
   for(const w of [1920,1280,1221,1130,1021,980,861,820,780,721,720,627,540,410,390,374,360,320]){
     await size(w,Math.max(608,Math.min(w,875)))
     await layout()
@@ -118,7 +118,7 @@ try{
   await wait('.sh-home')
   assert.equal(await search.inputValue(),'')
   const modes=['slides','pairs','models','stain','hem','mol']
-  const counts=[45,62,268,26,66,14]
+  const counts=[45,79,268,26,66,31]
   for(const [i,m] of modes.entries()){
     if(i<3)await get('.sh-'+m).click()
     else await get('.sh-other button').nth(i-3).click()
@@ -137,8 +137,8 @@ try{
     }
     if(m==='pairs'){
       await organ.selectOption('breast')
-      await count(9)
-      await category.selectOption('증례 비교')
+      await count(11)
+      await get('.sh-groups button').filter({hasText:'증례 비교'}).click()
       await count(8)
       await result('cases-sampling').click()
       await wait('.dx-pane')

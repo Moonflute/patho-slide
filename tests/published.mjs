@@ -7,7 +7,12 @@ const errors=[],failed=[]
 const routes=[
   ['', '.sh-task',3],
   ['start/slides/kidney','.sh-item',2],
+  ['start/mol/lab','.sh-item[data-id=cases-her2-blocks] img'],
   ['start/models','.sh-item[data-id=models-gross-heart]'],
+  ['start/models/measured','.sh-gallery .sh-item',18],
+  ['start/pairs/read','[data-id=read-adenoma] .sh-half img',2],
+  ['start/hem/cells','.sh-item[data-id=hem-segmented_neutrophil] img'],
+  ['start/mol/3d','.sh-item[data-id=mol-1M17] img'],
   ['slide/mucosa', '.ps-pane[data-slide=mucosa] .ps-plate[data-quality=fine]'],
   ['slide/adenoma~mucosa','.ps-plate[data-quality=fine]',2],
   ['anatomy/kidney','.ha-render[data-model=kidney] canvas[data-quality=fine]'],
@@ -32,6 +37,10 @@ const routes=[
   ['atlas/stain/mmr/artifact-b~artifact-c','.as-field[data-state=ready]',2],
   ['atlas/stain/barrett/cle-C~muc-Biv','.as-field[data-state=ready]',2],
   ['atlas/stain/lobular','.as-field[data-state=ready]',2],
+  ['atlas/cases/her2-blocks/herFish~herOther','.dx-pane[data-item=herOther] .dx-field[data-state=ready]'],
+  ['atlas/cases/colon-mmr','.dx-pane[data-item=colonMorph] .dx-field[data-state=ready]'],
+  ['atlas/cases/glioma-idh','.dx-pane[data-item=idhFirst] .dx-field[data-state=ready]'],
+  ['atlas/cases/alk-rna','.dx-pane[data-item=alkNoI] .dx-field[data-state=ready]'],
   ['atlas/cases/sampling','.dx-pane:is([data-item=fad1],[data-item=dcis1]) .dx-field[data-state=ready]',2],
   ['atlas/cases/met','.dx-pane:is([data-item=papck],[data-item=trisomy]) .dx-field[data-state=ready]',2],
   ['atlas/cases/interstitium','.dx-pane:is([data-item=renal],[data-item=ain]) .dx-field[data-state=ready]',2],
@@ -61,6 +70,15 @@ try{
       assert.equal(await page.locator('.sh-organ[role=group]').count(),18)
       assert.ok(!await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('.vol')||e.name.includes('/wsi/'))))
     }
+    if(route.startsWith('start/')){
+      const example=page.locator(selector).nth(count-1)
+      await example.evaluate(async item=>{
+        const image=item instanceof HTMLImageElement?item:item.querySelector('img')
+        if(!image)throw Error('Missing preview')
+        image.loading='eager'
+        await image.decode()
+      })
+    }
     if(route==='anatomy/volume/brain'){
       await page.getByRole('button',{name:'0.4 mm · 14.4 MB'}).click()
       await page.locator('.mp-panels[data-study=detail] .mp-ray canvas[data-quality=fine]').waitFor()
@@ -79,8 +97,8 @@ try{
     assert.match(await page.locator('body').textContent(),doc==='blood'?/snkd93bnjr/:doc==='marrow'?/14933087/:doc==='assays'?/10\.7717\/peerj\.4341/:/2HYY/)
   }
   assert.ok((await page.goto(url+'specimens/cases.html')).ok())
-  assert.equal(await page.locator('article[id]').count(),21)
-  assert.equal(await page.locator('article li[id]').count(),93)
+  assert.equal(await page.locator('article[id]').count(),33)
+  assert.equal(await page.locator('article li[id]').count(),197)
   assert.ok((await page.goto(url+'specimens/tissue.html')).ok())
   assert.equal(await page.locator('article[id]').count(),3)
   assert.match(await page.locator('#tubule').innerText(),/2.461632/)
@@ -96,6 +114,14 @@ try{
   assert.equal(await page.locator('tbody tr:visible').getAttribute('data-term'),'by/3.0')
   await search.fill(url+'specimens/cases/papck.webp')
   await page.locator('#case-8606058').waitFor()
+  await search.fill('slide-adenoma.webp')
+  await page.locator('#slide-adenoma').waitFor()
+  await search.fill('bm-guide-spicule.webp')
+  await page.locator('#marrow').waitFor()
+  await search.fill('pdb-1M17.webp')
+  await page.locator('#atoms').waitFor()
+  await search.fill('case-herMorph.webp')
+  await page.locator('#case-6854277').waitFor()
   await search.fill('tissue-insulin.webp')
   await page.locator('#tissue-acinus').waitFor()
   await search.fill('barrier-slit.vol')

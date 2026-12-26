@@ -1,3 +1,4 @@
+import {camera,pigment} from './sculptPose.ts'
 import {materials,coefficients,withLobes} from './materials'
 import type {unpackMesh} from './meshData'
 import {anchors,type Anchor} from './atlasLabels'
@@ -203,10 +204,7 @@ function upload(gl:GL,{vertices,indices}:ReturnType<typeof unpackMesh>){
   }}
 }
 
-export function camera({yaw,pitch}:Pose){
-  const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch)
-  return [c,-s*b,s*a, 0,a,b, -s,-c*b,c*a]
-}
+export {camera}
 export type Display={group:number;cut:number|null;axis:number;separation?:number;palette?:Float32Array;focus?:number;direction?:number[]}
 export type Pose={yaw:number;pitch:number;zoom:number;x:number;y:number;pivot?:[number,number,number]}
 type Hooks={
@@ -434,11 +432,7 @@ export type Orbit=ReturnType<typeof orbit>
 export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hooks){
   const abort=new AbortController(),{signal}=abort
   canvas.addEventListener('webglcontextlost',()=>hooks.status('failed'),{signal})
-  const colors=new Float32Array(Math.max(64,spec.materials.length*4))
-  for(const [i,[hex,group]] of spec.materials.entries()){
-    const n=parseInt(hex,16)
-    colors.set([(n>>16)/255,((n>>8)&255)/255,(n&255)/255,group],i*4)
-  }
+  const colors=pigment(spec.materials)
   let generation=0,refined=-1,mapW=0,mapH=0,ids:Uint8Array=new Uint8Array()
   const gl=hasAcceleration()?canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'high-performance'}):null
   const context=gl?null:canvas.getContext('2d')

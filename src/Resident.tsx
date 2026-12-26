@@ -2,7 +2,7 @@ import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {ArrowUpRight,BookOpenText,Box,Droplet,ChevronLeft,ChevronRight,Columns2,Dna,ExternalLink,Eye,EyeOff,FlaskConical,Microscope,Search,Star,X} from 'lucide-react'
 import {sections,byID,terms,normalize,flagKey} from './residentIndex'
 import {readLocal,writeLocal} from './plane'
-import {pairFor,scans,scanNotes,type ScanKey} from './wsi'
+import {normalForReading,pairFor,scans,scanNotes,type ScanKey} from './wsi'
 import {dyes} from './stainLab'
 import {stains} from './gallery'
 import {hasSculpt} from './SculptLink'
@@ -16,6 +16,7 @@ import type {Stain} from './anatomy'
 import {studies,findStudy,type Lesson} from './clinical/directory'
 import {findCase,type Course} from './cases/directory'
 import {caseEntry} from './cases/topics'
+import {forProtein,isInvestigation} from './cases/investigations'
 import './resident.css'
 
 import {loadView} from './loadView'
@@ -35,13 +36,18 @@ function Source({href,children}:{href:string;children:ReactNode}){
 function Field({code,um,point,go,label,hide}:{hide:boolean;code:ScanKey;um:number;point:number;go:Props['go'];label:string}){
   const {credit,link}=pairFor(code)
   const [error,failed]=useState(false)
+  function visit(){
+    const scan=scans[code],[x,y]=scan.points[point]
+    const w=document.querySelector('.ps-pane.current .ps-field')?.clientWidth||Math.max(290,innerWidth-(innerWidth>800?285:0))
+    go('slide/'+[code,x*scan.mpp,y*scan.mpp,um/w,0].join('/'))
+  }
   return <div className="rb-scan">
-    <button className="rb-field" aria-label={label+' 전장 표본 열기'} onClick={()=>go('wsi/'+code,undefined,{point,um})}>
+    <button className="rb-field" aria-label={label+' 전장 표본 열기'} onClick={visit}>
       {windowTiles(code,um,point).map(t=><img key={t.src} {...t} alt="" draggable="false" onError={()=>failed(true)}/>)}
       <strong>{label}</strong><span>{um/4} µm</span>
       {error&&<em>일부 타일 누락 · 전장에서 확인</em>}
     </button>
-    <div><Source href={link}>{credit}</Source><button onClick={()=>go('wsi/'+code,undefined,{point,um})}>전장 열기<ArrowUpRight/></button></div>
+    <div><Source href={link}>{credit}</Source><button onClick={visit}>전장 열기<ArrowUpRight/></button></div>
     {!hide&&<p>{scanNotes[code][point]}</p>}
   </div>
 }
@@ -60,7 +66,7 @@ function Compare({entry:r,go,jump}:{entry:Reading;go:Props['go'];jump:Jump}){
   const flagged=stored.includes(r.key)
   const base=pairFor(r.key).first
   const model=forScan(r.key)
-  const first=r.key==='luad'?'alveoli':base==='colon'?'mucosa':base
+  const first=normalForReading(r.key)
   function pair(){
     const pane=document.querySelector('.ps-pane.current .ps-field')
     const w=innerWidth<=800?innerWidth:Math.max(240,(pane?.clientWidth??(innerWidth-285))/(document.querySelector('.ps-stack.paired')?1:2))
@@ -144,11 +150,16 @@ function Staining({id,go,jump}:{id:string;go:Props['go'];jump:Jump}){
 function Molecular({id,jump,go,tail,setTail}:{id:string;go:Props['go'];jump:Jump;tail:string;setTail:(t:string)=>void}){
   const data=molecules.find(m=>m.pdb===id)!
   const pair=readings.find(r=>r.key===data.pair)
+  const examples=forProtein(id)
   return <>
     <Heading title={data.title} sub={data.subtitle}>
       {data.related&&<button onClick={()=>jump('mol',data.related!)}>{molecules.find(m=>m.pdb===data.related)?.title}<ChevronRight/></button>}
     </Heading>
     <Protein key={data.pdb} data={data} tail={tail} link={setTail}/>
+    {examples.length>0&&<div className="rb-buttons rb-workups" role="group" aria-label="조직에서 검사 판독">
+      <strong>검사 판독</strong>
+      {examples.map(([code,,title])=><button key={code} onClick={()=>jump('cases',code)}><Microscope/>{title}</button>)}
+    </div>}
     <Notes rows={[[ '결합 부위',data.interaction],['분자기전',data.biology],['판독 연결',data.reading]]}/>
     <div className="rb-buttons">{pair&&<button onClick={()=>jump('read',pair.key)}><Microscope/>{pair.title} 소견 비교</button>}
       {(id==='2HYY'||id==='2GQG')&&<>
@@ -177,6 +188,7 @@ export default function Resident({path,close,go}:Props){
   const [detail,open]=useState(!!key)
   const [query,search]=useState('')
   const [filter,refine]=useState(0)
+  const [assignments,narrow]=useState(initial==='cases'&&isInvestigation(key)?'assays':'')
   const [stars,star]=useState(false)
   const scroller=useRef<HTMLDivElement>(null)
   useEffect(()=>{
@@ -190,6 +202,7 @@ export default function Resident({path,close,go}:Props){
   const index=sections.indexOf(section)
   const marked=stars?readLocal<string[]>(flagKey,[]):[]
   const rows=results[index].filter(r=>{
+    if(section.id==='cases'&&assignments)return isInvestigation(r.id)===(assignments==='assays')
     if(section.id==='read'&&stars)return marked.includes(r.id)
     if(section.id!=='models'||!filter)return true
     const m=byID.get(r.id)!
@@ -219,6 +232,7 @@ export default function Resident({path,close,go}:Props){
   },[section.id,current?.id,detail])
   const switchSection=(id:string,key?:string)=>{
     choose(id);select(key??'');setTail('');open(!!key);refine(0);star(false)
+    narrow(id==='cases'&&key&&isInvestigation(key)?'assays':'')
     if(key)search('')
   }
   const grid=section.id==='models'
@@ -226,7 +240,7 @@ export default function Resident({path,close,go}:Props){
     <div className="rb-header">
       <h2><BookOpenText/>병리 사전</h2>
       <label><Search/><input type="search" placeholder="장기, 영문명, 유전자, 코드 검색" value={query} aria-label="사전 검색"
-        onChange={e=>{search(e.target.value);star(false);open(false)}}/></label>
+        onChange={e=>{search(e.target.value);star(false);narrow('');open(false)}}/></label>
       <button className="rb-gross" onClick={()=>go('anatomy/list')} title="장기·조직·세포 아틀라스"><Box/><span>해부 아틀라스</span></button>
       <button className="icon-button" onClick={close} aria-label="사전 닫기"><X/></button>
     </div>
@@ -247,6 +261,14 @@ export default function Resident({path,close,go}:Props){
       </div>
     </div>:<div className={'rb-body'+(detail&&current?' show-detail':'')}>
       <div className="rb-index">
+        {section.id==='cases'&&<div className="rb-choice">
+          <select aria-label="증례 분류" value={assignments} onChange={e=>{narrow(e.target.value);select('');setTail('');open(false)}}>
+            <option value="">전체 증례</option>
+            <option value="compare">형태 비교</option>
+            <option value="assays">검사 판독</option>
+          </select>
+          <span>{rows.length}개</span>
+        </div>}
         {section.id==='read'&&<button aria-pressed={stars} onClick={()=>star(!stars)}><Star/>복습할 항목만 보기</button>}
         {rows.map((row,i)=><button key={row.id} aria-current={current?.id===row.id} onClick={()=>{select(row.id);setTail('');open(true)}}>
           <small>{section.id==='mol'?row.id:String(i+1).padStart(2,'0')}</small>

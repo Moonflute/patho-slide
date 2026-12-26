@@ -1,3 +1,4 @@
+import {deskStore} from './storageKeys.ts'
 import {areaLabel,at,distance,isScan,lengthLabel,limits,project,scaleBar,scanNumber,slideName,stainFor,type Position,type SlidePose,type Size} from './optics.ts'
 import {pairFor,type ScanKey} from '../wsi.ts'
 
@@ -76,7 +77,7 @@ export function selectMark(p:Position,list:Mark[],tol:number){
     if(enclosed(m)&&inside)return m
   }
 }
-export const deskStore='ps:workstation:'
+export {deskStore} from './storageKeys.ts'
 export function read<T>(key:string,initial:T,guard:(x:unknown)=>x is T):T{
   try{
     const parsed=JSON.parse(localStorage.getItem(deskStore+key)??'null')

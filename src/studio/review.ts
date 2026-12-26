@@ -7,7 +7,7 @@ export const pitfalls=['','저배율 구조','세포·핵','절단 방향','염�
 export const tracks={auto:'이어 풀기',due:'복습 시각 도래',fresh:'미응답',difficult:'불일치·낮은 확신'}
 export type Track=keyof typeof tracks
 export const intervals=[1,3,7,14,30,60]
-export const reviewKey='review-v1'
+export {reviewKey} from './storageKeys.ts'
 export const format='patho-slide-review-1'
 export type Report={
   answer:typeof options[number];certainty:typeof confidence[number];evidence:string;differential:string

@@ -1,3 +1,4 @@
+import {tileFile} from '../src/tileFile.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
@@ -35,7 +36,7 @@ test('prefetch only schedules offscreen neighbours inside the scan and native wi
         assert.equal(new Set(ids).size,ids.length)
         for(const id of ids){
           assert.ok(!plan.tiles.some(t=>t.key===id))
-          assert.ok(existsSync('public/wsi/'+key+'/'+id+'.webp'),key+'/'+id)
+          assert.ok(existsSync('public/wsi/'+key+'/'+tileFile(key,id)),key+'/'+id)
         }
       }
     }

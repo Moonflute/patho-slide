@@ -35,6 +35,10 @@ export function pairFor(key:ScanKey){
   return {extra,first,other:extra?first:companions[first],credit,link}
 }
 export type ScanKey = keyof typeof scans
+export function normalForReading(key:ScanKey):ScanKey{
+  const base=pairFor(key).first
+  return key==='luad'?'alveoli':base==='colon'?'mucosa':base
+}
 export function scanFor(key:ScanKey='colon'){ return {...scans[key],side:512} }
 export const scan=scanFor()
 export type Reference = { x:number; y:number; zoom:number; linked:boolean; organ?:ScanKey }

@@ -1,6 +1,8 @@
 import {chapters,type Chapter} from './topics.ts'
 
-const syllabus=[
+import {investigationRows} from './investigations.ts'
+
+const core=[
   ['gastritis','stomach','전정부와 체부의 염증','염증이 모인 층과 남은 위샘','H. pylori Helicobacter 위염 헬리코박터 자가면역 위축 autoimmune gastritis'],
   ['atrophy','stomach','위축과 가성유문샘 화생','체부의 위샘과 신경내분비세포','autoimmune pseudopyloric metaplasia MUC6 chromogranin A ECL CgA 자가면역 위염'],
   ['metaplasia','stomach','장상피화생','솔가장자리와 세포 사이 점액','완전형 불완전형 intestinal metaplasia goblet PAS Alcian blue HID 술잔세포'],
@@ -41,6 +43,7 @@ const syllabus=[
   ['invasion','pancreas','관내 증식과 침윤','기존 관의 안과 밖','IPMN PDAC pancreatic ductal adenocarcinoma 관선암 선암 췌장암'],
   ['egfr-control','lung','EGFR 염색 대조','음성·양성 대조와 판독 한계','E746 A750 exon 19 deletion EGFR lung cancer adenocarcinoma 폐암 대조군']
 ] as const satisfies ReadonlyArray<readonly [string,Chapter,string,string,string]>
+const syllabus=[...core,...investigationRows]
 export type Course=typeof syllabus[number][0]
 export const comparisons=syllabus.map(([id,organ,name,sub,words])=>{
   const [title,scan,...aliases]=chapters[organ]

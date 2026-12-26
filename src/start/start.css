@@ -102,7 +102,7 @@
 .sh-note{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sh-thumb{width:48px;height:44px;display:grid;place-items:center;background:var(--panel);color:var(--dim)}
 .sh-thumb img{width:100%;height:44px;object-fit:contain;min-width:0}
-.sh-item:is([data-id^="stain-"],[data-id^="hem-"]) .sh-thumb img{object-fit:cover}
+.sh-item:is([data-id^="stain-"],[data-id^="hem-"],[data-id^="cases-"]) .sh-thumb img{object-fit:cover}
 .sh-thumb:has(img){background:white;border:var(--faint)}
 .sh-thumb.sh-mini-model{background:#525b64}
 .sh-star{width:42px;align-self:stretch;color:var(--soft)!important}
@@ -256,4 +256,19 @@
  .sh-organ .sh-comparison,.sh-organ .sh-anatomy,.sh-organ .sh-more{grid-column:1/-1}
  .sh-stack{gap:6px}
  .sh-stack button+button:before{display:block;left:-3px}
+}
+.sh-groups,.sh-shortcuts{display:flex;align-items:center;flex-wrap:wrap}
+.sh-groups{background:var(--paper);border-bottom:var(--rule)}
+.sh-groups button{font-size:13px;min-height:39px;font-weight:580;padding:5px 17px;border-radius:0;gap:7px}
+.sh-groups button[aria-pressed=true]{color:var(--hot);box-shadow:inset 0 -2px var(--edge);background:var(--over)}
+.sh-groups button span{font-size:12px;color:var(--dim)}
+.sh-shortcuts{margin-left:auto;gap:8px 22px}
+.sh-shortcuts button{font-size:13px;color:var(--hot);min-height:30px}
+.sh-scores{display:block;font-size:12px;color:var(--hot);margin-top:1px}
+@media(max-width:720px){
+ .sh-groups button{padding:6px 8px;font-size:12px;gap:5px;flex:auto}
+ .sh-groups button span{font-size:11px}
+ .sh-shortcuts{flex:1 0 100%;justify-content:space-between}
+ .sh-shortcuts button{margin:0}
+ .sh-scores{display:inline-block;font-size:11px;margin-left:7px}
 }

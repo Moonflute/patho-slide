@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {scans} from '../src/wsi.ts'
 const sharp=createRequire(import.meta.url)('sharp')
-for(const [key,um] of [['kidney',560],['mucosa',640],['adenoma',640]]){
+async function crop(key,um){
   const {points,mpp,maxLevel,width,height}=scans[key]
   const [x,y]=points[0],side=Math.round(um/mpp)
   const left=Math.round(x-side/2),top=Math.round(y-side/2)
@@ -25,7 +25,19 @@ for(const [key,um] of [['kidney',560],['mucosa',640],['adenoma',640]]){
   assert.equal(area,side*side)
   const image=await sharp({create:{width:side,height:side,channels:3,background:'#fff'}})
     .composite(planes).removeAlpha().png().toBuffer()
-  const result=await sharp(image).resize(256,256).webp({quality:84,effort:6})
-    .toFile('public/specimens/home-'+key+'.webp')
-  console.log(key,side,result.size)
+  return sharp(image)
 }
+for(const [key,um] of [['kidney',560],['mucosa',640],['adenoma',640]]){
+  const result=await (await crop(key,um)).resize(256,256).webp({quality:84,effort:6})
+    .toFile('public/specimens/home-'+key+'.webp')
+  console.log(key,um,result.size)
+}
+// The two comparison halves stay separate for source attribution. Use
+// landmark 1 from the same reference slide and lesion as the 800 µm view.
+let total=0
+for(const key of Object.keys(scans)){
+  const result=await (await crop(key,800)).resize(96,96).webp({quality:76,effort:6})
+    .toFile('public/specimens/slide-'+key+'.webp')
+  total+=result.size
+}
+console.log('WSI navigation covers',Object.keys(scans).length,total)

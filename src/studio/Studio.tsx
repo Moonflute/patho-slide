@@ -108,11 +108,13 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
     for(const v of prevView.current)memory.current.set(v.key,v)
     prevView.current=views
     if(masked||covered)return
+    const origin=location.hash
     const timer=window.setTimeout(()=>{
+      // A newer hash is visible before its hashchange event is dispatched.
+      // A delayed pan or zoom must never replace the incoming slide link.
+      if(location.hash!==origin||origin&&!origin.startsWith('#slide/'))return
       const next='#slide/'+views.map(poseHash).join('~')
-      if(location.hash.startsWith('#slide/')||!location.hash){
-        if(location.hash!==next)historyReplace(next)
-      }
+      if(origin!==next)historyReplace(next)
     },350)
     return ()=>clearTimeout(timer)
   },[views,masked,covered])

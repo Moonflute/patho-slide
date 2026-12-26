@@ -1,12 +1,53 @@
+import {tileFile} from './tileFile.ts'
 import {nearby, tilePlan, type Reference, type scanFor} from './wsi.ts'
 
 export type Viewport={w:number;h:number;k:number;angle:number}
 export type TileState={sample:number;level:'base'|'mixed'|'detail';status:'error'|'preview'|'fine';count:number;missing:number}
 export const tileRoot=(key:string)=>'./wsi/'+key+'/'
+type Tile=HTMLImageElement|ImageBitmap
+function release(tile?:Tile){if(tile&&'close' in tile)tile.close()}
+
+async function decode(url:string,signal:AbortSignal,low:boolean):Promise<Tile>{
+  // Decode a fetched blob off the main thread when supported. Keep a
+  // regular image path for older clients and partial bitmap support.
+  if(typeof createImageBitmap==='function'){
+    const response=await fetch(url,{signal,priority:low?'low':'auto'})
+    if(!response.ok)throw Error('Missing tile')
+    const blob=await response.blob()
+    try{return await createImageBitmap(blob)}
+    catch{if(signal.aborted)throw signal.reason}
+  }
+  return new Promise<HTMLImageElement>((resolve,reject)=>{
+    if(signal.aborted){reject(signal.reason);return}
+    const image=new Image()
+    image.decoding='async'
+    if(low)image.fetchPriority='low'
+    const abort=()=>{image.removeAttribute('src');reject(signal.reason)}
+    signal.addEventListener('abort',abort,{once:true})
+    const done=()=>{
+      signal.removeEventListener('abort',abort)
+      image.onload=image.onerror=null
+      if(!signal.aborted&&image.naturalWidth)resolve(image)
+      else reject(Error('Missing tile'))
+    }
+    image.onload=()=>image.decode().then(done,done)
+    image.onerror=done
+    image.src=url
+  })
+}
 export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void,scan:ReturnType<typeof scanFor>, report?:(info:TileState)=>void) {
   const ctx=canvas.getContext('2d',{alpha:false})!
-  const cache=new Map<string,HTMLImageElement>()
-  const pending=new Map<string,HTMLImageElement>()
+  // A canvas may be reused when switching slides. Clear the previous
+  // specimen before updating labels and before the first new frame.
+  if(canvas.dataset.quality){
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    canvas.style.transform=''
+    delete canvas.dataset.tiles
+    delete canvas.dataset.level
+  }
+  canvas.dataset.quality='preview'
+  const cache=new Map<string,Tile>()
+  const pending=new Map<string,AbortController>()
   const errors=new Set<string>()
   const base=new Image()
   const small=matchMedia('(max-width:800px), (pointer:coarse)').matches
@@ -49,28 +90,24 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
     }
   }
   function request(key:string,speculative=false){
-    const image=new Image()
-    image.decoding='async'
-    if(speculative)image.fetchPriority='low'
-    pending.set(key,image)
+    const controller=new AbortController()
+    pending.set(key,controller)
     const origin=view
-    function done(success:boolean){
-      if(disposed||!pending.delete(key))return
-      if(success){
-        cache.set(key,image)
-        while(cache.size>capacity)cache.delete(cache.keys().next().value!)
+    function done(tile?:Tile){
+      if(disposed||!pending.delete(key)){release(tile);return}
+      if(tile){
+        cache.set(key,tile)
+        while(cache.size>capacity){
+          const oldest=cache.keys().next().value!
+          release(cache.get(oldest))
+          cache.delete(oldest)
+        }
       }else if(!speculative)errors.add(key)
       pump()
       if(!speculative||view!==origin)schedule()
     }
-    image.onload=async()=>{
-      try{await image.decode()}catch{
-        if(!image.naturalWidth){done(false);return}
-      }
-      done(true)
-    }
-    image.onerror=()=>done(false)
-    image.src=tileRoot(scan.key)+key+'.webp'
+    const url=tileRoot(scan.key)+tileFile(scan.key,key)
+    decode(url,controller.signal,speculative).then(done,()=>done())
   }
   function paint(){
     raf=0
@@ -186,8 +223,10 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
       disposed=true;clearTimeout(idle);clearTimeout(settle);base.onload=null
       cancelAnimationFrame(raf)
       observer.disconnect()
-      for(const img of pending.values()){img.onload=img.onerror=null;img.removeAttribute('src')}
-      cache.clear()
+      base.removeAttribute('src')
+      for(const request of pending.values())request.abort()
+      for(const tile of cache.values())release(tile)
+      pending.clear();cache.clear()
     },
   }
 }

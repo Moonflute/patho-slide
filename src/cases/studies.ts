@@ -1,9 +1,11 @@
+import {relationship} from './readouts.ts'
+import {workups} from './workups.ts'
 import {imageInfo} from './media.ts'
 import {fieldList,observations,isReference,type FieldId} from './observations.ts'
 import {type Course} from './directory.ts'
 
 export type Pair=[FieldId,FieldId]
-type Study={
+export type Study={
   fields:[FieldId,FieldId,...FieldId[]];prompt:string;why:string;limit:string;ref?:[string,string]
 }
 const lesson=(fields:Study['fields'],prompt:string,why:string,limit:string,ref?:Study['ref']):Study=>({fields,prompt,why,limit,ref})
@@ -14,6 +16,7 @@ const breast:Study['ref']=['관내 저등급 병변 · 2022','10.3390/cancers140
 const stomach:Study['ref']=['위 이형성의 분류 · 2016','10.3904/kjim.2016.021']
 const niftp:Study['ref']=['피막성 갑상샘 종양 · 2025','10.1007/s00428-025-04375-0']
 export const cases:Record<Course,Study>={
+  ...workups,
   gastritis:lesson(['hpf','aig','fundus','hp','aigh'],
     '염증이 모인 층과 남아 있는 샘을 찾으세요. 어느 부위에서 채취한 점막일까요?',
     '전정부 예에서는 점막 고유판에 림프소절이 보입니다. 체부 예에서는 위저샘이 줄고 장형과 유문샘을 닮은 상피가 섞여 있습니다. 체부 정상 참고에서 벽세포와 샘의 방향을 먼저 확인해도 좋습니다.',
@@ -196,6 +199,8 @@ export function connection([a,b]:Pair){
   if(isReference(a)||isReference(b))return '별도 전장 표본 포함 · 서로 다른 위치'
   const [,,pa,,fa]=imageInfo[a],[,,pb,,fb]=imageInfo[b]
   if(pa!==pb)return '서로 다른 논문의 대표 시야'
+  const x=observations[a].sample,y=observations[b].sample
+  if(x&&y)return relationship(pa,x,y)
   if(pa==='6599335')return Math.ceil(+fa/2)===Math.ceil(+fb/2)?'한 환자의 코어 생검과 절제 표본 · 동일 좌표 아님':'같은 연구의 서로 다른 환자'
   if(pa==='8606058')return '같은 환자 · 여러 결절과 다른 검사 포함'
   if(pa==='5735624')return '같은 신장 생검 · 서로 다른 배율'

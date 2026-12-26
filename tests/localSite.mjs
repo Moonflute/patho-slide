@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { extname, resolve } from 'node:path'
 
-export async function localSite(root=process.env.TEST_ROOT||'dist') {
+export async function localSite(root=process.env.TEST_ROOT||'dist',detailReference) {
   if (process.env.VERIFY_PAGES) {
     const browser=await chromium.launch({
       executablePath:process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
@@ -20,8 +20,13 @@ export async function localSite(root=process.env.TEST_ROOT||'dist') {
     const file = match?.[1] || 'index.html'
     try {
       if (!match || !types[extname(file)]) throw new Error()
-      const data = await readFile(resolve(root,file))
-      res.writeHead(200, {'Content-Type':types[extname(file)]}).end(data)
+      // An optional local benchmark can replay the WebP bytes archived by
+      // promote.mjs under the same requested path and with their actual MIME.
+      const original = detailReference && /^wsi\/[a-z]+\/detail\/\d+\/\d+\.avif$/.test(file)
+        ? detailReference(file.slice(4,-5)+'.webp') : undefined
+      const path = original || resolve(root,file)
+      const data = await readFile(path)
+      res.writeHead(200, {'Content-Type':types[extname(path)]}).end(data)
     } catch { res.writeHead(404).end() }
   })
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve))

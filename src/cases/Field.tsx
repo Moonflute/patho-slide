@@ -10,9 +10,9 @@ import {observations,isReference,type FieldId} from './observations'
 type Props={
   id:FieldId;options:FieldId[];slot:0|1;selected:boolean;choose:()=>void;alone:boolean
   select:(key:FieldId)=>void;onSize:()=>void;hidden:boolean;examples:boolean;view:View;update:(v:View)=>void
-  selectExample:()=>void;mark?:Point;place?:(p:Point)=>void;go:(code:string)=>void
+  notesHidden?:boolean;selectExample:()=>void;mark?:Point;place?:(p:Point)=>void;go:(code:string)=>void
 }
-export default function Field({id,options,slot,selected,choose,alone,select,onSize,hidden,examples,view,update,mark,place,go,selectExample}:Props){
+export default function Field({id,options,slot,selected,choose,alone,select,onSize,hidden,examples,view,update,mark,place,go,selectExample,notesHidden}:Props){
   const obs=observations[id],isSlide=isReference(id)
   const [w,h]=isSlide?[1000,600]:imageInfo[id]
   const {area,pose,size,state,events,x,y,scale,version,publish,retry,zoom,change,turnRight,focus}=usePhoto(w,h,view,update,choose,place)
@@ -77,7 +77,7 @@ export default function Field({id,options,slot,selected,choose,alone,select,onSi
       <button title={prefix+' 오른쪽 90° 회전'} onClick={turnRight}><RotateCw/></button>
       <button title={prefix+' 원위치'} onClick={()=>change(start)}><Scan/></button>
     </div>
-    {!hidden&&<div className="dx-hint">
+    {!hidden&&!notesHidden&&<div className="dx-hint">
       <button title={prefix+' 예시 중심으로 확대'} onClick={()=>{
         selectExample()
         focus(example.x,example.y,Math.max(2,Math.min(5,.425/example.r)))

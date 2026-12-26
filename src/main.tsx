@@ -1,8 +1,7 @@
 import {createRoot} from 'react-dom/client'
 import {Suspense,useEffect,useRef,useState} from 'react'
 import {readLocal,writeLocal} from './plane'
-import {humanPath} from './human/route'
-import {scans,type ScanKey} from './wsi'
+import type {ScanKey} from './wsi'
 import type {LabRoute} from './Laboratory'
 import type {Stain} from './anatomy'
 import './style.css'
@@ -23,7 +22,8 @@ const Catalogue=loadView(async()=>({default:(await import('./Library')).Catalogu
 
 type Desk={view:string}
 type Page=Desk|LabRoute|{start:string}
-const overlayPath=()=>humanPath()||(/^#atlas(?:$|\/)/.test(location.hash)?location.hash.slice(1):'')
+const overlayPath=()=>location.hash.startsWith('#anatomy/')?location.hash.slice(9):
+  /^#(?:panel|marrow|blood|atlas)(?:$|\/)/.test(location.hash)?location.hash.slice(1):''
 function currentPage(restore=false):Page|null {
   if(overlayPath())return null
   const id=location.hash.slice(1)
@@ -78,14 +78,6 @@ function App(){
     }
     if(code.startsWith('anatomy/')){open(code.slice(8));return}
     if(/^(?:panel|marrow|blood|atlas)(?:\/|$)/.test(code)){open(code);return}
-    if(code.startsWith('wsi/')&&Object.hasOwn(scans,code.slice(4))){
-      const key=code.slice(4) as ScanKey,scan=scans[key]
-      if(!field){showSlide(key);return}
-      const [x,y]=scan.points[field.point]
-      const w=document.querySelector('.ps-pane.current .ps-field')?.clientWidth||Math.max(290,innerWidth-(innerWidth>800?285:0))
-      showSlide(key,[key,x*scan.mpp,y*scan.mpp,field.um/w,0].join('/'))
-      return
-    }
     if(code.startsWith('slide/')){showSlide('mucosa',code.slice(6));return}
     display('')
     url('#'+code,!!overlay)

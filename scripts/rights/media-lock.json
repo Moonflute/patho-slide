@@ -1,228 +1,228 @@
 {
   "slide-stomach": [
-    192,
+    193,
     "by/4.0",
-    "11732cf9190fd53c06af87e8be24637496785f75ee665269b861288a11940604"
+    "aab4fdb0501cc9d047edc96e2328339c69724a659a1936c3a133787897ac75e0"
   ],
   "slide-small": [
-    315,
+    316,
     "by/4.0",
-    "a4ed1a75c6f29064200ecb7cc7d28c631197e43ee59ebfc1802df5dee3c7740d"
+    "cf096cb09b3ed668e41120f1be0dcdf359eff14868b576b26936cc99895f6f1a"
   ],
   "slide-liver": [
-    494,
+    495,
     "by/4.0",
-    "01aa656f7fb8a939ee2c81b7f345af9b01aa87708594c601670845df8d914e84"
+    "fc3523f6aa1c954ae6b6bc84a3355e7731ab85d181b40e447d0d8319188061e9"
   ],
   "slide-kidney": [
-    505,
+    506,
     "by/4.0",
-    "3fc764cf1a8a6909dc573f296c5596d1ee252823a071355c61fb0087d3babcd7"
+    "4e3c5904b914afd188153fd6fb72fb944510cb7b154e8ef0df98937595813535"
   ],
   "slide-lung": [
-    201,
+    202,
     "by/4.0",
-    "94a73e9176a992f5086850b0cb1505b84d055affa50f978e9ffa4b1f95b4e5b8"
+    "2c6fe6363a5868661af7576390bc365b02faab670690a27c28b38fe9e89fa4d0"
   ],
   "slide-breast": [
-    192,
+    193,
     "by/4.0",
-    "5a70190c1d65d0dd1e7fe481fe9a07b1287996168f1d9d9c999b2a926e247265"
+    "4fa1692c94373d078c6d4674c42256e962144817f92174df71346a13958697d7"
   ],
   "slide-ileum": [
-    251,
+    252,
     "by/4.0",
-    "200302d44e9ab87633c6cb408b56a53dfafe736934888246dde3606897d21845"
+    "2f96e4158862c878e8c474a433483420a75083f5bc064745407b7ecf90552d29"
   ],
   "slide-mucosa": [
-    315,
+    316,
     "by/4.0",
-    "31a0a9908e720d3f06dbd35f42ba0230f18f7b9adfd75a8e2a78b17072537a8a"
+    "54ac1c1a572c55f35835d4d7663cfa2226ea1e965091694c9bc4745909491709"
   ],
   "slide-wall": [
-    313,
-    "by/4.0",
-    "50573f0451d52d7139681b9f22bd56ab77fffcf47f22e1f80867ac0cc041eae8"
-  ],
-  "slide-cortex": [
-    355,
-    "by/4.0",
-    "3766bcdb4a40a7332e7a6704ac9d275c66d8553930a0de64d82dd9ad180685f0"
-  ],
-  "slide-skin": [
-    190,
-    "by/4.0",
-    "8326c5db4b12e9b702e2c0d68baf2cb7d6056b761dffd2aac832305595ea0da3"
-  ],
-  "slide-thyroid": [
-    402,
-    "by/4.0",
-    "73ab151bda4668b16bce78609dc8e37f66cff58b6cc229611862a42471c79436"
-  ],
-  "slide-pancreas": [
-    280,
-    "by/4.0",
-    "4af81e72fcdd669af7212b804bdc161cb757cbdbf88d0868e6ebf80b230b1880"
-  ],
-  "slide-prostate": [
-    157,
-    "by/4.0",
-    "780b0cadc46624aa35d3fe9080e8cbfad74ba0db1fb86e45c99a5a77a766df5c"
-  ],
-  "slide-bladder": [
-    595,
-    "by/4.0",
-    "10ddc237985dff8222bdaee8b7550589db74bf28468dd2829e6019d1a2300c31"
-  ],
-  "slide-ovary": [
-    502,
-    "by/4.0",
-    "463e773400dd2f1ecfa24d38f79967fcb487b85c2a63f00a54d62222cadd067f"
-  ],
-  "slide-uterus": [
-    369,
-    "by/4.0",
-    "1f52cd6eb8df1c90e13e0b6ff10948fbcf579f996cd11ffd1ab4c236bcc41216"
-  ],
-  "slide-esophagus": [
-    143,
-    "by/4.0",
-    "7477baa7511f8c8fbef1124ba43c8a85c393e2638b6b87ff65a7d57aa970a5c2"
-  ],
-  "slide-cerebellum": [
-    320,
-    "by/4.0",
-    "574559a694387b69d0eb82aefef746b1c444cf2cbf429abf95ce436a86e97b27"
-  ],
-  "slide-spleen": [
-    390,
-    "by/4.0",
-    "dfbed742e4cffb3ecc8e62e8fb4fdf352858abff0ebc9ad819c745008b4d0c2d"
-  ],
-  "slide-thyroiditis": [
-    542,
-    "by/4.0",
-    "c16d9988659c9321c7575465bde6983f0f58eae2feea332f7cda71e53cb3f04e"
-  ],
-  "slide-pancreatitis": [
-    422,
-    "by/4.0",
-    "1de6ec1794b959430f03c591fe62e23eee855461e2fef049e8bf9a506ef82fd2"
-  ],
-  "slide-prostatitis": [
-    350,
-    "by/4.0",
-    "6cf12750f26f18def429cd0109a6599a3534aacea08b42ae4f6b7d18abed38da"
-  ],
-  "slide-esophagitis": [
-    658,
-    "by/4.0",
-    "6ecf434b76325f125484714dab9798f257027a5722dec2fb3a20607d1fc88c70"
-  ],
-  "slide-bph": [
-    218,
-    "by/4.0",
-    "011fa9e9f6c1876ada7d401d453cd66bfb5608f006e79105b8fe15e5058ed3c7"
-  ],
-  "slide-myoma": [
-    697,
-    "by/4.0",
-    "31a5f37eed14b9a3a27ad26237a46d8eef2d1966b00f1f7d1cec181e547ee41d"
-  ],
-  "slide-goiter": [
-    502,
-    "by/4.0",
-    "457cfd4757fe414b12117a8082fdb043311391018ad4c6f7241b5a8ff40c8e8c"
-  ],
-  "slide-brca": [
-    424,
-    "by/4.0",
-    "8eaefa580f2efa416675ef57d271024cf32cdd2bc0717094f19852ac955e54a1"
-  ],
-  "slide-ccrcc": [
-    176,
-    "by/3.0",
-    "b0e2978851c6e7da15868e971478b9eb4143636a8bc7bd0925aaa7594b732071"
-  ],
-  "slide-melanoma": [
-    207,
-    "by/4.0",
-    "3ef734ccc0b9463918a2c7410b43d063b32ac7f6ecd179f779f2d99285477e84"
-  ],
-  "slide-colon": [
-    3649,
-    "by/4.0",
-    "fc624e76a7efeb0d6d004068003b19039068161e0dbb464259c937b8e3e7bcf0"
-  ],
-  "slide-coad": [
     314,
     "by/4.0",
-    "4a85ab843492d10ea6f8609e6abc7d69f0878439d1018be8c83d3db539f5c39a"
+    "9bf5c664420ac7320357128a6c7952fe2418313ebc60bb57d3189946b23e33e5"
   ],
-  "slide-gbm": [
-    153,
-    "by/3.0",
-    "a00027c8a59ced6b34d8a13ff5fbd927f1be24422eaebfbd72daea72fc6a3f9d"
-  ],
-  "slide-luad": [
-    188,
+  "slide-cortex": [
+    356,
     "by/4.0",
-    "cac1858dfa9224a6a11b8dc809328e69f7d59732a7ccee17ce2db0f70f505197"
+    "301f778298331f47314364917550894d9234549e85fc057e39822c1b321b02c9"
   ],
-  "slide-alveoli": [
+  "slide-skin": [
     191,
     "by/4.0",
-    "de7f7687083b69a8846c36b93bd674e8549f9a3cfa4396310ba85c81fdbe6beb"
+    "7a71a6e8bcc00c6285ebaec785b70e29c7a256f5c2e280657c360ff349d58b73"
+  ],
+  "slide-thyroid": [
+    403,
+    "by/4.0",
+    "815e8637b99415798157f73963ae702c921caeb530b77f0cf36d60183dc363b5"
+  ],
+  "slide-pancreas": [
+    281,
+    "by/4.0",
+    "9bb3c7308dcc03a7c337a08c6af7fcdd604a91f6a5fc9d8ebea39d266d0276df"
+  ],
+  "slide-prostate": [
+    158,
+    "by/4.0",
+    "84ae849924c6ad520f44005dadc2a30fad2f9652addaf4a2ad3f933b40f6e28b"
+  ],
+  "slide-bladder": [
+    596,
+    "by/4.0",
+    "3cecf3f0e95b6a1dc8a43e2251c228616f56bf79c61bbe4d85303f127b31f3a4"
+  ],
+  "slide-ovary": [
+    503,
+    "by/4.0",
+    "09cb1cd2f1d468feea87c558d5531dec72ffa5257b693ce7d69eb122eee9ce1c"
+  ],
+  "slide-uterus": [
+    370,
+    "by/4.0",
+    "92051505adcbfd8aaf29294f5e9e7ff9024f22a5df39fa0b91b237f5b40c67e4"
+  ],
+  "slide-esophagus": [
+    144,
+    "by/4.0",
+    "4d17f77d7eb062a73ad0cc03efa949736a8e4e56314e401da7e36e64628ee89b"
+  ],
+  "slide-cerebellum": [
+    321,
+    "by/4.0",
+    "3c154550b8247a69344d9917f0273595cccd9d80f1f019d7e9670413377e8654"
+  ],
+  "slide-spleen": [
+    391,
+    "by/4.0",
+    "55cbb23b3782ff2e79d85d53aaaf87a6c80c9d5ce9f487fcde345c2f9ca9a42c"
+  ],
+  "slide-thyroiditis": [
+    543,
+    "by/4.0",
+    "431bfc771a6e3f05f495f67e4f92957d9dbe78a61e08183a927bb3a27cf4a0a2"
+  ],
+  "slide-pancreatitis": [
+    423,
+    "by/4.0",
+    "c2427c414c422e51f844cd71984789d2487a7b412c24ad21580b32783df9de48"
+  ],
+  "slide-prostatitis": [
+    351,
+    "by/4.0",
+    "1e4d78e48a4e247db401b50203e29401b39faee721c402ae95d7ca20249fc3ea"
+  ],
+  "slide-esophagitis": [
+    659,
+    "by/4.0",
+    "19ad4123c01e49de549243d800e698d4e7bb9001b80a4c973493a8ed5da9eeab"
+  ],
+  "slide-bph": [
+    219,
+    "by/4.0",
+    "fbaf06e8d30b05c70d21fab0c288ddf0aa8358dfd2cfe5ff032e2be7401039c5"
+  ],
+  "slide-myoma": [
+    698,
+    "by/4.0",
+    "fdc50bcdcf6cae09b1b1e42f49c4778430d0f849566792684ac0a5b5a816af58"
+  ],
+  "slide-goiter": [
+    503,
+    "by/4.0",
+    "312364d2fde5e9f79e816b04e6c0dc23bcc08d4e742a4344e6861309d7899cfe"
+  ],
+  "slide-brca": [
+    425,
+    "by/4.0",
+    "e276a8074f9daf0881631e3a6478a81cff8eddfbfda448d21d6531294779558f"
+  ],
+  "slide-ccrcc": [
+    177,
+    "by/3.0",
+    "8fdb7c2078528c48fe879eb845a080b448c6a6b95298d7b81a00252d0d720098"
+  ],
+  "slide-melanoma": [
+    208,
+    "by/4.0",
+    "12f9c9e28e6f53d736f9f260bbb7eca9b940ef652696901c506d3eb045e411f9"
+  ],
+  "slide-colon": [
+    3650,
+    "by/4.0",
+    "2e7547a0696100071240ef8908f395003176a3d6ff2850f0a2f6521fd5a6ec7e"
+  ],
+  "slide-coad": [
+    315,
+    "by/4.0",
+    "c44af482b93015a97510d17bb0e9a433d853bdff556723078c07fd01e227658e"
+  ],
+  "slide-gbm": [
+    154,
+    "by/3.0",
+    "5d927b6cd9ecf4b246bb22fe367aa6fbc4d90442e86de967c45633f7a487d5c7"
+  ],
+  "slide-luad": [
+    189,
+    "by/4.0",
+    "bd9ead34eb86820914151dafb8ec9719b6b57ea37dca088e661a8092d7820a49"
+  ],
+  "slide-alveoli": [
+    192,
+    "by/4.0",
+    "b0e4985b7dcc98e5a51efab4d1af768d60675d9b26d6f0583aa120c7c6c20211"
   ],
   "slide-pda": [
-    150,
+    151,
     "by/3.0",
-    "f01effb8dec9cd4659ab768a10be8a09ebbfa9365213efea48366afbfbb020fb"
+    "7fe174b218a87fbf478a22e3fe4b3f7309e3a895a64d8069ec208794578387a7"
   ],
   "slide-prad": [
-    190,
+    191,
     "by/3.0",
-    "aa6408ee868e092666b1e63ac5c3bdfcd1a9bff7baee0cd8faf1fd5cdeebc9c1"
+    "63abf963bd9337ffd6c2fb19e82f630411435748d115699f135657dacdb3142c"
   ],
   "slide-ovca": [
-    300,
-    "by/3.0",
-    "1d15b20c24a2150d2f61963b1db58bdf41835d05684a9973e397a9bc0f337730"
-  ],
-  "slide-thca": [
-    197,
-    "by/3.0",
-    "2487b7b510877b8f96e82c16f659aba106edd4fe4a1c2e072284fc0da22ad05b"
-  ],
-  "slide-ucec": [
-    227,
-    "by/3.0",
-    "ebfbdd0fd07da3c6691c274a7d53b8c6b058b7e34c012a01813d41cf550d4eba"
-  ],
-  "slide-lihc": [
     301,
     "by/3.0",
-    "d37f8ef0c07e49f003454756aeba9621e630397a3596e6821664e1ee6f6f01c6"
+    "ec806aa27bc58892914d7f675d4c08022d733fd52ec522b13a2c76380f7e1159"
+  ],
+  "slide-thca": [
+    198,
+    "by/3.0",
+    "9ad3b5c3901461ef07e2462407e3ea17e99f68dba0ab5762c8a11ed681cc2e15"
+  ],
+  "slide-ucec": [
+    228,
+    "by/3.0",
+    "ac3c853d54ff7dc7d811c76583082f02f4e7dd20162124d17bd1cdca50433b7e"
+  ],
+  "slide-lihc": [
+    302,
+    "by/3.0",
+    "96a74d55219fa9d1f653e7ec6c996543825232eff17623a0b3c0758a0ea712c6"
   ],
   "slide-esca": [
-    385,
+    386,
     "by/3.0",
-    "90af7ba621c01460a8631dc03d9fa243d92cd2806a947834e602c63168173eff"
+    "d4b26cf913d54c529e08f2b3f81b5382cc6e76514516661ef6611a6ecae55db5"
   ],
   "slide-stad": [
-    219,
+    220,
     "by/3.0",
-    "c3e3e983293edcf7d1cbac9324421283008b575f04abe08bf503af6be46b9515"
+    "90c3cebc862c74ec9f4234d7d16c6c40b7e444dc1d8686f6f3c56b0ca6753415"
   ],
   "slide-blca": [
-    241,
+    242,
     "by/3.0",
-    "8e06ed3d0831872b2f407dee94173ecab5a27e70931f946874d9a1206e335d37"
+    "215ccabe8f6ca5b8613e49d340711b8a40e6da5fc0c3036f790be87c8095f09b"
   ],
   "slide-adenoma": [
-    508,
+    509,
     "by/4.0",
-    "4ed4fe19ae03efba2fe75164af8ddc6ea054aaebf9ac273bfa20bfe17ce1e442"
+    "ce91e54a737cb1680cc5d0fbb441f01e1e6dd8d15b2d3e86d4373486508f31f8"
   ],
   "photo-0": [
     1,
@@ -520,94 +520,154 @@
     "328cb946363715c78500b26e79d9e067264fca7c78950e6bda06d835a7a7da61"
   ],
   "case-3982269": [
-    11,
+    15,
     "by/3.0",
-    "bb08f684b903493575949826e093b9c3a278a503efa543cb375995fee3259673"
+    "14264bfac320b8b7a39b4ec725c79adf2cf2030a78dcdd3b514dc315702be1b1"
   ],
   "case-4071798": [
-    1,
+    2,
     "by/2.0",
-    "1a4f740faf5fd11551e7731ef5cbbd29d64f3d474c2f625df24ad97971dd1fe3"
+    "a5652975e88cf14dcbe0037f56c784b2a2f46cfe20260ca10560ca9380004a67"
   ],
   "case-5735624": [
-    2,
+    3,
     "by/4.0",
-    "b54af79eaac14a8f9acadf3ed46f221d6e81931c8472884bae142e55d5d90178"
+    "9dfaa5907ec2e994cc6be957e559c54420682f25c5dc62db94ae684243febb65"
   ],
   "case-5932853": [
-    2,
+    3,
     "by/4.0",
-    "3b1c49e98a48e5e2f6f48fc0f8389c08a35a5cff9a9fad99730aefc8ab435ebd"
+    "77d58145fb4faa4ef0adb0af3e081d49d8c2e9e371265f04cb3a74f246cb8153"
+  ],
+  "case-6251223": [
+    11,
+    "by/4.0",
+    "cd16d7e6785cd2ec1e206d5b72d75019fe48e582465b7fc08af04e836be01559"
   ],
   "case-6599335": [
-    6,
-    "by/4.0",
-    "345b11015bc4462d1954a11ffe361ae799d8c066ac1991675ea2786939a3a6c2"
-  ],
-  "case-8418853": [
-    2,
-    "by/3.0",
-    "d5aa1d1813413e14b69e1840d247df05d19776cbb226b0d7dd7a7e38759e7242"
-  ],
-  "case-8606058": [
-    7,
-    "by/4.0",
-    "517868711c34c503c03a2edeb94ec839ebf85ec84b4a61b566b8c11719dc39a8"
-  ],
-  "case-10417051": [
-    3,
-    "by/4.0",
-    "855c7a609f7e8a7da4e6b4071e10c22a47279734ea3cc5aea5010c310eae4e1e"
-  ],
-  "case-11434461": [
-    6,
-    "by/4.0",
-    "be1ef58fda37e0c083a83a99ea2ddca68486ff6dae2c862e88ef1c717a7f3b8f"
-  ],
-  "case-11632396": [
-    3,
-    "by/4.0",
-    "c599889b89b27298e2ce90fdfca775c9bf6cca37d58ccaebd1a5703b76990417"
-  ],
-  "case-11964577": [
-    4,
-    "by/4.0",
-    "d4fd796e1666536ab1c6c706c89c903d9c9f3d6a8fecf683b53f15a0f566e156"
-  ],
-  "case-12346545": [
     9,
     "by/4.0",
-    "acd3135786ff74ece91e7a627463f4f4ba9725e6e5a8cb12dd7dac0e7e96ee80"
+    "7c12888109e44098d8b1c8433edadefc8a0bc9b38da94be23cbf4f76a370a256"
   ],
-  "case-12386785": [
+  "case-6854277": [
+    5,
+    "by/4.0",
+    "721eb882b612b3ca3d07d28de28cfa9783de10b2ff15744e85db463fcedd19b6"
+  ],
+  "case-7069620": [
+    9,
+    "by/4.0",
+    "a293044dc65e52e2d0b3d46d5b87ce84ab85a8bdbab66d853e9aa6f4c1c5243b"
+  ],
+  "case-7139976": [
+    17,
+    "by/4.0",
+    "bf9d113b1e74f22f5662d2284e9b4380171e6f3e023db86cf85b82726be24ef5"
+  ],
+  "case-7367153": [
+    10,
+    "by/4.0",
+    "7ed195ef50efd2357322f274379e6e88c0d9a76750fe12ab708e0d70632cfd05"
+  ],
+  "case-7596543": [
+    10,
+    "by/4.0",
+    "c75e978d8c5778c6dc38ee50ef3896341da4b3d1b5c8b506e0daa9fc463c5950"
+  ],
+  "case-7711910": [
+    5,
+    "by/4.0",
+    "fc521752b30bb90d0002d01ec4d8b62290c12ea728642a739d11330f546990a0"
+  ],
+  "case-8161831": [
+    5,
+    "by/4.0",
+    "1705961147caec9c03367dd3e042090a87099b92cd8d1bcbe3ebc9b548488163"
+  ],
+  "case-8418853": [
+    3,
+    "by/3.0",
+    "61c7e13679c2bd8e0c5942caf649b3473836699d5b4947180f73ea07b773790f"
+  ],
+  "case-8606058": [
+    10,
+    "by/4.0",
+    "7bd06bff3c596f2a8608d399ce5cf2a2de0074948d0bc796a73256e051ae79c1"
+  ],
+  "case-9090705": [
+    17,
+    "by/4.0",
+    "4d5dc0800a3f371b6977453a2dfc1224e5a7cea110cd8e4035d8030e3ef90c1b"
+  ],
+  "case-9307839": [
+    4,
+    "by/4.0",
+    "eac922e80c5415f19671bdfda407adcb6e1a58a6b99fa81b73638a789fb0e024"
+  ],
+  "case-10417051": [
+    4,
+    "by/4.0",
+    "e819f5c0787ce6f4d0ac7a62b69413f3ed7b4303a5d264f0b758700b5046040c"
+  ],
+  "case-11434461": [
+    8,
+    "by/4.0",
+    "d4c367e570577718edb3625200aa5867fc2b78f55fe04acaedb3f2aa9d41cb50"
+  ],
+  "case-11632396": [
+    4,
+    "by/4.0",
+    "b8c0d281300557351992057ef519deaae8b9f8e2b0fecaa48422009d8d184a89"
+  ],
+  "case-11964577": [
     6,
     "by/4.0",
-    "ef1c3aed130c22b4f814426fc7ac5848dec192101a25c2eb1275d86173f085c4"
+    "f4d72839a54a5d129284a827b9688a077eee39c4f3c929a98fb621376153ffd9"
+  ],
+  "case-12346545": [
+    12,
+    "by/4.0",
+    "c670496fe4908b89ad17589e0d09d4c2618848c506feea37632a20b357dc1278"
+  ],
+  "case-12386785": [
+    8,
+    "by/4.0",
+    "10965cb4ec3797a909493e1571a6cb42938235c302eea6ec7b9ef451885d0231"
   ],
   "case-12563940": [
-    2,
-    "by/4.0",
-    "9a7d5192a86d07cae89e93991f36703a956e0e4ce71ece60f8f81c9957a5d34c"
-  ],
-  "case-12876452": [
-    14,
-    "by/4.0",
-    "aa5586b24d03366d4f9477872a39f77be4ae3fb51b99c7530f0793b425ebe538"
-  ],
-  "case-12983402": [
-    2,
-    "by/4.0",
-    "581c8b6d67d963d310d5f0a61fced3cdc27342bef09afecb54a7c683d20ed13e"
-  ],
-  "case-13225409": [
-    2,
-    "by/4.0",
-    "ad410dac2e9b542303b47b75190727699c4e572b0f8b98bf27d2c6688c30eb1c"
-  ],
-  "case-13733657": [
     3,
     "by/4.0",
-    "5401fd304133588519b106edbd1e10f6ee44505c3fbabe431a4f01a5df458cb2"
+    "92eb9f1b4db9821fb6e235e001c0a7fbe9e33ca199e7c3d8bb9214a570306810"
+  ],
+  "case-12876452": [
+    19,
+    "by/4.0",
+    "794fe80eede9f667156e1bf53c23c49a8fe8516a25b30d33c9c3aed3c7500137"
+  ],
+  "case-12983402": [
+    3,
+    "by/4.0",
+    "feda8acbb8e711a8017b99919494e2259ae5bfa25c70394081e6071b3babdad8"
+  ],
+  "case-13158114": [
+    17,
+    "by/4.0",
+    "a286fc657b30a5ed29a65091f09872161c7fc051a427f42a54729f9bcc451166"
+  ],
+  "case-13225409": [
+    3,
+    "by/4.0",
+    "c1f646145ebf3aa2689d7dbcb4817da5cdd988832a4dcac60fd37ce6f9ca3cf5"
+  ],
+  "case-13479129": [
+    11,
+    "by/4.0",
+    "af182ec67bad432fe539ce296463be2e52bee46ab55b3c0ec55e7708cef39b22"
+  ],
+  "case-13733657": [
+    4,
+    "by/4.0",
+    "e5b25303344995c05c6fc01f3d16e7899b1d3e83185c762ed5ecdbd1d2447804"
   ],
   "case-13753937": [
     1,
@@ -615,14 +675,14 @@
     "cabe75d5364cafdb73bc60de4344e85535cd7fb9d37f884c54cc993134bd7ad5"
   ],
   "case-13780411": [
-    4,
+    6,
     "by/4.0",
-    "e68a5adf57f77e632cc7fc56548bbb73f4512caeaacc2e934f1cf0f604d3b9b7"
+    "cbee08bcd85dc8ac2fe5eb63e22e2503a0c6d818818314e240d9c4a6bcb970a2"
   ],
   "case-13814638": [
-    3,
+    5,
     "by/4.0",
-    "52f8de1e1c8ce4f07d6350cf00d350b52f41ae84a7ef294451863ccb4d802d03"
+    "d3a91d57abf8311893f14d744d37ea6ac0f3c67dd76d6a500364e5ac85dd2034"
   ],
   "markers": [
     77,
@@ -670,9 +730,9 @@
     "453415db2fd04f61a8b2a405a3ce1271d300d1bca968acca7213d79c19bb2d00"
   ],
   "marrow": [
-    45,
+    103,
     "by/4.0",
-    "de2a9525ffe387fb04c25c91d9234beb1a80a622346123d8e3f64ca7bdd9b0f6"
+    "113f8ad28956d39ff099a79e25b407490f0d0b1162ec8dd305ae896cc679eb7b"
   ],
   "serial": [
     109,
@@ -1135,9 +1195,9 @@
     "f155e67c75062e82a682d585a2b9c19fe35cc2f503659c416120a143b0751199"
   ],
   "atoms": [
-    42,
+    56,
     "zero/1.0",
-    "af4f10313c3e5aed6e00b1a08e2eb6888c429af9ee6768c193baf0be0cdd0f17"
+    "f86525ca70287fc5d3e95da85ba1eb4d9ea3e7977c016d5ea0eb71d0c932ee40"
   ],
   "pathway": [
     1,

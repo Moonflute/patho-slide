@@ -1,7 +1,4 @@
-@font-face {
-  font-family:'Patho Slide UI';src:url(./patho-ui.woff2) format('woff2');
-  font-weight:100 900;font-style:normal;font-display:swap
-}
+@import './font.css';
 :root {
   font-family: 'Patho Slide UI', 'Apple SD Gothic Neo', sans-serif;
   font-synthesis: none;

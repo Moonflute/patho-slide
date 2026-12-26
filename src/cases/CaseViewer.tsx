@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
-import {ArrowLeftRight,BookOpenText,Box,Check,ChevronRight,Crosshair,Dna,ExternalLink,Eye,EyeOff,FlaskConical,Link2,Link2Off,LocateFixed,Microscope,NotebookPen,RotateCcw,ScanSearch,Trash2} from 'lucide-react'
+import {ArrowLeftRight,BookOpenText,Box,Check,ChevronRight,Crosshair,Dna,ExternalLink,Eye,EyeOff,FlaskConical,Link2,Link2Off,LocateFixed,Microscope,NotebookPen,RotateCcw,ScanSearch,Settings2,Trash2} from 'lucide-react'
 import {readings} from '../reading'
 import {tissueFor,tissuePath} from '../sections/directory'
 import {forScan} from '../human/route'
@@ -10,6 +10,9 @@ import {comparisons,findCase,type Course} from './directory'
 import {observations,type FieldId} from './observations'
 import {cases,choicesFor,connection,isAssigned,pairPath,parsePair,replaceField,type Pair} from './studies'
 import {historyRows,reviewURL,saveRows,type Entry,type ViewLog,type PositionLog} from './record'
+import {isInvestigation,structureFor} from './investigations'
+import {workups,stepAt} from './workups'
+import {Checkpoint,StepBar,Report,useGuide} from './Guided'
 import Field from './Field'
 import ReviewBook from './ReviewBook'
 import '../clinical/assay.css'
@@ -32,6 +35,7 @@ export default function CaseViewer({id,tail,link,jump,go}:Props){
   const [hidden,conceal]=useState(false)
   const [examples,highlight]=useState(false)
   const [marking,tool]=useState(false)
+  const [tools,toggleTools]=useState(false)
   const [marks,pin]=useState<PositionLog>({})
   const [views,move]=useState<ViewLog>({})
   const [book,open]=useState(false)
@@ -43,6 +47,12 @@ export default function CaseViewer({id,tail,link,jump,go}:Props){
   const value=pair[focus]
   const assigned=isAssigned(id,pair)
   const count=rows.filter(row=>row.id===id).length
+  const protocol=isInvestigation(id)?id:undefined
+  const exam=protocol&&workups[protocol]
+  const guide=useGuide(protocol,exam)
+  const stage=exam?stepAt(exam,pair):-1
+  const step=exam?.steps[stage]
+  const pdb=protocol?structureFor(protocol):entry.pdb
   const next=comparisons[(comparisons.indexOf(course)+1)%comparisons.length]
   const extras=studies.filter(row=>row.reading===read)
   useEffect(()=>{
@@ -71,6 +81,16 @@ export default function CaseViewer({id,tail,link,jump,go}:Props){
     link(pairPath(id,keys))
   }
   function choose(i:Slot,key:FieldId){change(replaceField(pair,i,key),i)}
+  function showStep(keys:Pair){
+    enlarge(false)
+    conceal(false)
+    tool(false)
+    highlight(false)
+    open(false)
+    guide.open(false)
+    change(keys,0)
+    home.current?.scrollIntoView({block:'start'})
+  }
   function switchSolo(i:Slot){
     if(solo&&linked)update(i,views[pair[i]]??start,true)
     select(i)
@@ -106,14 +126,19 @@ export default function CaseViewer({id,tail,link,jump,go}:Props){
     }catch{manual(uri);notify('주소를 선택해 복사하세요.')}
   }
   const jumpToBook=()=>{if(book)open(false);else{conceal(false);open(true)}}
-  return <div ref={home} className="as-lesson dx-lesson">
+  return <div ref={home} className="as-lesson dx-lesson" data-guide={!!exam&&!hidden} data-tools={tools}>
     <div className="rb-heading">
-      <div><h3>{course.title}</h3><span>{assigned?study.prompt:'두 시야에서 같은 구조를 찾아 차이를 기술하세요.'}</span></div>
+      <div><h3>{course.title}</h3><span>{exam&&!hidden?course.sub:step?step.prompt:assigned?study.prompt:'두 시야에서 같은 구조를 찾아 차이를 기술하세요.'}</span></div>
+      {exam&&!hidden&&<button className="ig-tools" aria-expanded={tools} onClick={()=>toggleTools(v=>!v)}><Settings2/>도구</button>}
       <div className="rb-buttons">
-        <button aria-pressed={hidden} onClick={reveal}>{hidden?<Eye/>:<EyeOff/>}{hidden?'해설과 대조':'스스로 찾기'}</button>
+        <button aria-pressed={hidden} onClick={reveal}>{hidden?<Eye/>:<EyeOff/>}{hidden?'해설과 대조':exam?'명칭 가리기':'스스로 찾기'}</button>
         <button onClick={jumpToBook} aria-expanded={book}><NotebookPen/>검토 기록{count?' '+count:''}</button>
       </div>
     </div>
+    {exam&&!hidden&&<>
+      <StepBar exam={exam} stage={stage} show={showStep} log={guide.log}/>
+      <p className="ig-prompt" aria-live="polite">{step?.prompt??'자유 비교 중입니다. 위의 단계를 선택하면 해당 질문과 자료를 엽니다.'}</p>
+    </>}
     <div className="as-sets dx-tools" role="group" aria-label="증례 비교 도구">
       <button aria-pressed={marking} title="각 창에 한 점씩 표시 · 드래그로 이동 · Enter로 중앙 표시" onClick={()=>tool(b=>!b)}><Crosshair/>내 표시</button>
       <button disabled={!marks[value]} title="선택한 시야의 내 표시 지우기" onClick={()=>pin(old=>({...old,[value]:undefined}))}><Trash2/></button>
@@ -140,17 +165,21 @@ export default function CaseViewer({id,tail,link,jump,go}:Props){
         const key=pair[i]
         return <Field key={key} slot={i} id={key} options={options} selected={i===focus} choose={()=>select(i)} alone={solo}
           select={k=>choose(i,k)} onSize={()=>switchSolo(i)} hidden={hidden} examples={examples} go={go}
-          view={views[key]??start} update={v=>update(i,v)} mark={marks[key]} selectExample={()=>highlight(true)}
+          view={views[key]??start} update={v=>update(i,v)} mark={marks[key]} selectExample={()=>highlight(true)} notesHidden={!!step&&!examples&&!hidden}
           place={marking?p=>pin(old=>({...old,[key]:p})):undefined}/>
       })}
     </div>
+    <div className="as-status">
+      {!hidden&&<strong>{connection(pair)}</strong>}
+      <span>화면 맞춤 기준 · 사진 간 실제 배율은 다를 수 있습니다.</span>
+    </div>
+    {exam&&step&&!hidden&&<Checkpoint key={stage} exam={exam} stage={stage} show={showStep} guide={guide}/>}
     <div className="as-choices dx-picker" aria-label="이 과제의 시야">
       <b>{focus?'B':'A'}창</b>
       {study.fields.map((key,i)=><button key={key} aria-pressed={key===value} onClick={()=>choose(focus,key)}>
         {hidden?'시야 '+(i+1):observations[key].title}
       </button>)}
     </div>
-    <div className="as-status">{!hidden&&<>{connection(pair)} · </>}맞춤 기준 확대 · 사진마다 실제 크기가 다릅니다.</div>
     {hidden?<div className="rb-recall dx-recall">
       <b>두 시야에서 근거를 하나씩 표시하세요.</b>
       <span>다른 위치도 근거가 될 수 있어 자동 채점하지 않습니다.</span>
@@ -159,22 +188,23 @@ export default function CaseViewer({id,tail,link,jump,go}:Props){
       <div ref={bookRoot} hidden={!book}>
         {book&&<ReviewBook id={id} fields={pair} views={views} marks={marks} rows={rows} commit={commit} restore={restore}/>}
       </div>
-      {assigned?<dl className="rb-notes dx-reasons">
+      {exam&&protocol&&assigned?<Report id={protocol} exam={exam} stage={stage} show={showStep} guide={guide}/>:
+      assigned?<dl className="rb-notes dx-reasons">
         <div><dt>판독 근거</dt><dd>{study.why}</dd></div>
         <div><dt>판단의 한계</dt><dd>{study.limit}</dd></div>
       </dl>:<div className="rb-recall">자유 비교 중입니다. 처음 조합으로 돌아가면 해당 과제의 근거와 판단의 한계를 볼 수 있습니다.</div>}
       <div className="rb-buttons dx-jumps">
-        <button onClick={()=>jump('read',entry.key)}><Microscope/>전장 소견 비교</button>
+        <button onClick={()=>jump('read',entry.key)}><Microscope/>{exam?'별도 전장 · '+entry.title.split(' · ')[0]:'전장 소견 비교'}</button>
         {model&&<button onClick={()=>go('anatomy/'+model)}><Box/>장기 해부</button>}
         {volume&&<button onClick={()=>go(tissuePath(volume.id))}><ScanSearch/>인체 조직 3D</button>}
         {course.organ==='kidney'&&<button onClick={()=>go('anatomy/barrier')}><ScanSearch/>사구체 EM</button>}
         {course.organ==='pancreas'&&<button onClick={()=>go('anatomy/series/pancreas')}>연속 절편</button>}
         {extras.map(e=><button key={e.id} onClick={()=>jump('stain',e.id)}><FlaskConical/>{e.title}</button>)}
-        {entry.pdb&&<button onClick={()=>jump('mol',entry.pdb!)} title="별도 구조 자료"><Dna/>관련 분자 · {entry.pdb}</button>}
+        {pdb&&<button onClick={()=>jump('mol',pdb)} title="이 증례와 별개로 실험한 구조입니다"><Dna/>분자 3D · {pdb}</button>}
       </div>
       <div className="rb-links dx-links">
         <a href="./specimens/cases.html" target="_blank" rel="noreferrer"><BookOpenText/>그림별 출처</a>
-        {assigned&&study.ref&&<a href={'https://doi.org/'+study.ref[1]} target="_blank" rel="noreferrer">{study.ref[0]}<ExternalLink/></a>}
+        {assigned&&!exam&&study.ref&&<a href={'https://doi.org/'+study.ref[1]} target="_blank" rel="noreferrer">{study.ref[0]}<ExternalLink/></a>}
         <button onClick={()=>jump('cases',next.id)}>다음 과제　{next.title}<ChevronRight/></button>
       </div>
     </>}

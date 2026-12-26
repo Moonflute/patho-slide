@@ -1,3 +1,4 @@
+import {tileFile} from './tileFile.ts'
 import {useEffect,useRef,useState} from 'react'
 import {ExternalLink,Layers3,Microscope,Minus,Plus,RefreshCcw,ScanLine,Tags} from 'lucide-react'
 import {SculptLink} from './SculptLink'
@@ -24,7 +25,7 @@ function Reference({spec}:{spec:Specimen}){
       {failed?<span>표본을 불러오지 못했습니다.</span>:scan?<div>
         {Array.from({length:16},(_,i)=>{
           const col=Math.round(u)-2+i%4,row=Math.round(v)-2+Math.floor(i/4)
-          return <img key={i} onError={error} alt="" src={'./wsi/'+scan+'/detail/'+row+'/'+col+'.webp'}
+          return <img key={i} onError={error} alt="" src={'./wsi/'+scan+'/'+tileFile(scan,'detail/'+row+'/'+col)}
             style={{left:(col-u+1.5)*100/3+'%',top:(row-v+1.5)*100/3+'%'}}/>
         })}
         <span style={{width:10000/(scans[scan].mpp*384)+'%'}}>100 µm</span>

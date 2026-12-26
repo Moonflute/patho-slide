@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {collections} from './slides.mjs'
+import {covers} from '../cases/thumbnails.mjs'
 import {groups as caseGroups} from '../cases/catalog.mjs'
 import {chapters} from '../../src/cases/topics.ts'
 import {observations} from '../../src/cases/observations.ts'
@@ -72,15 +73,16 @@ export function inventory(){
       const {link,credit}=pairFor(k)
       const id='slide-'+k
       const files=groups.filter(f=>f.startsWith('public/wsi/'+k+'/'))
-      assert.ok(files.length>1&&files.every(f=>/\/(?:detail|[0-6])\/\d+\/\d+\.webp$/.test(f)),id)
+      assert.ok(files.length>1&&files.every(f=>/\/(?:detail\/\d+\/\d+\.avif|(?:detail|[0-6])\/\d+\/\d+\.webp)$/.test(f)),id)
       const home=p+'home-'+k+'.webp'
       if(present.has(home))files.push(home)
+      files.push(p+'slide-'+k+'.webp')
       const i=organs.indexOf(k),other=organs.indexOf(pairFor(k).first)
       if(i!==-1)files.push(l+'normal-'+i+'.webp',l+'second-'+i+'.webp')
       if(other!==-1&&i===-1&&['coad','stad','ileum','lihc','ccrcc','luad','brca'].includes(k))files.push(l+'second-'+(other+7)+'.webp')
       add(id,'전장 슬라이드',scans[k].name+' · '+k,credit.split(' · CC')[0]+' / NCI IDC',
         'by/'+set.license.slice(-3),link.slice(2),'wsi/collections.html#z'+set.doi.split('.').at(-1),
-        '조직 영상에서 크기별 타일과 확대 시야 추출 · WebP',files,[set.doi,set.title,...set.authors])
+        '조직 영상에서 크기별 타일과 확대 시야, 첫 관찰점 미리보기 추출 · WebP'+(files.some(p=>p.endsWith('.avif'))?'와 AVIF':''),files,[set.doi,set.title,...set.authors])
     }
   }
   for(const [id,r] of Object.entries(photos)){
@@ -102,8 +104,8 @@ export function inventory(){
   for(const a of caseGroups){
     const {chapter}=observations[a.items[0]]
     add('case-'+a.id,'증례 비교',chapters[chapter][0]+' · '+a.by+' · PMC'+a.id,a.authors[0]+(a.authors.length>1?' 외':''),a.license,
-      'specimens/cases.html#paper-'+a.id,doi(a.doi),'원그림 또는 PDF 패널 발췌 · WebP · '+(a.copyright||a.citation),
-      a.items.map(k=>p+'cases/'+k+'.webp'),[a.title,'PMC'+a.id,a.doi,...a.authors,...a.items.map(k=>observations[k].title)])
+      'specimens/cases.html#paper-'+a.id,doi(a.doi),'원그림 또는 PDF 패널 발췌 및 목록용 축소본 · WebP · '+(a.copyright||a.citation),
+      a.items.flatMap(k=>[p+'cases/'+k+'.webp',...(covers.has(k)?[p+'case-'+k+'.webp']:[])]),[a.title,'PMC'+a.id,a.doi,...a.authors,...a.items.map(k=>observations[k].title)])
   }
   add('markers','염색 비교','DLBCL · H&E, IHC, EBER ISH','Clifford, Clunie, Fedorov · NCI IDC',cc,
     'specimens/markers.html',doi('10.5281/zenodo.17381412'),'11개 절편 · 확대 시야와 축소 영상',groups.filter(f=>f.startsWith(p+'lymph-')))
@@ -112,7 +114,7 @@ export function inventory(){
       '원본 JPEG 40장 · 대표 사진의 윤곽을 이용한 교육용 모형과 미리보기',series([...list.map(id=>'pbc-'+id+'.jpg'),'smear-'+k+'.webp']))
   }
   add('marrow','혈액·골수','소아 백혈병 골수도말','Henning Höfener 외',cc,'specimens/marrow.html',doi('10.5281/zenodo.14933087'),
-    '원본 JPEG 조각과 선정·번역한 관찰 주석',groups.filter(f=>f.startsWith(p+'bm-')))
+    '원본 JPEG 조각, 관찰 지점 축소본과 선정·번역한 주석',groups.filter(f=>f.startsWith(p+'bm-')))
   add('serial','연속 단면','대장·췌장 연속 절편','B. Roy, M. Gupta, B. Goswami',cc,'specimens/serial.html',doi('10.17632/fzskwpzs5j.1'),
     '절편 일부 선별·축소·정합 · 대장샘 윤곽 보간',groups.filter(f=>f.startsWith(p+'seq-')))
   const tissues=json('scripts/sections/sources.json')
@@ -160,7 +162,7 @@ export function inventory(){
     '참조 메시를 단순화하고 구조별 색상·절단·명칭 추가',groups.filter(f=>f.startsWith(p+'GU-01-sculpt')))
   for(const [id,label,prefix] of [['atoms','단백질과 리간드','pdb'],['pathway','신호 경로 단백질','pathway']]){
     add(id,'분자 구조',label,'wwPDB · 구조별 연구진',cc0,'specimens/sculpt.html#'+prefix,'https://www.wwpdb.org/about/usage-policies',
-      id==='atoms'?'좌표 선별·모형 변환':'잔기 좌표에서 윤곽 단순화 · 이동은 학습용',
+      id==='atoms'?'좌표 선별·모형 변환·미리보기 렌더링':'잔기 좌표에서 윤곽 단순화 · 이동은 학습용',
       groups.filter(f=>id==='atoms'?/^(?:pdb|atoms)-/.test(f.slice(p.length))&&f.startsWith(p):f===p+'pathways.vol'))
   }
   const generated={

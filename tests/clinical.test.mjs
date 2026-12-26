@@ -1,3 +1,4 @@
+import {tileFile} from '../src/tileFile.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
@@ -64,10 +65,10 @@ test('public H&E reference pyramid metadata, detail region footprints and study 
     ids.add(scanNumber(key))
     for(const prop of ['width','height','maxLevel','mpp','points'])assert.deepEqual(scans[key][prop],it[prop])
     assert.ok(Math.abs(it.mpp/it.native.mpp-4)<.005)
-    const files=new Set(readdirSync('public/wsi/'+key+'/detail',{recursive:true}).filter(f=>f.endsWith('.webp')))
+    const files=new Set(readdirSync('public/wsi/'+key+'/detail',{recursive:true}).filter(f=>/\.(webp|avif)$/.test(f)))
     const coords=new Set()
     for(const [x,y] of it.points)for(let i=-it.radius;i<=it.radius;i++)for(let j=-it.radius;j<=it.radius;j++){
-      coords.add((Math.floor(y/128)+i)+'/'+(Math.floor(x/128)+j)+'.webp')
+      coords.add(tileFile(key,'detail/'+(Math.floor(y/128)+i)+'/'+(Math.floor(x/128)+j)).slice(7))
     }
     assert.deepEqual(files,coords)
   }

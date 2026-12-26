@@ -92,6 +92,9 @@ try{
   await page.waitForURL(url+'#GI-01')
   await page.locator('.model canvas[data-backend=volume-still]').waitFor()
   await model.click({position:await model.evaluate(c=>({x:c.clientWidth*.52,y:c.clientHeight*.55}))})
+  // A still poster has no selection map. A first fine frame supplies it,
+  // then the selected region is rendered in a second frame.
+  await page.locator('.model canvas[data-backend=volume][data-quality=fine]:not([data-pose$=","])').waitFor()
   await fine()
   assert.match(await model.getAttribute('data-pose'),/,\d+$/)
   assert.ok(files.some(name=>name.endsWith('/GU-01.vol')))

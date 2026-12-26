@@ -556,5 +556,629 @@
     444,
     56590,
     "1ac3819f10d5cb3f4887be6c69ed6d566557cd5a66a3d276ec8614bc733105e9"
+  ],
+  "herMorph": [
+    850,
+    638,
+    130412,
+    "cf73132c6c45e2bb76db37d58e09725bd42b14c09aa7a1dce5156fc1cb8d9aa0"
+  ],
+  "herFish": [
+    850,
+    638,
+    421004,
+    "c417688512cc711827befe09dcbe9fbb0c1766b9e2c3358a68818524437d5ba2"
+  ],
+  "herMembrane": [
+    850,
+    638,
+    130050,
+    "10f86bf6caae27856f45c59bb92f8bcde9f8a0ba142fb257196e2b6041459240"
+  ],
+  "herOther": [
+    850,
+    638,
+    383806,
+    "d970e9ac0a52a1e1897eca052f26ff3be672d04eb6294db4379b768d9e06ea8a"
+  ],
+  "lobMorph": [
+    355,
+    260,
+    37592,
+    "2baf973bf167f04d11b80f490f77c87091820f2f13e0226fefbb3f917700c398"
+  ],
+  "lobCad": [
+    358,
+    260,
+    26744,
+    "d3293bc53d02f2e486636b231ef4e8220c94c530934b6f6b93977340f609696f"
+  ],
+  "lobMembrane": [
+    355,
+    259,
+    14414,
+    "7bce867e20b58e4fa4f6cbaa31de52eaf197793b784cb9f6cf19924ccacf3e66"
+  ],
+  "lobFish": [
+    358,
+    259,
+    40002,
+    "219adecc68cedc92a5ab27caac6cb8eabe46e7265b91e8cc3c0ca42e66f957df"
+  ],
+  "gasStrong": [
+    496,
+    369,
+    50260,
+    "138ffe00d40fd17f2f78db48f33b4f98c51c37fa8278cff349a286b45b218715"
+  ],
+  "gasModerate": [
+    489,
+    369,
+    40504,
+    "677c30b11f5515dca37323755cafd8062783bc07baa52d445ca4cab11ba41e7d"
+  ],
+  "gasAmp": [
+    491,
+    369,
+    113766,
+    "20d941da1eaac48d6a006b20cbefee5e94cb10d2a7636cbd336157aead274a62"
+  ],
+  "gasSecond": [
+    496,
+    365,
+    44742,
+    "e748f6e5e1b797484c3561f5a607c332eae75a0e4a3754516c03da4849a8434e"
+  ],
+  "gasWeak": [
+    489,
+    365,
+    36162,
+    "91be45248e5692e018b7386eecfe6441bece57191bcb779415fcf5fbe96b2ff1"
+  ],
+  "gasLow": [
+    491,
+    365,
+    139180,
+    "9e0b3874d52f1e3cd4ebaca5ec35140f0f537b44f391a9b045dc6c30fb490391"
+  ],
+  "gasMetaD": [
+    496,
+    369,
+    37728,
+    "ab76d66adfe9b1dd5cde12e4f77059b295a24c34190323f8380a44d859039cff"
+  ],
+  "gasMetaL": [
+    489,
+    369,
+    34292,
+    "b167cee31f9a9f4d825aa9b62e5d23edc034b781ae9ca0fb1d52ecde3c7a6154"
+  ],
+  "gasMetaFish": [
+    491,
+    369,
+    110696,
+    "5bbada701d3ec1602dec2991e3262b1dca8ff8d3437f831e4507f720e147c6b0"
+  ],
+  "veNormal": [
+    947,
+    703,
+    34192,
+    "3ca4be5fb16893b27b79ba65417a1a875acbcdd282a893940229c040705c43da"
+  ],
+  "veNiftp": [
+    948,
+    703,
+    60340,
+    "cd72836fcaa3a359f3ab97dee0100fe1b90584e0b0dbcad4433013be52efefd3"
+  ],
+  "veWeak": [
+    947,
+    703,
+    88374,
+    "70b75f2b39a4f8769a0516154ed0c230c4d3c251cb68f11ee4784cba5c78b2c2"
+  ],
+  "veMedium": [
+    948,
+    703,
+    59226,
+    "f368b3ea01fe85005987a290ba8eccb9fda2dddce36d2e4683694112ffc5299d"
+  ],
+  "veStrong": [
+    945,
+    703,
+    107808,
+    "b8b8dfebb5e428350722e47f083605aed5923626efa8c78605a4158687cdef85"
+  ],
+  "veCore": [
+    1066,
+    873,
+    46326,
+    "704c37aef41e361d0d67bee3257ee0281443d29f1cc2b3450bbeb8091ce7bc07"
+  ],
+  "veCluster": [
+    1069,
+    873,
+    65924,
+    "2b5092fdb295965a605163b43b8e36ce2ded65ae6e39850dddeba58c2e9e4f8b"
+  ],
+  "veSection": [
+    1066,
+    865,
+    59320,
+    "e53e887569148d1a76e9c72dc502a116978307f4f00703b2bf1a33cb2fc2076f"
+  ],
+  "vePositive": [
+    1068,
+    429,
+    36088,
+    "779524fef542e49eb45c74c532cf2e8a841e971e20059a113d20c7029dfb0a79"
+  ],
+  "vePale": [
+    1068,
+    420,
+    34110,
+    "e1c474f9d2ba2fbbdd393ffa808237be7d148bd875b53d9d3e888bfd40b8e1f5"
+  ],
+  "veTumor": [
+    1226,
+    895,
+    104534,
+    "a5b3f5f8da809446dcc2f845e38340ece30e3b365e686cc18b7b3e0d02480c2a"
+  ],
+  "veLow": [
+    1214,
+    895,
+    80972,
+    "7e5b018b44aea725d4562fdf99706f19e13340b6447c34218b3491e311c673f2"
+  ],
+  "veHigh": [
+    1226,
+    888,
+    85792,
+    "e177d584a62f2ea7f7228c8820caa14db2078b6bdcfd65beec523c9fc2dadac0"
+  ],
+  "veTrace": [
+    1214,
+    888,
+    267780,
+    "6a945fc49c00be0f2e6a20c26baf9e5170b1e5dc52f9b7e06d6ebf80fdc54fc8"
+  ],
+  "melOne": [
+    338,
+    235,
+    31314,
+    "bcd4ad857ccb761be1300daca2a8c641f9b42dc85adf6b00e705165e4c41c8e3"
+  ],
+  "melTwo": [
+    341,
+    235,
+    26390,
+    "bec7c6385e1e189e53f760d45fea9aacb4c6219888090a97e2ed1f43afdbc058"
+  ],
+  "melThree": [
+    345,
+    235,
+    29764,
+    "baa97841f46f8d891f6cc03beaaa26f2154a74b2abf644460f3d3fd618e1b84b"
+  ],
+  "assayOne": [
+    338,
+    243,
+    40430,
+    "0c53a695017087dec704bb35fbe83ebc3bde28d3d94522b1395f92311a46cbc3"
+  ],
+  "assayTwo": [
+    341,
+    243,
+    41606,
+    "de125f202fe2552b6169204e2a1ad18c1cef942c95efba0804e46ab1736b9426"
+  ],
+  "assayThree": [
+    345,
+    243,
+    33540,
+    "5e153b583a24dd6d1a33b3e31312797c559e756adb2650fb9e29ebff808c46e4"
+  ],
+  "assayTwoAlt": [
+    341,
+    241,
+    36946,
+    "46bd0fd0153cc489bf467283b2ec60f7cf3367c6b34c72c74336f3aa9ad959e0"
+  ],
+  "assayThreeAlt": [
+    345,
+    241,
+    37918,
+    "99c4a1501b1a7d805e5d619c235c145f00d5664d64da5adb0757d6e5994a15bf"
+  ],
+  "ptSkin": [
+    693,
+    518,
+    148406,
+    "fc2d371bf43f811f7263144f7c9d2b9eb6ef0bc375c09f47c7e22e11e713f825"
+  ],
+  "ptBrain": [
+    693,
+    518,
+    147582,
+    "0b880d8c72bdf8de56c0e0ed0d8dac53ad850844fef5cad7c7a3f4fd37a9b5b3"
+  ],
+  "ptOvary": [
+    693,
+    517,
+    123150,
+    "f341cc29bb622e8684acb09532ce72743e1174dbedd42f66c5d7332aba5a50b6"
+  ],
+  "veSkin": [
+    255,
+    191,
+    15304,
+    "bb9459ab448c6f8e4b13124f3c3c95ccd8741a7befe03c855c90125814b850d8"
+  ],
+  "veBrain": [
+    255,
+    190,
+    17554,
+    "185cbebe95577635db9b988b3a5bb1abd6b7023247c6b24f7b0080755c19e02b"
+  ],
+  "veOvary": [
+    255,
+    191,
+    16552,
+    "5ef63c532ec2272af9ebe35e0ec4dab9f00882a381857870f5842e67c61a35ea"
+  ],
+  "ptenOvary": [
+    703,
+    522,
+    115364,
+    "646ccbdf76366a9b1394ad47520fbbe6f74e62c6a7aef93980f512fb49a08316"
+  ],
+  "ptenBrain": [
+    703,
+    523,
+    127808,
+    "059d9642ae1be5fcca77c7a72e5fc6f1c4caf13746b75950ac29099849189a62"
+  ],
+  "ptenSkin": [
+    703,
+    522,
+    108338,
+    "f5040de80e90cf566543b07a14a1c8cc2f09e6f2972c4e417df2b0579ee82309"
+  ],
+  "kitMorph": [
+    282,
+    211,
+    17890,
+    "a22c6ab724ff91c2930d7cf41e4bf284486e5771ac384f25654bd8f50f62ecb2"
+  ],
+  "kitCD": [
+    280,
+    211,
+    17342,
+    "1f360366681801763badb363bfd1b0c9cb3462a1019ad80ee40c88806fa0e937"
+  ],
+  "kitDog": [
+    280,
+    211,
+    18858,
+    "6241048850ac0e7c1b71ccd41172550b80ad4feee54b7b1496d326b47aa25ed7"
+  ],
+  "kitBoth": [
+    268,
+    561,
+    70614,
+    "103b99f57feddfa6facbe43d7133abf4bbbff52291298dd68e9c7cd38c961672"
+  ],
+  "sdhMorph": [
+    404,
+    302,
+    57844,
+    "04eaccbc57dd8501e859a46393fa54760011d87a9c97c0cb1a746123a716286e"
+  ],
+  "sdhB": [
+    404,
+    302,
+    48400,
+    "e6c4b36e37c0cf15572a252cae886865e03184261a25edead4a1cb053c61cf6c"
+  ],
+  "sdhA": [
+    403,
+    302,
+    79184,
+    "d4d0ee0924d271dc4686be173be241880797dc092f854a4dc1ecab1db469a11e"
+  ],
+  "idhFirst": [
+    612,
+    291,
+    43786,
+    "86c3b241d5ba2abb954af8912131fe8820fbc27a1d25c6c495c72933fd78c1d4"
+  ],
+  "idhRepeat": [
+    610,
+    291,
+    50702,
+    "9a8c5be6beadbd542e256ee7989379845ccce878fbccdc0ac3e1aeb881ac44eb"
+  ],
+  "idhSecond": [
+    609,
+    291,
+    50390,
+    "7753f1e2da75df6e16e7f9c600601d17f081d2fc340d74aff6b98669751dce66"
+  ],
+  "atrxFirst": [
+    612,
+    289,
+    23796,
+    "911f7ad1bf09fbf37340a37fe5eb5e97d9a9659bf37797f32e341705593e5d01"
+  ],
+  "atrxRepeat": [
+    610,
+    289,
+    20572,
+    "3b7465c1356cc142fd9d2c6ed0669e859373f091691b02acf424c055297a08ca"
+  ],
+  "atrxSecond": [
+    609,
+    289,
+    12300,
+    "2512a2cb56e568694510e5e0e61fec3d269dc0a6fed6628796ff0054126ece93"
+  ],
+  "idhStain": [
+    612,
+    289,
+    23254,
+    "ab509f2b5fd63cd44620348ec287da4f2d22ffcc8c24d15371cadbcb058255c3"
+  ],
+  "idhAgain": [
+    610,
+    289,
+    33374,
+    "84e46aae3f495a691985ae22e0f3b02dafc858c7ce48dfc9370c3fee57e4c8d0"
+  ],
+  "idhLater": [
+    609,
+    289,
+    14062,
+    "2b525690987d8be19841c2bc579262599c3bdd5f996e009bfaae1dcbdba821b8"
+  ],
+  "arm1": [
+    612,
+    288,
+    121098,
+    "f52424155ed3612c3961759b95038625e2d76033ca76e59a5d6404979f5f904d"
+  ],
+  "arm19": [
+    612,
+    292,
+    242014,
+    "476d9306254a96037e444419cee2dda1cb35c5d93294f753d80a884f8e98fe7b"
+  ],
+  "idhTrace": [
+    644,
+    303,
+    49892,
+    "c373157f6e121cf502dd36f34cc0b773db6753fd1a865c3049c19c765c2a9c04"
+  ],
+  "idhOther": [
+    644,
+    303,
+    46390,
+    "132642b6084e9abc8bec120b98f4291323660ba2d974be82bd2f832d6d24a258"
+  ],
+  "copyOne": [
+    644,
+    314,
+    75648,
+    "48a80b0a1ccd27c9bbff5aee1b0144d40675bd9eb73780f003304b1de0d86508"
+  ],
+  "copyTwo": [
+    644,
+    314,
+    69904,
+    "f4e7d4140942f210c2c7a48069c631a57ede5332ca9e8a48b8d54e8c7f51e60a"
+  ],
+  "rectMorph": [
+    411,
+    825,
+    135142,
+    "a7486f80c5cd7cc9dd370629b150e72e1534c12655bf82710b07fce3e00505fb"
+  ],
+  "rectMlh": [
+    411,
+    825,
+    102616,
+    "addbc8ec6dfb90d09754c0b1f3b4d2c25f3d683aa6a32a66a97d081ff4d4b27b"
+  ],
+  "rectPms": [
+    410,
+    825,
+    83830,
+    "5b54f7eef7cfaf3f1ea5d46742c91496e36933a3350c3f4dd004cb7a5bc430e3"
+  ],
+  "rectMsh": [
+    411,
+    825,
+    105160,
+    "3eb223af569a613338321d6363614038a7b4eb1af5ebf0b97250710ffbb1d862"
+  ],
+  "rectSix": [
+    411,
+    825,
+    104792,
+    "9fd7ac4f1118017aeb6f9d1fd822613cd402f2394e9a10c7909c2fcd09aa4ce5"
+  ],
+  "colonMorph": [
+    411,
+    822,
+    136634,
+    "b94d90f321afa6bf734710f72b5bcd88e96b52c95b1bea5e5f540eed27d71448"
+  ],
+  "colonMlh": [
+    411,
+    822,
+    88506,
+    "4958c61ab229228b82ef2b84d5ffc9d06960bcf8a339cc93c86faacd66e1e2b5"
+  ],
+  "colonPms": [
+    410,
+    822,
+    99776,
+    "579f8fcc9698d99d862d181fd799f5dd364ceb7e3b0eaf8b58e182b05e421563"
+  ],
+  "colonMsh": [
+    411,
+    822,
+    102122,
+    "a967f663e37354fc3913a4935d3bcb6b7ad27a1cd3278aa8da8cf8e8cabdabe8"
+  ],
+  "colonSix": [
+    411,
+    822,
+    125538,
+    "1e3fcb070c237354a1d959bd5f96fb786d9a2d1c4c00dcd462a22b5eec76b3d6"
+  ],
+  "colonBraf": [
+    409,
+    822,
+    81548,
+    "2f47a2e2d592b34c51402413f1192102e4dcb8a17f5ed7dbd3d174627969ae7f"
+  ],
+  "nodeMlh": [
+    411,
+    821,
+    129282,
+    "68cf68aa723ee236d8ab28a256b36695b20d7516feafd6584d587f8f2135a70d"
+  ],
+  "nodePms": [
+    411,
+    821,
+    113738,
+    "a92e2610aafc5a0af8b4331565fcb149c6b3fc30b8a526e0d8f2fe94916d5a88"
+  ],
+  "nodeMsh": [
+    410,
+    821,
+    131886,
+    "6f77af5cd8b0a6c5dd96c47f5f57e92d8006df11bc21cd297bc379ded2ef06ca"
+  ],
+  "nodeSix": [
+    411,
+    821,
+    126004,
+    "fcfb75becfb83c2843d2f9191ceb747ed3054aa767491e0ae467893f1f346c65"
+  ],
+  "lungBefore": [
+    833,
+    446,
+    124670,
+    "c78e48356b697826f12754c09f9a25e78ad0078f2a5c26bf9e266c068767c510"
+  ],
+  "ttfBefore": [
+    835,
+    446,
+    90194,
+    "d414bcff491755a50d8eae3dfcd3c7c5a7ad4ad2b2ebb3e38cc625dca7f613ec"
+  ],
+  "napBefore": [
+    834,
+    446,
+    126630,
+    "5e7764b4d9f32a2e3095d934014f1b746da6b3b1458a00b5729cef19a07300eb"
+  ],
+  "p40Before": [
+    837,
+    446,
+    79012,
+    "c15a3ecf8669912cca33d499183135259ef92ab9eaa0c2f0fe10a0fe6e4b2796"
+  ],
+  "p63Before": [
+    836,
+    446,
+    75370,
+    "0b58dac726e62a6cef6ba2f2b1b4b27aab216f40df8e584bd0a76c93600a5bfb"
+  ],
+  "lungAfter": [
+    833,
+    445,
+    55386,
+    "b3d4c919d3cbe026c51fe2f65642630133b60a5b0c5fb4fa362ff099602318f9"
+  ],
+  "ttfAfter": [
+    835,
+    445,
+    31902,
+    "d4cabab5f002740e4469ba3c31a6a65e3533961cab862a16c171e1745160b0c6"
+  ],
+  "napAfter": [
+    834,
+    445,
+    40596,
+    "f61b2aa5b38f6d95cb56283f2c37ed0f9a53a9afe2340b7a37d8c1e7b7e3ca02"
+  ],
+  "p40After": [
+    837,
+    445,
+    41600,
+    "63b49e48a6c71d92fe2c299f4b514a5a25f003da33f5d7289e281b1020fe5699"
+  ],
+  "p63After": [
+    836,
+    445,
+    68538,
+    "b1313ac769e6c4d219a81de6f48afb91ba8454134258d503c1beeecaf24ca0c9"
+  ],
+  "alkBorderH": [
+    357,
+    364,
+    43274,
+    "47118717f5bcbe5e66f7df8a42f57868620bdec6f58508a33b1d0b8d0cf5a1ce"
+  ],
+  "alkYesH": [
+    364,
+    364,
+    69980,
+    "59587c172d1bfc1b6db44166a2feaae76d474df656772920ac352e0270f8d0c1"
+  ],
+  "alkNoH": [
+    362,
+    364,
+    52648,
+    "75209561d39738b20a52f5273fe6367bc35e50df8625e020297a7985c60c9e11"
+  ],
+  "alkBorderI": [
+    357,
+    365,
+    21574,
+    "a84f51b6d53bee781ca88a70aa8bdcb2d69309e6fccde5ba678cbedba3a7b296"
+  ],
+  "alkYesI": [
+    364,
+    365,
+    65280,
+    "a278feae3de69e5d6174069aa85011e0081b2c9fcd62c080226665e200333f66"
+  ],
+  "alkNoI": [
+    362,
+    365,
+    53166,
+    "54ec4946150145bea40739a44bee758e04f47eadfe462cd420e08b83634676e2"
+  ],
+  "alkBorderF": [
+    361,
+    316,
+    63862,
+    "3242bcb0b5c699e8285a7fd5497e52190d379cb4697d404fe7561b548ff666f1"
+  ],
+  "alkYesF": [
+    362,
+    316,
+    66724,
+    "63296daa83c60dd53f24b2912a1ce7343f750b852455273e7622497f84d4073a"
+  ],
+  "alkNoF": [
+    362,
+    316,
+    48776,
+    "65af1c541994415a34f0a03de1f7dd2386240705d7ba2ce643438759cfe80fc5"
   ]
 }

@@ -1,3 +1,4 @@
+import {tileFile} from '../src/tileFile.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
@@ -35,7 +36,7 @@ for(const [id,spec] of Object.entries(specimens)){
     if(spec.scan){
       const [u,v]=scans[spec.scan].points[0].map(x=>Math.round(x/128))
       for(let y=v-2;y<v+2;y++)for(let x=u-2;x<u+2;x++){
-        assert.ok(statSync('public/wsi/'+spec.scan+'/detail/'+y+'/'+x+'.webp').size)
+        assert.ok(statSync('public/wsi/'+spec.scan+'/'+tileFile(spec.scan,'detail/'+y+'/'+x)).size)
       }
     }
   })

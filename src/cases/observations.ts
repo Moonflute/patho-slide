@@ -1,3 +1,4 @@
+import {readouts} from './readouts.ts'
 import type {ImageKey} from './media.ts'
 import type {Chapter} from './topics.ts'
 import type {ScanKey} from '../wsi.ts'
@@ -7,6 +8,7 @@ import type {ScanKey} from '../wsi.ts'
 export type Spot=[number,number,number,string]
 export type Observation={
   chapter:Chapter;title:string;stain:string;note:string;spot:Spot
+  sample?:string
   wsi?:[ScanKey,0|1,200|800]
 }
 type Label=[string,string,Spot,string]
@@ -15,6 +17,7 @@ const stomach=inOrgan('stomach'),kidney=inOrgan('kidney'),breast=inOrgan('breast
 const thyroid=inOrgan('thyroid'),pancreas=inOrgan('pancreas'),lung=inOrgan('lung')
 const he='H&E'
 const plates:Record<ImageKey,Observation>={
+  ...readouts,
   foveola:stomach('비종양성 위점막',he,[62,50,17,'길게 이어지는 오목 상피'],'밝은 점액을 내강 쪽에 둔 키 큰 세포들이 같은 방향으로 줄을 이룹니다. 핵이 놓인 높이와 샘 사이의 거리를 보세요.'),
   tubular:stomach('관상 선암 성분',he,[39,60,17,'남아 있는 샘 내강'],'진한 상피가 모여 비교적 또렷한 내강을 만듭니다. 내강이 남아 있어도 주변 조직과 샘의 배열은 불규칙합니다.'),
   crawling:stomach('옆으로 뻗는 선암 성분',he,[50,58,21,'가로로 이어지는 샘'],'표면 아래에서 샘이 좌우로 뻗으며 갈라지고 서로 연결됩니다. 핵이 눈에 띄는 부분만 보면 이 구조를 놓치기 쉽습니다.'),

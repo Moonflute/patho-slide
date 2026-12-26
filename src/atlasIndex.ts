@@ -1,3 +1,4 @@
+import {tileFile} from './tileFile.ts'
 import {scans,type ScanKey} from './wsi.ts'
 import {isStudy} from './foundations.ts'
 import {hasVolume} from './practical.ts'
@@ -16,7 +17,7 @@ export function windowTiles(key:ScanKey,um:number,point:number) {
   const tiles=[]
   for(let row=Math.max(0,Math.floor(top/step));row*step<Math.min(scan.height,top+h);row++){
     for(let col=Math.max(0,Math.floor(left/step));col*step<Math.min(scan.width,left+w);col++){
-      const src='./wsi/'+key+'/'+(step===128?'detail':scan.maxLevel-down)+'/'+row+'/'+col+'.webp'
+      const src='./wsi/'+key+'/'+tileFile(key,(step===128?'detail':scan.maxLevel-down)+'/'+row+'/'+col)
       tiles.push({src,style:{left:(col*step-left)/w*100+'%',top:(row*step-top)/h*100+'%',
         width:Math.min(step,scan.width-col*step)/w*100+'%',height:Math.min(step,scan.height-row*step)/h*100+'%'}})
     }

@@ -12,8 +12,10 @@
 
 - **실제 표본을 보고 싶을 때** [전장 슬라이드 관찰](https://moonflute.github.io/patho-slide/#start/slides)에서 장기와 분류를 선택합니다. 별표를 단 표본, 열어본 표본, 배율·각도까지 저장한 시야는 시작 화면 아래에 모입니다.
 - **근거를 찾아보고 싶을 때** [정상과 병변 비교](https://moonflute.github.io/patho-slide/#start/pairs)에서 소견 비교 또는 증례 비교를 선택합니다. [판독 연습](https://moonflute.github.io/patho-slide/#slide/practice)을 열면 이름을 가린 표본이 나옵니다.
-- **단면과 기전을 공부할 때** [3D 해부와 절단](https://moonflute.github.io/patho-slide/#start/models), [염색·검사](https://moonflute.github.io/patho-slide/#start/stain), [혈액·골수](https://moonflute.github.io/patho-slide/#start/hem), [분자기전](https://moonflute.github.io/patho-slide/#start/mol)에서 골라 봅니다.
+- **단면과 기전을 공부할 때** [3D 해부와 절단](https://moonflute.github.io/patho-slide/#start/models), [염색·검사](https://moonflute.github.io/patho-slide/#start/stain), [혈액·골수](https://moonflute.github.io/patho-slide/#start/hem), [분자병리](https://moonflute.github.io/patho-slide/#start/mol)에서 골라 봅니다.
 - **특정 주제를 찾을 때** 시작 화면에서 Ctrl 또는 ⌘와 K를 함께 누르거나 `/`를 누릅니다. 사구체, 과립구, EGFR처럼 검색해 전장 표본·모형·사진·실습을 한 번에 찾습니다. 화면 왼쪽 위 로고로 돌아오거나 브라우저 뒤로가기로 직전 목록을 복원합니다. 기존 자료 링크는 저장한 위치로 바로 열립니다.
+
+목록 오른쪽에 있는 두 버튼으로 **목록으로 보기**와 **사진으로 보기**를 바꿉니다. 표본 사진은 첫 관찰점에서 잘라낸 영역입니다. 두 장을 함께 보여 주는 소견 비교의 왼쪽은 정상 참고, 오른쪽은 병변입니다. 직교 단면이나 전자현미경을 보려면 [실제 단면](https://moonflute.github.io/patho-slide/#start/models/measured)을, 절단 방향에 따라 조직이 달라지는 원리를 공부하려면 [모의 절단](https://moonflute.github.io/patho-slide/#start/models/virtual)을 고릅니다. [정밀 모형](https://moonflute.github.io/patho-slide/#start/models/fine)과 [조직 도해](https://moonflute.github.io/patho-slide/#start/models/diagrams)도 따로 찾을 수 있습니다.
 
 ## 전장 슬라이드 관찰
 
@@ -29,14 +31,25 @@
 
 [![같은 환자에서 유방 생검과 절제 표본을 비교하는 실습](docs/cases.jpg)](https://moonflute.github.io/patho-slide/#atlas/cases/sampling)
 
-**병리 사전 → 증례 비교**에서 39개 과제를 엽니다. [위샘의 분기](https://moonflute.github.io/patho-slide/#atlas/cases/branching), [신장 간질](https://moonflute.github.io/patho-slide/#atlas/cases/interstitium), [유방의 생검과 절제](https://moonflute.github.io/patho-slide/#atlas/cases/sampling), [갑상샘 피막](https://moonflute.github.io/patho-slide/#atlas/cases/capsule), [췌장 관내 증식과 침윤](https://moonflute.github.io/patho-slide/#atlas/cases/invasion), [폐 EGFR 대조](https://moonflute.github.io/patho-slide/#atlas/cases/egfr-control)를 예로 볼 수 있습니다.
+**병리 사전 → 증례 비교**에서 9개 장기의 56개 과제를 엽니다. [위샘의 분기](https://moonflute.github.io/patho-slide/#atlas/cases/branching), [신장 간질](https://moonflute.github.io/patho-slide/#atlas/cases/interstitium), [유방의 생검과 절제](https://moonflute.github.io/patho-slide/#atlas/cases/sampling), [갑상샘 피막](https://moonflute.github.io/patho-slide/#atlas/cases/capsule), [췌장 관내 증식과 침윤](https://moonflute.github.io/patho-slide/#atlas/cases/invasion), [폐 EGFR 대조](https://moonflute.github.io/patho-slide/#atlas/cases/egfr-control)를 예로 볼 수 있습니다.
 
 1. 두 사진의 증례 관계와 질문을 확인합니다. 독립적으로 돌리고 확대하거나 **확대 연동**으로 화면 맞춤 배율의 배수를 맞춥니다. 원래 물리적 배율과 위치는 다를 수 있습니다.
 2. **스스로 찾기**로 해설을 가립니다. **내 표시**로 양쪽에서 근거를 한 곳씩 짚습니다. 드래그하면 이동하고 Enter를 누르면 가운데에 표시합니다. 원 논문의 글자나 화살표는 남을 수 있습니다.
 3. 해설과 **예시 위치**를 열어 근거와 한계를 대조합니다. 한 점으로 정답을 판정하지 않습니다. 전장 표본이 연결된 예시는 해당 좌표를 뷰어에서 열 수 있습니다.
 4. **검토 기록**에 시야와 표시·의견을 남겨 복원하거나 JSON으로 내보냅니다. 이 브라우저에 최대 240건을 저장합니다. 공유 주소에는 두 자료의 식별자만 넣습니다. 검토자 역할은 본인이 선택하며 전문의의 공식 검수를 뜻하지 않습니다. 개인 식별정보는 입력하지 마세요.
 
-[원 논문 21편과 그림별 이용 조건](https://moonflute.github.io/patho-slide/specimens/cases.html) · [사진 93장과 전장 시야 9개의 제작·검증 절차](scripts/cases/README.md)
+[원 논문 33편과 그림별 이용 조건](https://moonflute.github.io/patho-slide/specimens/cases.html) · [사진·검사 자료 197개와 전장 시야 9개의 제작·검증 절차](scripts/cases/README.md)
+
+## 검사 결과를 해석하고 분자 구조와 연결하기
+
+[![침윤암 H&E와 HER2 반응을 대조하는 판독 문제](docs/workups.jpg)](https://moonflute.github.io/patho-slide/#atlas/cases/her2-blocks)
+
+[분자병리](https://moonflute.github.io/patho-slide/#start/mol)에서 **검사 판독**과 **분자 3D**를 선택할 수 있습니다. [검사 판독 17개 과제](https://moonflute.github.io/patho-slide/#start/mol/lab)에는 서로 다른 68개 질문이 있습니다. 증례 비교 목록에서도 같은 과제를 엽니다.
+
+1. [유방 HER2](https://moonflute.github.io/patho-slide/#atlas/cases/her2-blocks)에서 침윤암 세포를 먼저 고르고, 면역염색과 FISH 결과를 비교합니다. 두 사진이 어느 조직 블록에서 왔는지 사진 아래에서 확인합니다. 배율 맞춤은 사진을 창에 맞춰 표시합니다. 동일한 좌표를 뜻하지 않습니다.
+2. 단계별 문항에 답하면 근거와 다음 검사를 확인할 수 있습니다. **원문 결과 · 대조군 · 해석 한계**를 열어 저자의 보고, 해석 조건, 학습에 참고한 지침을 구분합니다. 다른 검사도 같은 순서로 확인하세요. [대장의 두 원발암과 MMR](https://moonflute.github.io/patho-slide/#atlas/cases/colon-mmr) · [교종의 IDH1](https://moonflute.github.io/patho-slide/#atlas/cases/glioma-idh) · [폐암 ALK 불일치](https://moonflute.github.io/patho-slide/#atlas/cases/alk-rna)
+3. 질문별 최근 상태만 이 브라우저에 저장합니다. 목록에서 **다시 풀기**로 놓친 단계의 사진과 질문을 바로 엽니다. 선택지와 개인정보를 서버에 보내지 않습니다.
+4. [분자 3D 14종](https://moonflute.github.io/patho-slide/#start/mol/3d)은 별도의 실험 좌표와 해설입니다. 사진 속 환자의 분자 구조나 약물 반응을 추정하지 않습니다.
 
 ## 표본을 가리고 판독 연습하기
 
@@ -222,8 +235,11 @@ npm run dev
 npm test
 npm run test:browser
 npm run test:start
+npm run test:browse
 npm run test:cases
+npm run test:workups
 npm run test:studio
+npm run test:tiles
 npm run test:review
 npm run test:barrier
 npm run test:tissue
@@ -254,8 +270,12 @@ npm run test:release
 
 브라우저 테스트는 실제 빌드를 임시 HTTP 서버의 `/patho-slide/` 경로에서 실행합니다. 시스템 Chromium이 없으면 `npx playwright install chromium`으로 설치하거나 `CHROMIUM_PATH`로 경로를 지정합니다. 별도 서버 없이 빌드만 하려면 `npm run build`를 사용합니다.
 
+첫 화면 목록을 바꾼 경우 `node scripts/start-index.mjs --generate`로 경량 목록을 갱신합니다. 한글 문구가 바뀌면 fonttools와 Brotli가 있는 Python 환경에서 `python3 scripts/ui-font.py`로 시작 화면과 상세 학습용 글꼴 두 개를 다시 만듭니다.
+
 ## 렌더링과 성능 확인
 
+- `npm run bench:start`로 느린 연결에서 메뉴와 표지가 준비되는 시간을 확인합니다. `npm run test:start`는 첫 화면에서 전장 타일, 원본 증례, 입체 데이터를 불러오지 않는지 검사합니다.
+- `npm run bench:tiles`는 로컬에서 동일한 고배율 시야를 번갈아 열어 기본 이미지와 이미지 비트맵의 준비 시간, 타일 수와 전송량을 기록합니다. [타일별 원본 대조](scripts/tiles/README.md)에서는 고배율 사진을 브라우저에 표시한 뒤 색과 구조를 비교합니다. 고배율 타일 4,270개 중 1,579개를 AVIF로 제공하며, 전체를 보려면 AVIF와 WebP를 지원하는 브라우저가 필요합니다.
 - 뇌 단면 두 격자에 [가역 예측](scripts/human/README.md)을 사용하고 `python3 scripts/pack-assets.py --apply`로 미리 만든 3D 자료와 영상의 DEFLATE 스트림을 다시 압축했습니다. 두 작업으로 12,450,351바이트가 줄었습니다. 압축을 푼 뒤 같은 데이터가 나오는지 검사합니다. 이 단계는 일반 빌드에서 실행할 필요가 없습니다.
 
 - `npm run bench:desktop`은 전장 뷰어의 이동·확대·비교·회전을, `npm run bench:sections`는 연속 절단 중 2D와 3D의 일치를, `npm run bench:settled`는 회전 후 정밀 화면이 완성되기까지의 시간 7회 중앙값을 측정합니다. 같은 빌드·해상도에서 다른 테스트가 없는 상태로 실행합니다. [측정과 한계](docs/resident-review.md)

@@ -6,6 +6,17 @@ all adapted image files, including crops and smaller preview images.
 See https://creativecommons.org/licenses/by-sa/3.0/ and
 https://creativecommons.org/licenses/by-sa/4.0/.
 For screenshots in the repository see docs/image-credits.md.
+The WSI observation areas include both WebP and 4:4:4 AVIF. Both are
+lossy derivatives encoded from the original decoded pixels. There is
+no change to pixel dimensions, scale, authorship or licensing per scan.
+
+Slide browser thumbnails, specimens/slide-*.webp. Square crops of each
+first observation area, 800 micrometres wide, resized to 96 pixels for
+navigation. All 45 previews are derivatives of the corresponding WSI.
+See wsi/collections.html for credits and CC BY 3.0 or 4.0 for each scan.
+Each half of a comparison keeps its own source and licence. The 14
+specimens/pdb-*.webp previews are renders of the wwPDB meshes (CC0).
+For individual authors, papers and structures see specimens/sculpt.html#pdb.
 
 Start page miniatures, CC BY 4.0. Crops centred on WSI landmarks, resized
 and encoded in WebP. See wsi/collections.html for author lists and notices.
@@ -20,7 +31,13 @@ overlays from Gary Tozbikian, Michael George and Debra L. Zynger, figures 1
 and 2, © The Author(s). 2019, https://doi.org/10.1186/s13000-019-0842-0,
 CC BY 4.0. See specimens/cases.html#paper-6599335 for details.
 
-PathoSlideUI Variable is a renamed glyph subset of Pretendard Variable (OFL 1.1).
+The screenshot docs/workups.jpg includes cropped and resized panels from
+Bo Wang, Wei Ding, Ke Sun, Xiaoling Wang, Liming Xu and Xiaodong Teng,
+figures 1 and 3, © The Author(s) 2019, https://doi.org/10.1038/s41598-019-53003-w,
+CC BY 4.0. See specimens/cases.html#paper-6854277 for panel selections.
+https://creativecommons.org/licenses/by/4.0/
+
+PathoSlideUI Variable uses two renamed subsets of Pretendard Variable (OFL 1.1).
 Source font copyright © 2023 Kil Hyung-jin. Changes include glyph subsetting,
 removal of hints and WOFF2 packaging for the resident teaching workstation.
 Pretendard Variable and Inter Variable
@@ -413,12 +430,12 @@ Additional whole-slide specimens and blood-smear images (release 20)
 See wsi/collections.html and wsi/library.html for authors, DOIs, original DICOM
 objects and CC BY 3.0 / 4.0 licenses. GTEx Consortium, NCI CPTAC, TCGA
 Research Network and NCI HCMI-CMDC via NCI Imaging Data Commons. Tissue
-volumes only, rescaled or cropped and transcoded to WebP. Neutrophil,
+volumes only, rescaled or cropped and transcoded to WebP or AVIF. Neutrophil,
 eosinophil, basophil, lymphocyte and monocyte images by Makysm, Wikimedia
 Commons, CC0 1.0, converted from JPEG to WebP.
 
 Resident workstation, optical stacks and anatomy atlas
-WebP derivatives carry the licenses of the source media. Small card-*.webp
+WebP and AVIF derivatives carry the licenses of the source media. Small card-*.webp
 images are resized, re-encoded previews of their matching lesions or teaching
 fields. See wsi/extra.html, wsi/library.html and the source link beside each
 image. Unmodified source archives are linked from the per-dataset pages.
@@ -461,7 +478,10 @@ image. Unmodified source archives are linked from the per-dataset pages.
   notices, DOI, licence and panel selections for each of the 12 publications are in specimens/assays.html.
   The figure shown in docs/assays.jpg is adapted from Forster-Sack et al.
   (2024), Figure 1, https://doi.org/10.1002/2056-4538.12362, CC BY 4.0.
-- specimens/cases/*.webp. Clinical comparison fields from 21 articles.
+- specimens/cases/*.webp and resized, cropped specimens/case-*.webp
+  navigation previews. Clinical and molecular fields from 33 articles.
+  The lossless crops of selected signal and graph panels preserve the
+  pixels of the extracted or rendered source region.
   Figure crops or rendered PDF regions with original annotation layers.
   See specimens/cases.html for credits, notices, article and figure links,
   changes and the licence of each field. The same terms apply to the
@@ -471,7 +491,8 @@ image. Unmodified source archives are linked from the per-dataset pages.
   https://creativecommons.org/licenses/by/2.0/
 - specimens/bm-*.jpg and selected annotations. Höfener et al. (2026),
   https://doi.org/10.5281/zenodo.14933087 via NCI Imaging Data Commons.
-  Native JPEG fragments, selected and translated annotation data, CC BY 4.0.
+  Native JPEG fragments, selected and translated annotation data and 58
+  cropped and resized navigation thumbnails in bm-guide-*.webp, CC BY 4.0.
   See specimens/marrow.html for all authors and details of changes.
 - specimens/tissue-*.vol and tissue-*.webp. Human tissue volumes, signal
   examples, surface previews and whole-core histology excerpts. CC BY 4.0

@@ -10,5 +10,3 @@ export const forScan=(key:ScanKey)=>key==='luad'||key==='alveoli'?'lung-ct':link
 export const hasUnit=(id:string)=>['large-intestine','small-intestine','liver','pancreas','mouth','skin','placenta-full-term',
   'spleen','kidney','thymus','prostate','lung','lung-ct'].includes(id)
 export const grossTitle='장기 해부 아틀라스'
-export const humanPath=()=>location.hash.startsWith('#anatomy/')?location.hash.slice(9):
-  /^#(?:panel|marrow|blood)(?:$|\/)/.test(location.hash)?location.hash.slice(1):''

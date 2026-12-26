@@ -1,12 +1,9 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {BookOpenText,Box,ChevronDown,ChevronLeft,ChevronRight,CircleHelp,Columns2,Dna,Droplet,ExternalLink,FlaskConical,FolderOpen,GraduationCap,History,House,Layers3,LibraryBig,MapPin,Microscope,Moon,Search,Star,Sun,X} from 'lucide-react'
 import {loadView} from '../loadView'
-import {read,validViews} from '../studio/marks'
-import {isLog,reviewKey,queue} from '../studio/review'
-import {kind,poseHash,scanNumber,slideName} from '../studio/optics'
+import {hasPersonalData} from '../studio/storageKeys'
 import {tissuePath} from '../sections/directory'
-import {organName} from '../studio/slideIndex'
-import {caseCount,codes,isMode,modules,organs,readingCount,sampleCount,sectionFor} from './index'
+import {caseCount,isMode,modules,organs,readingCount,sampleCount,sectionFor} from './index'
 import {previous,remember,type Leave,type Selection} from './history'
 import './start.css'
 
@@ -18,7 +15,7 @@ export const icons={slides:Microscope,pairs:Columns2,models:Box,stain:FlaskConic
 const special=[
   ['stain','특수염색·IHC 대조'],
   ['hem','도말 세포 구분'],
-  ['mol','단백질과 신호 경로'],
+  ['mol','검사 판독과 분자 3D'],
   ['practice','표본명 가리고 풀기']
 ] as const
 const primary=[
@@ -27,11 +24,32 @@ const primary=[
   ['models','장기 48종 · 인체 조직과 세포',['human-heart']]
 ] as const
 
-function Launch({go}:{go:Go}){
-  const [counts]=useState(()=>{
-    const log=read(reviewKey,[],isLog)
-    return queue(log).due.length
-  })
+type Personal=ReturnType<(typeof import('./personal'))['saved']>
+let personal:typeof import('./personal')|undefined
+function readPersonal():Personal{
+  return personal?.saved()??{lists:[[],[],[]],due:0}
+}
+function usePersonal(visible:boolean){
+  const [data,refresh]=useState(readPersonal)
+  const [failed,fail]=useState(false)
+  useEffect(()=>{
+    if(!visible)return
+    let live=true
+    async function update(){
+      if(!personal&&!hasPersonalData())return
+      try{
+        const source=personal??await import('./personal')
+        personal=source
+        if(live){refresh(source.saved());fail(false)}
+      }catch{if(live)fail(true)}
+    }
+    update()
+    window.addEventListener('storage',update)
+    return ()=>{live=false;window.removeEventListener('storage',update)}
+  },[visible])
+  return {data,failed}
+}
+function Launch({go,counts}:{go:Go;counts:number}){
   return <section aria-label="실습 선택" className="sh-launch">
     <div className="sh-primary">
       {primary.map(([id,number,pics])=>{
@@ -89,13 +107,10 @@ function Organs({go:leave,initial}:{go:Go;initial:Selection}){
 }
 
 const views=['장기별 학습','열어본 표본','즐겨찾기','저장한 시야'] as const
-function Shelf({go,initial}:{go:Go;initial:Selection}){
+function Shelf({go,initial,personal:local}:{go:Go;initial:Selection;personal:Personal}){
   const [mode,setMode]=useState(initial.tab??0)
-  const [tabs]=useState(()=>read('tabs',[],codes).slice().reverse())
-  const [stars]=useState(()=>read('stars',[],codes))
-  const [spots]=useState(()=>read('positions',[],validViews))
-  const options=[organs,tabs,stars,spots]
-  const list=mode===3?spots.map(v=>({key:v.key,route:poseHash(v),label:v.label})):(mode===1?tabs:stars).map(key=>({key,route:key,label:''}))
+  const options=[organs,...local.lists]
+  const list=local.lists[mode-1]??[]
   return <section className="sh-shelf" aria-label="장기와 내 표본">
     <div className="sh-select" role="group" aria-label="목록 선택">
       {views.map((name,i)=>{
@@ -106,9 +121,9 @@ function Shelf({go,initial}:{go:Go;initial:Selection}){
       })}
     </div>
     {mode===0?<Organs go={go} initial={initial}/>:list.length?<div className="sh-list">
-      {list.map(({key,route,label},i)=><button key={i} onClick={()=>go('slide/'+route,{tab:mode})}>
-        <small>PS-{scanNumber(key)}</small><strong>{label||slideName(key)}</strong>
-        <span>{label?slideName(key):organName(key)+' · '+kind(key)}</span><ChevronRight/>
+      {list.map(({route,label,caption,number},i)=><button key={i} onClick={()=>go('slide/'+route,{tab:mode})}>
+        <small>PS-{number}</small><strong>{label}</strong>
+        <span>{caption}</span><ChevronRight/>
       </button>)}
     </div>:<div className="sh-nothing">
       <strong>{['','열어본 표본이 없습니다.','별표를 표시한 표본이 없습니다.','저장한 시야가 없습니다.'][mode]}</strong>
@@ -144,10 +159,13 @@ export default function Start({section,dark,toggle,go,library,covered}:Props){
   const [initial]=useState(previous)
   const [query,search]=useState(initial.query)
   const top=useRef(initial.top)
+  const choices=useRef<Selection>(initial.query?{}:initial)
+  const request=useRef('')
   const [guide,show]=useState(false)
   const input=useRef<HTMLInputElement>(null)
   const body=useRef<HTMLDivElement>(null)
   const finding=!!query.trim()
+  const {data,failed}=usePersonal(!finding&&!page&&!covered)
   const title=finding?'통합 검색':sub?.[0]??'디지털 병리 실습'
   const home=()=>{
     show(false);search('')
@@ -175,8 +193,15 @@ export default function Start({section,dark,toggle,go,library,covered}:Props){
     go(path)
   }
   function submit(){
-    if(!finding)return
-    body.current?.querySelector<HTMLButtonElement>('.sh-open')?.click()
+    if(!finding||covered||input.current!==document.activeElement)return
+    const first=body.current?.querySelector<HTMLButtonElement>('.sh-open')
+    // A fast Enter on first search can precede the lazy search index.
+    request.current=!first&&body.current?.querySelector('.sh-busy')?query:''
+    first?.click()
+  }
+  function ready(){
+    if(request.current&&query===request.current)submit()
+    request.current=''
   }
   return <div className="sh-home">
     <header className="sh-header">
@@ -196,18 +221,19 @@ export default function Start({section,dark,toggle,go,library,covered}:Props){
           <div>
             {(page||finding)&&<button className="sh-back" onClick={home}><ChevronLeft/>학습 시작</button>}
             <h1>{title}</h1>
-            {!finding&&<p>{sub?.[1]??'실제 슬라이드로 소견을 익히고 3D 모형과 절편을 비교하세요.'}</p>}
+            {!finding&&<p>{page==='pairs'?'나란히 놓인 사진은 왼쪽이 정상 참고, 오른쪽이 병변입니다.':sub?.[1]??'실제 슬라이드로 소견을 익히고 3D 모형과 절편을 비교하세요.'}</p>}
           </div>
           <div className="sh-search" role="search">
             <Search/>
             <input ref={input} type="search" aria-label="통합 검색" placeholder="장기, 질환, 염색, 유전자 검색" autoComplete="off" spellCheck={false}
               value={query} maxLength={92} onFocus={Browse.prepare}
-              onChange={e=>search(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();submit()}}}/>
+              onChange={e=>{request.current='';search(e.target.value)}} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();submit()}}}/>
             {query?<button aria-label="검색어 지우기" onClick={()=>{search('');input.current?.focus()}}><X/></button>:<kbd>Ctrl K</kbd>}
           </div>
         </section>
-        {finding||page?<Browse key={finding?'query/'+query.trim():section} mode={finding?undefined:page} group={group} filter={filter} query={query.trim()} initial={query===initial.query?initial:{}} go={open}/>:
-          <><Launch go={open}/><Shelf go={open} initial={initial}/></>}
+        {finding||page?<Browse key={finding?'query/'+query.trim():section} mode={finding?undefined:page} group={group} filter={filter} query={query.trim()} initial={finding?(query===initial.query?initial:{}):choices.current}
+          preserve={state=>{choices.current=state}} ready={ready} go={open}/>:
+          <><Launch go={open} counts={data.due}/>{failed&&<p role="status">저장한 기록을 열 수 없습니다. 새로고침 후 다시 확인하세요.</p>}<Shelf go={open} initial={initial} personal={data}/></>}
       </main>
     </div>
     <footer className="sh-foot"><span>전공의 학습용 · 전문의 검토 전 · 진단에 사용할 수 없습니다.</span>

@@ -19,6 +19,8 @@ const record=process.argv.includes('--record')
 const path=name=>new URL('./'+name+'.json',import.meta.url)
 const read=name=>JSON.parse(readFileSync(path(name)))
 const sources=read('sources'),panels=read('panels')
+const lossless=new Set(read('lossless'))
+for(const id of lossless)assert.ok(Object.hasOwn(panels,id),id)
 const getHash=b=>createHash('sha256').update(b).digest('hex')
 const originalURL=r=>'https://pmc-oa-opendata.s3.amazonaws.com/PMC'+r.paper+'.1/'+r.file
 mkdirSync(input,{recursive:true})
@@ -84,7 +86,12 @@ for(const [source,ref] of Object.entries(sources)){
     // No enhancement. Retain native pixel dimensions. Preserve a journal's
     // WebP unchanged when there is no crop and no embedded metadata.
     const direct=!region&&ref.file.endsWith('.webp')
-    const data=direct?readFileSync(join(input,ref.file)):await item.webp({quality:89,effort:6,smartSubsample:true}).toBuffer()
+    // Protect small probe dots and the published signal plots. Lossless
+    // refers to this export from the decoded article, including its RGB conversion.
+    const preserve=lossless.has(id)
+    const data=direct?readFileSync(join(input,ref.file)):await item.clone().webp(preserve
+      ?{lossless:true,effort:6}:{quality:89,effort:6,smartSubsample:true}).toBuffer()
+    if(preserve)assert.equal(getHash(await sharp(data).raw().toBuffer()),getHash(await item.toColourspace('srgb').raw().toBuffer()),id)
     const meta=await sharp(data).metadata()
     assert.equal(meta.width,w)
     assert.equal(meta.height,h)

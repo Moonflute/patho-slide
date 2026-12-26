@@ -198,6 +198,7 @@ try{
         assert.equal(await field.locator('.dx-scale').count(),0)
       }
       assert.equal(await pane(0).locator('.dx-dye').textContent(),o.stain)
+      if(!await pane(0).locator('.dx-hint').count())await btn('예시 위치')
       await control('A창 예시 중심으로 확대')
       const ring=await dims(pane(0).locator('.dx-example'))
       const centre=await dims(field)
@@ -205,7 +206,7 @@ try{
       seen.add(name)
     }
   }
-  assert.equal(seen.size,102)
+  assert.equal(seen.size,206)
   console.log('Verified',seen.size,'field sources, decoded images and example areas across',Object.keys(cases).length,'lessons')
   await lesson('met')
   await btn('검토 기록')
@@ -257,8 +258,8 @@ try{
   await get('.ps-cases button').first().click()
   await ready('renal')
   await page.goto(url+'specimens/cases.html#papck')
-  assert.equal(await get('article').count(),21)
-  assert.equal(await get('article li').count(),93)
+  assert.equal(await get('article').count(),33)
+  assert.equal(await get('article li').count(),197)
   await get('li#papck a').last().click()
   await ready('papck')
   if(!live){

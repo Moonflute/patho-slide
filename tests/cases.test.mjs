@@ -18,13 +18,13 @@ const read=file=>readFileSync(file,'utf8')
 const digest=b=>createHash('sha256').update(b).digest('hex')
 const hash=/^[a-f0-9]{64}$/
 const approx=(x,y)=>assert.ok(Math.abs(x-y)<1e-9,x+' vs '+y)
-test('the gallery contains only the reviewed 93 panels, with credit, byte hash, dimensions and links to each figure',()=>{
+test('the gallery contains only the reviewed 197 panels, with credit, byte hash, dimensions and links to each figure',()=>{
   assert.equal(read('src/cases/media.ts'),moduleText())
   const credits=read('public/specimens/cases.html')
   assert.equal(credits,renderCredits())
-  assert.equal(groups.length,21)
-  assert.equal(new Set(Object.values(sources).map(s=>s.paper+'-'+s.figure)).size,44)
-  assert.equal(Object.keys(panels).length,93)
+  assert.equal(groups.length,33)
+  assert.equal(new Set(Object.values(sources).map(s=>s.paper+'-'+s.figure)).size,65)
+  assert.equal(Object.keys(panels).length,197)
   assert.deepEqual(readdirSync('public/specimens/cases').sort(),Object.keys(panels).map(k=>k+'.webp').sort())
   const ids=new Set(),counts={}
   for(const row of groups){
@@ -59,12 +59,12 @@ test('the gallery contains only the reviewed 93 panels, with credit, byte hash, 
       counts[row.license]=(counts[row.license]||0)+1
     }
   }
-  assert.deepEqual(counts,{'by/2.0':1,'by/3.0':13,'by/4.0':79})
+  assert.deepEqual(counts,{'by/2.0':1,'by/3.0':13,'by/4.0':183})
 })
 
 test('each lesson, including its alternate fields, stays in one organ and opens an addressable comparison',()=>{
   const used=new Set()
-  assert.equal(comparisons.length,39)
+  assert.equal(comparisons.length,56)
   assert.deepEqual(new Set(comparisons.map(c=>c.id)),new Set(Object.keys(cases)))
   assert.deepEqual(Object.keys(chapters).sort(),Object.keys(caseEntry).sort())
   for(const [organ,k] of Object.entries(caseEntry)){
@@ -99,7 +99,7 @@ test('each lesson, including its alternate fields, stays in one organ and opens 
     }
   }
   assert.deepEqual(used,new Set(fieldList))
-  assert.equal(fieldList.length,102)
+  assert.equal(fieldList.length,206)
   assert.equal(fieldList.filter(isReference).length,9)
   assert.match(connection(['fad1','dcis1']),/한 환자/)
   assert.match(connection(['fad3','dcis1']),/다른 환자/)
