@@ -45,6 +45,7 @@ dialog.resident[open]{
 .rb-heading h3{font-size:18px;line-height:1.24;letter-spacing:-.04em}
 .rb-heading span{font-size:13px;margin-top:3px}
 .rb-buttons,.rb-links{gap:7px;flex-wrap:wrap}
+.rb-more:not(:empty){margin-top:12px}
 .rb-buttons button,.rb-heading button,.rb-segment button{font-size:12.5px;font-weight:550;border:1px solid var(--border);color:var(--body);min-height:28px;padding:4px 9px;border-radius:2px}
 .rb-buttons button[aria-pressed=true],.rb-heading button[aria-pressed=true]{border-color:var(--edge)}
 .rb-buttons span{color:var(--secondary);font-size:12px;margin-left:auto}

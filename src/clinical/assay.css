@@ -1,0 +1,61 @@
+.as-lesson{container:assays/inline-size}
+.as-lesson .rb-heading{gap:8px;margin-bottom:12px;align-items:flex-start}
+.as-lesson .rb-heading>div{flex:1 1 315px}
+.as-lesson .rb-heading span{line-height:1.5}
+.as-sets,.as-actions,.as-bar,.as-choices{display:flex;align-items:center}
+.as-sets,.as-choices{background:var(--sheet);border:var(--rb-line);flex-wrap:wrap;gap:2px;padding:4px}
+.as-choices{background:var(--paper);border-top:0}
+.as-choices b{padding:2px 6px 2px 5px;font-size:12px;color:var(--accent);white-space:nowrap}
+.as-sets button,.as-choices button,.as-bar button,.as-lesson .rb-links button{font-size:12px;font-weight:520;color:var(--body);min-height:27px;padding:3px 7px;border:1px solid transparent;border-radius:2px}
+.as-lesson :is(.as-sets,.as-choices) button[aria-pressed=true]{border-color:var(--edge);font-weight:620}
+.as-lesson .as-sets button[aria-pressed=true]{background:var(--paper);color:var(--accent)}
+.as-actions{margin-left:auto;border-left:var(--rb-line);padding-left:3px;gap:2px}
+.as-actions button:disabled{opacity:.4}
+.as-actions :is(button:nth-child(2),button:last-child){padding:3px 5px}
+.as-view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--heavy);gap:2px;border-inline:1px solid var(--heavy);border-bottom:1px solid var(--heavy)}
+.as-pane{min-width:0;display:flex;flex-direction:column;background:var(--paper)}
+.as-bar{background:var(--surface);padding:3px 5px;gap:4px}
+.as-bar b{width:21px;min-width:21px;height:21px;background:var(--sheet);font-size:11px;line-height:21px;text-align:center;color:var(--secondary);border:var(--rb-line)}
+.as-pane[data-active=true] .as-bar b{background:var(--accent);border-color:transparent;color:var(--paper)}
+.as-pane[data-active=true]>.as-bar:first-child{box-shadow:inset 0 2px 0 var(--edge);background:var(--tint)}
+.as-bar select{flex:1;min-width:0;font:inherit;font-weight:600;font-size:12.5px;background:var(--paper);border:var(--rb-line);color:var(--text);padding:2px 6px;height:25px;border-radius:2px}
+.as-bar button{padding:2px 5px;min-height:25px;min-width:25px}
+.as-bar button:hover,.as-actions button:enabled:hover,.as-sets>button:hover,.as-choices button:hover{border-color:var(--border)}
+.as-tools{border-block:var(--rb-line);gap:1px;padding:1px 5px}
+.as-lesson .as-tools a{margin-right:auto;font-size:11.5px;color:var(--secondary);gap:4px;min-height:24px}
+.as-lesson .as-tools output{width:45px;text-align:center;font-weight:550;font-variant-numeric:tabular-nums;font-size:12px}
+.as-tools button:disabled{opacity:.4}
+.as-tools button:nth-last-child(2){margin-left:3px}
+.as-field{height:clamp(225px,min(40dvh,39cqi),440px);overflow:hidden;isolation:isolate;position:relative;display:grid;place-items:center;background:#272b30;color:#dae0e6;touch-action:none;cursor:grab;outline-offset:-2px;user-select:none;contain:strict}
+.as-field:focus-visible{outline:2px solid #5ca3e2}
+.as-field:active{cursor:grabbing}
+.as-field>img{position:absolute;left:0;top:0;max-width:none;max-height:none;transform-origin:0 0;pointer-events:none}
+.as-field[data-state=error]>img{display:none}
+.as-field button{border:1px solid #838d96;padding:6px 11px;color:inherit}
+.as-view.as-one{grid-template-columns:minmax(0,1fr)}
+.as-one .as-field{height:clamp(280px,min(55dvh,85cqi),650px)}
+.as-lesson p.as-note{margin:0;padding:7px 10px;line-height:1.55;color:var(--body);font-size:12.5px}
+.as-status{font-size:11.75px;color:var(--secondary);line-height:1.55;padding:5px 0 1px}
+.as-check{margin:13px 0 16px;padding:10px 0;border-top:1px solid var(--border)}
+.as-check strong{display:block;color:var(--text);font-size:14px;margin-bottom:9px;line-height:1.5}
+.as-check p{margin:8px 0 1px}
+.as-check .rb-buttons button{text-align:left;line-height:1.45}
+.as-check p b,.as-check button svg{color:var(--accent)}
+@container assays (max-width:620px){
+  .as-view{grid-template-columns:minmax(0,1fr)}
+  .as-field{height:clamp(176px,26dvh,285px)}
+  .as-bar{gap:2px}
+  .as-bar button{min-width:29px;min-height:26px}
+  .as-actions{gap:0}
+  .as-lesson p.as-note{font-size:12px;padding:5px 9px}
+  .as-choices{padding:3px}
+  .as-sets button,.as-choices button{padding-inline:6px}
+  .as-lesson .rb-heading>div{flex-basis:220px}
+}
+@container assays (max-width:340px){
+  .as-lesson .as-tools a{font-size:11px;gap:1px}
+  .as-tools a .lucide{display:none}
+  .as-tools output{width:38px}
+  .as-tools button{min-width:25px;padding-inline:3px}
+  .as-sets button,.as-choices button{font-size:11.5px}
+}

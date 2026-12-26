@@ -424,6 +424,12 @@ image. Unmodified source archives are linked from the per-dataset pages.
   photographs, CC BY 4.0. The teaching contours, cell models and previews
   based on the eight reference photographs are also CC BY 4.0. Original
   names, credits and limitations are listed in specimens/blood.html.
+- specimens/ih-*.webp and specimens/assay-*.webp. Selected journal figure
+  panels, cropped and encoded as WebP. Navigation previews are resized.
+  CC BY 4.0. Credits, copyright notices, DOI, licence and panel selections
+  for each of the 10 publications are in specimens/assays.html.
+  The figure shown in docs/assays.jpg is adapted from Forster-Sack et al.
+  (2024), Figure 1, https://doi.org/10.1002/2056-4538.12362, CC BY 4.0.
 - specimens/bm-*.jpg and selected annotations. Höfener et al. (2026),
   https://doi.org/10.5281/zenodo.14933087 via NCI Imaging Data Commons.
   Native JPEG fragments, selected and translated annotation data, CC BY 4.0.

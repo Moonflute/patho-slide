@@ -1,3 +1,4 @@
+import {stainPath} from '../clinical/directory'
 import {memo,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import {ArrowUpRight,BookOpenText,Box,ChevronDown,ChevronLeft,ChevronRight,Columns2,Dna,Eye,EyeOff,FlaskConical,FolderOpen,LocateFixed,MapPin,Microscope,Plus,Search,Star,Trash2,X,type LucideIcon} from 'lucide-react'
 import {readings} from '../reading.ts'
@@ -170,7 +171,7 @@ const Contents=memo(function Contents(props:Props){
             <AnatomyDock label={organName(id)} id={id} go={go} anatomy={anatomy}/>
           </Drawer>
           <div className="ps-related">
-            <button onClick={()=>book('stain'+(r?.stain?'/'+r.stain:''))}><FlaskConical/>염색·검사</button>
+            <button onClick={()=>book(stainPath(r))}><FlaskConical/>염색·검사</button>
             <button onClick={()=>go('blood')}><Microscope/>혈액도말</button>
             <button onClick={()=>book('mol'+(r?.pdb?'/'+r.pdb:''))}><Dna/>분자기전</button>
           </div>

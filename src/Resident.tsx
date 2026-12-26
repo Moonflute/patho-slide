@@ -14,10 +14,13 @@ import {molecules,sources} from './molecules'
 import {Protein,moleculePath} from './Protein'
 import {pockets} from './molecular/pockets'
 import type {Stain} from './anatomy'
+import {studies,findStudy,type Lesson} from './clinical/directory'
 import {bloodTerms} from './marrow/dictionary'
 import './resident.css'
 
 import {loadView} from './loadView'
+const Assay=loadView(()=>import('./clinical/Assay'),<p role="status">염색 비교 불러오는 중…</p>)
+if(location.hash.startsWith('#atlas/stain/')&&findStudy(location.hash.split('/')[2]))Assay.prepare()
 const Hematology=loadView(()=>import('./marrow/Hematology'),<p>혈액·골수 자료 불러오는 중…</p>)
 if(/^#atlas\/hem(?:$|\/)/.test(location.hash))Hematology.prepare()
 
@@ -28,8 +31,8 @@ const sections=[
     id:r.key,title:r.title,sub:r.english,tags:[r.topic,scans[r.key].name,r.normal,r.low,r.high,r.genetics,r.panel,r.pitfall,r.pdb].join(' ')}))},
   {id:'models',label:'3D 모델·도해',icon:Box,rows:models.map(m=>({
     id:m.id,title:m.name,sub:m.description,tags:[m.type,m.search,m.source].join(' ')}))},
-  {id:'stain',label:'염색·검사',icon:FlaskConical,rows:stains.map(([id,title,,note,topic])=>({
-    id,title,sub:staining[id][0],tags:topic+' '+note+' '+staining[id][1]}))},
+  {id:'stain',label:'염색·검사',icon:FlaskConical,rows:[...studies,...stains.map(([id,title,,note,topic])=>({
+    id,title,sub:staining[id][0],tags:topic+' '+note+' '+staining[id][1]}))]},
   {id:'hem',label:'혈액·골수',icon:Droplet,rows:bloodTerms},
   {id:'mol',label:'분자기전',icon:Dna,rows:molecules.map(m=>({
     id:m.pdb,title:m.title,sub:m.subtitle,tags:[m.pdb,m.parts.join(' '),m.biology,m.reading,pockets[m.pdb].labels.join(' '),pockets[m.pdb].notes.join(' ')].join(' ')}))},
@@ -115,6 +118,8 @@ function Compare({entry:r,go,jump}:{entry:Reading;go:Props['go'];jump:Jump}){
       {(base==='colon'||base==='pancreas')&&<button onClick={()=>go('anatomy/series/'+base)}><Microscope/>다른 표본 · 연속 절편</button>}
       <button onClick={()=>go(r.topic)}><Box/>{r.topic} 절편 실습</button>
       {hasSculpt(r.topic)&&<button onClick={()=>go('model/'+r.topic)}>정밀 해부</button>}
+      {studies.filter(s=>s.reading===r.key).map(s=>
+        <button key={s.id} onClick={()=>jump('stain',s.id)}><FlaskConical/>{s.title}</button>)}
       {r.stain&&<button onClick={()=>jump('stain',r.stain!)}><FlaskConical/>{stains.find(s=>s[0]===r.stain)?.[1]}</button>}
       {r.pdb&&<button onClick={()=>jump('mol',r.pdb!)}><Dna/>{molecules.find(m=>m.pdb===r.pdb)?.title}</button>}
     </div>
@@ -139,6 +144,8 @@ function Staining({id,go,jump}:{id:string;go:Props['go'];jump:Jump}){
     <Notes rows={[[topic+' 관찰',note],['판독과 대조',staining[key][1]]]}/>
     {her&&<div className="rb-buttons"><button onClick={()=>jump('stain',key==='her'?'fish':'her')}>HER2 {key==='her'?'FISH':'IHC'} 사진</button>
       <button onClick={()=>jump('mol','1N8Z')}><Dna/>HER2 분자 구조</button></div>}
+    <div className="rb-buttons rb-more">{studies.filter(s=>(s.related as readonly string[]).includes(id)).map(s=>
+      <button key={s.id} onClick={()=>jump('stain',s.id)}><FlaskConical/>{s.title}</button>)}</div>
     <h4>모의 절편에서 염색 연습</h4>
     <p>선택한 염색을 대장 점막 모형에 적용합니다. 실제 사진과 전장 스캔의 색은 유지됩니다.</p>
     <div className="rb-buttons">{(Object.keys(dyes) as Stain[]).map(s=>
@@ -160,6 +167,9 @@ function Molecular({id,jump,go,tail,setTail}:{id:string;go:Props['go'];jump:Jump
         <button onClick={()=>jump('hem','cml-bp')}>CML 모세포기 소견</button>
         <button onClick={()=>go('marrow/cml')}><Microscope/>골수도말 보기</button>
       </>}
+      {id==='1N8Z'&&<button onClick={()=>jump('stain','lobular')}>소엽암 · IHC와 FISH</button>}
+      {id==='1M17'&&<button onClick={()=>jump('stain','pulmonary')}>폐 · 분화 표지자</button>}
+      {id==='1UWH'&&<button onClick={()=>jump('stain','mmr')}>대장 · MMR</button>}
       {id==='1N8Z'&&<button onClick={()=>jump('stain','her')}>HER2 IHC</button>}</div>
     <div className="rb-links"><Source href={data.url}>관련 자료</Source><Source href="./specimens/sculpt.html#pdb">실험 구조 · 원저와 모델 범위</Source></div>
   </>
@@ -168,6 +178,7 @@ export default function Resident({path,close,go}:Props){
   const dialog=useRef<HTMLDialogElement>(null)
   const [,initial,key,...rest]=path.split('/')
   const [tail,setTail]=useState(()=>{
+    if(initial==='stain'&&findStudy(key)&&rest.length===1&&rest[0].length<=50)return rest[0]
     const m=initial==='mol'&&molecules.find(e=>e.pdb===key)
     return m?moleculePath(m.pdb,rest.join('/')):''
   })
@@ -209,7 +220,7 @@ export default function Resident({path,close,go}:Props){
     // Keep an explicit selection addressable. Typing a search must not
     // replace the linked entry or reveal partial search text in the URL.
     if(!/^#atlas(?:\/|$)/.test(location.hash))return
-    const link='#atlas/'+section.id+(item&&detail?'/'+item+(section.id==='mol'&&tail?'/'+tail:''):'')
+    const link='#atlas/'+section.id+(item&&detail?'/'+item+((section.id==='mol'||section.id==='stain')&&tail?'/'+tail:''):'')
     if(location.hash!==link)history.replaceState(history.state,'',location.pathname+location.search+link)
   },[section,item,detail,tail])
   useEffect(()=>{if(scroller.current)scroller.current.scrollTop=0},[section.id,current?.id])
@@ -258,6 +269,8 @@ export default function Resident({path,close,go}:Props){
           <button className="rb-back" onClick={()=>open(false)}><ChevronLeft/>목록으로</button>
           {section.id==='read'?<Compare entry={readings.find(r=>r.key===current.id)!} jump={switchSection} go={go}/>:
             section.id==='hem'?<Hematology id={current.id} go={go} jump={id=>switchSection('hem',id)}/>:
+            section.id==='stain'&&findStudy(current.id)?<Assay id={current.id as Lesson} jump={switchSection} go={go}
+              tail={current.id===item?tail:''} link={next=>{select(current.id);setTail(next);open(true)}}/>:
             section.id==='mol'?<Molecular id={current.id} jump={switchSection} go={go} tail={current.id===item?tail:''} setTail={next=>{select(current.id);setTail(next);open(true)}}/>:<Staining id={current.id} jump={switchSection} go={go}/>}
         </div>:<div className="rb-buttons">{sections.map((s,i)=>!!results[i].length&&s!==section&&
           <button key={s.id} onClick={()=>switchSection(s.id)}>{s.label} {results[i].length}건<ChevronRight/></button>)}</div>}

@@ -2,6 +2,7 @@ import {organs3d,poster} from './human/atlas.ts'
 import {units} from './human/unitIndex.ts'
 import {cellField,emFor} from './human/cellLinks.ts'
 import {scanKeys,scanTopic,kind,slideName} from './studio/optics.ts'
+import {studies} from './clinical/directory.ts'
 import {stains} from './gallery.ts'
 import {readings} from './reading.ts'
 import type {Topic} from './catalog.ts'
@@ -93,6 +94,8 @@ export function related(topic:string,topics:Topic[]){
     add('slide/'+key,slideName(key),'H&E 전장 · '+kind(key),'./wsi/'+key+'/0/0/0.webp')
   }
   for(const r of notes)add('atlas/read/'+r.key,r.title,'소견 비교 · 감별과 분자검사','./wsi/'+r.key+'/0/0/0.webp')
+  for(const study of studies)if(same(study.topic)||notes.some(n=>n.key===study.reading))
+    add('atlas/stain/'+study.id,study.title,'염색 비교 · '+study.sub,'./specimens/assay-'+study.id+'.webp')
   for(const [id,title,,,code] of stains)if(code===topic||extra[topic]?.includes(id))
     add('atlas/stain/'+id,title,'실제 사진 · 염색과 판독','./specimens/card-'+id+'.webp')
   const diagrams=units.filter(u=>gross.some(o=>o.id===u.organ))

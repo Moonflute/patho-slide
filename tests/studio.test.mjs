@@ -9,6 +9,7 @@ import {cellFields} from '../src/human/cellLinks.ts'
 import {units} from '../src/human/unitIndex.ts'
 import {families} from '../src/blood/directory.ts'
 import {related} from '../src/related.ts'
+import {studies} from '../src/clinical/directory.ts'
 import {stains} from '../src/gallery.ts'
 import {cellNotes,cellFocus} from '../src/cellNotes.ts'
 import {choices} from '../src/foundations.ts'
@@ -102,7 +103,7 @@ test('annotations retain units, reject malformed geometry and keep bounded edit 
 test('context menu reaches a real destination for every topic without mistaken fallback',()=>{
   const valid=new Set([...ids,'panel','marrow',...families.map(k=>'blood/'+k+'/model'),'anatomy/series/colon','anatomy/series/pancreas','anatomy/volume/brain','anatomy/volume/chest','anatomy/cell/37/lyso',
     ...scanKeys.map(k=>'slide/'+k),...readings.map(r=>'atlas/read/'+r.key),...units.map(u=>'anatomy/unit/'+u.key),
-    ...stains.map(([k])=>'atlas/stain/'+k),...organs3d.map(o=>'anatomy/'+o.id),...cellFields.map(([id])=>'anatomy/cell/'+id)])
+    ...studies.map(s=>'atlas/stain/'+s.id),...stains.map(([k])=>'atlas/stain/'+k),...organs3d.map(o=>'anatomy/'+o.id),...cellFields.map(([id])=>'anatomy/cell/'+id)])
   const set=new Set()
   let count=0
   for(const t of topics){
@@ -116,6 +117,7 @@ test('context menu reaches a real destination for every topic without mistaken f
       count++
     }
   }
+  for(const study of studies)assert.ok(set.has('atlas/stain/'+study.id),study.id)
   assert.ok(count>=659)
   for(const k of scanKeys)assert.ok(set.has('slide/'+k),k)
 })
