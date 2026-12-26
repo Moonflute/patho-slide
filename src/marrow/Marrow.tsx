@@ -1,3 +1,4 @@
+import {StepSlot} from '../tour/context'
 import {dialogBack} from '../dialogBack'
 import {useEffect,useRef,useState} from 'react'
 import {ChevronLeft,ChevronRight,Columns3,ExternalLink,GraduationCap,Microscope,PanelLeft,PanelRight,Ruler,Scan,SquareDashed,X} from 'lucide-react'
@@ -87,6 +88,7 @@ export default function Marrow({route,close,go}:Props){
     else if(test)practice(false)
     else close()
   },close)}>
+    <StepSlot/>
     <header className="bf-title">
       <Microscope/><h2 tabIndex={-1}>골수도말</h2><i/>
       <strong>{test?'분류 연습':note.abbr}</strong>

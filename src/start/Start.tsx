@@ -1,5 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {BookOpenText,Box,ChevronDown,ChevronLeft,ChevronRight,CircleHelp,Columns2,Dna,Droplet,ExternalLink,FlaskConical,FolderOpen,GraduationCap,History,House,Layers3,LibraryBig,MapPin,Microscope,Moon,Search,Star,Sun,X} from 'lucide-react'
+import {BookOpenText,Box,ChevronDown,ChevronLeft,ChevronRight,CircleHelp,Columns2,Dna,Droplet,ExternalLink,FlaskConical,FolderOpen,GraduationCap,History,House,Layers3,LibraryBig,ListOrdered,MapPin,Microscope,Moon,Search,Star,Sun,X} from 'lucide-react'
 import {loadView} from '../loadView'
 import {hasPersonalData} from '../studio/storageKeys'
 import {tissuePath} from '../sections/directory'
@@ -9,8 +9,10 @@ import './start.css'
 
 type Props={section:string;dark:boolean;toggle:()=>void;go:(path:string)=>void;library:()=>void;covered:boolean}
 type Go=Leave
+const Tours=loadView(()=>import('../tour/Tours'),<p role="status" className="sh-busy">실습 안내를 여는 중…</p>)
 const Browse=loadView(()=>import('./Browse'),<p role="status" className="sh-busy">학습 목록을 불러오는 중…</p>)
-if(location.hash.startsWith('#start/'))Browse.prepare()
+if(/^#start\/guide(?:$|\/)/.test(location.hash))Tours.prepare()
+else if(location.hash.startsWith('#start/'))Browse.prepare()
 export const icons={slides:Microscope,pairs:Columns2,models:Box,stain:FlaskConical,hem:Droplet,mol:Dna,practice:GraduationCap}
 const special=[
   ['stain','특수염색·IHC 대조'],
@@ -144,6 +146,7 @@ function Guide({close,go}:{close:()=>void;go:Go}){
   ]
   return <dialog ref={el} className="sh-guide" aria-label="처음 사용하는 분께" onCancel={close}>
     <div><h2>처음 사용하는 분께</h2><button onClick={close} aria-label="안내 닫기"><X/></button></div>
+    <button className="sh-walk" onClick={()=>{close();go('start/guide')}}><ListOrdered/>실습 따라 하기<ChevronRight/></button>
     <ol>{steps.map(([title,detail,label,path])=><li key={title}><strong>{title}</strong><p>{detail}</p>
       <button onClick={()=>{close();go(path)}}>{label}<ChevronRight/></button></li>)}</ol>
     <p>뷰어 왼쪽 위 로고로 시작 화면에 돌아옵니다. 사전과 아틀라스는 닫기 또는 Esc로 이전 화면을 불러옵니다.</p>
@@ -154,6 +157,7 @@ function Guide({close,go}:{close:()=>void;go:Go}){
 // and explicit close both return to the same organ, query and scroll position.
 export default function Start({section,dark,toggle,go,library,covered}:Props){
   const [mode,group,filter]=section.split('/')
+  const touring=mode==='guide'
   const page=isMode(mode)?mode:undefined
   const sub=page?modules[page]:undefined
   const [initial]=useState(previous)
@@ -165,8 +169,8 @@ export default function Start({section,dark,toggle,go,library,covered}:Props){
   const input=useRef<HTMLInputElement>(null)
   const body=useRef<HTMLDivElement>(null)
   const finding=!!query.trim()
-  const {data,failed}=usePersonal(!finding&&!page&&!covered)
-  const title=finding?'통합 검색':sub?.[0]??'디지털 병리 실습'
+  const {data,failed}=usePersonal(!finding&&!page&&!touring&&!covered)
+  const title=finding?'통합 검색':touring?'실습 따라 하기':sub?.[0]??'디지털 병리 실습'
   const home=()=>{
     show(false);search('')
     if(section)go('start')
@@ -207,7 +211,7 @@ export default function Start({section,dark,toggle,go,library,covered}:Props){
     <header className="sh-header">
       <button className="sh-logo" onClick={home} aria-label="Patho Slide 시작 화면"><img src="./mark.svg" alt="" width="24" height="24"/>Patho Slide</button>
       <nav aria-label="학습 공간">
-        <button aria-current={page||finding?undefined:'page'} onClick={home}><House/>학습 시작</button>
+        <button aria-current={page||finding||touring?undefined:'page'} onClick={home}><House/>학습 시작</button>
         <button onClick={()=>open('atlas')}><BookOpenText/>병리 사전</button>
         <button onClick={()=>open('anatomy/list')}><Box/>해부 아틀라스</button>
         <button onClick={library}><LibraryBig/>전체 학습 목록</button>
@@ -219,9 +223,13 @@ export default function Start({section,dark,toggle,go,library,covered}:Props){
       <main className="sh-frame">
         <section className="sh-head" aria-label="학습 자료 검색">
           <div>
-            {(page||finding)&&<button className="sh-back" onClick={home}><ChevronLeft/>학습 시작</button>}
-            <h1>{title}</h1>
-            {!finding&&<p>{page==='pairs'?'나란히 놓인 사진은 왼쪽이 정상 참고, 오른쪽이 병변입니다.':sub?.[1]??'실제 슬라이드로 소견을 익히고 3D 모형과 절편을 비교하세요.'}</p>}
+            {(page||finding||touring)&&<button className="sh-back" onClick={home}><ChevronLeft/>학습 시작</button>}
+            <div className="sh-title"><h1>{title}</h1>
+              {!page&&!finding&&!touring&&<button className="sh-walk" onClick={()=>open('start/guide')}>
+                <ListOrdered/>실습 따라 하기<ChevronRight/>
+              </button>}
+            </div>
+            {!finding&&<p>{touring?'주제를 고르고 원하는 단계부터 시작하세요. 각 화면에서 관찰한 내용을 한 문제로 확인합니다.':page==='pairs'?'나란히 놓인 사진은 왼쪽이 정상 참고, 오른쪽이 병변입니다.':sub?.[1]??'실제 슬라이드로 소견을 익히고 3D 모형과 절편을 비교하세요.'}</p>}
           </div>
           <div className="sh-search" role="search">
             <Search/>
@@ -231,7 +239,7 @@ export default function Start({section,dark,toggle,go,library,covered}:Props){
             {query?<button aria-label="검색어 지우기" onClick={()=>{search('');input.current?.focus()}}><X/></button>:<kbd>Ctrl K</kbd>}
           </div>
         </section>
-        {finding||page?<Browse key={finding?'query/'+query.trim():section} mode={finding?undefined:page} group={group} filter={filter} query={query.trim()} initial={finding?(query===initial.query?initial:{}):choices.current}
+        {touring&&!finding?<Tours key={group} id={group} go={open}/>:finding||page?<Browse key={finding?'query/'+query.trim():section} mode={finding?undefined:page} group={group} filter={filter} query={query.trim()} initial={finding?(query===initial.query?initial:{}):choices.current}
           preserve={state=>{choices.current=state}} ready={ready} go={open}/>:
           <><Launch go={open} counts={data.due}/>{failed&&<p role="status">저장한 기록을 열 수 없습니다. 새로고침 후 다시 확인하세요.</p>}<Shelf go={open} initial={initial} personal={data}/></>}
       </main>

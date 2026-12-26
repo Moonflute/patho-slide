@@ -24,7 +24,7 @@ export async function localSite(root=process.env.TEST_ROOT||'dist',detailReferen
       // promote.mjs under the same requested path and with their actual MIME.
       const original = detailReference && /^wsi\/[a-z]+\/detail\/\d+\/\d+\.avif$/.test(file)
         ? detailReference(file.slice(4,-5)+'.webp') : undefined
-      const path = original || resolve(root,file)
+      const path = original || resolve(typeof root==='function'?root():root,file)
       const data = await readFile(path)
       res.writeHead(200, {'Content-Type':types[extname(path)]}).end(data)
     } catch { res.writeHead(404).end() }

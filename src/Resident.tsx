@@ -1,3 +1,4 @@
+import {StepSlot} from './tour/context'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {ArrowUpRight,BookOpenText,Box,Droplet,ChevronLeft,ChevronRight,Columns2,Dna,ExternalLink,Eye,EyeOff,FlaskConical,Microscope,Search,Star,X} from 'lucide-react'
 import {sections,byID,terms,normalize,flagKey} from './residentIndex'
@@ -237,6 +238,7 @@ export default function Resident({path,close,go}:Props){
   }
   const grid=section.id==='models'
   return <dialog className="resident" aria-label="병리 사전" ref={dialog} onCancel={e=>{e.preventDefault();close()}}>
+    <StepSlot/>
     <div className="rb-header">
       <h2><BookOpenText/>병리 사전</h2>
       <label><Search/><input type="search" placeholder="장기, 영문명, 유전자, 코드 검색" value={query} aria-label="사전 검색"

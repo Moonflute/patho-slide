@@ -7,6 +7,8 @@ import type {Stain} from './anatomy'
 import './style.css'
 import './chrome.css'
 import {loadView} from './loadView'
+import {TourContext,StepSlot} from './tour/context'
+import {readTicket,tourPath,type Ticket} from './tour/progress'
 
 // A deep link should fetch only the material it shows. Keep an existing
 // workstation mounted under an atlas so it retains its camera and annotations.
@@ -35,7 +37,10 @@ function url(hash:string,replace=false){
   if(location.hash===hash)return
   history[replace?'replaceState':'pushState'](null,'',location.pathname+location.search+hash)
 }
+const currentTicket=()=>readTicket(history.state?.psTour,location.hash)
 function App(){
+  const [ticket,run]=useState(currentTicket)
+  const [reset,restart]=useState(0)
   const [page,update]=useState(()=>currentPage(true))
   const [overlay,display]=useState(overlayPath)
   const back=useRef(overlay?'#start':location.hash)
@@ -45,7 +50,10 @@ function App(){
   useEffect(()=>{
     function route(event:HashChangeEvent){
       const entry=overlayPath()
+      const target=currentTicket()
+      run(target)
       display(entry)
+      if(target){update(currentPage());return}
       if(entry){
         const prev=new URL(event.oldURL).hash
         if(!/^#(?:atlas|panel|marrow|blood|anatomy)(?:\/|$)/.test(prev))back.current=prev
@@ -54,23 +62,54 @@ function App(){
     window.addEventListener('hashchange',route)
     return ()=>window.removeEventListener('hashchange',route)
   },[])
+  function visit(next:Ticket,path:string,again=false){
+    // Change the selected workspace and its short, non-personal history
+    // marker together. Do not leave the previous volume running behind it.
+    url('#'+path,again)
+    history.replaceState({psTour:next},'')
+    run(next)
+    if(again)restart(n=>n+1)
+    back.current='#'+tourPath(next.id)
+    display(overlayPath())
+    update(currentPage())
+    if(window.scrollY)window.scrollTo(0,0)
+  }
+  function leave(){
+    run(null)
+    if(history.state?.psTour)history.replaceState(null,'')
+  }
+  function overview(){
+    if(!ticket)return
+    run(null)
+    url('#'+tourPath(ticket.id),true)
+    display('')
+    update(currentPage())
+  }
   function open(id:string){
+    if(ticket&&id!=='lessons'){
+      const path=/^(?:panel|marrow|blood|atlas)(?:\/|$)/.test(id)?id:'anatomy/'+id
+      visit(ticket,path)
+      return
+    }
     if(!overlay)back.current=location.hash
     if(id!=='lessons')url((/^(?:panel|marrow|blood|atlas)(?:\/|$)/.test(id)?'#':'#anatomy/')+id,!!overlay)
     display(id)
   }
   function close(){
+    if(ticket&&overlay!=='lessons'){overview();return}
     display('')
     if(overlayPath())url(back.current,true)
     if(!page)update(currentPage()??{start:''})
   }
   function showSlide(key:ScanKey,view:string=key){
+    if(ticket){visit(ticket,'slide/'+view);return}
     display('')
     url('#slide/'+view,!!overlay)
     update({view})
   }
   function go(code:string,dye?:Stain,field?:LabRoute['field']){
     if(code==='start'||code.startsWith('start/')){
+      run(null)
       display('')
       url('#'+code,!!overlay)
       update({start:code.slice(6)})
@@ -81,10 +120,13 @@ function App(){
     if(code.startsWith('slide/')){showSlide('mucosa',code.slice(6));return}
     display('')
     url('#'+code,!!overlay)
+    if(ticket)history.replaceState({psTour:ticket},'')
     update({code,dye,field})
     if(window.scrollY)window.scrollTo(0,0)
   }
-  return <div className={'app'+(dark?' dark':'')+(!page||'view' in page||'start' in page?' ps-shell':'')}>
+  return <TourContext.Provider value={{ticket,visit,leave,overview}}>
+    <div key={reset} className={'app'+(dark?' dark':'')+(!page||'view' in page||'start' in page?' ps-shell':'')}>
+    {ticket&&!overlay&&<StepSlot/>}
     {page&&('start' in page?
       <Start key={page.start} section={page.start} dark={dark} toggle={toggle} go={go} covered={!!overlay} library={()=>open('lessons')}/>:
       'view' in page?
@@ -101,6 +143,7 @@ function App(){
         <HumanAtlas path={overlay} close={close} link={open} go={go} openSlide={showSlide}/>}
     </Suspense>}
   </div>
+  </TourContext.Provider>
 }
 
 const entry=overlayPath()

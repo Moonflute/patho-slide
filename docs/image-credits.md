@@ -23,4 +23,4 @@
 | `models.jpg` | 위의 사진과 데이터, [HRA, BodyParts3D와 CT 분할](https://moonflute.github.io/patho-slide/specimens/human.html), [단백질](https://moonflute.github.io/patho-slide/specimens/sculpt.html#pdb)의 축소 목록. |
 | `abl1.jpg`, `bcr-abl1.jpg`, `resident-protein.jpg` | [wwPDB와 구조별 연구진](https://moonflute.github.io/patho-slide/specimens/sculpt.html#pdb)의 공개 좌표(CC0)를 렌더링했다. 결합부 강조와 경로 설명을 추가했다. |
 | `resident-catalogue.jpg`, `resident-section.jpg`, `sculpt.jpg` | 코드로 만든 실습용 모형과 목록. 사구체는 Heidi Schlehlein, HuBMAP HRA의 [3D Glomerulus](https://doi.org/10.48539/HBM523.RDFD.869)를 단순화하고 구조별로 채색했다. |
-| `organ-atlas.jpg`, `organ-comparison.jpg`, `tissue-models.jpg`, `slide-comparison.webp` | Patho Slide의 모의 절편과 모형을 렌더링했다. |
+| `guided-section.jpg`, `organ-atlas.jpg`, `organ-comparison.jpg`, `tissue-models.jpg`, `slide-comparison.webp` | Patho Slide의 모의 절편과 모형을 렌더링했다. |

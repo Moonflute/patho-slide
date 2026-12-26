@@ -1,3 +1,4 @@
+import {useTour} from './tour/context'
 import { startTransition, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {readLocal,writeLocal} from './plane'
 import { Star,PanelsTopLeft, ArrowUpRight, Bookmark, BookOpen, Box, Check, CircleHelp, History, House, Lightbulb,
@@ -156,6 +157,8 @@ function experiment(route:LabRoute){
 }
 type Props={route:LabRoute;dark:boolean;toggle:()=>void;covered:boolean;openBook:(s:string)=>void;showAtlas:(s:string)=>void}
 export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas}:Props){
+  const {ticket}=useTour()
+  const [cutaway,expose]=useState(ticket?.id==='colon'&&ticket.at===1)
   const [state, set] = useState<Experiment>(()=>experiment(route))
   const { study,deck,organ,reference, layers, mark, lesson, camera, cut, frozen, view, selected, focus, stain, moving, labels, specimen, compare, cell } = state
   const pairKey=reference?.organ
@@ -164,7 +167,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
     const extra=pairKey&&pairFor(pairKey).extra
     if(extra||location.hash.startsWith('#wsi/')){
       const code=extra?'wsi/'+pairKey:organ?.topic??lessons[lesson].id
-      history.replaceState(null,'',location.pathname+location.search+(code?'#'+code:''))
+      history.replaceState(history.state,'',location.pathname+location.search+(code?'#'+code:''))
     }
   },[pairKey,organ?.topic,lesson])
   const [showMap,toggleMap] = useState(true)
@@ -174,7 +177,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
   const item = study?{...base,...topics.find(t=>t.id===study.id)!}:
     deck?{...base,id:organs[deck.index][0],name:organs[deck.index][1]+' 병변 비교',english:'Histopathology'}:organ ? {...base,...topicInfo(organ.topic)} : compare ? lessons[5] : specimen==='normal' ? base : {...cases[specimen], id:'GI-02',url:sourceFor(specimen)}
   useEffect(()=>{
-    if(!organ&&!compare&&location.hash==='#GI-02')history.replaceState(null,'',location.pathname+location.search+'#GI-01')
+    if(!organ&&!compare&&location.hash==='#GI-02')history.replaceState(history.state,'',location.pathname+location.search+'#GI-01')
   },[organ,compare])
   const [sites, setSites] = useState<CellSite[]>([])
   const strip = useMemo(()=>cell===null?[]:cellStrip(sites,cell,specimen,
@@ -189,7 +192,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
   const [expanded, expand] = useState<'model' | 'slide' | null>(()=>modelLink()?'model':null)
   useEffect(()=>{
     const topic=modelLink()
-    if(topic&&!expanded)history.replaceState(null,'',location.pathname+location.search+'#'+topic)
+    if(topic&&!expanded)history.replaceState(history.state,'',location.pathname+location.search+'#'+topic)
   },[expanded])
   const [modal, show] = useState<Modal | null>(null)
   const [label, setLabel] = useState('')
@@ -211,7 +214,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
     if(!next.study?.id.startsWith('C-'))sourceCell.current=null
     const code=next.study?.mode==='volume'?'volume/'+next.study.id:next.reference?.organ&&pairFor(next.reference.organ).extra?'wsi/'+next.reference.organ:next.deck?'cases/'+organs[next.deck.index][0]:next.study?.id??next.organ?.topic??(next.compare?'GI-02':lessons[next.lesson].id)
     const path=location.pathname+location.search+(code?'#'+code:'')
-    if(saveRoute && location.hash.slice(1)!==code)history.pushState(null,'',path)
+    if(saveRoute && location.hash.slice(1)!==code)history.pushState(history.state?.psTour?{psTour:history.state.psTour}:null,'',path)
     setTool('pan');set(next);setLabel('');show(null);expand(null)
     if(window.scrollY)window.scrollTo(0,0)
   },[])
@@ -413,6 +416,10 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
           </> : <>
             <header className="section-head">
               <h2><Box/>{modelTitle}</h2>
+              {cell===null&&!layers&&<button className="lab-open-cut"
+                aria-pressed={cutaway} aria-label="모형의 절단면 표시"
+                title={cutaway?'조직 외형 보기':'절단면까지 조직을 걷어내기'}
+                onClick={()=>expose(!cutaway)}>단면</button>}
               <button className="sync" onClick={()=>{
                 patch({cell:cell===null?null:0,frozen:locked?null:cut,view:locked?{...view,v:0}:view,mark:locked?null:mark})
                 notify(locked?'절단면과 슬라이드를 연동했습니다.':'현재 절편을 고정했습니다.')
@@ -435,7 +442,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
                 {moving?<Pause/>:<Play/>}
               </button>
               <Suspense fallback={<span className="model-loading">모델 불러오는 중…</span>}>
-                {cell===null?<ModelViewer layers={layers??null} stain={stain} specimen={specimen} cut={cut} selected={selected} select={select} moving={moving} camera={camera} change={camera=>patch({camera})}/> :
+                {cell===null?<ModelViewer cutaway={cutaway} layers={layers??null} stain={stain} specimen={specimen} cut={cut} selected={selected} select={select} moving={moving} camera={camera} change={camera=>patch({camera})}/> :
                 <CellViewer ids={strip} moving={moving} pick={pickCell} specimen={specimen} stain={stain}/>}
               </Suspense>
             </div>
@@ -483,7 +490,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
             </Suspense>
           </div> : slide}
         <div className="statusbar">
-          <span className="magnification"><Microscope/>{view.zoom}×</span>
+          <span className="lab-power" title="모의 절편의 모형 기준 배율"><Microscope/>모의<span className="magnification">{view.zoom}×</span></span>
           {!compare && <span className="coordinates" ref={coordinates}>X —   Y — µm</span>}
           <span className="slice-value">{locked&&<Link2Off/>}{plane.angle}°{plane.azimuth ? ' · 방위 '+plane.azimuth+'°':''} · 위치 {plane.position}%</span>
           <FocusControl value={focus} change={focus=>patch({focus})}/>
@@ -534,6 +541,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
         <h3>병변 비교</h3>
         <p>4종 비교에서 한 화면을 드래그하면 같은 위치가 함께 이동합니다. 샘 기저부, 표면 부근, 핵 배열을 차례로 확인하세요. 모든 병변은 교육용 모형이며 진단에 사용할 수 없습니다.</p>
         <h3>3D 조직 모델과 단면</h3>
+        <p>조직 보기의 단면 버튼을 누르면 현재 각도와 깊이까지 잘린 조직을 돌려서 볼 수 있습니다. 연동 상태에서 횡단면과 종단면을 바꾸고, 같은 샘이 슬라이드에서 어떤 모양이 되는지 확인하세요.</p>
         <p>절단 각도는 기울기를, 절단 방위는 회전 방향을 조절합니다. 내부 보기에서 층 이름을 고른 뒤 불투명도를 바꾸거나 눈 아이콘으로 숨기세요. 층 분리는 공간 관계를 보기 위한 교육용 표현입니다.</p>
         <p>절단면 열기는 시선 가까이의 조직을 걷어냅니다. 모든 내부 층이 켜져 있고 분리 값이 0이면 모의 염색 단면이 표시됩니다. 분리하거나 절단면을 열면 외벽은 자동으로 숨겨집니다. 내부 보기는 WebGL 2가 필요합니다.</p>
         <p>드래그하거나 방향키로 모형을 돌려 보세요. 청록색 면이 조직을 자르는 위치입니다. 미세 움직임은 교육용 효과이며 실제 생체 운동을 재현하지 않습니다.</p>

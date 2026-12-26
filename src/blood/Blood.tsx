@@ -1,3 +1,4 @@
+import {StepSlot} from '../tour/context'
 import {dialogBack} from '../dialogBack'
 import {useEffect,useRef,useState} from 'react'
 import {Box,ChevronLeft,ChevronRight,Columns2,ExternalLink,GraduationCap,Grid3X3,Link2,Link2Off,Microscope,PanelLeft,PanelRight,ScanLine,Square,Tags,X} from 'lucide-react'
@@ -51,7 +52,7 @@ export default function Blood({route,close,go}:Props){
   useEffect(()=>{
     const replace=()=>{
       if(!/^#blood(?:\/|$)/.test(location.hash)||location.hash==='#'+path)return
-      history.replaceState(null,'',location.pathname+location.search+'#'+path)
+      history.replaceState(history.state,'',location.pathname+location.search+'#'+path)
     }
     if(section){
       const t=setTimeout(replace,90)
@@ -144,6 +145,7 @@ export default function Blood({route,close,go}:Props){
     else if(grid)open('field')
     else close()
   },close)}>
+    <StepSlot/>
     <header className="bf-title">
       <Microscope/><h2 tabIndex={-1}>말초혈액 도말</h2><i/>
       <strong>{test?'분류 연습':pair?directory[a.kind].ko+' · '+directory[b.kind].ko:name.ko}</strong>

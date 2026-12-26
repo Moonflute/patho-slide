@@ -96,7 +96,7 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
   const count=useMemo(()=>marks.filter(m=>m.key===key&&m.type==='count').length,[marks,key])
   const fileProps={current:key,other,stars,masked,open,toggleStar:(k:ScanKey)=>fav(old=>old.includes(k)?old.filter(x=>x!==k):[...old,k])}
   const initialRoute=useRef(route)
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     if(initialRoute.current===route)return
     initialRoute.current=route
     if(route.view==='practice'){quiz();return}

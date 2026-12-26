@@ -18,6 +18,7 @@
     "bench:barrier": "node tests/barrier-performance.mjs",
     "test:sources": "node tests/sources-browser.mjs",
     "test:fields": "node tests/fields-browser.mjs",
+    "test:tour": "node tests/tour-browser.mjs",
     "test:browse": "node tests/browse-browser.mjs",
     "test:start": "node tests/start-browser.mjs",
     "test:workups": "node tests/workups-browser.mjs",

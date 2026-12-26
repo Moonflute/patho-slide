@@ -208,6 +208,7 @@ input[type=range]:active::-webkit-slider-thumb { box-shadow: 0 0 0 5px #276db322
 .tag::after { top: calc(100% + 13px); width: 6px; height: 6px; border: 2px solid #205d9e; border-radius: 50% }
 .statusbar {min-height:44px; gap:22px; padding:0 18px; font-size:12px; font-variant-numeric:tabular-nums; border-top:1px solid var(--border); color:var(--secondary)}
 .statusbar>span {gap:6px; white-space:pre}
+.statusbar .lab-power {color:var(--dim);font-weight:570}
 .statusbar .magnification {color:var(--accent); font-weight:700; font-size:13px}
 .statusbar .coordinates {min-width:161px; letter-spacing:0}
 .statusbar .control-row {margin-left:auto; width:min(38%,380px)}

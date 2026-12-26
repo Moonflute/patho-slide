@@ -1,3 +1,4 @@
+import {StepSlot} from '../tour/context'
 import {lazy,Suspense,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {ArrowUpRight,Box,ChevronDown,ChevronLeft,ChevronRight,Columns2,Eye,EyeOff,Focus,Grid2X2,Layers,Maximize,Microscope,Minus,MousePointer2,Pause,Play,Plus,RotateCcw,Scan,Search,Slice,Tags,Undo2,X} from 'lucide-react'
 import type {MeshData,Pose} from '../sculptGL'
@@ -330,6 +331,7 @@ export default function HumanAtlas(props:Props){
     return ()=>el.close()
   },[])
   return <dialog ref={ref} className={'ha-atlas'+(unit?' hu-view':'')} aria-label={staining?'췌장 코어 염색':tissue?.name??grossTitle} onCancel={close}>
+    <StepSlot/>
     <div className="ha-top" data-shelf={list}>
       <h2><Box/>{tissue?tissueTitle:barrier?'조직 미세구조':cell?"세포 미세구조":grossTitle}</h2>
       <button className="ha-collection" title="장기 모형 전체 목록" aria-pressed={list&&!plates} onClick={()=>link(id==='list'?model.id:'list/'+model.id)}><Grid2X2/>장기 {organs3d.length}</button>

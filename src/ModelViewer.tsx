@@ -8,8 +8,8 @@ import { modelEngine } from './modelEngine'
 import { Axes } from './Icons'
 import { dragHandlers, type ViewerProps } from './Viewers'
 
-export default function ModelViewer({ specimen, cut, selected, select, moving, camera, change, layers, stain }: ViewerProps & {
-  layers: Layers|null; stain:Stain; moving: boolean; camera: Camera; change: (c:Camera) => void
+export default function ModelViewer({ cutaway, specimen, cut, selected, select, moving, camera, change, layers, stain }: ViewerProps & {
+  cutaway:boolean; layers: Layers|null; stain:Stain; moving: boolean; camera: Camera; change: (c:Camera) => void
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<ReturnType<typeof modelEngine> | null>(null)
@@ -42,7 +42,7 @@ export default function ModelViewer({ specimen, cut, selected, select, moving, c
     const draw = () => {
       const offset=moving?Math.sin(motion.current)*.006:0
       if(layers)engine.current?.render({...camera,...cut,selected,layers,stain,motion:offset})
-      else volume.current?.render({...camera,...cut,selected,stain,mask:0,open:false,yaw:camera.yaw+offset})
+      else volume.current?.render({...camera,...cut,selected,stain,mask:0,open:cutaway,yaw:camera.yaw+offset})
     }
     const frame = layers ? 0 : requestAnimationFrame(draw)
     if(layers) draw()
@@ -50,7 +50,7 @@ export default function ModelViewer({ specimen, cut, selected, select, moving, c
       if (!document.hidden && visible.current) { motion.current += .095; draw() }
     }, 75)
     return () => { cancelAnimationFrame(frame); if (timer) clearInterval(timer) }
-  }, [camera, cut, moving, selected, size, specimen,layers,stain])
+  }, [camera, cut, cutaway, moving, selected, size, specimen,layers,stain])
   const rotate = (x: number, y: number) => change({ ...camera, yaw: camera.yaw - x * 5, pitch: clamp(camera.pitch + y * 4, .05, 1.54) })
   const zoom = (factor: number) => change({ ...camera, zoom: clamp(camera.zoom * factor, .55, 2.5) })
   return <div className="viewport model">

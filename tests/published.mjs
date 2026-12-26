@@ -6,6 +6,8 @@ const {page,url,close}=await localSite()
 const errors=[],failed=[]
 const routes=[
   ['', '.sh-task',3],
+  ['start/guide/colon','.tg-choices button[aria-pressed=true] img'],
+  ['start/guide/blood','.tg-choices button[aria-pressed=true] img'],
   ['start/slides/kidney','.sh-item',2],
   ['start/mol/lab','.sh-item[data-id=cases-her2-blocks] img'],
   ['start/models','.sh-item[data-id=models-gross-heart]'],
@@ -78,6 +80,18 @@ try{
         image.loading='eager'
         await image.decode()
       })
+    }
+    if(route==='start/guide/colon'){
+      await page.locator('.tg-steps button[data-index="1"]').click()
+      await page.locator('.model canvas[data-backend=volume][data-quality=fine]').waitFor()
+      await page.getByRole('button',{name:'종단면',exact:true}).click()
+      await page.locator('.model canvas[data-pose^="90,"][data-quality=fine]').waitFor()
+      await page.locator('.tg-controls .tg-primary').click()
+      await page.locator('.tg-answers button').first().click()
+      await page.locator('.tg-why').waitFor()
+      await page.locator('.tg-quiz-head button').click()
+      await page.locator('.tg-all').click()
+      await page.locator('.tg-status.ok').waitFor()
     }
     if(route==='anatomy/volume/brain'){
       await page.getByRole('button',{name:'0.4 mm · 14.4 MB'}).click()

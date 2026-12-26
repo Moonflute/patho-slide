@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {begin,poseHash} from '../src/studio/optics.ts'
 import {localSite} from './localSite.mjs'
 if(process.env.VERIFY_PAGES)throw Error('Run the simulated failures locally')
 const {page,url,close}=await localSite()
@@ -63,6 +64,43 @@ try{
   await page.locator('.ps-retry').click()
   await stable('adenoma')
   console.log('Failure indicator and manual retry recovered the missing tile')
+  // Keep a decoded response alive even after abort, revisit those exact
+  // tile paths, and ensure the late completions cannot swallow new requests.
+  await page.evaluate(()=>{
+    const network=window.fetch
+    window.late={phase:1,aborts:0,gates:[[],[],[]],names:[[],[],[]]}
+    window.fetch=async function(path,options){
+      const state=window.late,n=state.phase
+      if(!n||!String(path).includes('pancreas/detail/'))return network(path,options)
+      options.signal.addEventListener('abort',()=>state.aborts++)
+      const result=await network(path,options)
+      const saved=new Response(await result.blob())
+      state.names[n].push(path)
+      await new Promise(allow=>state.gates[n].push(allow))
+      return saved
+    }
+    window.unhook=()=>{window.fetch=network}
+  })
+  const field=n=>poseHash({...begin('pancreas',n),k:.29})
+  await jump(field(0))
+  await page.waitForFunction(()=>window.late.gates[1].length>=2)
+  await page.evaluate(()=>window.late.phase=0)
+  await jump(field(1))
+  await page.waitForFunction(()=>window.late.aborts>0)
+  await stable('pancreas')
+  await page.evaluate(()=>window.late.phase=2)
+  await jump(field(0))
+  await page.waitForFunction(()=>window.late.gates[2].some((_,i)=>window.late.names[1].includes(window.late.names[2][i])))
+  await page.evaluate(async()=>{
+    window.unhook()
+    window.late.gates[1].forEach(release=>release())
+    await new Promise(resolve=>setTimeout(resolve,180))
+  })
+  assert.equal(await page.locator('.ps-plate').getAttribute('data-quality'),'preview')
+  await page.evaluate(()=>window.late.gates[2].forEach(release=>release()))
+  await stable('pancreas')
+  assert.equal(await page.locator('.ps-retry').count(),0)
+  console.log('Cancelled stale tiles, restored the same paths and ignored late responses')
   for(const key of ['gbm','melanoma','esca','bph']){
     await jump(key)
     await page.waitForSelector('.ps-pane[data-slide='+key+']')

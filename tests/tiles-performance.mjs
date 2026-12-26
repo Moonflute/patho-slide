@@ -6,11 +6,14 @@ import {localSite} from './localSite.mjs'
 import {begin,poseHash} from '../src/studio/optics.ts'
 import assert from 'node:assert/strict'
 if(process.env.VERIFY_PAGES)throw Error('Local comparison only')
-const archive=process.env.TILE_REFERENCE
-const modes=process.env.MODES??(archive?'wbbw':'ibbi')
-assert.match(modes,archive?/^[ibwW]+$/:/^[ib]+$/)
-let original=false
-const {page,url,close}=await localSite(undefined,f=>original?resolve(archive,f):undefined)
+const archive=process.env.TILE_REFERENCE,baseline=process.env.COMPARE_ROOT
+const modes=process.env.MODES??(baseline?'rbbr':archive?'wbbw':'ibbi')
+assert.match(modes,/^[irbwW]+$/)
+if(/[wW]/.test(modes))assert.ok(archive,'Set TILE_REFERENCE to the archive root')
+if(modes.includes('r'))assert.ok(baseline,'Set COMPARE_ROOT to the reference build')
+let original=false,reference=false
+const root=()=>reference?baseline:(process.env.TEST_ROOT||'dist')
+const {page,url,close}=await localSite(root,f=>original?resolve(archive,f):undefined)
 const width=+(process.env.WIDTH||1440),height=width<=800?844:900
 const ids=['adenoma','esca','brca','gbm','melanoma','cortex','thyroid','ovca','prostate','pancreas','bph','spleen']
 const problems=[]
@@ -28,6 +31,7 @@ try{
   for(const [n,mode] of [...modes].entries()){
     await page.goto('about:blank')
     original=mode.toLowerCase()==='w'
+    reference=mode==='r'
     await cdp.send('Network.clearBrowserCache')
     await page.goto(url+'#slide/mucosa')
     await start()
@@ -54,7 +58,10 @@ try{
               const downloads=performance.getEntriesByType('resource')
                 .filter(f=>f.startTime>=begin&&f.name.includes('/'+key+'/detail/'))
               if(downloads.length||time>2000){
+                const start=Math.min(...downloads.map(f=>f.startTime))
+                const end=Math.max(...downloads.map(f=>f.responseEnd))
                 return {key,first,ms:Math.round(time),level,count:+tiles,files:downloads.length,
+                  launch:Math.round(start-begin),transfer:Math.round(end-start),paint:Math.round(begin+time-end),
                   avif:original?0:downloads.filter(f=>f.name.endsWith('.avif')).length,
                   bytes:downloads.reduce((total,f)=>total+f.encodedBodySize,0)}
               }
@@ -71,7 +78,7 @@ try{
     const sum=k=>samples.reduce((a,s)=>a+s[k],0)
     const percentile=(k,p)=>samples.map(s=>s[k]).sort((a,b)=>a-b)[Math.floor(p*samples.length)]
     console.log(mode,{width,tiles:sum('count'),files:sum('files'),avif:sum('avif'),bytes:sum('bytes'),
-      first:percentile('first',.5),median:percentile('ms',.5),p90:percentile('ms',.90)})
+      first:percentile('first',.5),launch:percentile('launch',.5),transfer:percentile('transfer',.5),paint:percentile('paint',.5),median:percentile('ms',.5),p90:percentile('ms',.90)})
     assert.ok(samples.every(r=>r.files&&r.level==='detail'))
   }
   assert.deepEqual(problems,[])

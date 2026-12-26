@@ -1,3 +1,4 @@
+import {StepSlot} from '../tour/context'
 import {dialogBack} from '../dialogBack'
 import {memo,useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowUpRight,BookOpenText,ChevronLeft,ChevronRight,Columns2,FlaskConical,GraduationCap,Grid2X2,Info,Link2,Link2Off,Map,Minus,PanelLeft,Plus,RotateCcw,RotateCw,Share2,Square,X} from 'lucide-react'
@@ -151,6 +152,7 @@ export default function Panel({route,close,go}:Props){
     else if(only!==-1)expand(-1)
     else close()
   },close)}>
+    <StepSlot/>
     <div className="lp-title"><FlaskConical/><h2>염색 비교</h2><b>DLBCL, NOS</b>
       <span>동일 증례　·　H&E 1　IHC 9　ISH 1</span>
       <button aria-pressed={q>=0} onClick={()=>quiz(q>=0?-1:0)}><GraduationCap/>{q>=0?'설명 보기':'판독 연습'}</button>

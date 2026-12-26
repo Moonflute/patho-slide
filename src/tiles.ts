@@ -54,9 +54,10 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
   const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
   const preload=!connection?.saveData&&!/2g|3g/.test(connection?.effectiveType??'')
   let capacity=small?22:48
-  const parallel=preload&&!small?8:5
+  const parallel=preload?(small?6:8):5
   let queue:string[]=[]
   let cameraChanged=true
+  let geometry:ReturnType<typeof layout>
   const drawn=new Set<string>()
   let idle=0,moved=false
   let raf=0,disposed=false
@@ -94,7 +95,9 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
     pending.set(key,controller)
     const origin=view
     function done(tile?:Tile){
-      if(disposed||!pending.delete(key)){release(tile);return}
+      // A cancelled fetch can resolve after a new request for the same key.
+      if(disposed||pending.get(key)!==controller){release(tile);return}
+      pending.delete(key)
       if(tile){
         cache.set(key,tile)
         while(cache.size>capacity){
@@ -109,9 +112,7 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
     const url=tileRoot(scan.key)+tileFile(scan.key,key)
     decode(url,controller.signal,speculative).then(done,()=>done())
   }
-  function paint(){
-    raf=0
-    if(!view||disposed||settle)return
+  function layout(){
     const targetW=box?.w??canvas.clientWidth,targetH=box?.h??canvas.clientHeight
     if(!targetW||!targetH)return
     const margin=box?(small?78:148):0
@@ -121,9 +122,31 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
     const w=Math.round(targetW*ratio),h=Math.round(targetH*ratio)
     if(!w||!h)return
     const wide=Math.round(fullW*ratio),high=Math.round(fullH*ratio)
+    const plan=tilePlan(drawWidth?{...view,zoom:82000/drawWidth}:view,w,h,report?(small?900:1240):760)
+    return {plan,fullW,fullH,w,h,wide,high}
+  }
+  function paint(){
+    raf=0
+    if(!view||disposed||settle)return
+    const frame=geometry??layout()
+    if(!frame)return
+    geometry=frame
+    const {plan,fullW,fullH,w,h,wide,high}=frame
     const reset=cameraChanged||canvas.width!==wide||canvas.height!==high
     cameraChanged=false
-    if(reset)drawn.clear()
+    if(reset){
+      drawn.clear()
+      // At a new field, old off-screen tiles must not occupy all slots.
+      // Keep requests in the overlap while the camera moves.
+      if(pending.size){
+        const visible=new Set(plan.tiles.map(t=>t.key))
+        for(const [key,controller] of pending){
+          if(visible.has(key))continue
+          pending.delete(key)
+          controller.abort()
+        }
+      }
+    }
     if(canvas.width!==wide)canvas.width=wide
     if(canvas.height!==high)canvas.height=high
     if(box&&reset){
@@ -131,7 +154,6 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
       canvas.style.width=fullW+'px';canvas.style.height=fullH+'px'
       position(box)
     }
-    const plan=tilePlan(drawWidth?{...view,zoom:82000/drawWidth}:view,w,h,report?(small?900:1240):760)
     const {left,top,scale,quality,tiles}=plan
     capacity=Math.max(tiles.length+parallel,small?22:48)
     const offX=(wide-w)*.5,offY=(high-h)*.5
@@ -202,15 +224,26 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
   }
   base.onload=()=>{cameraChanged=true;schedule()}
   base.src=tileRoot(scan.key)+'0/0/0.webp'
-  const observer=new ResizeObserver(()=>{cameraChanged=true;schedule()})
+  const observer=new ResizeObserver(()=>{cameraChanged=true;geometry=undefined;schedule()})
   if(!report)observer.observe(canvas)
   return {
     set(r:Reference,widthUm=0,viewport?:Viewport){
-      queue=[];cameraChanged=true
+      queue=[];cameraChanged=true;geometry=undefined
       drawWidth=widthUm;box=viewport
       if(view&&(view.x!==r.x||view.y!==r.y||view.zoom!==r.zoom))moved=true
       clearTimeout(idle);clearTimeout(settle);settle=0
+      const first=!view
       view=r
+      if(first&&box){
+        // The measured pane already provides the final pixel dimensions.
+        // Start its centre tiles now, before the first animation frame.
+        geometry=layout()
+        if(geometry){
+          queue=geometry.plan.tiles.map(t=>t.key)
+          capacity=Math.max(queue.length+parallel,small?22:48)
+          pump()
+        }
+      }
       if(box&&position(box)){
         canvas.dataset.quality='motion'
         settle=window.setTimeout(redraw,84)

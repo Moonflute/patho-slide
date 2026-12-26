@@ -17,6 +17,25 @@
 
 목록 오른쪽에 있는 두 버튼으로 **목록으로 보기**와 **사진으로 보기**를 바꿉니다. 표본 사진은 첫 관찰점에서 잘라낸 영역입니다. 두 장을 함께 보여 주는 소견 비교의 왼쪽은 정상 참고, 오른쪽은 병변입니다. 직교 단면이나 전자현미경을 보려면 [실제 단면](https://moonflute.github.io/patho-slide/#start/models/measured)을, 절단 방향에 따라 조직이 달라지는 원리를 공부하려면 [모의 절단](https://moonflute.github.io/patho-slide/#start/models/virtual)을 고릅니다. [정밀 모형](https://moonflute.github.io/patho-slide/#start/models/fine)과 [조직 도해](https://moonflute.github.io/patho-slide/#start/models/diagrams)도 따로 찾을 수 있습니다.
 
+## 실습 따라 하기
+
+처음에는 **실습 따라 하기**를 눌러 주제와 순서를 살펴보세요. 실제 표본이나 모형은 단계를 선택할 때 엽니다. 중간 단계부터 바로 시작할 수도 있습니다.
+
+| 주제 | 실제로 해 볼 일 |
+|---|---|
+| [대장](https://moonflute.github.io/patho-slide/#start/guide/colon) | 점막의 샘을 찾고 모형을 가로와 세로로 잘라 봅니다. 샘종과 선암은 각각 정상 참고와 비교합니다. |
+| [신장](https://moonflute.github.io/patho-slide/#start/guide/kidney) | 사구체 기저막의 PAS와 은염색을 비교합니다. 생쥐 여과장벽과 인체 세뇨관에서는 서로 다른 구조를 추적합니다. |
+| [유방](https://moonflute.github.io/patho-slide/#start/guide/breast) | 유선 상피를 따라가며 ER과 HER2의 판독 위치, 두 블록의 FISH 수치, HER2와 항체의 결합을 구분합니다. |
+| [혈액](https://moonflute.github.io/patho-slide/#start/guide/blood) | 호중구와 호산구를 실제 도말에서 비교하고 호염기구의 절단 모형, 골수 성숙 단계, BCR::ABL1 기전을 확인합니다. |
+| [췌장](https://moonflute.github.io/patho-slide/#start/guide/pancreas) | 선방과 췌도를 찾고 미세 CT, 같은 코어의 별도 염색 절편, 관선암 시야를 대조합니다. |
+| [폐](https://moonflute.github.io/patho-slide/#start/guide/lung) | 선분화와 표지 단백질의 반응 위치를 짚습니다. ALK 검사 불일치와 별개 표적인 EGFR의 결정 구조를 살펴봅니다. |
+
+[![대장 모형을 비스듬히 자르고 모의 H&E 절편을 함께 보는 안내 실습](docs/guided-section.jpg)](https://moonflute.github.io/patho-slide/#start/guide/colon)
+
+위쪽 **관찰 확인**에서 한 문제를 풀고 **시야 다시 보기**로 같은 화면에 돌아갈 수 있습니다. 양옆 화살표로 이전·다음 단계를 이동합니다. 왼쪽 순서 버튼은 주제와 결과를 보여 줍니다. 오른쪽 ×는 현재 자료를 그대로 두고 안내만 끕니다.
+
+각 단계에서 마지막으로 답한 정오와 이어 볼 단계는 현재 브라우저에 저장됩니다. 주제별로 **기록 초기화**가 가능합니다. 실습 주제 주소를 공유하면 안내 목록이 열립니다. 슬라이드 주소를 공유하면 안내와 개인 기록 없이 해당 표본을 엽니다.
+
 ## 전장 슬라이드 관찰
 
 [![횡행결장 점막의 실제 H&E 전장 슬라이드와 장기 해부 탐색창](docs/workstation.jpg)](https://moonflute.github.io/patho-slide/#slide/mucosa)
@@ -274,6 +293,7 @@ npm run test:release
 
 ## 렌더링과 성능 확인
 
+- `npm run test:tour`로 여섯 주제의 단계 이동, 관찰 문항, 기록과 독립적인 표본 바로가기를 확인합니다.
 - `npm run bench:start`로 느린 연결에서 메뉴와 표지가 준비되는 시간을 확인합니다. `npm run test:start`는 첫 화면에서 전장 타일, 원본 증례, 입체 데이터를 불러오지 않는지 검사합니다.
 - `npm run bench:tiles`는 로컬에서 동일한 고배율 시야를 번갈아 열어 기본 이미지와 이미지 비트맵의 준비 시간, 타일 수와 전송량을 기록합니다. [타일별 원본 대조](scripts/tiles/README.md)에서는 고배율 사진을 브라우저에 표시한 뒤 색과 구조를 비교합니다. 고배율 타일 4,270개 중 1,579개를 AVIF로 제공하며, 전체를 보려면 AVIF와 WebP를 지원하는 브라우저가 필요합니다.
 - 뇌 단면 두 격자에 [가역 예측](scripts/human/README.md)을 사용하고 `python3 scripts/pack-assets.py --apply`로 미리 만든 3D 자료와 영상의 DEFLATE 스트림을 다시 압축했습니다. 두 작업으로 12,450,351바이트가 줄었습니다. 압축을 푼 뒤 같은 데이터가 나오는지 검사합니다. 이 단계는 일반 빌드에서 실행할 필요가 없습니다.

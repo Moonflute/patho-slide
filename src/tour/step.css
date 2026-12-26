@@ -1,0 +1,101 @@
+/* Reserve room inside each modal as well as the full-page viewer. The
+   overlay and measurement canvases still use their actual client size. */
+:is(.app,.app dialog[open]):has(>.tg-bar){--tour-height:46px;padding-top:var(--tour-height)}
+.app:has(>.tg-bar){position:relative}
+.app:has(>.tg-bar) .ps-palette>div {top:calc(var(--tour-height) + var(--tools) + var(--top) - 4px)}
+.tg-bar {
+  position:absolute;inset:0 0 auto;height:var(--tour-height);background:var(--row);border-bottom:1px solid var(--on-line);
+  color:var(--text);font:490 13px/1.4 'Segoe UI','Patho Slide UI',sans-serif;letter-spacing:-.01em;
+  display:flex;align-items:center;padding:0 12px;gap:18px;z-index:12;overflow-wrap:anywhere
+}
+.tg-controls,.tg-target,.tg-bar .tg-quiz-head,.tg-bar .tg-actions{display:flex;align-items:center}
+.tg-target{flex:1;gap:14px;min-width:0;word-break:keep-all}
+.app .tg-target small{display:none;color:var(--hot);line-height:1.35;white-space:nowrap;font-size:12px;font-weight:600}
+@media(min-width:1241px),(min-width:635px) and (max-width:800px){.app .tg-target small{display:block}}
+.tg-target strong{white-space:nowrap;font-weight:660}
+.tg-target span{color:var(--deep)}
+.tg-controls{gap:3px;white-space:nowrap;flex:none}
+.app .tg-bar button{
+  display:inline-flex;align-items:center;justify-content:center;color:var(--deep);border:1px solid transparent;
+  background:transparent;min-width:32px;min-height:30px;border-radius:3px;padding:3px 6px;gap:4px;font:inherit;line-height:1.45
+}
+.app .tg-bar button:enabled:hover{background:var(--paper);color:var(--hot);border-color:var(--on-line)}
+.app .tg-bar button:focus-visible{outline:2px solid var(--edge);outline-offset:-2px}
+.app .tg-bar button.tg-all{gap:7px;font-weight:600;white-space:nowrap;flex:none}
+.tg-bar .tg-all strong{font-weight:640;font-variant-numeric:tabular-nums}
+.app .tg-bar .lucide{height:16px;width:16px;flex:none}
+.app .tg-bar button.tg-primary{background:var(--hot);color:var(--paper);padding:4px 12px;font-weight:620;border-color:transparent}
+.app .tg-bar button.tg-primary:hover{background:var(--deep);color:var(--paper);border-color:var(--deep)}
+.tg-bar .tg-stop{margin-left:6px}
+.tg-failed{position:absolute;right:4px;bottom:-22px;background:var(--paper);font-size:12px;padding:2px}
+.app dialog.tg-quiz[open]{
+  display:block;position:fixed;inset:0;margin:auto;width:min(530px,94vw);height:fit-content;max-height:90dvh;
+  overflow:auto;border:1px solid var(--heavy);color:var(--text);background:var(--paper);
+  font:480 14px/1.5 'Segoe UI','Patho Slide UI',sans-serif;padding:0;border-radius:3px;letter-spacing:-.01em;word-break:keep-all
+}
+dialog.tg-quiz::backdrop{background:#11192366}
+.tg-quiz-head,.tg-actions{gap:8px;justify-content:space-between;padding:7px 14px;background:var(--panel)}
+.tg-quiz-head{border-bottom:1px solid var(--hairline);font-size:13px}
+.tg-quiz-body{padding:20px}
+.app .tg-quiz h2{display:block;font-size:17px;font-weight:670;line-height:1.5;color:var(--text);margin:0 0 16px;white-space:normal}
+.tg-answers{display:grid;gap:6px}
+.app .tg-answers button{
+  text-align:left;white-space:normal;padding:10px 12px;gap:12px;line-height:1.5;
+  justify-content:flex-start;color:var(--text);border-color:var(--hairline);opacity:1
+}
+.app .tg-answers button:enabled:hover{background:var(--row);color:var(--hot);border-color:var(--on-line)}
+.app .tg-answers button[data-status=correct]{background:var(--row);border-color:var(--edge);color:var(--deep);font-weight:620}
+.app .tg-answers button[data-status=incorrect]{background:var(--steel)}
+.app .tg-answers small{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex:none;margin-left:auto;font-size:12px;color:inherit}
+.tg-why{margin-top:16px;padding-left:14px;line-height:1.75;font-size:13.5px;border-left:3px solid var(--edge);outline:0}
+.tg-actions{border-top:1px solid var(--hairline);padding-block:12px}
+@media(max-width:1070px){
+ .tg-bar,.tg-target{gap:8px}
+ .tg-target{font-size:12.5px}
+ .tg-bar{padding-inline:6px}
+ .tg-target strong{display:none}
+}
+@media(max-width:800px){
+ .app:has(>.tg-bar) .ps-options{top:calc(var(--tour-height) + var(--top) - 1px)}
+ :is(.app,.app dialog[open]):has(>.tg-bar){--tour-height:78px}
+ .tg-bar{display:grid;grid-template-columns:1fr auto;grid-template-rows:34px 1fr;gap:0;padding:3px 7px 4px}
+ .tg-controls{grid-column:2;grid-row:1;gap:2px}
+ .tg-target{grid-column:1/-1;grid-row:2;font-size:13px;padding:0 5px;line-height:1.36}
+ .app .tg-bar button.tg-all{justify-self:start;gap:5px}
+ .app .tg-controls button{min-height:32px;padding-inline:5px}
+ .tg-bar .tg-stop{margin-left:1px}
+}
+@media(max-width:420px){
+ .tg-bar{padding-inline:4px}
+ .tg-controls button span{display:none}
+ .app .tg-bar button.tg-primary{padding-inline:8px}
+ .tg-quiz-body{padding:15px}
+ .tg-actions{padding:8px}
+}
+@media(max-width:365px){
+ .tg-all>span{display:none}
+ .tg-target{font-size:12px}
+ .app .tg-bar button.tg-all{padding-inline:3px}
+ .app .tg-quiz-body h2{font-size:15px}
+ .app dialog.tg-quiz[open]{font-size:13px}
+ .app .tg-answers button{gap:6px;padding:9px 8px}
+}
+@media(max-height:560px){
+ :is(.app,.app dialog[open]):has(>.tg-bar){--tour-height:38px}
+ .tg-bar{display:flex;line-height:1.25}
+ .tg-target{display:none}
+ .tg-controls{margin-left:auto}
+}
+
+/* Scroll the laboratory, leaving its directions within reach. Place the
+   model and plane controls immediately before the live section on phones. */
+.app:has(>.tg-bar) :is(.dock,.viewer).expanded{top:var(--tour-height);height:calc(100dvh - var(--tour-height))}
+@media(max-width:800px){
+ .app>.tg-bar{position:fixed}
+ .app:has(>.tg-bar[data-origin="GI-01"])>main:has(.dock .model-stage)>.sidebar:not(.atlas-sidebar){display:contents}
+ .app:has(>.tg-bar[data-origin="GI-01"])>main>.sidebar:not(.atlas-sidebar)>.dock:has(.model-stage){order:-2}
+ .app:has(>.tg-bar[data-origin="GI-01"]) .dock:not(.expanded) .model-stage{height:clamp(180px,23svh,265px)}
+ .app:has(>.tg-bar[data-origin="GI-01"]) .dock:not(.expanded) .controls{padding:6px 12px;gap:4px}
+ .app:has(>.tg-bar[data-origin="GI-01"]) .dock:not(.expanded) .section-head{height:32px}
+ .app:has(>.tg-bar[data-origin="GI-01"]) .viewer:not(.expanded){height:clamp(380px,52svh,610px)}
+}

@@ -272,3 +272,20 @@
  .sh-shortcuts button{margin:0}
  .sh-scores{display:inline-block;font-size:11px;margin-left:7px}
 }
+
+.sh-title{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sh-home button.sh-walk {
+  display:inline-flex;gap:6px;align-items:center;padding:5px 8px;font-size:13px;color:var(--hot);font-weight:620;
+  line-height:1.4;border:1px solid var(--on-line);background:var(--paper);border-radius:3px;white-space:nowrap
+}
+.sh-home button.sh-walk:hover{background:var(--over)}
+.sh-home button.sh-walk .lucide{width:16px;height:16px}
+.sh-home button.sh-walk .lucide-chevron-right{width:13px;margin-left:1px}
+@media(max-width:760px){
+ .sh-title{justify-content:space-between;gap:5px}
+ .sh-home button.sh-walk{font-size:12.5px;padding:5px 6px;gap:4px}
+}
+@media(max-width:365px){
+ .sh-home .sh-title h1{font-size:19px}
+ .sh-home button.sh-walk .lucide-chevron-right{display:none}
+}
