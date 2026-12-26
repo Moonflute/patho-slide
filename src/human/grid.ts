@@ -19,7 +19,7 @@ export const grids:Record<Study,Grid>={
       -85.937584,
       -509.719543
     ],
-    "bytes": 2149791,
+    "bytes": 2087346,
     "mesh": [
       7.266301,
       32.836072,
@@ -42,7 +42,7 @@ export const grids:Record<Study,Grid>={
       -75.25,
       -71.75
     ],
-    "bytes": 1368152
+    "bytes": 1267740
   },
   "detail": {
     "dims": [
@@ -60,6 +60,6 @@ export const grids:Record<Study,Grid>={
       -75.15,
       -71.250003
     ],
-    "bytes": 16283131
+    "bytes": 14419160
   }
 }

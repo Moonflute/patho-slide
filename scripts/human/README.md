@@ -55,4 +55,4 @@ node tests/human-browser.mjs
 
 ## 다평면 뇌 영상의 전송
 
-1 mm와 0.4 mm 격자는 [predict.py](predict.py)에서 이미 기록한 주변 일곱 값으로 예측한 차이를 8비트 정수로 저장한다. 위치와 강도는 양자화하지 않는다. `-p2.vol`은 이전 차분 스트림과 캐시를 구분하는 파일명이다. [워커](../../src/human/tomogramWorker.ts)가 가져오는 청크마다 복원한다. 두 원본 격자의 압축 크기 합계가 21,693,281바이트에서 17,651,283바이트로 줄었다. `node --test tests/tomogram.test.mjs`에서 69,041,700개 복원 값의 SHA-256을 이전 가공본과 대조한다. 흉부 CT에는 이 변환을 사용하지 않는다.
+1 mm와 0.4 mm 격자는 [predict.py](predict.py)에서 이미 기록한 주변 일곱 값으로 예측한 차이를 8비트 정수로 저장한다. 위치와 강도는 양자화하지 않는다. `-p2.vol`은 이전 차분 스트림과 캐시를 구분하는 파일명이다. [워커](../../src/human/tomogramWorker.ts)가 가져오는 청크마다 복원한다. 두 원본 격자의 압축 크기 합계가 21,693,281바이트에서 추가 압축 전 17,651,283바이트, `python3 scripts/pack-assets.py --apply` 실행 후 15,686,900바이트로 줄었다. `node --test tests/tomogram.test.mjs`에서 69,041,700개 복원 값의 SHA-256을 이전 가공본과 대조한다. 흉부 CT에는 이 변환을 사용하지 않는다.
