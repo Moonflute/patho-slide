@@ -1,0 +1,107 @@
+{
+  "4OBE": {
+    "first": "A",
+    "partners": "",
+    "ligand": "GDP",
+    "cofactor": "",
+    "ions": [
+      "MG"
+    ],
+    "sha256": "a294349c51d3d3218b164f4202fb88263247edc08d7d48b68e89bfd9896e21d2"
+  },
+  "6GOD": {
+    "first": "A",
+    "partners": "",
+    "ligand": "GNP",
+    "cofactor": "",
+    "ions": [
+      "MG"
+    ],
+    "sha256": "2cc16a0ba7a33e359d49c47d998b3b0049a3e36bd538bf5c2fb31a2f341bacc1"
+  },
+  "1JPW": {
+    "first": "A",
+    "partners": "D",
+    "ligand": "",
+    "cofactor": "",
+    "ions": [],
+    "sha256": "53bd0cf9e6ceb9dcaa69f912f6c85e0f12d12a63ffa5a974032712b8e36386eb"
+  },
+  "1TUP": {
+    "first": "B",
+    "partners": "EF",
+    "ligand": "",
+    "cofactor": "",
+    "ions": [
+      "ZN"
+    ],
+    "sha256": "e4fe9eaa33d05b46e627444ab152f1b21ed9e983ba25b5e64ca593ac3878f634"
+  },
+  "1LM8": {
+    "first": "VBC",
+    "partners": "H",
+    "ligand": "",
+    "cofactor": "",
+    "ions": [],
+    "sha256": "a5484f183e140ea9b2227874ca24dec24ecb3e99ddeaf052bd11984b87df7039"
+  },
+  "1N8Z": {
+    "first": "C",
+    "partners": "AB",
+    "ligand": "",
+    "cofactor": "",
+    "ions": [],
+    "sha256": "ed934d36503335c6764b08880f9e50933d99eb13b9bf145339cfcaee150eb21e"
+  },
+  "3NJP": {
+    "first": "AB",
+    "partners": "CD",
+    "ligand": "",
+    "cofactor": "",
+    "ions": [],
+    "sha256": "01b9a640cd0c7dd6e858fa6f0666b27d136ba305433d2b6df849c03d38c59f6d"
+  },
+  "1M17": {
+    "first": "A",
+    "partners": "",
+    "ligand": "AQ4",
+    "cofactor": "",
+    "ions": [],
+    "sha256": "5b020cd186307d657de80611793554b074f6936a3443d33f81d9b1a58004962e"
+  },
+  "1UWH": {
+    "first": "A",
+    "partners": "",
+    "ligand": "BAX",
+    "cofactor": "",
+    "ions": [],
+    "sha256": "d7a45e99371a0d71a50b3dd4c22a255ad45fcdbd19c67c81a8b2f67d5c1515fa"
+  },
+  "1T46": {
+    "first": "A",
+    "partners": "",
+    "ligand": "STI",
+    "cofactor": "",
+    "ions": [],
+    "sha256": "af7e14e6eb586366cec728fc22953a624d8b7007ef55029d714be3dfe41ee1c9"
+  },
+  "1T5Z": {
+    "first": "A",
+    "partners": "B",
+    "ligand": "",
+    "cofactor": "DHT",
+    "ions": [],
+    "sha256": "a4929b8578dbf7b44b6e8fe3810440f7ba93f2fcd36378c52d5bfb757a3383a5"
+  },
+  "3INM": {
+    "first": "A",
+    "partners": "",
+    "ligand": "AKG",
+    "cofactor": "NDP",
+    "ions": [
+      "CA",
+      "NA"
+    ],
+    "sha256": "84812edcd06269ca095fa3eb0fc1712c54f795409a2b220d6b9e028a2304f6af"
+  }
+}

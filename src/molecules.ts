@@ -1,3 +1,4 @@
+import type {Pdb} from './molecular/structures'
 export const gene=(symbol:string)=>'https://medlineplus.gov/genetics/gene/'+symbol.toLowerCase()+'/'
 export const sources={
   crc:'https://www.cancer.gov/types/colorectal/hp/colorectal-genetics-pdq',
@@ -12,8 +13,8 @@ export const sources={
   who:'https://tumourclassification.iarc.who.int/',
 }
 export type Mechanism={
-  pdb:string;title:string;subtitle:string;parts:string[];interaction:string
-  biology:string;reading:string;url:string;pair?:string;related?:string
+  pdb:Pdb;title:string;subtitle:string;parts:string[];interaction:string
+  biology:string;reading:string;url:string;pair?:string;related?:Pdb
 }
 export const molecules:Mechanism[]=[
   {pdb:'4OBE',title:'KRAS · GDP',subtitle:'RAS–MAPK / 비활성 상태',parts:['KRAS','GDP'],

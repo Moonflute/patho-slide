@@ -4,6 +4,7 @@ import {readFileSync,statSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
 import {unpackMesh} from '../src/meshData.ts'
 import {readings} from '../src/reading.ts'
+import {palette} from '../src/molecular/pockets.ts'
 import {molecules} from '../src/molecules.ts'
 import {dyes,specialStain} from '../src/stainLab.ts'
 import {prepareLayer} from '../src/slide.ts'
@@ -88,7 +89,7 @@ test('assembled PDBs have indexed triangles for every selectable structure at bo
       const groups=new Set()
       for(const index of indices){
         const material=vertices[index*12+9]
-        groups.add([1,2,3,2,2,2][material])
+        groups.add(palette[material][1])
       }
       assert.deepEqual([...groups].sort(),m.parts.map((_,i)=>i+1),m.pdb+suffix)
     }

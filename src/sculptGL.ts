@@ -215,6 +215,7 @@ type Hooks={
   preview?:string
   small?:boolean
   onPose?:(p:Pose)=>void
+  fit?:(width:number,height:number,offset:number)=>number
   preparing?:(frame:Frame)=>void
   submitted?:(frame:Frame)=>void
   onIDs?:(frame:Frame,ids:Uint8Array,w:number,h:number)=>void
@@ -503,7 +504,8 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     const limit=dragging?budget:mesh===draft?255000:1760000
     const dpr=Math.min(devicePixelRatio*(dragging?1:1.16),Math.sqrt(limit/(w*h)))
     const width=Math.round(w*dpr),height=Math.round(h*dpr)
-    const scale=Math.min(w*.91,h*.926)*pose.zoom*spec.view[2]/(1+.37*(display.separation??0))
+    const offset=display.separation??0
+    const scale=(hooks.fit?.(w,h,offset)??Math.min(w*.91,h*.926)*spec.view[2]/(1+.37*offset))*pose.zoom
     const matrix=camera(pose)
     // For close-ups, rotate about the selected anatomy, not the centre of
     // the entire body region. Projection, labels, cut and picks share this.

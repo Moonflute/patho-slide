@@ -11,7 +11,8 @@ import {forScan,hasUnit} from './human/route'
 import {staining,windowTiles} from './atlasIndex'
 import {readings,type Reading} from './reading'
 import {molecules,sources} from './molecules'
-import {Protein} from './Protein'
+import {Protein,moleculePath} from './Protein'
+import {pockets} from './molecular/pockets'
 import type {Stain} from './anatomy'
 import './resident.css'
 
@@ -25,7 +26,7 @@ const sections=[
   {id:'stain',label:'염색·검사',icon:FlaskConical,rows:stains.map(([id,title,,note,topic])=>({
     id,title,sub:staining[id][0],tags:topic+' '+note+' '+staining[id][1]}))},
   {id:'mol',label:'분자기전',icon:Dna,rows:molecules.map(m=>({
-    id:m.pdb,title:m.title,sub:m.subtitle,tags:[m.pdb,m.parts.join(' '),m.biology,m.reading].join(' ')}))},
+    id:m.pdb,title:m.title,sub:m.subtitle,tags:[m.pdb,m.parts.join(' '),m.biology,m.reading,pockets[m.pdb].labels.join(' '),pockets[m.pdb].notes.join(' ')].join(' ')}))},
 ]
 const byID=new Map(models.map(m=>[m.id,m]))
 const terms=new Map(sections.flatMap(s=>s.rows.map(r=>[r,normalize([r.title,r.sub,r.tags].join(' '))] as const)))
@@ -138,14 +139,14 @@ function Staining({id,go,jump}:{id:string;go:Props['go'];jump:Jump}){
       <button key={s} onClick={()=>go('GI-01',s)} title={dyes[s][1]}>{dyes[s][0]}</button>)}</div>
   </>
 }
-function Molecular({id,jump}:{id:string;jump:Jump}){
+function Molecular({id,jump,tail,setTail}:{id:string;jump:Jump;tail:string;setTail:(t:string)=>void}){
   const data=molecules.find(m=>m.pdb===id)!
   const pair=readings.find(r=>r.key===data.pair)
   return <>
     <Heading title={data.title} sub={data.subtitle}>
       {data.related&&<button onClick={()=>jump('mol',data.related!)}>{molecules.find(m=>m.pdb===data.related)?.title}<ChevronRight/></button>}
     </Heading>
-    <Protein key={data.pdb} data={data}/>
+    <Protein key={data.pdb} data={data} tail={tail} link={setTail}/>
     <Notes rows={[[ '결합 부위',data.interaction],['분자기전',data.biology],['판독 연결',data.reading]]}/>
     <div className="rb-buttons">{pair&&<button onClick={()=>jump('read',pair.key)}><Microscope/>{pair.title} 소견 비교</button>}
       {id==='1N8Z'&&<button onClick={()=>jump('stain','her')}>HER2 IHC</button>}</div>
@@ -154,7 +155,11 @@ function Molecular({id,jump}:{id:string;jump:Jump}){
 }
 export default function Resident({path,close,go}:Props){
   const dialog=useRef<HTMLDialogElement>(null)
-  const [,initial,key]=path.split('/')
+  const [,initial,key,...rest]=path.split('/')
+  const [tail,setTail]=useState(()=>{
+    const m=initial==='mol'&&molecules.find(e=>e.pdb===key)
+    return m?moleculePath(m.pdb,rest.join('/')):''
+  })
   const [tab,choose]=useState(initial||'read')
   const [item,select]=useState(key)
   const [detail,open]=useState(!!key)
@@ -193,15 +198,15 @@ export default function Resident({path,close,go}:Props){
     // Keep an explicit selection addressable. Typing a search must not
     // replace the linked entry or reveal partial search text in the URL.
     if(!/^#atlas(?:\/|$)/.test(location.hash))return
-    const link='#atlas/'+section.id+(item&&detail?'/'+item:'')
+    const link='#atlas/'+section.id+(item&&detail?'/'+item+(section.id==='mol'&&tail?'/'+tail:''):'')
     if(location.hash!==link)history.replaceState(history.state,'',location.pathname+location.search+link)
-  },[section,item,detail])
+  },[section,item,detail,tail])
   useEffect(()=>{if(scroller.current)scroller.current.scrollTop=0},[section.id,current?.id])
   useEffect(()=>{
     dialog.current?.querySelector('.rb-index button[aria-current=true]')?.scrollIntoView({block:'nearest'})
   },[section.id,current?.id,detail])
   const switchSection=(id:string,key?:string)=>{
-    choose(id);select(key??'');open(!!key);refine(0);star(false)
+    choose(id);select(key??'');setTail('');open(!!key);refine(0);star(false)
     if(key)search('')
   }
   const grid=section.id==='models'
@@ -231,7 +236,7 @@ export default function Resident({path,close,go}:Props){
     </div>:<div className={'rb-body'+(detail&&current?' show-detail':'')}>
       <div className="rb-index">
         {section.id==='read'&&<button aria-pressed={stars} onClick={()=>star(!stars)}><Star/>복습할 항목만 보기</button>}
-        {rows.map((row,i)=><button key={row.id} aria-current={current?.id===row.id} onClick={()=>{select(row.id);open(true)}}>
+        {rows.map((row,i)=><button key={row.id} aria-current={current?.id===row.id} onClick={()=>{select(row.id);setTail('');open(true)}}>
           <small>{section.id==='mol'?row.id:String(i+1).padStart(2,'0')}</small>
           <span>{row.title}<em>{row.sub}</em></span><ChevronRight/>
         </button>)}
@@ -241,7 +246,7 @@ export default function Resident({path,close,go}:Props){
         {current?<div className="rb-article" key={section.id+current.id}>
           <button className="rb-back" onClick={()=>open(false)}><ChevronLeft/>목록으로</button>
           {section.id==='read'?<Compare entry={readings.find(r=>r.key===current.id)!} jump={switchSection} go={go}/>:
-            section.id==='mol'?<Molecular id={current.id} jump={switchSection}/>:<Staining id={current.id} jump={switchSection} go={go}/>}
+            section.id==='mol'?<Molecular id={current.id} jump={switchSection} tail={current.id===item?tail:''} setTail={next=>{select(current.id);setTail(next);open(true)}}/>:<Staining id={current.id} jump={switchSection} go={go}/>}
         </div>:<div className="rb-buttons">{sections.map((s,i)=>!!results[i].length&&s!==section&&
           <button key={s.id} onClick={()=>switchSection(s.id)}>{s.label} {results[i].length}건<ChevronRight/></button>)}</div>}
       </div>

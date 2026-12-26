@@ -42,14 +42,20 @@ python scripts/sculpt/fields.py /tmp/patho-fields
 blender -b -t 3 --factory-startup --python-exit-code 1 --python scripts/sculpt/units.py -- /tmp/patho-fields
 ```
 
-분자 구조는 [wwPDB 아카이브 사용 정책](https://www.wwpdb.org/about/usage-policies)에 따라 CC0 1.0 좌표 파일을 사용한다. [재가공 범위·원저자·논문·해상도](../../public/specimens/sculpt.html#pdb)를 공개한다. 원본 PDB에 포함된 사슬 하나 또는 특정 복합체의 일부를 선택했다. 단백질의 Cα와 핵산의 C4′를 추적하고 좌표가 끊긴 곳은 연결하지 않는다. 리본 폭에는 HELIX와 SHEET 레코드를 사용한다. 저분자 연결선은 원자 사이 거리를 활용한 단순화다. 물·이온·곁사슬 일부는 생략된다. 지형의 상대적 위치만 해석하며 화학 결합 차수나 결합 에너지를 읽는 도구가 아니다.
+### 분자 좌표와 관찰 지점
+
+[wwPDB 아카이브 사용 정책](https://www.wwpdb.org/about/usage-policies)에 따른 CC0 1.0 자료다. [선택 범위·원저자·논문·해상도](../../public/specimens/sculpt.html#pdb)를 공개한다. 원본 12건의 SHA-256과 선택 사슬·저분자·이온은 [source.json](../molecular/source.json), 36개 관찰 지점의 PDB 원자 일련번호는 [landmarks.json](../molecular/landmarks.json)에 있다. 재생성 시 파일 지문이 달라지면 변경 내용을 먼저 대조해야 한다.
+
+- 좌표는 수소와 중수소, 물, 점유율 0인 원자와 선택 범위 밖의 성분을 제외했다. 대체 좌표는 점유율이 높은 위치, 동률이면 기록 순으로 선택한다. 잔기마다 선택한 대체 위치가 일관적인지 점검한다.
+- 리본은 Cα 또는 DNA C4′를 따라 만들고 사슬 단절을 건너뛰지 않는다. HELIX와 SHEET 레코드를 이용해 폭과 방향을 정한다. 고리 원판과 굵기는 도식이다. 전체 구조에서 관찰점은 두 원자 중간을 투영한 위치이므로 표면에 가려진 부위를 가리킬 수 있다.
+- 원자 파일은 zlib으로 압축한 JSON이다. PDB의 0.001 Å 기록 단위를 정수로 유지한다. 표시는 0.01 Å 단위로 반올림한다. 표기 정밀도는 결정의 해상도나 좌표의 정확도를 보장하지 않는다. 좌표를 통해 결합 차수·세기·기능적 영향을 추정하지 않는다.
+- 저분자는 CONECT, 고분자는 근사 공유 반경과 서열 연속성, 이황화 결합은 명시된 기록을 사용한다. 1N8Z의 C 사슬 Cys578–Cys601은 SSBOND 27에 2.90 Å로 실려 있다. 이온과의 접촉은 공유 결합으로 그리지 않는다. 주변 반경이 잔기 중간을 가를 때 바로 연결된 이웃을 한 번 더 표시한다.
+- KRAS 두 표본은 공통 Cα 중 166번 이내에서 30–38과 59–76을 제외한 139곳을 최소제곱 강체 정렬했다. 해당 집합 RMSD는 0.4269 Å이다. 표시하는 두 상태는 독립적인 결정 구조다. Switch II의 거리는 GDP β 인산 및 GppNHp γ 인산을 각각 사용한다.
 
 ```sh
-mkdir -p /tmp/patho-pdb
-for id in 4OBE 6GOD 1JPW 1TUP 1LM8 1N8Z 3NJP 1M17 1UWH 1T46 1T5Z 3INM
-do
-  curl --fail --location "https://files.rcsb.org/download/$id.pdb" --output "/tmp/patho-pdb/$id.pdb"
-done
+python scripts/molecular/export.py /tmp/patho-pdb --download
+# Zig 0.13.0이 필요한 선택적 단계. 저장소의 빌드 결과를 그대로 쓸 수 있다.
+node scripts/molecular/build.mjs
 blender -b -t 3 --factory-startup --python-exit-code 1 --python scripts/sculpt/proteins.py -- /tmp/patho-pdb
 npm run build
 npm run sculpt-posters
@@ -57,6 +63,8 @@ npm run build
 node scripts/sculpt/cards.mjs
 npm run build
 npm run test:resident
+npm run test:molecular
+npm run bench:molecular
 ```
 
 `cards.mjs`는 기존 정밀 모형 표지와 일반 조직 모형 표지를 축소하고 세포·조직 실습은 각 3D 화면을 직접 렌더링한다. 한 개를 바꿀 때는 끝에 주제 ID를 지정할 수 있다. 임상 이미지 원본은 변경하지 않는다.
