@@ -31,7 +31,7 @@ article{border-top:1px solid #bec8d0;padding:20px 0}article:target{background:#e
 <a href="../">Patho Slide</a> · <a href="../THIRD-PARTY-NOTICES.txt">저작권 고지</a>
 <h1>전장 슬라이드 원자료</h1>
 <p>NCI Imaging Data Commons의 DICOM 자료 ${collections.length}개에서 H&amp;E 전장 슬라이드 ${Object.keys(scans).length}장을 골랐습니다. 표본명을 누르면 DICOM 원본 주소와 자료 설명이 열립니다.</p>
-<p>Patho Slide는 조직 영상만 추출해 여러 해상도로 축소하거나 구역을 잘라 WebP로 변환했습니다. 일부 확대 타일에는 원래 해상도에서 색차를 줄이지 않는 AVIF 4:4:4를 사용했습니다. 두 형식 모두 손실 압축입니다. 각 자료에 표시된 이용 조건은 타일, 확대 사진과 미리보기에도 적용됩니다. 신세포암, 교모세포종, 췌장 관선암은 DICOM 자료의 CC BY 3.0 표기를 따릅니다.</p>
+<p>Patho Slide는 조직 영상만 추출해 여러 해상도로 축소하거나 구역을 잘랐습니다. WebP로 저장한 타일과 함께 관찰점의 고배율 타일과 전장 피라미드 최상세 타일 중 일부에는 색차 해상도를 유지하는 AVIF 4:4:4를 사용했습니다. 두 형식 모두 손실 압축입니다. 각 자료에 표시된 이용 조건은 타일, 확대 사진과 미리보기에도 적용됩니다. 신세포암, 교모세포종, 췌장 관선암은 DICOM 자료의 CC BY 3.0 표기를 따릅니다.</p>
 <p>GTEx Consortium, TCGA Research Network, NCI CPTAC, HCMI-CMDC 및 자료 기여자에게 감사드립니다. 자료 제공기관이 해설을 검토하거나 보증했다는 뜻은 아닙니다.</p>
 ${items.join('\n')}
 </main></html>

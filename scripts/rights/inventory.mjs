@@ -73,7 +73,7 @@ export function inventory(){
       const {link,credit}=pairFor(k)
       const id='slide-'+k
       const files=groups.filter(f=>f.startsWith('public/wsi/'+k+'/'))
-      assert.ok(files.length>1&&files.every(f=>/\/(?:detail\/\d+\/\d+\.avif|(?:detail|[0-6])\/\d+\/\d+\.webp)$/.test(f)),id)
+      assert.ok(files.length>1&&files.every(f=>/\/(?:(?:detail|[1-6])\/\d+\/\d+\.avif|(?:detail|[0-6])\/\d+\/\d+\.webp)$/.test(f)),id)
       const home=p+'home-'+k+'.webp'
       if(present.has(home))files.push(home)
       files.push(p+'slide-'+k+'.webp')

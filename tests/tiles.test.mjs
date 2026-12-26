@@ -7,29 +7,30 @@ import {scans} from '../src/wsi.ts'
 import {avifList,indexCode} from '../scripts/tiles/index.mjs'
 import {auditPixels,prefer} from '../scripts/tiles/metrics.mjs'
 
-test('all 4,270 native tile paths are unique and preserve the pyramid names',()=>{
+test('4,270 native and 13,596 pyramid paths resolve independently and exactly once',()=>{
   assert.equal(readFileSync('src/detailFormats.ts','utf8'),indexCode())
-  let count=0
+  assert.equal(readFileSync('src/pyramidFormats.ts','utf8'),indexCode(true))
+  let count=0,whole=0
   for(const key of Object.keys(scans)){
     assert.equal(tileFile(key,'0/0/0'),'0/0/0.webp')
-    if(key==='colon')continue
     const seen=new Set()
-    for(const filename of readdirSync('public/wsi/'+key+'/detail',{recursive:true})){
+    for(const filename of readdirSync('public/wsi/'+key,{recursive:true})){
       if(!filename.includes('.'))continue
       const stem=filename.split('.')[0]
-      assert.equal(tileFile(key,'detail/'+stem),'detail/'+filename)
-      assert.equal(tileFile(key,'4/'+stem),'4/'+stem+'.webp')
+      assert.equal(tileFile(key,stem),filename)
       assert.ok(!seen.has(stem))
       seen.add(stem)
-      count++
+      if(stem.startsWith('detail/'))count++
+      else whole++
     }
   }
   assert.equal(count,4270)
+  assert.equal(whole,13596)
 })
 
-test('every released AVIF tile has a recorded source, browser check and file hash',()=>{
-  const summary=JSON.parse(readFileSync('scripts/tiles/selection.json'))
-  const list=avifList()
+for(const base of [false,true])test('every released AVIF tile has a recorded source, browser check and file hash for '+(base?'pyramid':'native'),()=>{
+  const summary=JSON.parse(readFileSync(base?'scripts/tiles/baseSelection.json':'scripts/tiles/selection.json'))
+  const list=avifList(base)
   assert.equal(summary.count,list.length)
   assert.ok(list.length>0&&summary.count<=summary.checked&&summary.checked<=summary.examined)
   assert.ok(summary.avif<=summary.webp*.94)

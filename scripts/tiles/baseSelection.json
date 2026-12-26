@@ -1,0 +1,325 @@
+{
+  "reference": "315e0e447cf8cf83c66144c21c88373594281c3e",
+  "examined": 1675,
+  "availableHash": "f50c2dec45ef6a51723bc67491b9e73fe461bfc536526f8c9e9174fd429f3765",
+  "checked": 784,
+  "chromium": "156.0.8078.79",
+  "count": 782,
+  "webp": 54479828,
+  "avif": 47916920,
+  "sourceHash": "9a96bbb5985ef88e972a3ab4765ad969741e1c2073c49f635476c4e64e9930d1",
+  "beforeHash": "91b28c5c6dba5bd654b79ed0a5634f57227e8445e1a61f70f7ca8bfcc611a6b6",
+  "afterHash": "d6a5c007a9cff45a317a5ccbbdbedd204676827b39353d7b35459fe66c3ff209",
+  "sharpGains": {
+    "rgb": {
+      "min": 0.35869,
+      "median": 1.30205,
+      "count": 782
+    },
+    "dark": {
+      "min": 0.23977,
+      "median": 1.21969,
+      "count": 782
+    },
+    "edge": {
+      "min": 0.11221,
+      "median": 1.27973,
+      "count": 782
+    },
+    "luma": {
+      "min": 0.05217,
+      "median": 0.57523,
+      "count": 782
+    },
+    "ssim": {
+      "min": 0.00001407,
+      "median": 0.00247261,
+      "count": 782
+    }
+  },
+  "browserGains": {
+    "rgb": {
+      "min": 0.3577,
+      "median": 1.30089,
+      "count": 782
+    },
+    "dark": {
+      "min": 0.24385,
+      "median": 1.22252,
+      "count": 782
+    },
+    "edge": {
+      "min": 0.11021,
+      "median": 1.27657,
+      "count": 782
+    },
+    "luma": {
+      "min": 0.05028,
+      "median": 0.57539,
+      "count": 782
+    },
+    "ssim": {
+      "min": 0.00001169,
+      "median": 0.00246894,
+      "count": 782
+    }
+  },
+  "groups": {
+    "adenoma": {
+      "count": 64,
+      "webp": 3629238,
+      "avif": 3257752,
+      "sourceHash": "c22add879e81fc60707bfd582d66d237798192f21f5c117aa0e0d20de28d4d6c",
+      "beforeHash": "d18b6d41a14fb0c65147a0cedfff464e8bb46eb24d114ff1d1ba8d1a6ba7da52",
+      "afterHash": "acdca00f19787f812e56d67520a32a8e88b8fdd35caa3b46505ee26d8d0afcd2"
+    },
+    "bladder": {
+      "count": 46,
+      "webp": 3778160,
+      "avif": 3425510,
+      "sourceHash": "46dd045bc01499fdab74aad22b7d6a6842e1086e6ca74b462aefba8d11e18a3f",
+      "beforeHash": "ca7ca9869d7e712c60a8d14f15ca62b71f87a7ceec5ee23d6ca61f088bc6ee89",
+      "afterHash": "8d033552c5c105570e654843869b51f775ac206d3e710f7efbd2723337bd6b12"
+    },
+    "blca": {
+      "count": 34,
+      "webp": 2450054,
+      "avif": 1885775,
+      "sourceHash": "b97d5537eaf1f3933af5521d630164583f48f16f6e2def16abfc035593e6cf86",
+      "beforeHash": "c56a48a21ad28232ac6f5d99f62887e463bf3284f8ab780eb0921fef74256112",
+      "afterHash": "6119bdc79c6ee2b04925af329833b284adb0eeab4488c698331b10b018589790"
+    },
+    "bph": {
+      "count": 10,
+      "webp": 998082,
+      "avif": 922586,
+      "sourceHash": "1a6060260fd776c9736362ca4b754eaaa68bf831b492f113ae16dc9d3f6511c3",
+      "beforeHash": "56473b74e4052fbd9e6e05ba27238803aa788665fb5c5b36a7e19a96acab7d58",
+      "afterHash": "634c3092ede36ecf811d5c05c7f7bd6447579ea2c960d8ac26da018ef1324d29"
+    },
+    "brca": {
+      "count": 4,
+      "webp": 279562,
+      "avif": 259932,
+      "sourceHash": "fe1f55f40010ac3c90fe238ed29ee3c7cf8722bfb25c1f566d3c42deac40890b",
+      "beforeHash": "8bbcfc55339c32835d2ac561b166dbc33f4408752cfb73d747d81508727348e3",
+      "afterHash": "16372e809872268c1ab5de5e67aa7fd07b24de8fdc70ae3e13dedd5296fa3bf8"
+    },
+    "ccrcc": {
+      "count": 9,
+      "webp": 620384,
+      "avif": 537605,
+      "sourceHash": "1ea2c723522f4f7f16246e925f8c4234cafb8f13a06e44930094bbd772eba400",
+      "beforeHash": "b898bffafd9b526a65a99ee15b97ba29bc2def6c343d81559f348a658f36cacd",
+      "afterHash": "7bfc43116d2f140ea57e1a2542c5cf1fc8993f66b664956f412019dbc7f85d71"
+    },
+    "cerebellum": {
+      "count": 13,
+      "webp": 1131648,
+      "avif": 1041618,
+      "sourceHash": "f74c60602aa34ebd016297fca201ff2611d120003e6490d2fa34d2d161220437",
+      "beforeHash": "339a28ea1c0efc76aa2cb4a667e49ffeeb314e2d5c1f1f743f1e5cc51642b94e",
+      "afterHash": "51e883e0ef21e9923b726d2093ec9414aa1ada5bfcc8628f254a3301b1e7efc6"
+    },
+    "coad": {
+      "count": 1,
+      "webp": 45686,
+      "avif": 42179,
+      "sourceHash": "e26c8ef5a6aca99028d9b6e96d63f62ab6b06c6cffbba714ec11465d620e6820",
+      "beforeHash": "adf5a94ac60550d4ff67b0cded3e6499eb49b8beecd94b39925f76746b6bdb16",
+      "afterHash": "b2edc621bc9b626a7f8cd60ac968873ee966dfff552b57f120257a830fa7472d"
+    },
+    "cortex": {
+      "count": 22,
+      "webp": 1351292,
+      "avif": 1220135,
+      "sourceHash": "28a6ff44c120525a911862abeeef66dbf41198e12b46cbc3a5792e5f9fb0cd0e",
+      "beforeHash": "94557966d053fe0b9881485ac5e1757bbeb39346656aa43c4d4eb3cb7a4fa05d",
+      "afterHash": "aaca0e9db0f81a4954db18f1164585c27f88b309ccb3e98b99d2401dab88f121"
+    },
+    "esca": {
+      "count": 14,
+      "webp": 671966,
+      "avif": 515699,
+      "sourceHash": "96c55e1914c21e40c58c36952e8ebcd48821b7566ed989300dbbd1e0f9e92446",
+      "beforeHash": "9930dc4b03fa631bea8b0fa87564a0c474c9cd16891de0a2080db7e5d8562a0c",
+      "afterHash": "6d5df75624eb20d67591b1e6101785e243b2bc5bdca98e236368f58e20cdac9c"
+    },
+    "esophagitis": {
+      "count": 41,
+      "webp": 2858016,
+      "avif": 2622288,
+      "sourceHash": "0001c15b09920968a197161df804ff64cf1180618a139ed2322b3513fa392bac",
+      "beforeHash": "4ccd8996031052063427cebcf9e2bb0297422f0964027ce8bc043dedb8a67f2b",
+      "afterHash": "8d68e3a9277406f0d63367200c4c82b723b08c477a45f8cd2cb9c08f4096f7c4"
+    },
+    "esophagus": {
+      "count": 9,
+      "webp": 493480,
+      "avif": 403542,
+      "sourceHash": "8fefd39bf9e5d8a581208ef7a419f0c9b5e659e9c4990265506020bf0add8180",
+      "beforeHash": "dce29d242c8a90f6a1ae5050cfa6b58bb9e1218f905ac66ed453d6af918775b0",
+      "afterHash": "f214aa8137f7f9d23a7a9640c05139edf8a07e712973c2c13dcbd5bdcdc4dd58"
+    },
+    "gbm": {
+      "count": 5,
+      "webp": 298420,
+      "avif": 257952,
+      "sourceHash": "74183e42322318bae54245739b10504e22e3c22f3907c90f4e75cc8ae8ec0a02",
+      "beforeHash": "f057c7ada74a0d383cd17c5eaf8712adde0c67cb3a4fd9995be79dfd5a68381a",
+      "afterHash": "449d2e579dc75abb1eac4414bd2fd753d085165887d767daf16ed44b869def82"
+    },
+    "goiter": {
+      "count": 30,
+      "webp": 2097736,
+      "avif": 1917571,
+      "sourceHash": "7283e6e2e4c9cf1b879f0c7973ac675495abbcbb3bb707118b59ccaf0d562ddc",
+      "beforeHash": "b11ff6b3488ec804a481ecce99e075434db88967570dadea92efe4acbfc77764",
+      "afterHash": "c1ed9c284af3bac93ab828675051e76929c75bfd52c6a29caf8a344c3fac34c3"
+    },
+    "ileum": {
+      "count": 4,
+      "webp": 288954,
+      "avif": 266608,
+      "sourceHash": "2e99cd897fbca9aa9a2952e39e5209d9ef476949a0e824ffe743fe40b96421df",
+      "beforeHash": "b6d73a9cac7625f1461d992b13366fc2f088fa77d9a9eb792e4f46e80dfd8d9c",
+      "afterHash": "1e171651c728ee2682a391675b1ccbeef0ee40640b7243555255c3a8f741f9a0"
+    },
+    "lihc": {
+      "count": 50,
+      "webp": 4351206,
+      "avif": 3563911,
+      "sourceHash": "b0c6747b7502b493bbc18e806e856d5e0b3559acc8d2f4b76378c2a16de8a9cb",
+      "beforeHash": "2a95590535338fd047a9be02a7f3f1f785a7083525c009b3cda87eafc7fb0b40",
+      "afterHash": "27c75618ca1221e0b2569f61944b3a218ad97314ce04f741ff8c7fcd1c50db1a"
+    },
+    "luad": {
+      "count": 8,
+      "webp": 449220,
+      "avif": 404991,
+      "sourceHash": "aee132109d9160b302407b9d2a2d4426ddadcccf67b18c2c798ee95d74012048",
+      "beforeHash": "d75eb13f1eabc07bba1f2edb1096117bbcbd4513970e71e4e10127d0b6a95fbf",
+      "afterHash": "13e0f174037e8f138ac56f1a7e0d08204725affca9088448ce1be731fa3f1e99"
+    },
+    "melanoma": {
+      "count": 43,
+      "webp": 2574450,
+      "avif": 2223871,
+      "sourceHash": "8a9969893e95b6c0ada64aaadf15e57b39fef5b6d1e129894e804478798031d9",
+      "beforeHash": "4587b3455662ba0012e9fdf53807178eeb290ba61b59c2d6438daee83b19423c",
+      "afterHash": "103ceb313bb9c6f7ae2d1128cdcf2e966a486f31f6d9759a4682f7f3de695cc6"
+    },
+    "myoma": {
+      "count": 70,
+      "webp": 5985602,
+      "avif": 5388073,
+      "sourceHash": "f6b02e5b33f323b13a9bcba44bf08098e321433f577c6faaf86a18aa397a147b",
+      "beforeHash": "4ead9225662bf090cf678188c7e09ff85d1466df69b4d9c1c41e5e9542c12fb7",
+      "afterHash": "873f70af63176007f26c9d5b5b87ebcb2c6ac74b2234be4a602e6796bde7ae97"
+    },
+    "ovary": {
+      "count": 8,
+      "webp": 507366,
+      "avif": 466844,
+      "sourceHash": "8e72424b7a99cdb08141a94d7e9d063cec51d7c75e16a5b3cd446d8e10818cec",
+      "beforeHash": "81eaa8d94b1e9d6a3a61c6d6237959d51f1717651cf2cedaa2ceddac61062749",
+      "afterHash": "a23a91b31d7662dc488dd0e3a0687043d73e761a6b0c9a3aafec7d7c4cf9af67"
+    },
+    "pancreas": {
+      "count": 55,
+      "webp": 4585334,
+      "avif": 4109688,
+      "sourceHash": "52ba8379177752c61242c775e90e2e19284dcfedc826f311c7f37929e89e4ecb",
+      "beforeHash": "602d77edfa5d84d21975913828aac0106017e10abdb5c66f4f8c3fea65b158c5",
+      "afterHash": "3795ff576b121f7e8e2922da2409ed2e37f463319b8b2578475e83673eb29bb0"
+    },
+    "pancreatitis": {
+      "count": 15,
+      "webp": 807510,
+      "avif": 733641,
+      "sourceHash": "f2b75943ebc03b032b383f9c86b586d493e998796b2eb6197e2a7115f8f4ecf5",
+      "beforeHash": "7ecd78737d167516ed891b861c03b9a33fb2ab9207601ff6aefb1cbff9c4c835",
+      "afterHash": "4f0a23e9f502d1a984117ddd74faf10c5e4aa51a37a3e4921328598d557b6ea3"
+    },
+    "pda": {
+      "count": 5,
+      "webp": 268378,
+      "avif": 223202,
+      "sourceHash": "d1619cf038170e4b7151be0f26ad3fde0185e6b4738a23ffc444996a06213766",
+      "beforeHash": "b7280a5aa64f7bb6c2fb92dfe582f7da0f4a98d6079e2fad7a8e77157a00ee07",
+      "afterHash": "c13fb9d5b888eaddec6ba9fb9121bc30a3ecfad934e1e5073760c111a2280335"
+    },
+    "prostate": {
+      "count": 10,
+      "webp": 646946,
+      "avif": 593017,
+      "sourceHash": "0b5c6079830bde553d4dbea8665512fbfcaa654fa3483a456a10c1a2a34457b0",
+      "beforeHash": "57a5bb3cfc2770a8b675e9e763595bf9b8e03dd1af4460819f5ad2c562bcfea6",
+      "afterHash": "af5c03849373d03d84c116cef6437c9e4386c9cbde419da5393a021221583fbf"
+    },
+    "prostatitis": {
+      "count": 49,
+      "webp": 4157006,
+      "avif": 3812995,
+      "sourceHash": "d74fb3cdcff798bb463d6ba1d50c1c434576254de32b68db3eba091713f7d67c",
+      "beforeHash": "a3b1dfd22d91d24724e7b3ddc3f0b65902c8b122dcbde3aa563902937ef49e96",
+      "afterHash": "2833d612766412c5783ae145266409b3e0f5c2626b1d0d6bb04a49082e3cd665"
+    },
+    "skin": {
+      "count": 10,
+      "webp": 509274,
+      "avif": 450345,
+      "sourceHash": "876a942ac83a6f5b4b9f44d9feb31173704e6f302b976b841a7eef6b9edddd8d",
+      "beforeHash": "2371a7c98cdd47483c3b66e2dd2de3b7d26c70c93fc0d415288d68cec03631f6",
+      "afterHash": "9fb8a2b1065a5bd6ab38b5da4909f208176a319fb985b1f6310ea0fac998e783"
+    },
+    "spleen": {
+      "count": 2,
+      "webp": 87444,
+      "avif": 81022,
+      "sourceHash": "cc53f9f2b1abdcb768b7f422201e2b73a524d6ea720dd8765ee1733e30ee07cb",
+      "beforeHash": "0b9774dfef3805976accdc8bac46297c141950c5e2baca82995c2dfaf1d5fcd9",
+      "afterHash": "0b8805094edf24e0164accfcb140af88fe40152b32f92913c2a1e86be1290a35"
+    },
+    "thca": {
+      "count": 30,
+      "webp": 1201442,
+      "avif": 1019241,
+      "sourceHash": "893c4f457b23b25debc6a82b1ac0a1c09da419907f961ce05b1fec725182a315",
+      "beforeHash": "abe44ff1e6fa517268112e0b476f47ae7aebc4060bf0d43b705bee2ebda87688",
+      "afterHash": "507e6dc01ce9ddd922043fa082a264c3012c5909cc84aafaef2cb7baef6f563b"
+    },
+    "thyroid": {
+      "count": 38,
+      "webp": 2227472,
+      "avif": 2050442,
+      "sourceHash": "992f9fa119ff847996173a74f5592af6d77b8a77ec69ba05c339d2f808a2fccc",
+      "beforeHash": "c671e19580dfec6bc7b6b5499f2a88a189c2b1b9c264e7a406541fcad3cf9dfd",
+      "afterHash": "44e9721aa37149eca96ce8bfc6968649aa8228406ff15cb9e15cee2ddcf54847"
+    },
+    "thyroiditis": {
+      "count": 31,
+      "webp": 1722696,
+      "avif": 1581068,
+      "sourceHash": "464391bf1dfee6629cfefe0f065832d84093174dada33e84f3d5ee31cf9739c3",
+      "beforeHash": "f64c317ecb66ddf39b05bca8f7e3df0fc547c60647b3b20844edf8381523f5e9",
+      "afterHash": "0282edd0060def2fbbf4a404490b299524e2ec141f9dfdac86f242d37af7489b"
+    },
+    "ucec": {
+      "count": 49,
+      "webp": 3208096,
+      "avif": 2459048,
+      "sourceHash": "f8a3cc1c5504f1e3dfb2670d991410dc9765aa69a533794ed819e6eaad849efa",
+      "beforeHash": "6b2ac4e3e987ed3fda7117f2d157f0501bb2c31fdfb6275a1908382827c9c997",
+      "afterHash": "2e8d672e8ca3fa799fdaee7ecdb3b0a57b71f82bfb4e5145abe3d8be931786f8"
+    },
+    "uterus": {
+      "count": 3,
+      "webp": 197708,
+      "avif": 178769,
+      "sourceHash": "e7d71c71d5cc6ff573f063f65f7425fad5d18278ec5b6135d953bb95b9c5213f",
+      "beforeHash": "7dfe0374f80744ffed955007278afbb9df6e0ab0b142c8f193778785a7e1816d",
+      "afterHash": "ef155e48c402bcc3022e2445a0d7a3c38f3b6f8d8f5c14e901d291512ef0dac4"
+    }
+  }
+}

@@ -61,6 +61,7 @@ function halfway(a:Position,b:Position){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
 export default function Stage({ref,view,idx,active,dual,lock,masked,map,bar,activate,update,onClose,tool,ink,marks,selected,visible,commit,select,report,pointer,adjust}:Props){
   const canvas=useRef<HTMLCanvasElement>(null),overlay=useRef<HTMLCanvasElement>(null),area=useRef<HTMLDivElement>(null)
   const [box,resize]=useState({w:1,h:1}),[state,setState]=useState(blank)
+  const progress=useRef<HTMLProgressElement>(null),loading=useRef(blank)
   const [draft,sketch]=useState<Mark>(),shape=useRef<Mark|undefined>(undefined)
   const [hover,pointAt]=useState<Position>()
   const [dragging,drag]=useState(false)
@@ -122,10 +123,26 @@ export default function Stage({ref,view,idx,active,dual,lock,masked,map,bar,acti
       window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',release)
     }
   },[])
+  function reportProgress(){
+    if(!progress.current)return
+    const {count,missing}=loading.current
+    progress.current.max=count||1
+    progress.current.value=Math.max(0,count-missing)
+  }
+  useLayoutEffect(reportProgress,[bar,state.status])
   useLayoutEffect(()=>{
+    loading.current=blank
     setState(blank)
-    engine.current=tileViewer(canvas.current!,()=>{},scanFor(key),next=>setState(old=>
-      old.sample===next.sample&&old.status===next.status&&old.level===next.level&&old.count===next.count&&old.missing===next.missing?old:next))
+    engine.current=tileViewer(canvas.current!,()=>{},scanFor(key),next=>{
+      // The progress value alone can change on every batch of decoded
+      // tiles. Keep the minimap, toolbar and gesture layer out of that work.
+      const last=loading.current
+      loading.current=next
+      reportProgress()
+      if(last.sample!==next.sample||last.status!==next.status||last.level!==next.level||last.count!==next.count){
+        setState(next)
+      }
+    })
     return ()=>engine.current?.dispose()
   },[key])
   useLayoutEffect(()=>{
@@ -263,7 +280,7 @@ export default function Stage({ref,view,idx,active,dual,lock,masked,map,bar,acti
       {map&&<Overview view={view} box={box} jump={move}/>}
       {bar&&<div className="ps-ruler"><span>{scale.label}</span><i style={{width:scale.pixels}}/></div>}
       {bar&&<div className={'ps-source '+state.level} title={lock?'배율과 이동 거리가 연동됩니다':info}>
-        {state.status==='preview'&&<progress max={state.count||1} value={state.count-state.missing}/>}
+        {state.status==='preview'&&<progress ref={progress} aria-label="현재 시야 로딩"/>}
         {info}</div>}
       {state.status==='error'&&<button className="ps-retry" onClick={()=>engine.current?.retry()}><RotateCcw/> 타일 다시 읽기</button>}
       {draft?.type==='polygon'&&<div className="ps-polygon-done"><span>꼭짓점 {draft.path.length}개</span>

@@ -8,11 +8,13 @@ export const tileRoot=(key:string)=>'./wsi/'+key+'/'
 type Tile=HTMLImageElement|ImageBitmap
 function release(tile?:Tile){if(tile&&'close' in tile)tile.close()}
 
-async function decode(url:string,signal:AbortSignal,low:boolean):Promise<Tile>{
+async function decode(url:string,signal:AbortSignal,low:boolean,fetched:()=>void):Promise<Tile>{
   // Decode a fetched blob off the main thread when supported. Keep a
   // regular image path for older clients and partial bitmap support.
   if(typeof createImageBitmap==='function'){
     const blob=await imageBlob(url,signal,low)
+    if(signal.aborted)throw signal.reason
+    fetched()
     try{return await createImageBitmap(blob)}
     catch{if(signal.aborted)throw signal.reason}
   }
@@ -47,6 +49,7 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
   canvas.dataset.quality='preview'
   const cache=new Map<string,Tile>()
   const pending=new Map<string,AbortController>()
+  const decoding=new Set<AbortController>()
   const errors=new Set<string>()
   const base=new Image()
   const small=matchMedia('(max-width:800px), (pointer:coarse)').matches
@@ -80,11 +83,12 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
   function schedule(){
     if(!raf&&!disposed&&!settle) raf=requestAnimationFrame(paint)
   }
-  // Feed decoders directly. A slow paint must not leave the network idle.
-  // Changing the camera always cancels the *queued* part of the old view.
+  // A completed transfer can yield its slot before decoding finishes.
+  // Limit overlap to avoid accumulating undisplayed bitmaps on a slow CPU.
+  const buffer=small?1:2
   function pump(){
     if(disposed||settle)return
-    while(queue.length&&pending.size<parallel){
+    while(queue.length&&pending.size<parallel+Math.min(decoding.size,buffer)){
       const key=queue.shift()!
       if(!errors.has(key)&&!cache.has(key)&&!pending.has(key))request(key)
     }
@@ -93,7 +97,14 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
     const controller=new AbortController()
     pending.set(key,controller)
     const origin=view
+    function fetched(){
+      if(!disposed&&pending.get(key)===controller&&!speculative&&queue.length){
+        decoding.add(controller)
+        pump()
+      }
+    }
     function done(tile?:Tile){
+      decoding.delete(controller)
       // A cancelled fetch can resolve after a new request for the same key.
       if(disposed||pending.get(key)!==controller){release(tile);return}
       pending.delete(key)
@@ -106,10 +117,15 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
         }
       }else if(!speculative)errors.add(key)
       pump()
-      if(!speculative||view!==origin)schedule()
+      // Commit the last ready tile before the next frame. Earlier arrivals
+      // are batched, and panning or a newer view must retain scheduling.
+      if(!speculative&&!pending.size&&!queue.length&&!settle&&!cameraChanged&&view===origin){
+        cancelAnimationFrame(raf)
+        paint()
+      }else if(!speculative||view!==origin)schedule()
     }
     const url=tileRoot(scan.key)+tileFile(scan.key,key)
-    decode(url,controller.signal,speculative).then(done,()=>done())
+    decode(url,controller.signal,speculative,fetched).then(done,()=>done())
   }
   function layout(){
     const targetW=box?.w??canvas.clientWidth,targetH=box?.h??canvas.clientHeight
@@ -142,6 +158,7 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
         for(const [key,controller] of pending){
           if(visible.has(key))continue
           pending.delete(key)
+          decoding.delete(controller)
           controller.abort()
         }
       }
@@ -258,7 +275,7 @@ export function tileViewer(canvas:HTMLCanvasElement,failed:(error:boolean)=>void
       base.removeAttribute('src')
       for(const request of pending.values())request.abort()
       for(const tile of cache.values())release(tile)
-      pending.clear();cache.clear()
+      pending.clear();decoding.clear();cache.clear()
     },
   }
 }

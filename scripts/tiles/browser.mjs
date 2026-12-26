@@ -6,20 +6,30 @@ import {existsSync,mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:
 import {join,resolve} from 'node:path'
 import {chromium} from 'playwright'
 import {prefer} from './metrics.mjs'
+import {sourceTile} from './baseSource.mjs'
 
 const [root,tiles,cache]=process.argv.slice(2,5).map(s=>resolve(s))
 const base=join(cache,'objects'),results=join(cache,'browser')
 const benchmark=process.argv.includes('--benchmark')
+const pyramid=process.argv.includes('--base')
 const files=[]
 for(const file of readdirSync(base).filter(f=>f.endsWith('.json')).sort()){
   if(!benchmark&&existsSync(join(results,file)))continue
   const candidate=JSON.parse(readFileSync(join(base,file)))
   if(!candidate.chosen)continue
+  if(benchmark){
+    const reviewed=JSON.parse(readFileSync(join(results,file)))
+    for(const name of ['name','raw','avif','webp'])assert.equal(reviewed[name],candidate[name])
+    if(!reviewed.pass)continue
+  }
   const {name,w,h,source}=candidate
-  const [key,,r,c]=name.split('/')
+  const [key,level,r,c]=name.split('/')
+  assert.equal(level!=='detail',pyramid,'Wrong dataset for '+name)
+  const current=join(tiles,name+'.webp')
   files.push({candidate,file,paths:{
-    raw:join(root,source,key,'detail',[r,c,w,h].join('-')+'.rgb'),
-    webp:join(tiles,name+'.webp'),avif:join(base,file.replace('.json','.avif'))
+    raw:pyramid?null:join(root,source,key,'detail',[r,c,w,h].join('-')+'.rgb'),
+    webp:existsSync(current)?current:join(cache,'previous',name+'.webp'),
+    avif:join(base,file.replace('.json','.avif'))
   }})
 }
 assert.ok(files.length,'No new AVIF candidates to inspect')
@@ -34,7 +44,7 @@ try{
     const parts=/^https:\/\/tiles\.invalid\/([0-9]+)\/(raw|webp|avif)$/.exec(route.request().url())
     if(!parts||!files[+parts[1]])return route.abort()
     const {candidate,paths}=files[+parts[1]],key=parts[2]
-    const body=readFileSync(paths[key])
+    const body=key==='raw'&&pyramid?sourceTile(root,candidate.source,candidate.name):readFileSync(paths[key])
     assert.equal(createHash('sha256').update(body).digest('hex'),candidate[key])
     await route.fulfill({body,contentType:key==='raw'?'application/octet-stream':'image/'+key,
       headers:{'Access-Control-Allow-Origin':'*'}})
@@ -76,7 +86,7 @@ try{
   console.log('Chromium',version,'candidates',files.length)
   if(benchmark){
     // Paired order, discard warmup. Network and hashing occur before timing.
-    const batch=6,runs=32
+    const batch=Math.min(files.length,6),runs=32
     const ms=[[],[],[],[]]
     for(let t=-2;t<runs;t++){
       const start=Math.max(0,Math.floor((files.length-batch)*t/(runs-1)))

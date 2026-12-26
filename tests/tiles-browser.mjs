@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {begin,poseHash} from '../src/studio/optics.ts'
+import {scans} from '../src/wsi.ts'
 import {localSite} from './localSite.mjs'
 if(process.env.VERIFY_PAGES)throw Error('Run the simulated failures locally')
 const {page,url,close}=await localSite()
@@ -59,6 +60,38 @@ try{
   await stable('brca')
   assert.equal(await page.evaluate(()=>window.pictures.failed),1)
   console.log('Fallback after a rejected bitmap decode displays the original tile')
+  // A full transfer frees a network slot even if its decode has not
+  // completed yet. Slow decoders must not unbound the queue.
+  const amount=await page.evaluate(()=>{
+    const make=window.createImageBitmap
+    const waiters=[]
+    window.createImageBitmap=async (...args)=>{
+      await new Promise(resolve=>waiters.push(resolve))
+      return make(...args)
+    }
+    window.blocked=()=>waiters.length
+    window.resume=()=>{window.createImageBitmap=make;waiters.forEach(w=>w())}
+    const network=navigator.connection
+    return (network?.saveData||/2g|3g/.test(network?.effectiveType??'')?5:8)+2
+  })
+  await jump(poseHash({...begin('esca',0),k:scans.esca.mpp*1.14}))
+  await page.waitForFunction(n=>window.blocked()>=n,amount)
+  const queued=await page.evaluate(async()=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+    const plate=document.querySelector('.ps-pane[data-slide=esca] .ps-plate')
+    const progress=document.querySelector('.ps-source progress')
+    const state=[window.blocked(),plate.dataset.quality,+plate.dataset.tiles,progress.max,progress.value]
+    window.resume()
+    return state
+  })
+  assert.equal(queued[0],amount)
+  assert.equal(queued[1],'preview')
+  assert.ok(queued[2]>amount)
+  assert.equal(queued[3],queued[2])
+  assert.equal(queued[4],0)
+  await stable('esca')
+  assert.equal(await page.locator('.ps-source progress').count(),0)
+  console.log('Overlapped fetch and decode within the working set, with accurate progress')
   const attempts=new Map()
   await page.route('**/wsi/adenoma/detail/*/*',r=>{
     const path=r.request().url()

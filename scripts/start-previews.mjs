@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {scans} from '../src/wsi.ts'
+import {tileFile} from '../src/tileFile.ts'
 const sharp=createRequire(import.meta.url)('sharp')
 async function crop(key,um){
   const {points,mpp,maxLevel,width,height}=scans[key]
@@ -15,7 +16,7 @@ async function crop(key,um){
     for(let col=Math.floor(left/512);col*512<left+side;col++){
       const x1=col*512,y1=row*512,x2=Math.max(x1,left),y2=Math.max(y1,top)
       const w=Math.min(x1+512,left+side)-x2,h=Math.min(y1+512,top+side)-y2
-      const file='public/wsi/'+key+'/'+maxLevel+'/'+row+'/'+col+'.webp'
+      const file='public/wsi/'+key+'/'+tileFile(key,maxLevel+'/'+row+'/'+col)
       const {data,info}=await sharp(file).extract({left:x2-x1,top:y2-y1,width:w,height:h}).raw().toBuffer({resolveWithObject:true})
       assert.equal(info.channels,3)
       planes.push({input:data,raw:{width:w,height:h,channels:3},left:x2-left,top:y2-top})

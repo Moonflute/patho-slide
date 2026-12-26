@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {tileFile} from '../src/tileFile.ts'
 import {readFileSync} from 'node:fs'
 import {cellGland, goblet, nuclearLevel, section, startView, worldPoint, inBlock} from '../src/anatomy.ts'
 import {sameSection, renderSlide} from '../src/slide.ts'
@@ -62,12 +63,25 @@ test('every scan tile is present and has the correct size, with no EXIF, XMP or 
       const factor=2**(scan.maxLevel-z)
       const w=Math.ceil(scan.width/factor),h=Math.ceil(scan.height/factor)
       for(let y=0;y<h;y+=scan.side)for(let x=0;x<w;x+=scan.side){
-        const path='../public/wsi/'+key+'/'+z+'/'+(y/scan.side)+'/'+(x/scan.side)+'.webp'
+        const path='../public/wsi/'+key+'/'+tileFile(key,z+'/'+(y/scan.side)+'/'+(x/scan.side))
         const b=readFileSync(new URL(path,import.meta.url))
-        assert.equal(b.toString('ascii',8,16),'WEBPVP8 ')
-        assert.equal(b.readUInt32LE(16)+20+(b.readUInt32LE(16)%2),b.length)
-        assert.equal(b.readUInt16LE(26)&16383,Math.min(scan.side,w-x))
-        assert.equal(b.readUInt16LE(28)&16383,Math.min(scan.side,h-y))
+        const width=Math.min(scan.side,w-x),height=Math.min(scan.side,h-y)
+        if(path.endsWith('.avif')){
+          assert.equal(z,scan.maxLevel)
+          assert.equal(b.toString('ascii',4,12),'ftypavif')
+          const pos=b.indexOf('ispe')
+          assert.ok(pos>0)
+          assert.equal(b.readUInt32BE(pos+8),width)
+          assert.equal(b.readUInt32BE(pos+12),height)
+          const head=b.subarray(0,b.indexOf('mdat'))
+          assert.ok(head.length>0&&head.length<b.length)
+          assert.ok(!['Exif','mime','DICM','xmp'].some(id=>head.includes(id)))
+        }else{
+          assert.equal(b.toString('ascii',8,16),'WEBPVP8 ')
+          assert.equal(b.readUInt32LE(16)+20+(b.readUInt32LE(16)%2),b.length)
+          assert.equal(b.readUInt16LE(26)&16383,width)
+          assert.equal(b.readUInt16LE(28)&16383,height)
+        }
         total++
       }
     }

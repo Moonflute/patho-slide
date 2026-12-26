@@ -32,7 +32,7 @@
   "slide-ileum": [
     252,
     "by/4.0",
-    "2f96e4158862c878e8c474a433483420a75083f5bc064745407b7ecf90552d29"
+    "6f19b8c6376eb04128ff6cbc71d63975c36b7bc254933e646d3d9ca7cba7cb14"
   ],
   "slide-mucosa": [
     316,
@@ -47,107 +47,107 @@
   "slide-cortex": [
     356,
     "by/4.0",
-    "301f778298331f47314364917550894d9234549e85fc057e39822c1b321b02c9"
+    "a5fdd8feeafce79c94416f47813449da57e93706be1b615601f24b33f026405a"
   ],
   "slide-skin": [
     191,
     "by/4.0",
-    "7a71a6e8bcc00c6285ebaec785b70e29c7a256f5c2e280657c360ff349d58b73"
+    "fb27577e233fbc848ffadbc664bbb935e841826f84e79851c781e37b036eec15"
   ],
   "slide-thyroid": [
     403,
     "by/4.0",
-    "815e8637b99415798157f73963ae702c921caeb530b77f0cf36d60183dc363b5"
+    "7879e871c49d034d77dbff4fa7ff2e4195a59d66ef2b99d6cadbf3a1fffffc61"
   ],
   "slide-pancreas": [
     281,
     "by/4.0",
-    "9bb3c7308dcc03a7c337a08c6af7fcdd604a91f6a5fc9d8ebea39d266d0276df"
+    "1dae4643f207f69876f0b2c3963ce4fa7eb97030c05135c3f4fdaa91cd161e62"
   ],
   "slide-prostate": [
     158,
     "by/4.0",
-    "84ae849924c6ad520f44005dadc2a30fad2f9652addaf4a2ad3f933b40f6e28b"
+    "9de2ca185ac53cf461cac5f8e592e99c8def2e2e7a66aff8f011842ac96a5afc"
   ],
   "slide-bladder": [
     596,
     "by/4.0",
-    "3cecf3f0e95b6a1dc8a43e2251c228616f56bf79c61bbe4d85303f127b31f3a4"
+    "12d289e0597efeaaf4e47d2f26ce7930a1320a939ed2e666f0fd47e29a7b196d"
   ],
   "slide-ovary": [
     503,
     "by/4.0",
-    "09cb1cd2f1d468feea87c558d5531dec72ffa5257b693ce7d69eb122eee9ce1c"
+    "b8b6997494bc1a84a58e4a6e000074e916a2f568a88c07186c8e0563c902c67b"
   ],
   "slide-uterus": [
     370,
     "by/4.0",
-    "92051505adcbfd8aaf29294f5e9e7ff9024f22a5df39fa0b91b237f5b40c67e4"
+    "15c202c4719e9579773d03237720ad44660bb1ae8e1d2c96907084f6d2f951e6"
   ],
   "slide-esophagus": [
     144,
     "by/4.0",
-    "4d17f77d7eb062a73ad0cc03efa949736a8e4e56314e401da7e36e64628ee89b"
+    "c117f24aac5a5b9e552a42ede04921ca744aac93c792ff12dd0d6b18d46c6f55"
   ],
   "slide-cerebellum": [
     321,
     "by/4.0",
-    "3c154550b8247a69344d9917f0273595cccd9d80f1f019d7e9670413377e8654"
+    "f38c8389e02260adfbeab0dfb9551d08f84f97741aadee158b05842ce22501cb"
   ],
   "slide-spleen": [
     391,
     "by/4.0",
-    "55cbb23b3782ff2e79d85d53aaaf87a6c80c9d5ce9f487fcde345c2f9ca9a42c"
+    "b674f33fdbeb258bbf19a8d62704125a614b66aee9041cec416ad33d8197ed2e"
   ],
   "slide-thyroiditis": [
     543,
     "by/4.0",
-    "431bfc771a6e3f05f495f67e4f92957d9dbe78a61e08183a927bb3a27cf4a0a2"
+    "26d65111641befcd76233a92da94532100dd412e05500849b865fedc6e31dc61"
   ],
   "slide-pancreatitis": [
     423,
     "by/4.0",
-    "c2427c414c422e51f844cd71984789d2487a7b412c24ad21580b32783df9de48"
+    "cb3f661660de5f4982eda9b8cc5634fe826921661819e5fe83c8a5568d886704"
   ],
   "slide-prostatitis": [
     351,
     "by/4.0",
-    "1e4d78e48a4e247db401b50203e29401b39faee721c402ae95d7ca20249fc3ea"
+    "92565820b5822f9f0fe13167e1447d87664216b73ac306657a94195a21ce1a02"
   ],
   "slide-esophagitis": [
     659,
     "by/4.0",
-    "19ad4123c01e49de549243d800e698d4e7bb9001b80a4c973493a8ed5da9eeab"
+    "8391e21d8f4d10a3ed750cee3b6a585ab5b0c60462ef4bc5655bd8e830cd31f0"
   ],
   "slide-bph": [
     219,
     "by/4.0",
-    "fbaf06e8d30b05c70d21fab0c288ddf0aa8358dfd2cfe5ff032e2be7401039c5"
+    "1b4a2413472c4135bcccdae9be8a0721b109aea6143a235f493adb39d27d40b5"
   ],
   "slide-myoma": [
     698,
     "by/4.0",
-    "fdc50bcdcf6cae09b1b1e42f49c4778430d0f849566792684ac0a5b5a816af58"
+    "98221e1385db76d3bf4f56845e76addf283c438ec301c3af5b98c2146b7dc8e8"
   ],
   "slide-goiter": [
     503,
     "by/4.0",
-    "312364d2fde5e9f79e816b04e6c0dc23bcc08d4e742a4344e6861309d7899cfe"
+    "2e5e67b165eacde23e8839c6ed0eeade8d8ba2aef171c36560f0c6c7a8780b28"
   ],
   "slide-brca": [
     425,
     "by/4.0",
-    "e276a8074f9daf0881631e3a6478a81cff8eddfbfda448d21d6531294779558f"
+    "11c2398e9af480171ba34c061057255eae0997ded08ed5602289f84c23bad7d9"
   ],
   "slide-ccrcc": [
     177,
     "by/3.0",
-    "8fdb7c2078528c48fe879eb845a080b448c6a6b95298d7b81a00252d0d720098"
+    "6779870e0a26e024e9e8d9e21b089dec4d7c031b05ee23f063414361a665f580"
   ],
   "slide-melanoma": [
     208,
     "by/4.0",
-    "12f9c9e28e6f53d736f9f260bbb7eca9b940ef652696901c506d3eb045e411f9"
+    "25a57346beee80aa2772d64ee848e2ef65f243d6e99f382103f0c90ce6521f45"
   ],
   "slide-colon": [
     3650,
@@ -157,17 +157,17 @@
   "slide-coad": [
     315,
     "by/4.0",
-    "c44af482b93015a97510d17bb0e9a433d853bdff556723078c07fd01e227658e"
+    "7fb3251a2f88096127a391b755c269ab0a7c9150c6827217a2a6035909ee0e4e"
   ],
   "slide-gbm": [
     154,
     "by/3.0",
-    "5d927b6cd9ecf4b246bb22fe367aa6fbc4d90442e86de967c45633f7a487d5c7"
+    "35a81a29d33d52314e9ab256f9bb26f847b5da2392c9e640ba2a5a17b2c66ed4"
   ],
   "slide-luad": [
     189,
     "by/4.0",
-    "bd9ead34eb86820914151dafb8ec9719b6b57ea37dca088e661a8092d7820a49"
+    "63f1a3d8840b42ae56a4838319c5ae413a6060fe6d0075545612fb11acf586df"
   ],
   "slide-alveoli": [
     192,
@@ -177,7 +177,7 @@
   "slide-pda": [
     151,
     "by/3.0",
-    "7fe174b218a87fbf478a22e3fe4b3f7309e3a895a64d8069ec208794578387a7"
+    "4eb12ce07bcd1f6c90e1b3fd938b792985e58a66bc8ca68436b9b236936067ca"
   ],
   "slide-prad": [
     191,
@@ -192,22 +192,22 @@
   "slide-thca": [
     198,
     "by/3.0",
-    "9ad3b5c3901461ef07e2462407e3ea17e99f68dba0ab5762c8a11ed681cc2e15"
+    "5199c282c87d79b720dc2b1c0b85e3962784883e2ecd2b8e59610ba644022d58"
   ],
   "slide-ucec": [
     228,
     "by/3.0",
-    "ac3c853d54ff7dc7d811c76583082f02f4e7dd20162124d17bd1cdca50433b7e"
+    "4433446f4bdb726bd5dcc73d26cad4ffc18a7f3e3c1981d64296939a70156bf8"
   ],
   "slide-lihc": [
     302,
     "by/3.0",
-    "96a74d55219fa9d1f653e7ec6c996543825232eff17623a0b3c0758a0ea712c6"
+    "9e23ab99aa3ae9109069fb4dc75cb267278c3b39888bae38061e99b44560acce"
   ],
   "slide-esca": [
     386,
     "by/3.0",
-    "d4b26cf913d54c529e08f2b3f81b5382cc6e76514516661ef6611a6ecae55db5"
+    "e375ae992445d18404b60e3736a8535146e05b8794477813ddff50c00936ce0f"
   ],
   "slide-stad": [
     220,
@@ -217,12 +217,12 @@
   "slide-blca": [
     242,
     "by/3.0",
-    "215ccabe8f6ca5b8613e49d340711b8a40e6da5fc0c3036f790be87c8095f09b"
+    "1bbbe774d238b54c88a20451e5ff92d7bc8e419c61b1776979b06c4fed1b6e13"
   ],
   "slide-adenoma": [
     509,
     "by/4.0",
-    "ce91e54a737cb1680cc5d0fbb441f01e1e6dd8d15b2d3e86d4373486508f31f8"
+    "2ef5874b251d7ae5a06b5a22c29329be3c311ee6996d8b3ff5ca36ee3a9220ab"
   ],
   "photo-0": [
     1,

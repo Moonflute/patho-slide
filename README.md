@@ -321,7 +321,7 @@ npm run test:release
 - `npm run test:tour`로 여섯 주제의 단계 이동, 관찰 문항, 기록과 독립적인 표본 바로가기를 확인합니다.
 - `npm run test:recall`은 기록별 이동과 복습·가림을, `npm run test:recovery`는 끊긴 사진의 재요청과 이전 화면 요청 취소를 검사합니다. `npm run bench:menus`로 첫 화면, 개별 목록, 검색까지의 요청 수와 표시 시간을 비교합니다.
 - `npm run bench:start`로 느린 연결에서 메뉴와 표지가 준비되는 시간을 확인합니다. `npm run test:start`는 첫 화면에서 전장 타일, 원본 증례, 입체 데이터를 불러오지 않는지 검사합니다.
-- `npm run bench:tiles`는 로컬에서 동일한 고배율 시야를 번갈아 열어 기본 이미지와 이미지 비트맵의 준비 시간, 타일 수와 전송량을 기록합니다. [타일별 원본 대조](scripts/tiles/README.md)에서는 고배율 사진을 브라우저에 표시한 뒤 색과 구조를 비교합니다. 고배율 타일 4,270개 중 1,579개를 AVIF로 제공하며, 전체를 보려면 AVIF와 WebP를 지원하는 브라우저가 필요합니다.
+- `npm run bench:tiles`는 로컬에서 동일한 고배율 시야를 번갈아 열어 기본 이미지와 이미지 비트맵의 준비 시간, 타일 수와 전송량을 기록합니다. [타일별 원본 대조](scripts/tiles/README.md)에서는 고배율 사진을 브라우저에 표시한 뒤 색과 구조를 비교합니다. `TILE_LEVEL=base`를 지정하면 전장 피라미드의 최상세 단계에서 측정합니다. 관찰점 고배율 타일 4,270개 중 1,579개, 피라미드 타일 13,596개 중 782개를 AVIF로 제공합니다. AVIF와 WebP를 모두 지원하는 브라우저를 사용하세요.
 - 뇌 단면 두 격자에 [가역 예측](scripts/human/README.md)을 사용하고 `python3 scripts/pack-assets.py --apply`로 미리 만든 3D 자료와 영상의 DEFLATE 스트림을 다시 압축했습니다. 두 작업으로 12,450,351바이트가 줄었습니다. 압축을 푼 뒤 같은 데이터가 나오는지 검사합니다. 이 단계는 일반 빌드에서 실행할 필요가 없습니다.
 
 - `npm run bench:desktop`은 전장 뷰어의 이동·확대·비교·회전을, `npm run bench:sections`는 연속 절단 중 2D와 3D의 일치를, `npm run bench:settled`는 회전 후 정밀 화면이 완성되기까지의 시간 7회 중앙값을 측정합니다. 같은 빌드·해상도에서 다른 테스트가 없는 상태로 실행합니다. [측정과 한계](docs/resident-review.md)

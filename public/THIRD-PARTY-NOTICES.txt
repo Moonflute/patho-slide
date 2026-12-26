@@ -6,9 +6,10 @@ all adapted image files, including crops and smaller preview images.
 See https://creativecommons.org/licenses/by-sa/3.0/ and
 https://creativecommons.org/licenses/by-sa/4.0/.
 For screenshots in the repository see docs/image-credits.md.
-The WSI observation areas include both WebP and 4:4:4 AVIF. Both are
-lossy derivatives encoded from the original decoded pixels. There is
-no change to pixel dimensions, scale, authorship or licensing per scan.
+The WSI observation areas and the finest pyramid level include WebP
+and 4:4:4 AVIF. Both are lossy derivatives of decoded RGB pixels.
+Selecting AVIF for an individual tile does not change its dimensions,
+scale, authorship or licensing.
 
 Slide browser thumbnails, specimens/slide-*.webp. Square crops of each
 first observation area, 800 micrometres wide, resized to 96 pixels for
@@ -318,7 +319,8 @@ breast https://idc-open-data.s3.amazonaws.com/01ba8f34-23f4-4127-b86e-546bc9f7f9
 
 Additional native resolution GTEx tissue pixels near the two observation
 points of each organ (0.4942 µm per pixel) were tiled and recompressed
-as lossy WebP. Same authors, DOI, source and CC BY 4.0 terms as above.
+as lossy WebP or 4:4:4 AVIF. Same authors, DOI, source and CC BY 4.0
+terms as above.
 stomach https://idc-open-data.s3.amazonaws.com/5a2f0a2e-1aab-4c96-9ef9-d62c6f993fa7/e1e8ca43-026c-45c8-b9ea-91c67413742b.dcm
 small https://idc-open-data.s3.amazonaws.com/d044054f-4bcd-4357-a2f1-40b533086ed9/770c01b3-88ef-4b4b-8af3-84a563c5c34c.dcm
 liver https://idc-open-data.s3.amazonaws.com/03270878-f6f0-436d-90d7-58de1833da4f/e89ae118-5782-4eea-ad60-25b3c394c148.dcm
