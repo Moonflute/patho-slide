@@ -1,6 +1,7 @@
-import {useEffect,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState,type ReactNode,type Ref} from 'react'
+import {useImperativeHandle,useLayoutEffect,useMemo,useRef,useState,type ReactNode,type Ref} from 'react'
 import {RotateCcw} from 'lucide-react'
 import {orbit,type Pose,type MeshData,type Orbit} from '../sculptGL'
+import {labelAtlas,ProjectionContext} from './projection'
 import type {Anchor} from '../atlasLabels'
 import {meshFile,type Anatomy} from './atlas'
 import './anatomy.css'
@@ -13,6 +14,7 @@ export const isVessel=(part:{label:string})=>/vein|vena cava|coronary sinus|arte
 // contour by default. The original branch geometry is available as its own layer.
 export const opening=(m:Anatomy):Flags=>m.id==='large-intestine'?
   {...initial,hidden:m.parts.filter(isVessel).map(p=>p.index)}:
+  m.id==='eye'?{...initial,hidden:[5,6,8,9,14]}:
   m.id==='esophagus'?{...initial,hidden:[8]}:m.id==='lung-ct'?{...initial,hidden:[13]}:initial
 export function planeVector({axis,angle,reverse}:Plane){
   const r=angle*Math.PI/180,c=Math.cos(r),s=Math.sin(r)
@@ -30,6 +32,7 @@ export function AnatomyView({ref,model,flags,onPick,onData,onPose,small=false,ac
   const [labels,show]=useState<Anchor[]>([])
   const [reload,retry]=useState(0)
   const camera=useRef<Orbit|null>(null)
+  const {bus,settled}=useMemo(()=>labelAtlas(model.parts.length,show),[model])
   const cb=useRef({onData,onPick,onPose})
   useLayoutEffect(()=>{cb.current={onData,onPick,onPose}})
   useImperativeHandle(ref,()=>({
@@ -38,15 +41,19 @@ export function AnatomyView({ref,model,flags,onPick,onData,onPose,small=false,ac
     turn:yaw=>camera.current?.rotate(yaw,0),
     get:()=>camera.current?.pose(),pose:p=>camera.current?.orient(p)
   }))
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     if(!active)return
     set('loading')
     show([])
     const el=canvas.current!
     const viewer=orbit(el,model.id,model.spec,{
+      labelsByMaterial:model.parts.map(p=>p.label),
       url:meshFile(model.id),preview:'./specimens/turn-'+model.id+'.vol',small,
       motion:()=>{el.dataset.quality='motion'},zoom:()=>{},labels:l=>{if(!small)show(l)},status:set,
       mesh:small||!onData?undefined:m=>cb.current.onData?.(m),
+      preparing:f=>bus.layer?.prepare(f),
+      submitted:f=>{bus.frame=f;bus.layer?.draw(f)},onIDs:small?()=>{}:settled,
+      cover:(x,y)=>bus.layer?.pick(x,y),
       pick:i=>cb.current.onPick(i),onPose:p=>cb.current.onPose?.(p)
     })
     camera.current=viewer
@@ -60,14 +67,14 @@ export function AnatomyView({ref,model,flags,onPick,onData,onPose,small=false,ac
     })
     return out
   },[model,flags.choice,flags.atlas,flags.hidden])
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const {clip,plane:{axis,depth,reverse},focus,choice}=flags
     camera.current?.set({group:focus?choice:0,cut:clip?(reverse?-depth:depth):null,axis,
       direction:planeVector(flags.plane),palette:colors,focus:choice})
   },[model,active,reload,flags,colors])
   return <div className={'ha-render'+(small?' ha-mini':'')} data-model={model.id} data-status={state}>
     <canvas ref={canvas} tabIndex={0} aria-label={model.name+' 3D 해부 모형. 드래그로 회전, Shift와 드래그로 이동, 휠로 확대, 클릭으로 구조 선택'}/>
-    {cap}
+    {cap&&<ProjectionContext.Provider value={bus}>{cap}</ProjectionContext.Provider>}
     {active&&state==='loading'&&<div className="ha-wait">형태 읽는 중…</div>}
     {state==='failed'&&<button className="ha-reload" onClick={()=>retry(n=>n+1)}><RotateCcw/>다시 불러오기</button>}
     {!small&&flags.names&&labels.map(({id,x,y,side,row})=>{

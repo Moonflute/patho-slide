@@ -1,7 +1,7 @@
-import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent} from 'react'
+import {useCallback,useEffect,useLayoutEffect,useRef,useState,type PointerEvent} from 'react'
 import {Crosshair,Minus,Plus,RotateCcw} from 'lucide-react'
-import {camera,type Pose} from '../sculptGL'
-import {basis} from './tomogram'
+import type {Frame} from '../sculptGL'
+import {project,useProjection} from './projection'
 import {indexOf,structureAt,type Field,type Images,type Section,type Point} from './em'
 
 type Size={width:number;height:number}
@@ -106,40 +106,50 @@ export function ImagePlane({g,el,cut,source,table,mark,pick,exam,move,toggle,ove
   </>
 }
 
-type FaceProps={g:Field;cut:Section;pose?:Pose;el:HTMLCanvasElement;flip:boolean;fill:number;opacity:number}
-// Draw the source plane in front of the clipped half, only when viewed
-// from the exposed side. All lengths here are normalized by mesh radius.
-export function Embedded({g,cut,pose,el,flip,fill,opacity}:FaceProps){
-  const canvas=useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(()=>{
-    const node=canvas.current!,ctx=node.getContext('2d')!
-    if(!pose)return
-    const mat=camera(pose)
-    const {u,v,n}=basis(cut.axis,0)
-    const front=(n[0]*mat[2]+n[1]*mat[5]+n[2]*mat[8])*(flip?-1:1)>.005
-    function draw(){
-      const r=Math.min(devicePixelRatio,1.5),w=Math.round(node.clientWidth*r),h=Math.round(node.clientHeight*r)
-      if(w!==node.width)node.width=w
-      if(h!==node.height)node.height=h
-      ctx.resetTransform()
-      ctx.clearRect(0,0,w,h)
-      if(!w||!h||!front||!pose)return
-      const scale=Math.min(w*.91,h*.926)*pose.zoom*fill/2
-      const X=(q:number[])=>(q[0]*mat[0]+q[1]*mat[3]+q[2]*mat[6])*scale
-      const Y=(q:number[])=>-(q[0]*mat[1]+q[1]*mat[4]+q[2]*mat[7])*scale
-      ctx.setTransform(X(u),Y(u),X(v),Y(v),X(n)*cut.depth+w*(1+pose.x)*.5,Y(n)*cut.depth+h*(1-pose.y)*.5)
-      const {left,top,width,height}=cut
-      ctx.globalAlpha=opacity/100
-      ctx.drawImage(el,left,top,width/g.nm,height/g.nm)
-      ctx.globalAlpha=1
-      ctx.strokeStyle='#d6edf9'
-      ctx.lineWidth=r/scale
-      ctx.strokeRect(left,top,width/g.nm,height/g.nm)
+type FaceProps={g:Field;cut:Section;source:Images;table:Uint8Array;el:HTMLCanvasElement;flip:boolean;mark:boolean;onPoint:(p:Point)=>void}
+export function Embedded({g,cut,el,flip,mark,table,source,onPoint}:FaceProps){
+  const {left,top,width,height}=cut
+  const mask=useCallback((c:CanvasRenderingContext2D,f:Frame)=>{
+    if(!project(c,f,cut.axis,0,cut.depth,flip))return false
+    const t=document.createElement('canvas'),ctx=t.getContext('2d')!
+    const {w,h,origin,stepU,stepV}=cut
+    t.width=w;t.height=h
+    const img=ctx.createImageData(w,h),data=img.data
+    for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){
+      const id=table[source.ids[origin+x*stepU+y*stepV]]
+      data[k]=id;data[k+1]=id*67&255;data[k+3]=255
     }
-    draw()
-    const ro=new ResizeObserver(draw)
-    ro.observe(node)
-    return ()=>ro.disconnect()
-  },[g,cut,pose,el,flip,fill,opacity])
+    ctx.putImageData(img,0,0)
+    c.imageSmoothingEnabled=false
+    c.drawImage(t,cut.left,cut.top,cut.width/g.nm,cut.height/g.nm)
+    return true
+  },[cut,flip,g,source,table])
+  const canvas=useProjection((c,frame,scale)=>{
+    if(!project(c,frame,cut.axis,0,cut.depth,flip))return false
+    c.globalAlpha=.7
+    c.drawImage(el,left,top,width/g.nm,height/g.nm)
+    c.globalAlpha=1
+    c.strokeStyle='#d6edf9'
+    c.lineWidth=1.2/scale
+    c.strokeRect(left,top,width/g.nm,height/g.nm)
+    if(mark&&c.canvas.clientWidth){
+      const {x,y}=c.getTransform().transformPoint({
+        x:left+(cut.u+.5)*cut.du/g.nm,y:top+(cut.v+.5)*cut.dv/g.nm
+      })
+      const r=9*c.canvas.width/c.canvas.clientWidth
+      c.save();c.resetTransform()
+      c.beginPath();c.arc(x,y,r,0,2*Math.PI)
+      c.lineWidth=r*.4;c.strokeStyle='#322117';c.stroke()
+      c.lineWidth=r*.2;c.strokeStyle='#ffe07a';c.stroke()
+      c.restore()
+    }
+    return true
+  },(c,x,y)=>{
+    const p=c.getTransform().inverse().transformPoint({x,y})
+    const i=Math.floor((p.x-left)*g.nm/cut.du),j=Math.floor((p.y-top)*g.nm/cut.dv)
+    if(i<0||i>=cut.w||j<0||j>=cut.h)return
+    onPoint(cut.voxel(i,j))
+    return -1
+  },mask,{cut:cut.depth,axis:cut.axis,angle:0,reverse:flip},el,mark)
   return <canvas className="ha-cap" ref={canvas} aria-hidden="true"/>
 }

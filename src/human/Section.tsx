@@ -1,47 +1,64 @@
-import {useEffect,useLayoutEffect,useMemo,useRef,useState,type PointerEvent} from 'react'
+import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type PointerEvent} from 'react'
 import {regions} from './loops'
 import type {Outline} from '../meshSlice'
-import {camera,type MeshData,type Pose} from '../sculptGL'
+import {project,useProjection} from './projection'
+import type {Frame,MeshData} from '../sculptGL'
 import {clamp} from '../anatomy'
-import {pigments,planeVector,type Flags,type Plane} from './AnatomyView'
+import {pigments,type Flags,type Plane} from './AnatomyView'
 import type {Anatomy} from './atlas'
-import {basis,registered,windowAt,type Data} from './tomogram'
+import type {Data} from './tomogram'
 
-type Section={paths:Outline[];axis:number;cut:number;angle:number;serial:number}
-export function useSection(mesh:MeshData|undefined,{axis,angle,depth}:Plane){
+type Section={paths:Outline[];axis:number;cut:number;angle:number;serial:number;preset:number;ct?:{size:number;span:number;rgba:Uint32Array<ArrayBuffer>}}
+export function useSection(mesh:MeshData|undefined,{axis,angle,depth}:Plane,registration:Data|undefined,mm:number,preset:number){
   const [slice,set]=useState<Section>()
-  const worker=useRef<Worker>(null),id=useRef(0)
+  // One computation and one pending position. Keep displaying the last
+  // complete cut while a newer request is being processed.
+  const worker=useRef<Worker|null>(null)
+  const request=useRef<((p:PlaneRequest)=>void)|null>(null)
   useEffect(()=>{
     if(!mesh)return
     const task=new Worker(new URL('../meshSliceWorker.ts',import.meta.url),{type:'module'})
-    worker.current=task
-    task.onmessage=({data}:MessageEvent<Section>)=>{if(data.serial===id.current)set(data)}
+    let busy=false,next:PlaneRequest|undefined,serial=0
+    function draw(plane:PlaneRequest){
+      if(busy){next=plane;return}
+      busy=true
+      task.postMessage({...plane,serial:++serial})
+    }
+    task.onmessage=({data}:MessageEvent<Section>)=>{
+      busy=false
+      set(data)
+      if(next){draw(next);next=undefined}
+    }
     task.postMessage(mesh)
-    return ()=>{task.terminate();worker.current=null}
+    worker.current=task
+    request.current=draw
+    return ()=>{task.terminate();request.current=null;worker.current=null}
   },[mesh])
-  useEffect(()=>{
-    const serial=++id.current
-    const t=setTimeout(()=>worker.current?.postMessage({axis,angle,cut:depth,serial}),35)
-    return ()=>clearTimeout(t)
-  },[mesh,depth,axis,angle])
-  return slice&&slice.axis===axis&&slice.cut===depth&&slice.angle===angle?slice:undefined
+  useEffect(()=>{worker.current?.postMessage({registration})},[mesh,registration])
+  const setting=registration?preset:-1
+  useEffect(()=>{request.current?.({axis,angle,cut:depth,mm,preset:setting})},[mesh,depth,axis,angle,mm,setting])
+  return slice
 }
 
+type PlaneRequest=Pick<Section,'axis'|'angle'|'cut'|'preset'>&{mm:number}
 type Registered={el:HTMLCanvasElement;span:number}
-export function useRegistered(data:Data|undefined,slice:Section|undefined,mm:number,preset:number){
+export function useRegistered(slice:Section|undefined,preset:number){
   return useMemo(()=>{
-    if(!data||!slice||preset<0)return
-    const {size,span,rgba}=registered(data,slice.axis,slice.angle,slice.cut,mm,windowAt('chest',preset))
+    if(!slice?.ct||slice.preset!==preset)return
+    const {size,span,rgba}=slice.ct
     const el=document.createElement('canvas')
     el.width=size;el.height=size
     el.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer),size,size),0,0)
     return {el,span}
-  },[data,slice,mm,preset])
+  },[slice,preset])
 }
-type Props={model:Anatomy;slice?:Section;flags:Flags;image?:Registered;exam?:boolean}
+type Props={model:Anatomy;slice?:Section;flags:Flags;image?:Registered;exam?:boolean;items:Shape[]}
 type Shape={path:Path2D;id:number;closed:boolean;area:number;shared?:boolean}
 
-function geometry({slice,flags}:Props):Shape[]{
+export function useShapes(slice:Section|undefined,flags:Flags){
+  return useMemo(()=>geometry(slice,flags),[slice,flags.focus,flags.hidden,flags.choice])
+}
+function geometry(slice:Section|undefined,flags:Flags):Shape[]{
   if(!slice)return []
   const visible=(id:number)=>!flags.hidden.includes(id)&&(!flags.focus||!flags.choice||id===flags.choice)
   return regions(slice.paths,visible).map(({arcs,...item})=>{
@@ -56,22 +73,25 @@ function geometry({slice,flags}:Props):Shape[]{
   })
 }
 
-function ink(ctx:CanvasRenderingContext2D,{model,flags,image}:Props,items:Shape[],scale:number,cap:boolean){
+function ink(ctx:CanvasRenderingContext2D,{model,flags,image}:Props,items:Shape[],scale:number,cap:boolean,fast=false){
   const colors=pigments(model,flags)
+  if(image){
+    // Build one union of the closed, visible regions. The original CT
+    // intensity plane is composited exactly once, even with many labels.
+    ctx.save()
+    ctx.fillStyle='#000'
+    for(const item of items)if(item.closed)ctx.fill(item.path,'evenodd')
+    ctx.globalCompositeOperation='source-in'
+    const {el,span}=image
+    ctx.drawImage(el,-span/2,-span/2,span,span)
+    ctx.restore()
+  }
   for(const {id,path,closed,shared} of items){
     const color='#'+(shared?model.parts[id-1].color:colors[id-1]),hot=!shared&&flags.choice===id
-    if(closed){
-      if(image){
-        ctx.save()
-        ctx.clip(path,'evenodd')
-        const {el,span}=image
-        ctx.drawImage(el,-span/2,-span/2,span,span)
-        ctx.restore()
-      }else{
-        ctx.fillStyle=color+(cap?'fe':'ed')
-        ctx.fill(path,'evenodd')
-      }
-      if(cap&&!image){
+    if(closed&&!image){
+      ctx.fillStyle=color+(cap?'fe':'ed')
+      ctx.fill(path,'evenodd')
+      if(cap&&!fast){
         ctx.save();ctx.clip(path,'evenodd')
         const light=ctx.createLinearGradient(-.75,-.7,.6,.8)
         light.addColorStop(0,'#fff3c756');light.addColorStop(.43,'#fbb18828');light.addColorStop(1,'#64202275')
@@ -116,7 +136,7 @@ export function SectionMap(props:Props&{onPick:(id:number)=>void}){
     const el=ref.current!,ctx=el.getContext('2d')!
     ctx.resetTransform();ctx.clearRect(0,0,w,h)
     ctx.setTransform(k,0,0,k,w/2+offset[0]*r,h/2+offset[1]*r)
-    const items=geometry(props)
+    const {items}=props
     shapes.current=items
     clear(!items.length)
     ink(ctx,props,items,k/r,false)
@@ -167,26 +187,53 @@ export function SectionMap(props:Props&{onPick:(id:number)=>void}){
   </div>
 }
 
-// All vertices surviving the clip test lie behind the cutting plane when
-// viewed from its positive side. Project the cross section into that plane.
-export function CutFace(props:Props&{pose?:Pose}){
-  const {ref,box:{w,h,r}}=useBox()
-  const {model,slice,flags,pose,image}=props
-  useLayoutEffect(()=>{
-    if(!w||!h)return
-    const el=ref.current!,ctx=el.getContext('2d')!
-    ctx.resetTransform();ctx.clearRect(0,0,w,h)
-    if(!pose||!flags.clip||!slice)return
-    const mat=camera(pose)
-    const n=planeVector(flags.plane)
-    if(n[0]*mat[2]+n[1]*mat[5]+n[2]*mat[8]<=.003)return
-    const {u,v}=basis(slice.axis,slice.angle)
-    const b=n.map(x=>x*slice.cut*(flags.plane.reverse?-1:1))
-    const scale=Math.min(w*.91,h*.926)*pose.zoom*model.spec.view[2]/2
-    const X=(q:number[])=>(q[0]*mat[0]+q[1]*mat[3]+q[2]*mat[6])*scale
-    const Y=(q:number[])=>-(q[0]*mat[1]+q[1]*mat[4]+q[2]*mat[7])*scale
-    ctx.setTransform(X(u),Y(u),X(v),Y(v),X(b)+w*(1+pose.x)*.5,Y(b)+h*(1-pose.y)*.5)
-    ink(ctx,props,geometry(props),scale/r,true)
-  },[model,slice,flags,pose,w,h,r,image])
+// Cache the face separately from the 3D camera. Reproject the bitmap on each
+// moving frame and redraw the vector paths at exact scale once motion stops.
+export function CutFace(props:Props){
+  const {slice,flags,model,image}=props
+  const reverse=flags.plane.reverse
+  const layers=useMemo(()=>{
+    if(!slice)return
+    const {items}=props
+    // While dragging a plane, draw each unique section directly. Cache a
+    // bitmap only if we orbit a fixed cut for multiple consecutive frames.
+    let drawn=false,el:HTMLCanvasElement|undefined
+    function preview(c:CanvasRenderingContext2D,scale:number){
+      if(!drawn){drawn=true;ink(c,props,items,scale,true,true);return}
+      const span=3.5,size=704
+      if(!el){
+        el=document.createElement('canvas')
+        el.width=el.height=size
+        const ctx=el.getContext('2d')!
+        ctx.setTransform(size/span,0,0,size/span,size/2,size/2)
+        ink(ctx,props,items,size/span,true)
+      }
+      c.drawImage(el,-span/2,-span/2,span,span)
+    }
+    return {items,preview}
+  },[slice,model,flags,image])
+  const mask=useCallback((c:CanvasRenderingContext2D,f:Frame)=>{
+    if(!slice||!layers||!project(c,f,slice.axis,slice.angle,slice.cut,reverse))return false
+    for(const item of layers.items){
+      if(!item.closed)continue
+      const code=item.shared?0:item.id
+      c.fillStyle='rgb('+code+','+(code*67&255)+',0)'
+      c.fill(item.path,'evenodd')
+    }
+    return true
+  },[slice,layers,reverse])
+  const ref=useProjection((c,frame,k)=>{
+    if(!slice||!layers||!project(c,frame,slice.axis,slice.angle,slice.cut,reverse))return false
+    if(frame.motion)layers.preview(c,k)
+    else ink(c,props,layers.items,k,true)
+    return true
+  },(c,x,y)=>{
+    if(!layers)return
+    const items=layers.items
+    for(let i=items.length-1;i>=0;i--){
+      const {path,closed,id,shared}=items[i]
+      if(closed&&c.isPointInPath(path,x,y,'evenodd')||c.isPointInStroke(path,x,y))return shared?-1:id
+    }
+  },mask,{axis:flags.plane.axis,reverse,angle:flags.plane.angle,cut:flags.plane.depth})
   return <canvas ref={ref} className="ha-cap" aria-hidden/>
 }

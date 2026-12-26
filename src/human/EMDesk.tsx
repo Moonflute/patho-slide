@@ -1,7 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowUpRight,Box,ChevronLeft,ChevronRight,Crosshair,Eye,EyeOff,Focus,GraduationCap,Layers,Minus,Pause,Play,Plus,RotateCcw,Scan,Slice,Tags} from 'lucide-react'
 import {AnatomyView,initial,type CameraRef} from './AnatomyView'
-import type {Pose} from '../sculptGL'
 import {cellFields,cellField} from './cellLinks'
 import {bounded,context,decodeField,defaultTone,gridFor,labels,lookup,modelFor,pixelsFor,plane,pointFor,type Axis,type Field,type Images,type Point,type Structure} from './em'
 import {Embedded,ImagePlane} from './EMImage'
@@ -65,7 +64,6 @@ export default function EMDesk({id,start,go,link,embedded:lesson}:Props){
     read();mq.addEventListener('change',read)
     return ()=>mq.removeEventListener('change',read)
   },[useMesh,mobile])
-  const [pose,look]=useState<Pose>()
   const [running,play]=useState(false)
   const [quiz,exam]=useState(0),[answer,reply]=useState(0)
   const cut=useMemo(()=>plane(g,axis,point),[g,axis,point])
@@ -198,8 +196,12 @@ export default function EMDesk({id,start,go,link,embedded:lesson}:Props){
           <button title="3D 방향 초기화" className="em-push" onClick={()=>camera.current?.home()}><RotateCcw/></button>
         </div>
         <div className="ha-viewport">
-          {useMesh&&<AnatomyView ref={camera} model={model} flags={flags} onPick={n=>{if(!quiz||answer)choose(n,n>0)}} onPose={look}
-            cap={cutting&&embedded&&section?<Embedded g={g} cut={cut} el={section} flip={reverse} pose={pose} opacity={70} fill={model.spec.view[2]}/>:undefined}/>}
+          {useMesh&&<AnatomyView ref={camera} model={model} flags={flags} onPick={n=>{if(!quiz||answer)choose(n,n>0)}} cap={cutting&&embedded&&section&&source?
+              <Embedded g={g} table={table} source={source} cut={cut} el={section} flip={reverse} mark={marker} onPoint={p=>{
+                if(quiz&&!answer)return
+                choose(table[source.ids[(p[0]*g.axes[1]+p[1])*g.axes[2]+p[2]]])
+                setPoint(p);cross(true)
+              }}/>:undefined}/>}
           <div className="em-float">
             <button title="3D 축소" onClick={()=>camera.current?.zoom(.8)}><Minus/></button>
             <button title="3D 확대" onClick={()=>camera.current?.zoom(1.25)}><Plus/></button>

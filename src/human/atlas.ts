@@ -19,7 +19,7 @@ const directory:Row[]=[
   ['palatine-tonsil','왼쪽 구개편도','Palatine tonsil','두경부','ENT-04','a35c68',null,'편도의 외형을 돌려 보고 조직 실습에서 상피와 림프소절의 관계를 확인하세요.'],
   ['nasal-cavity','코안 뼈구조','Nasal cavity','두경부','ENT-05','d8c9aa',null,'위턱뼈를 좌우로 숨기고 정중선의 보습뼈와 벌집뼈, 양쪽 아래코선반을 살펴봅니다.',-.48,-.25],
   ['larynx','후두연골','Larynx','두경부','ENT-06','d1bca2',null,'갑상연골 뒤쪽에서 피열연골을 찾고 아래쪽 윤상연골과의 관계를 살펴보세요.',.38,.16],
-  ['eye','왼쪽 안구','Eye','두경부','EYE-03','d1b9a9',null,'공막을 숨기고 맥락막과 망막을 차례로 구분하세요. 시신경유두와 황반의 위치도 비교해 보세요.',.55,.1],
+  ['eye','왼쪽 안구','Eye','두경부','EYE-03','d1b9a9',null,'처음에는 결막·각막·방수를 숨깁니다. 모두 표시한 뒤 시상면으로 잘라 수정체와 망막의 위치를 비교해 보세요.',.29,.057],
   ['thyroid','갑상샘과 기관','Thyroid gland','내분비','EN-01','a64e46','thyroid','양쪽 엽을 잇는 협부와 기관의 관계를 확인하세요. 목의 혈관 위치는 자동 분할에서 일부 생략될 수 있습니다.',.27,.13],
   ['pituitary','뇌하수체와 시신경교차','Pituitary gland','내분비','EN-03','c58268',null,'뇌하수체와 그 위쪽 시신경교차를 구분한 뒤, 안장 위로 자라는 종괴가 시야에 미칠 영향을 생각해 보세요.',-.65,-.17],
   ['adrenal','부신과 신장 혈관','Adrenals and renal vessels','내분비','EN-04','d39e48',null,'양쪽 부신을 찾고 뒤쪽에서 부신정맥을 비교하세요. 오른쪽은 하대정맥, 왼쪽은 왼쪽 신정맥으로 이어집니다.',.11,.15],
@@ -77,7 +77,7 @@ const stains:Record<string,[RegExp,string][]>={
   'lung':[[/hilus/,'956069'],[/bronchus/,'d09b88'],[/cartilage/,cartilage]],
   'mammary-gland':[[/adipose/,'e7bc76'],[/duct|sinus/,'c57567'],[/ligament/,'e5c9a2']],
   'liver':[[/ligament/,'d8a671'],[/porta/,'b36a55'],[/quadrate|caudate/,'8e4a4b']],
-  'eye':[[/vitreous|cornea|aqueous/,'8dabb4'],[/iris/,'685342'],[/pupil/,'302928'],[/macula/,'ba7238'],[/retina|disc/,'af6155'],[/choroid/,'81413c'],[/lens/,'b9cdd2']],
+  'eye':[[/vitreous|cornea|aqueous/,'8dabb4'],[/iris/,'795637'],[/pupil/,'141419'],[/sclera/,'dedad1'],[/conjunctiva/,'ce938c'],[/corneoscleral/,'a29c88'],[/ciliary/,'9f5953'],[/macula/,'ba7238'],[/retina|disc/,'af6155'],[/choroid/,'81413c'],[/lens/,'b9cdd2']],
   'placenta-full-term':[[/artery/,'ac3933'],[/vein/,'526b8a'],[/cord/,'dcc4a6'],[/amnion/,'dbab92']],
   'lymph-node':[[/vessel/,'bdb185'],[/follicle/,'ad6a7e'],[/medulla/,'de9b89'],[/domain/,'915678'],[/vasculature/,'7f525c']],
   'mouth':[[/teeth/,'eedfc0'],[/gland/,'c7936f'],[/tongue|papilla/,'9f5051']],
@@ -89,8 +89,8 @@ const stains:Record<string,[RegExp,string][]>={
 export const organs3d=directory.map(([id,name,english,section,topic,base,scan,task,yaw=0,pitch=.13,fill=1])=>{
   const data=anatomy[id]
   const parts=data.parts.map(([label,code,ko],i)=>{
-    const main=/epiploic/.test(label)?'daae61':/vein|venous|vena cava|coronary sinus/.test(label)?'526d91':
-      /artery|aorta|pulmonary trunk|ventricular branch/.test(label)?'b63835':label.includes('cartilage')?cartilage:label.includes('bone')&&id!=='pelvis'?bone:stains[id]?.find(([rx])=>rx.test(label))?.[1]??base
+    const main=/epiploic/.test(label)?'daae61':/vein|venous|vena cava|coronary sinus/.test(label)?'556e88':
+      /artery|aorta|pulmonary trunk|ventricular branch/.test(label)?'ab4138':label.includes('cartilage')?cartilage:label.includes('bone')&&id!=='pelvis'?bone:stains[id]?.find(([rx])=>rx.test(label))?.[1]??base
     const color=main.match(/../g)!.map((m,j)=>Math.min(255,Math.round(parseInt(m,16)*(1+.042*Math.sin((i+1)*5+j*.32)))).toString(16).padStart(2,'0')).join('')
     return {label,code,ko,color,index:i+1}
   })

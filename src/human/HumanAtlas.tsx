@@ -3,7 +3,7 @@ import {ArrowUpRight,Box,ChevronDown,ChevronLeft,ChevronRight,Columns2,Eye,EyeOf
 import type {MeshData,Pose} from '../sculptGL'
 import type {ScanKey} from '../wsi'
 import {AnatomyView,basePlane,initial,opening,isVessel,type CameraRef,type Flags,type Plane} from './AnatomyView'
-import {CutFace,SectionMap,useRegistered,useSection} from './Section'
+import {CutFace,SectionMap,useRegistered,useSection,useShapes} from './Section'
 import {origin,disclaimer,associated,gross,groups,modelSource,organs3d,poster,type Anatomy} from './atlas'
 import {grossTitle} from './route'
 import UnitDesk,{UnitOptions} from './UnitDesk'
@@ -58,10 +58,15 @@ function Gross({model,go,openSlide,link}:{model:Anatomy}&Pick<Props,'go'|'openSl
   const cam=useRef<CameraRef>(null),current=useRef<HTMLDivElement>(null)
   const {choice,focus,hidden,names,plane,clip,atlas}=flags
   const part=model.parts[choice-1]
-  const slice=useSection(mesh,plane)
   const [preset,windowing]=useState(-1)
   const study=useStudy(model.id==='lung-ct'&&preset>=0?'chest':undefined)
-  const image=useRegistered(study.ready?.data,slice,model.mm,preset)
+  const slice=useSection(mesh,plane,study.ready?.data,model.mm,preset)
+  const {axis:drawAxis,angle:drawAngle,cut:drawDepth}=slice??{axis:plane.axis,angle:plane.angle,cut:plane.depth}
+  const display=useMemo(()=>({choice,focus,hidden,names,clip,atlas,
+    plane:{axis:drawAxis,angle:drawAngle,depth:drawDepth,reverse:plane.reverse}}),
+    [choice,focus,hidden,names,clip,atlas,drawAxis,drawAngle,drawDepth,plane.reverse])
+  const image=useRegistered(slice,preset)
+  const items=useShapes(slice,display)
   const selected=useMemo(()=>model.parts.filter(p=>normalize(p.ko+p.label+p.code).includes(normalize(query))),[model,query])
   const update=(v:Partial<Flags>)=>change(old=>({...old,...v}))
   function cut(options:Partial<Plane>){
@@ -108,16 +113,9 @@ function Gross({model,go,openSlide,link}:{model:Anatomy}&Pick<Props,'go'|'openSl
   const maxDepth=Math.max(.025,Math.abs((model.size[plane.axis]*Math.cos(plane.angle*Math.PI/180)+
     model.size[plane.axis===2?0:2]*Math.abs(Math.sin(plane.angle*Math.PI/180)))/(2*model.mm)))
   const unit=plane.depth*model.mm
-  return <div className={'ha-work ha-mode-'+side}>
-    <aside className="ha-parts">
-      <div className="ha-head"><b>해부 구조</b><span>{selected.length} / {model.parts.length}</span>
-        <button aria-label="모든 구조 표시" onClick={()=>update({hidden:[],focus:false})} disabled={partQuiz||!hidden.length&&!focus}><Undo2/>모두 표시</button></div>
-      <label className="ha-filter"><Search/><input aria-label="구조 검색" type="search" placeholder="구조명, 용어 코드" value={query} onChange={e=>search(e.target.value)}/></label>
-      {!!vessels.length&&!partQuiz&&<div className="ha-layer">
-        <button aria-pressed={vascularOnly} onClick={()=>update({choice:0,focus:false,hidden:vascularOnly?[]:model.parts.filter(p=>!vessels.includes(p.index)).map(p=>p.index)})}>혈관만 보기</button>
-        <button aria-pressed={hidden.length===vessels.length&&vessels.every(n=>hidden.includes(n))} onClick={()=>update({choice:0,focus:false,hidden:hidden.length===vessels.length&&vessels.every(n=>hidden.includes(n))?[]:vessels})}>혈관 숨김</button>
-      </div>}
-      <div className="ha-list">
+  // Some organs have over a hundred labels. Depth and camera updates do
+  // not change any of the row controls or their callbacks.
+  const rows=useMemo(()=><div className="ha-list">
         {selected.map(p=>{
           const absent=hidden.includes(p.index)
           return <div className={'ha-row'+(!partQuiz&&p.index===choice?' active':'')+(absent?' blank':'')} key={p.index} ref={p.index===choice?current:null}>
@@ -130,7 +128,17 @@ function Gross({model,go,openSlide,link}:{model:Anatomy}&Pick<Props,'go'|'openSl
           </div>
         })}
         {!selected.length&&<p className="ha-note">일치하는 구조가 없습니다.</p>}
-      </div>
+      </div>,[model,selected,hidden,focus,choice,partQuiz,guess])
+  return <div className={'ha-work ha-mode-'+side}>
+    <aside className="ha-parts">
+      <div className="ha-head"><b>해부 구조</b><span>{selected.length} / {model.parts.length}</span>
+        <button aria-label="모든 구조 표시" onClick={()=>update({hidden:[],focus:false})} disabled={partQuiz||!hidden.length&&!focus}><Undo2/>모두 표시</button></div>
+      <label className="ha-filter"><Search/><input aria-label="구조 검색" type="search" placeholder="구조명, 용어 코드" value={query} onChange={e=>search(e.target.value)}/></label>
+      {!!vessels.length&&!partQuiz&&<div className="ha-layer">
+        <button aria-pressed={vascularOnly} onClick={()=>update({choice:0,focus:false,hidden:vascularOnly?[]:model.parts.filter(p=>!vessels.includes(p.index)).map(p=>p.index)})}>혈관만 보기</button>
+        <button aria-pressed={hidden.length===vessels.length&&vessels.every(n=>hidden.includes(n))} onClick={()=>update({choice:0,focus:false,hidden:hidden.length===vessels.length&&vessels.every(n=>hidden.includes(n))?[]:vessels})}>혈관 숨김</button>
+      </div>}
+      {rows}
       {partQuiz?<div className="ha-challenge">
         <strong>{guess?(guess===answerId?'맞았습니다.':'다시 관찰해 보세요.'):'표시된 구조는 무엇인가요?'}</strong>
         <p>{guess?'정답은 '+model.parts[answerId-1].ko+'입니다.':'모형을 돌려가며 확인하고 목록에서 구조를 고르세요.'}</p>
@@ -155,8 +163,8 @@ function Gross({model,go,openSlide,link}:{model:Anatomy}&Pick<Props,'go'|'openSl
         <button title="절단면 표시" aria-pressed={clip} onClick={()=>update({clip:!clip})}><Slice/>절단</button>
       </div>
       <div className="ha-viewport" onPointerDown={()=>play(false)}>
-        <AnatomyView ref={cam} model={model} flags={flags} onData={data} onPose={track}
-          cap={clip&&<CutFace image={image} flags={flags} model={model} pose={pose} slice={slice}/>} onPick={partQuiz?()=>{}:pick}/>
+        <AnatomyView ref={cam} model={model} flags={display} onData={data} onPose={track}
+          cap={clip&&<CutFace image={image} flags={display} model={model} slice={slice} items={items}/>} onPick={partQuiz?()=>{}:pick}/>
         <div className="ha-caption"><b>{partQuiz?'구조 맞히기':part?.ko||model.name}</b>
           {!partQuiz&&<span>{part?.label||model.english}</span>}
           {partQuiz&&guess>0&&<span>{guess===answerId?'정답':'정답은 '+model.parts[answerId-1].ko}</span>}
@@ -178,7 +186,7 @@ function Gross({model,go,openSlide,link}:{model:Anatomy}&Pick<Props,'go'|'openSl
           {preset>=0&&study.error&&<button onClick={study.retry}>CT 다시 불러오기</button>}
           {preset>=0&&!study.error&&!study.ready&&<div>CT {Math.round(study.progress*100)}%</div>}
         </>}
-        <SectionMap exam={partQuiz} image={image} flags={flags} model={model} slice={slice} onPick={partQuiz?()=>{}:pick}/>
+        <SectionMap exam={partQuiz} image={image} flags={display} model={model} slice={slice} items={items} onPick={partQuiz?()=>{}:pick}/>
         <div className="ha-track"><label>깊이 <output>{unit.toFixed(1)} mm</output></label>
           <input type="range" aria-label="장기 절단 깊이" min={-maxDepth} max={maxDepth} step={maxDepth/200} value={plane.depth} onChange={e=>cut({depth:+e.target.value})}/></div>
         <div className="ha-track"><label>기울기 <output>{plane.angle}°</output></label>

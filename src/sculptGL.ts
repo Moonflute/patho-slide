@@ -1,3 +1,4 @@
+import {materials,coefficients,withLobes} from './materials'
 import type {unpackMesh} from './meshData'
 import {anchors,type Anchor} from './atlasLabels'
 import type {Specimen} from './sculptCatalog'
@@ -14,8 +15,11 @@ uniform vec4 palette[224];
 out vec3 pos, surface;
 out vec2 shades;
 flat out vec4 pigment;
+flat out int material;
 void main(){
   pigment=palette[int(attr.x)];
+  material=int(max(0.,floor(pigment.a/256.)));
+  pigment.a-=256.*float(material);
   float shift=offsetX*(pigment.a==2.? .72 : -.28);
   pos=point*1.6+vec3(shift,0.,shift*.51);
   vec3 eye=camera*pos;
@@ -30,49 +34,82 @@ precision highp sampler3D;
 in vec3 pos, surface;
 in vec2 shades;
 flat in vec4 pigment;
+flat in int material;
 uniform float isolate, plane;
 uniform vec3 axis;
-uniform sampler3D grain;
+uniform mat3 camera;
+uniform sampler3D grain,tissue;
+uniform vec4 properties[${coefficients.length/4}];
 out vec4 result;
-float noise3(vec3 v){return texture(grain,v).r-.5;}
+float noise3(vec3 v){return texture(grain,(v+.5)/64.).r-.5;}
+float cell(vec3 v){return texture(tissue,(v+.5)/64.).r;}
 void main(){
   if(pigment.a<0. || (isolate>0. && pigment.a!=isolate) || dot(pos,axis)>plane)discard;
 #ifdef PICK
   result=vec4(pigment.a/255.,0.,0.,1.);
 #else
-  vec3 n=normalize(surface);
-  if(!gl_FrontFacing)n=-n;
-  float variation=(shades.y-.5)*.36;
-  float occ=mix(.36,1.,sqrt(shades.x));
-  if(isolate>0.)occ=mix(.51,1.,sqrt(shades.x));
-  vec3 color=pigment.rgb;
-  float fleck=0.;
+  vec3 n=surface.z<0.?-surface:surface;
+  vec4 gloss=properties[2*material],detail=properties[2*material+1];
+  int type=int(detail.x);
+  float base=.845+.31*shades.y;
+  float warm=0.,shine=1.;
 #ifndef FAST
-  // Object-space textures remain registered during orbit and sectioning.
-  float cloud=noise3(pos*.21);
-  float tissue=noise3(pos*.78+cloud*.016);
-  float fine=noise3(pos*2.1);
-  float speckle=noise3(pos*4.95);
-  float cells=smoothstep(.25,.51,tissue+.41*cloud+.42*fine);
-  color*=1.+cloud*vec3(.21,.36,.29)+tissue*vec3(.18,.245,.18)+fine*.181+speckle*.103;
-  color=mix(color,color*vec3(.62,.4,.68),cells*.79);
-  fleck=.22*fine+.14*speckle;
-  n=normalize(n+vec3(tissue*.172+fleck,cloud*.094-fleck,0.));
+  if(detail.z>0.){
+    // Object coordinates keep surface texture fixed under rotation.
+    float cloud=noise3(pos*4.7);
+    float field=noise3(pos*18.+vec3(cloud,0.,0.));
+    float grain1=noise3(pos*84.);
+    float grain2=noise3(pos*278.);
+    float a=.112*field+.086*grain1+.103*grain2;
+    float b=.127*cloud-.062*grain1+.063*grain2;
+    base*=1.+detail.z*(cloud*.19+field*.19+grain1*.135+grain2*.084);
+    warm=detail.z*(field*.13+cloud*.24+grain1*.052);
+    shine=1.+detail.z*(cloud*.48+grain1*.41+grain2*.56);
+    if(type==2||type==3){
+      vec3 p=pos*64.*detail.y+vec3(field*1.16+cloud*3.2,grain1*.65+field,cloud*2.64+field*.65);
+      float lobe=cell(p);
+      float gutter=max(0.,1.-4.*lobe);
+      float power=type==2?.16:.083;
+      a+=(lobe-cell(p+vec3(.95,0.,.32)))*power;
+      b+=(lobe-cell(p+vec3(0.,.95,-.23)))*power;
+      base*=1.+power*(.64*lobe-.165-.18*gutter);
+      warm+=power*(.22*gutter-.15*lobe);
+      shine*=.74+.78*lobe;
+    }else if(type==1){
+      float y=pos.y+.37*pos.x+.18*pos.z+pos.x*pos.y*.17;
+      float streak=noise3(vec3(pos.x*24.,y*118.,pos.z*38.)*detail.y+vec3(cloud,-field*1.58,field));
+      base*=1.+.083*streak;
+      b+=streak*.116;
+    }else if(type==4){
+      vec2 q=pos.xy-vec2(.039,.006);
+      float d=length(q),t=atan(q.y,q.x);
+      float rays=noise3(vec3(t*55.,3.,d*8.))+.46*noise3(vec3(t*134.,4.,d*29.));
+      float edge=clamp((d-.32)/.075,0.,1.);
+      base*=(1.08+.92*rays)*(1.-.58*edge);
+      warm+=.49*rays+.33-.91*d;
+    }
+    n+=gloss.w*(camera*vec3(a,b,grain1*.055));
+  }
 #endif
-  vec3 key=normalize(vec3(-.54,.76,.67));
-  float incidence=dot(n,key);
-  float wrap=max(0.,(incidence+.32)/1.32);
-  float edge=pow(1.-clamp(n.z,0.,1.),2.);
-  float fill=max(0.,dot(n,vec3(.56,.07,.7)));
-  float sheen=max(0.,dot(n,normalize(key+vec3(0,0,1))));
-  float back=max(0.,dot(n,vec3(.51,.78,-.42)));
-  vec3 direct=vec3(1.,.95,.91)*wrap*.72;
-  vec3 bounce=vec3(.31,.26,.33)+vec3(.20,.23,.30)*fill;
-  vec3 scatter=vec3(.13,.048,.032)*(1.-wrap)*(.25+edge);
-  vec3 lit=color*(1.+variation)*(direct+bounce+scatter);
-  lit+=(.235*pow(sheen,34.)+.09*pow(sheen,8.))*vec3(1.,.966,.936);
-  lit+=(.25*back+.067*edge)*vec3(.64,.87,1.);
-  lit+=edge*color*.168;
+  n=normalize(n);
+  n.z=abs(n.z);
+  float incidence=dot(n,vec3(-.476,.66,.581));
+  float wrap=max(0.,(incidence+.31)/1.31);
+  float fill=max(0.,dot(n,vec3(.749,.132,.649)));
+  float edge=(1.-n.z)*(1.-n.z);
+  float rim=max(0.,dot(n,vec3(.664,.577,-.476)));
+  float h=max(0.,dot(n,vec3(-.268,.372,.889)));
+  float s=max(0.,dot(n,vec3(.635,.49,.597)));
+  float broad=gloss.x*(.55*pow(h,16.)+.48*pow(h,32.)+.33*pow(s,8.));
+  float sharp=gloss.y*(pow(h,128.)+.51*pow(s,32.));
+  float spec=(broad+sharp)*clamp(shine,.24,1.55);
+  float bounce=detail.w*(rim*1.23+.47*edge);
+  float scatter=gloss.z*(1.-wrap)*(.39+edge*.39);
+  float occ=mix(type==5?.88:isolate>0.?.73:.31,1.,sqrt(shades.x));
+  vec3 light=vec3(.296,.271,.31)+vec3(.753,.729,.708)*wrap+vec3(.194,.224,.262)*fill
+    +vec3(.31,.096,.066)*scatter+vec3(.076,.12,.17)*edge;
+  vec3 lit=pigment.rgb*light*base*(1.+vec3(.16,-.78,-.61)*warm);
+  lit+=spec*occ*vec3(1.,.963,.908)+bounce*vec3(.68,.88,1.);
   result=vec4(lit*occ,1.);
 #endif
 }`
@@ -91,6 +128,9 @@ function program(gl:GL,stage:string){
   gl.linkProgram(p)
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p)||'shader link')
   const loc=(name:string)=>gl.getUniformLocation(p,name)
+  gl.useProgram(p)
+  gl.uniform4fv(loc('properties[0]'),coefficients)
+  gl.uniform1i(loc('tissue'),1)
   return {p,offset:loc('offsetX'),camera:loc('camera'),transform:loc('transform'),palette:loc('palette[0]'),
     isolate:loc('isolate'),plane:loc('plane'),axis:loc('axis')}
 }
@@ -171,9 +211,14 @@ export type Display={group:number;cut:number|null;axis:number;separation?:number
 export type Pose={yaw:number;pitch:number;zoom:number;x:number;y:number}
 type Hooks={
   url?:string
+  labelsByMaterial?:string[]
   preview?:string
   small?:boolean
   onPose?:(p:Pose)=>void
+  preparing?:(frame:Frame)=>void
+  submitted?:(frame:Frame)=>void
+  onIDs?:(frame:Frame,ids:Uint8Array,w:number,h:number)=>void
+  cover?:(x:number,y:number)=>number|undefined
   motion?:()=>void
   pose?:Pose
   mesh?:(data:MeshData)=>void
@@ -186,7 +231,7 @@ export type Frame=Display&{
   width:number;height:number;matrix:number[];transform:[number,number,number,number]
   motion:boolean;fine:boolean;serial:number;pose:string
 }
-export type Picture={frame:Frame;pixels:Uint8ClampedArray<ArrayBuffer>;ids:Uint8Array}
+export type Picture={pixels:Uint8ClampedArray<ArrayBuffer>;ids:Uint8Array}
 type Drawable={paint:(frame:Frame)=>void;dispose:()=>void}
 type Output={
   show:(frame:Frame,pixels?:Uint8ClampedArray<ArrayBuffer>)=>void
@@ -194,21 +239,37 @@ type Output={
   error:()=>void
 }
 
-function software(palette:Float32Array,out:Output){
+// Only matching anatomy needs this immutable field. Build it once, off the
+// main thread, while compressed geometry is being downloaded and decoded.
+let patternReady:Promise<Uint8Array|undefined>|undefined
+function tissueField(){
+  return patternReady??=new Promise(resolve=>{
+    const task=new Worker(new URL('./materialWorker.ts',import.meta.url),{type:'module'})
+    task.onmessage=({data})=>{task.terminate();resolve(data)}
+    task.onerror=()=>{task.terminate();resolve(undefined)}
+  })
+}
+
+function software(palette:Float32Array,out:Output,finishes:Uint8Array){
   return {
-    make(mesh:MeshData,fine:boolean):Drawable{
+    make(mesh:MeshData,fine:boolean,pattern?:Uint8Array):Drawable{
       const worker=new Worker(new URL('./sculptWorker.ts',import.meta.url),{type:'module'})
-      worker.postMessage({mesh,palette,fine},[mesh.vertices.buffer])
-      let busy=false,next:Frame|undefined
+      worker.postMessage({mesh,palette,fine,finishes,pattern},[mesh.vertices.buffer])
+      let busy:Frame|undefined,next:Frame|undefined,storage:ArrayBuffer|undefined
       function paint(f:Frame){
         if(busy){next=f;return}
-        busy=true
-        worker.postMessage(f)
+        busy=f
+        // putImageData copies the frame. Return the motion buffer to the
+        // worker instead of allocating a new transferable on each turn.
+        if(f.motion&&storage){worker.postMessage({frame:f,storage},[storage]);storage=undefined}
+        else worker.postMessage({frame:f})
       }
-      worker.onmessage=({data:{pixels,ids,frame:f}}:MessageEvent<Picture>)=>{
+      worker.onmessage=({data:{pixels,ids}}:MessageEvent<Picture>)=>{
+        const f=busy!
         out.show(f,pixels)
+        if(f.motion)storage=pixels.buffer
         if(ids.length)out.points(f,ids,f.width,f.height)
-        busy=false
+        busy=undefined
         if(next){paint(next);next=undefined}
       }
       worker.onerror=out.error
@@ -218,9 +279,25 @@ function software(palette:Float32Array,out:Output){
   }
 }
 
-function hardware(gl:GL,colors:Float32Array,out:Output){
+function hardware(gl:GL,colors:Float32Array,out:Output,finishes:Uint8Array){
   const fine=program(gl,'DETAIL'),fast=program(gl,'FAST'),pick=program(gl,'PICK')
+  gl.activeTexture(gl.TEXTURE0)
   const texture=grain(gl)
+  const tissue=gl.createTexture()
+  gl.activeTexture(gl.TEXTURE1)
+  gl.bindTexture(gl.TEXTURE_3D,tissue)
+  gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,1,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array([97]))
+  // Keep the vertex uniform count below WebGL 2's guaranteed minimum. The
+  // upper bits of the palette alpha store the material's optical profile.
+  const cached=new WeakMap<Float32Array,Float32Array>()
+  function encode(palette:Float32Array){
+    const previous=cached.get(palette)
+    if(previous)return previous
+    const output=palette.slice()
+    for(let i=0;i<finishes.length;i++)if(output[4*i+3]>0)output[4*i+3]+=finishes[i]*256
+    cached.set(palette,output)
+    return output
+  }
   gl.enable(gl.DEPTH_TEST)
   gl.disable(gl.DITHER)
   const framebuffer=gl.createFramebuffer()
@@ -255,7 +332,7 @@ function hardware(gl:GL,colors:Float32Array,out:Output){
       gl.bindVertexArray(mesh.vao)
       gl.uniformMatrix3fv(shader.camera,false,f.matrix)
       gl.uniform4f(shader.transform,...f.transform)
-      gl.uniform4fv(shader.palette,f.palette??colors)
+      gl.uniform4fv(shader.palette,encode(f.palette??colors))
       gl.uniform1f(shader.offset,f.separation??0)
       gl.uniform1f(shader.isolate,f.group)
       gl.uniform1f(shader.plane,f.cut??3)
@@ -292,7 +369,13 @@ function hardware(gl:GL,colors:Float32Array,out:Output){
     },65)
   }
   return {
-    make(data:MeshData):Drawable{
+    make(data:MeshData,_fine:boolean,map?:Uint8Array):Drawable{
+      if(map){
+        gl.activeTexture(gl.TEXTURE1)
+        gl.bindTexture(gl.TEXTURE_3D,tissue)
+        gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,64,64,64,0,gl.RED,gl.UNSIGNED_BYTE,map)
+        gl.generateMipmap(gl.TEXTURE_3D)
+      }
       const mesh=upload(gl,data)
       return {paint:f=>render(mesh,f),dispose:mesh.dispose}
     },
@@ -300,6 +383,7 @@ function hardware(gl:GL,colors:Float32Array,out:Output){
       cancelRead()
       gl.deleteBuffer(pack)
       gl.deleteTexture(texture)
+      gl.deleteTexture(tissue)
       gl.deleteFramebuffer(framebuffer)
       gl.deleteRenderbuffer(color)
       gl.deleteRenderbuffer(depth)
@@ -344,6 +428,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
       canvas.dataset.group=String(f.group)
       canvas.dataset.cut=String(f.cut)
       if(f.separation!==undefined)canvas.dataset.separation=f.separation.toFixed(3)
+      hooks.submitted?.(f)
       if(!f.motion)hooks.onPose?.({...pose})
       if(f.fine&&!f.motion)hooks.status('ready')
     },
@@ -353,17 +438,20 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
       mapW=w
       mapH=h
       valid=true
-      hooks.labels(anchors(ids,w,h,hooks.url?spec.parts.length:4,f.focus))
+      if(hooks.onIDs)hooks.onIDs(f,ids,w,h)
+      else hooks.labels(anchors(ids,w,h,4,f.focus))
     },
     error:()=>hooks.status('failed')
   }
-  const renderer=gl?hardware(gl,colors,output):software(colors,output)
+  const finishes=materials(id,spec.materials.length,hooks.labelsByMaterial)
+  const renderer=gl?hardware(gl,colors,output,finishes):software(colors,output,finishes)
+  const pattern=withLobes(finishes)?tissueField():undefined
   const initial=()=>({yaw:spec.view[0],pitch:spec.view[1],zoom:1,x:0,y:0})
   let pose=hooks.pose?{...hooks.pose}:initial()
   let display:Display={group:0,cut:null,axis:2}
   let draft:Drawable|undefined,detail:typeof draft
   let frame=0,settle=0,dragging=false,valid=false
-  let lastFrame=0,budget=gl?245000:135000
+  let lastFrame=0,budget=gl?245000:122000,late=0,early=0
   function paint(){
     frame=0
     const mesh=dragging?draft||detail:detail||draft
@@ -373,16 +461,21 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     const dpr=Math.min(devicePixelRatio*(dragging?1:1.16),Math.sqrt((dragging?budget:1760000)/(w*h)))
     const width=Math.round(w*dpr),height=Math.round(h*dpr)
     const scale=Math.min(w*.91,h*.926)*pose.zoom*spec.view[2]/(1+.37*(display.separation??0))
-    mesh.paint({...display,width,height,matrix:camera(pose),transform:[scale/w,scale/h,pose.x,pose.y],
+    const requested:Frame={...display,width,height,matrix:camera(pose),transform:[scale/w,scale/h,pose.x,pose.y],
       motion:dragging,fine:mesh===detail,serial:generation,
-      pose:[pose.yaw,pose.pitch,pose.zoom,pose.x,pose.y].map(x=>x.toFixed(4)).join(',')})
+      pose:[pose.yaw,pose.pitch,pose.zoom,pose.x,pose.y].map(x=>x.toFixed(4)).join(',')}
+    hooks.preparing?.(requested)
+    mesh.paint(requested)
   }
   function adaptBudget(moving:boolean){
     const now=performance.now()
     if(moving&&lastFrame){
       const dt=now-lastFrame
-      if(dt>24&&dt<250)budget=Math.max(gl?105000:72000,budget*.78)
-      if(dt<18)budget=Math.min(gl?325000:155000,budget*1.08)
+      // Avoid reallocating the canvas on every fast or slow frame.
+      if(dt>24&&dt<250){late++;early=0}
+      else if(dt<18){early++;late=Math.max(0,late-1)}
+      if(late>=2){budget=Math.max(gl?105000:72000,budget*.75);late=0}
+      if(early>=12){budget=Math.min(gl?325000:155000,budget*1.22);early=0}
     }
     lastFrame=moving?now:0
   }
@@ -394,7 +487,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     if(moving&&!dragging)hooks.motion?.()
     dragging=moving
     if(!frame)frame=requestAnimationFrame(paint)
-    if(moving)settle=window.setTimeout(()=>request(),145)
+    if(moving)settle=window.setTimeout(()=>request(),110)
   }
   const prefix='./specimens/'+id+'-sculpt'
   const reader=meshReader(signal)
@@ -405,9 +498,9 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     const mini=hooks.preview!
     if(hooks.small){
       try{
-        const m=await reader.read(mini)
+        const [m,map]=await Promise.all([reader.read(mini),pattern])
         if(signal.aborted)return
-        detail=renderer.make(m,true);request()
+        detail=renderer.make(m,true,map);request()
         return
       }catch{if(signal.aborted)return} // retry via the full reference mesh
     }
@@ -419,10 +512,10 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
       if(!detail&&!dragging)request()
     }
     const reference=async()=>{
-      const m=await reader.read(hooks.url!)
+      const [m,map]=await Promise.all([reader.read(hooks.url!),pattern])
       if(signal.aborted)return
       if(hooks.mesh)hooks.mesh(gl?m:structuredClone(m))
-      detail=renderer.make(m,true)
+      detail=renderer.make(m,true,map)
       if(!dragging)request()
     }
     await Promise.allSettled([lightweight(),reference()])
@@ -496,7 +589,10 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
   canvas.addEventListener('pointerup',e=>{
     if(!fingers.delete(e.pointerId)||moved||!valid)return
     const [x,y]=relative(e.clientX,e.clientY)
-    const part=ids[Math.floor((1-y)*mapH/2)*mapW+Math.floor((1+x)*mapW/2)]
+    if(x<=-1||x>=1||y<=-1||y>=1)return
+    const cover=hooks.cover?.((1+x)/2,(1-y)/2)
+    if(cover===-1)return // a joined or unlabelled face has no unique index
+    const part=cover??ids[Math.floor((1-y)*mapH/2)*mapW+Math.floor((1+x)*mapW/2)]
     hooks.pick(part||0)
   },{signal})
   canvas.addEventListener('lostpointercapture',e=>fingers.delete(e.pointerId),{signal})
@@ -526,7 +622,8 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     hooks.zoom(pose.zoom)
     request(motion)
   },pose:()=>({...pose}),set(next:Display){
-    const moving=display.separation!==next.separation||display.cut!==null&&next.cut!==null&&next.cut!==display.cut
+    const moving=display.separation!==next.separation||display.cut!==null&&next.cut!==null&&
+      (next.cut!==display.cut||next.axis!==display.axis||next.direction?.some((n,i)=>n!==display.direction?.[i]))
     display=next
     request(moving)
   },dispose(){
