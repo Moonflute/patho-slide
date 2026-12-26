@@ -1,5 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {BookOpenText,Box,ChevronDown,ChevronLeft,ChevronRight,CircleHelp,ClipboardList,Columns2,Dna,Droplet,ExternalLink,FlaskConical,FolderOpen,GraduationCap,History,House,Layers3,LibraryBig,ListOrdered,MapPin,Microscope,Moon,Search,Star,Sun,X} from 'lucide-react'
+import {BookOpenText,Box,ChevronDown,ChevronLeft,ChevronRight,CircleHelp,ClipboardList,Columns2,Cpu,Dna,Droplet,ExternalLink,FlaskConical,FolderOpen,GraduationCap,History,House,Layers3,LibraryBig,ListOrdered,MapPin,Microscope,Moon,Search,Star,Sun,X} from 'lucide-react'
 import {loadView} from '../loadView'
 import type {Props as BrowseProps} from './Browse'
 import type {Menu} from './menu'
@@ -12,6 +12,7 @@ import './start.css'
 
 type Props={section:string;dark:boolean;toggle:()=>void;go:(path:string)=>void;library:()=>void;covered:boolean;launch:(target:Target)=>void}
 type Go=Leave
+const Digital=loadView(()=>import('./Digital'),<p role="status" className="sh-busy">개념 소개를 여는 중…</p>)
 const Board=loadView(()=>import('../recall/ReviewBoard'),<p role="status" className="sh-busy">학습 기록을 여는 중…</p>)
 const Tours=loadView(()=>import('../tour/Tours'),<p role="status" className="sh-busy">실습 안내를 여는 중…</p>)
 // Fetch the renderer and the requested list in parallel. Do not bring a
@@ -34,7 +35,8 @@ const lists={
 }
 if(location.hash.startsWith('#start/')){
   const key=location.hash.split('/')[1]
-  if(key==='guide')Tours.prepare()
+  if(key==='digital')Digital.prepare()
+  else if(key==='guide')Tours.prepare()
   else if(key==='review')Board.prepare()
   else if(isMode(key))lists[key].prepare()
 }
@@ -46,9 +48,10 @@ const special=[
   ['practice','표본명 가리고 풀기']
 ] as const
 const primary=[
-  ['slides','전장 표본 '+sampleCount+'장',['home-kidney']],
-  ['pairs','소견 '+readingCount+'종 · 증례 과제 '+caseCount+'개',['home-mucosa','home-adenoma']],
-  ['models','장기 48종 · 인체 조직과 세포',['human-heart']]
+  ['cut','대장으로 조작 익히기',['colon-normal-cutaway']],
+  ['slides','실제 전장 '+sampleCount+'장',['home-kidney']],
+  ['pairs','소견 '+readingCount+'종 · 증례 '+caseCount+'개',['home-mucosa','home-adenoma']],
+  ['models','장기 48종 · 조직 · 세포',['human-heart']]
 ] as const
 
 type Personal=ReturnType<(typeof import('./personal'))['saved']>
@@ -80,8 +83,8 @@ function Launch({go,counts}:{go:Go;counts:number}){
   return <section aria-label="실습 선택" className="sh-launch">
     <div className="sh-primary">
       {primary.map(([id,number,pics])=>{
-        const [title,detail]=modules[id]
-        return <button key={id} className={'sh-task sh-'+id} onClick={()=>go(sectionFor(id))}>
+        const [title,detail]=id==='cut'?['3D 조직 절단','모형을 자르며 같은 위치의 슬라이드를 봅니다.']:modules[id]
+        return <button key={id} className={'sh-task sh-'+id} onClick={()=>go(id==='cut'?'cut/GI-01/guide':sectionFor(id))}>
           <span className="sh-photo" aria-hidden>{pics.map(s=><img src={'./specimens/'+s+'.webp'} key={s} alt="" decoding="async" draggable="false"/>)}</span>
           <span className="sh-caption"><strong>{title}</strong><span>{detail}</span><small>{number}</small></span>
           <ChevronRight/>
@@ -124,7 +127,7 @@ function Organs({go:leave,initial}:{go:Go;initial:Selection}){
         {o.key==='colon'&&<button className="sh-real" title="사람 대장샘 회전 영상과 광학 단면 · 샘염·샘농양" onClick={()=>go('anatomy/crypt/straight')}>대장샘 3D</button>}
         {o.key==='colon'&&<button className="sh-real" title="근층간신경총 · 선천성 거대결장증" onClick={()=>go('anatomy/plexus/donor')}>신경총 3D</button>}
         {o.tissue&&<button className="sh-real" title={o.name+' 실측 조직의 단면과 3D'} onClick={()=>go(tissuePath(o.tissue!))}>실제 조직 3D</button>}
-        <button onClick={()=>go(o.model)} title={o.name+' 조직의 모의 절편'}>모의 절단</button>
+        <button className="sh-cut-link" onClick={()=>go('cut/'+o.model)} title={o.name+' 3D 모형과 모의 절편을 나란히 보기'}>3D 절단</button>
       </div>
       <div className="sh-stack sh-more">
         {o.task&&<button onClick={()=>go('atlas/cases/'+o.caseId)} title={o.task}>{o.task}</button>}
@@ -168,7 +171,7 @@ function Guide({close,go}:{close:()=>void;go:Go}){
   const steps=[
     ['정상 구조 익히기','대장 점막을 열어 휠이나 두 손가락으로 확대합니다. 드래그해 샘을 따라가고 눈금으로 크기를 확인하세요.','정상 슬라이드 열기','slide/mucosa'],
     ['병변과 나란히 보기','두 표본에서 샘의 모양과 세포의 배열을 비교한 뒤 판독 근거를 확인하세요.','관융모샘종 비교','atlas/read/adenoma'],
-    ['절단 방향 바꾸기','3D 모형을 돌려 보고 절단면을 옮겨 같은 샘이 다른 방향에서 어떻게 보이는지 확인하세요.','대장 절단 실습','GI-01'],
+    ['절단 방향 바꾸기','3D 모형을 돌려 보고 절단면을 옮겨 같은 샘이 다른 방향에서 어떻게 보이는지 확인하세요.','3D 조직 절단 따라 하기','cut/GI-01/guide'],
     ['스스로 판독하기','이름을 가리고 표본에서 근거를 찾은 뒤 답을 고릅니다. 복습 기록은 이 브라우저에 남습니다.','판독 연습 열기','slide/practice']
   ]
   return <dialog ref={el} className="sh-guide" aria-label="처음 사용하는 분께" onCancel={close}>
@@ -185,7 +188,7 @@ function Guide({close,go}:{close:()=>void;go:Go}){
 // and explicit close both return to the same organ, query and scroll position.
 export default function Start({section,dark,toggle,go,library,covered,launch}:Props){
   const [mode,group,filter]=section.split('/')
-  const touring=mode==='guide',reviewing=mode==='review'
+  const touring=mode==='guide',reviewing=mode==='review',digital=mode==='digital'
   const page=isMode(mode)?mode:undefined
   const sub=page?modules[page]:undefined
   const [initial]=useState(previous)
@@ -198,8 +201,8 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
   const body=useRef<HTMLDivElement>(null)
   const finding=!!query.trim()
   const Browse=lists[!finding&&page?page:'all']
-  const {data,failed}=usePersonal(!finding&&!page&&!touring&&!reviewing&&!covered)
-  const title=finding?'통합 검색':reviewing?'학습 기록':touring?'실습 따라 하기':sub?.[0]??'디지털 병리 실습'
+  const {data,failed}=usePersonal(!finding&&!page&&!touring&&!reviewing&&!digital&&!covered)
+  const title=digital?'디지털병리·AI':finding?'통합 검색':reviewing?'학습 기록':touring?'실습 따라 하기':sub?.[0]??'디지털 병리 실습'
   const home=()=>{
     show(false);search('')
     if(section)go('start')
@@ -209,7 +212,7 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
     if(covered)return
     document.title=title+' — Patho Slide'
     const key=(e:KeyboardEvent)=>{
-      if(guide)return
+      if(guide||digital)return
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'||e.key==='/'&&e.target!==input.current){
         e.preventDefault();input.current?.focus();input.current?.select()
       }else if(e.key==='Escape'&&query&&!e.isComposing){search('');input.current?.focus()}
@@ -227,7 +230,7 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
     }
     document.addEventListener('keydown',key)
     return ()=>document.removeEventListener('keydown',key)
-  },[title,guide,covered,query])
+  },[title,guide,covered,query,digital])
   useLayoutEffect(()=>{
     if(body.current)body.current.scrollTop=top.current
     top.current=0
@@ -251,10 +254,11 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
     <header className="sh-header">
       <button className="sh-logo" onClick={home} aria-label="Patho Slide 시작 화면"><img src="./mark.svg" alt="" width="24" height="24"/>Patho Slide</button>
       <nav aria-label="학습 공간">
-        <button aria-current={page||finding||touring||reviewing?undefined:'page'} onClick={home}><House/>학습 시작</button>
+        <button aria-current={page||finding||touring||reviewing||digital?undefined:'page'} onClick={home}><House/>학습 시작</button>
         <button onClick={()=>open('atlas')}><BookOpenText/>병리 사전</button>
         <button onClick={()=>open('anatomy/list')}><Box/>해부 아틀라스</button>
-        <button onClick={library}><LibraryBig/>전체 학습 목록</button>
+        <button className="sh-computing" aria-current={digital?'page':undefined} onClick={()=>{if(!digital)open('start/digital');else if(body.current)body.current.scrollTop=0}}><Cpu/>디지털병리·AI</button>
+        <button onClick={library} aria-label="전체 학습 목록"><LibraryBig/><span>전체 학습 목록</span><span className="sh-short">전체 목록</span></button>
       </nav>
       <div>
         <button className="sh-records" aria-label="학습 기록" title="학습 기록과 다시 풀기"
@@ -266,6 +270,7 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
     </header>
     <div className="sh-scroll" ref={body}>
       <main className="sh-frame">
+        {digital?<Digital home={home}/>:<>
         <section className="sh-head" aria-label="학습 자료 검색">
           <div>
             {(page||finding||touring||reviewing)&&<button className="sh-back" onClick={home}><ChevronLeft/>학습 시작</button>}
@@ -274,7 +279,7 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
                 <ListOrdered/>실습 따라 하기<ChevronRight/>
               </button>}
             </div>
-            {!finding&&<p>{reviewing?'틀린 문항과 복습할 표본을 모아 주제별로 다시 풀 수 있습니다.':touring?'주제를 고르고 원하는 단계부터 시작하세요. 각 화면에서 관찰한 내용을 한 문제로 확인합니다.':page==='pairs'?'나란히 놓인 사진은 왼쪽이 정상 참고, 오른쪽이 병변입니다.':sub?.[1]??'실제 슬라이드로 소견을 익히고 3D 모형과 절편을 비교하세요.'}</p>}
+            {!finding&&<p>{reviewing?'틀린 문항과 복습할 표본을 모아 주제별로 다시 풀 수 있습니다.':touring?'주제를 고르고 원하는 단계부터 시작하세요. 각 화면에서 관찰한 내용을 한 문제로 확인합니다.':page==='pairs'?'나란히 놓인 사진은 왼쪽이 정상 참고, 오른쪽이 병변입니다.':sub?.[1]??'3D 조직을 직접 자르거나 실제 표본을 확대해 정상과 병변을 비교하세요.'}</p>}
           </div>
           <div className="sh-search" role="search">
             <Search/>
@@ -288,6 +293,7 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
         touring&&!finding?<Tours key={group} id={group} go={open}/>:finding||page?<Browse key={finding?'query/'+query.trim():section} mode={finding?undefined:page} group={group} filter={filter} query={query.trim()} initial={finding?(query===initial.query?initial:{}):choices.current}
           preserve={state=>{choices.current=state}} ready={ready} go={open}/>:
           <><Launch go={open} counts={data.due}/>{failed&&<p role="status">저장한 기록을 열 수 없습니다. 새로고침 후 다시 확인하세요.</p>}<Shelf go={open} initial={initial} personal={data}/></>}
+        </>}
       </main>
     </div>
     <footer className="sh-foot"><span>전공의 학습용 · 전문의 검토 전 · 진단에 사용할 수 없습니다.</span>

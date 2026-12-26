@@ -1,3 +1,4 @@
+import {isOrgan} from './atlasCatalog.ts'
 import {organs3d,poster} from './human/atlas.ts'
 import {units} from './human/unitIndex.ts'
 import {cellField,emFor} from './human/cellLinks.ts'
@@ -64,6 +65,10 @@ export function related(topic:string,topics:Topic[]){
   const results:RelatedEntry[]=[]
   const add=(path:string,name:string,detail:string,image:string)=>{
     if(!results.some(r=>r.path===path))results.push({path,name,detail,image})
+  }
+  if(isOrgan(topic)||topic==='GI-01'||topic==='GI-02'){
+    const file=topic==='GI-01'?'colon-normal-cutaway':topic==='GI-02'?'colon-adenoma-3d':topic+'-3d'
+    add('cut/'+topic,'3D 조직 절단','모형과 모의 슬라이드 · 같은 위치 보기','./specimens/'+file+'.webp')
   }
   if(['GI-01','GI-02','GI-03','GI-11','L-01','L-02','E-03','E-08','S-01','S-02','H-01'].includes(topic))
     add('anatomy/series/colon','대장샘 · 연속 절편','10× / 40× 촬영과 샘 재구성','./specimens/seq-c1-19-s.webp')

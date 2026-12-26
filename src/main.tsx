@@ -14,6 +14,7 @@ import {readTicket,tourPath,type Ticket} from './tour/progress'
 // A deep link should fetch only the material it shows. Keep an existing
 // workstation mounted under an atlas so it retains its camera and annotations.
 const Start=loadView(()=>import('./start/Start'))
+const CutDesk=loadView(()=>import('./cut/Desk'))
 const Studio=loadView(()=>import('./studio/Studio'))
 const Marrow=loadView(()=>import('./marrow/Marrow'))
 const Blood=loadView(()=>import('./blood/Blood'))
@@ -24,13 +25,14 @@ const Laboratory=loadView(()=>import('./Laboratory'),<div className="work-loadin
 const Catalogue=loadView(async()=>({default:(await import('./Library')).Catalogue}))
 
 type Desk={view:string;recall?:Target}
-type Page=Desk|LabRoute|{start:string}
+type Page=Desk|LabRoute|{start:string}|{cut:string}
 const overlayPath=()=>location.hash.startsWith('#anatomy/')?location.hash.slice(9):
   /^#(?:panel|marrow|blood|atlas)(?:$|\/)/.test(location.hash)?location.hash.slice(1):''
 function currentPage(restore=false):Page|null {
   if(overlayPath())return null
   const id=location.hash.slice(1)
   if(!id||id==='start'||id.startsWith('start/'))return {start:id.slice(6)}
+  if(id.startsWith('cut/'))return {cut:id.slice(4)}
   if(id.startsWith('slide/'))return {view:id.slice(6)||'mucosa'}
   return {code:id,restore}
 }
@@ -124,6 +126,13 @@ function App(){
       update({start:code.slice(6)})
       return
     }
+    if(code.startsWith('cut/')){
+      run(null)
+      display('')
+      url('#'+code,!!overlay)
+      update({cut:code.slice(4)})
+      return
+    }
     if(code.startsWith('anatomy/')){open(code.slice(8));return}
     if(/^(?:panel|marrow|blood|atlas)(?:\/|$)/.test(code)){open(code);return}
     if(code.startsWith('slide/')){showSlide('mucosa',code.slice(6));return}
@@ -134,10 +143,12 @@ function App(){
     if(window.scrollY)window.scrollTo(0,0)
   }
   return <TourContext.Provider value={{ticket,visit,leave,overview}}>
-    <div key={reset} className={'app'+(dark?' dark':'')+(!page||'view' in page||'start' in page?' ps-shell':'')}>
+    <div key={reset} className={'app'+(dark?' dark':'')+(!page||'view' in page||'cut' in page||'start' in page?' ps-shell':'')}>
     {ticket&&!overlay&&<StepSlot/>}
     {page&&('start' in page?
       <Start key={page.start} section={page.start} launch={launch} dark={dark} toggle={toggle} go={go} covered={!!overlay} library={()=>open('lessons')}/>:
+      'cut' in page?
+      <CutDesk key={page.cut} path={page.cut} dark={dark} toggle={toggle} go={go}/>:
       'view' in page?
       <Studio route={page} dark={dark} toggle={toggle} go={go} covered={!!overlay} book={path=>open('atlas/'+path)} library={()=>open('lessons')}/>:
       <Suspense fallback={<div className="work-loading">실습 자료 읽는 중…</div>}>
@@ -167,6 +178,7 @@ if(entry){
   if(entry.startsWith('atlas/cases'))void import('./cases/CaseViewer').catch(()=>{})
   if(entry.startsWith('atlas/mol/'))void import('./Protein').catch(()=>{})
 }else if(!location.hash||/^#start(?:$|\/)/.test(location.hash))Start.prepare()
+else if(location.hash.startsWith('#cut/'))CutDesk.prepare()
 else if(location.hash.startsWith('#slide/'))Studio.prepare()
 else Laboratory.prepare()
 createRoot(document.getElementById('root')!).render(<App/>)

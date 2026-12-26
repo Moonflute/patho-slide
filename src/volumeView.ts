@@ -2,6 +2,10 @@ import {home} from './anatomy.ts'
 import {patterns,type TopicCode} from './atlasCatalog.ts'
 import type {Source} from './volumeData.ts'
 
+// Orthographic margins of an open block, shared by the live ray caster
+// and the precomputed opening view.
+export const cutExtent={w:6.4,h:6.49}
+
 // Pitch, yaw and magnification. Look into an opening along its axis,
 // or across a thin layer so that the cut face remains visible.
 const views:Partial<Record<TopicCode,[number,number,number]>>={

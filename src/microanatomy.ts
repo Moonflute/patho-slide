@@ -1,3 +1,4 @@
+import {loopRadius} from './renalLoops.ts'
 import { D, H, W, clamp, random, section } from './anatomy.ts'
 import { changeFor, organLabels, patterns, type TopicCode } from './atlasCatalog.ts'
 import { allocateLayer, noise, type Drawing, type Layer } from './slide.ts'
@@ -407,13 +408,24 @@ export function field(id:TopicCode,altered:boolean,disease=0){
       return part(4,sacs.edge<.084?collagen:clear)
     },
     'TH-03':(x,y,z,a,b,n)=>{
-      const size=altered?1.37:.769
-      sacs.sample((x+.086*a)/size,y/(size*.94),(z+.07*b)/size)
-      if(sacs.edge<.069+.061*b+.033*n+.037*a&&a+.55*b<.384){
-        if(b>.06&&sacs.edge<.041)return part(3,red)
-        return part(2,n>.1?chief:collagen)
+      // Rounded airspace contours, folded septa with uneven thickness,
+      // local vascular profiles, and sparse cells free in the airspace.
+      const size=altered?1.27:.773
+      const f=noise(3.3*x+1.7*y+3,3.2*z-.71*y),g=noise(z*11-y*5,x*8+y*7)
+      const sx=x+.218*a+.211*f+.079*g+.048*n
+      const sy=y+.174*noise(4*z-y+9,x*3)+.063*b+.043*g+.015*n
+      const sz=z+.195*f+.147*b+.064*g+.042*n
+      sacs.sample(sx/size,sy/(size*.883),sz/size)
+      const fold=.12+.139*b+.085*n+.089*f+.052*g+.146*Math.max(0,sacs.r-.46)
+      const rim=sacs.edge-(altered?.53:1)*fold
+      const bridge=a+.49*b-.29*f
+      if(rim<0&&bridge<(altered?.205:.418)){
+        const vessel=b-.57*g+.6*n
+        if(vessel>.174&&rim<-.051)return part(3,vessel>.26?red:plasma)
+        return part(2,n>.19||sacs.r>.64&&b>.004?chief:collagen)
       }
-      return sacs.r<.083+.061*b&&sacs.seed>.67?part(4,chief):part(1,clear)
+      if(rim<.054&&n+.5*g>.285&&sacs.r>.44&&bridge<.26)return part(2,gland)
+      return sacs.r<.106+.051*b+.036*n&&sacs.seed>.68?part(4,chief):part(1,clear)
     },
     'TH-04':(x,y,z,a,b)=>{
       const focus=sq(x+.23*y-.36)+sq(z+.14)+sq(y*.85)
@@ -522,21 +534,40 @@ export function field(id:TopicCode,altered:boolean,disease=0){
       return coil<.316&&Math.abs(r-1.227)<.167?
         part(4,Math.sin(coil*46+13*r)>0?gland:chief):part(3,collagen)
     },
-    'GU-01':(x,y,z,a,b)=>{
-      const glom=Math.sqrt(sq(x+.23)+sq(z)+sq(y*.91))
-      const limit=.818+.055*a+.024*b
+    'GU-01':(x,y,z,a,b,n)=>{
+      const u=x+.117,v=y*.926-.08*x,w=z-.081*y
+      const glom=Math.sqrt(sq(u)+sq(w)+sq(v))
+      const limit=.845+.08*a+.024*b
       if(glom<limit){
-        if(glom>limit*.967)return part(2,capsule)
-        if(glom>limit*(.858+a*.17+b*.108)&&x<.36)return part(2,clear)
-        if(altered)return part(1,b>.13?capsule:collagen)
-        const u=(x+.058*Math.sin(8*y+2*z))*14,v=(y+.066*Math.sin(7*z+x))*13,w=(z+.052*Math.sin(9*x-y))*15
-        const tuft=Math.sin(u)*Math.cos(v)+Math.sin(v)*Math.cos(w)+Math.sin(w)*Math.cos(u)
-        return part(1,tuft>.75?b>-.08?red:clear:tuft>.11?chief:tuft>-.69?gland:clear)
+        const shell=limit-glom
+        if(shell<.025+.014*n)return part(2,capsule)
+        // Bowman's space widens between lobules and closes at the pole.
+        const pole=u>.45&&sq(v)+sq(w)<.062
+        const gap=.047+.075*b+.062*a+.035*n
+        if(!pole&&shell<gap)return part(2,clear)
+        if(altered)return part(1,a+.21*n>.19?capsule:b>.23?pale:collagen)
+        if(pole&&u>.6){
+          const d=dist(v-.042,w+.037)
+          return part(1,d<.062?red:d<.09?muscle:gland)
+        }
+        const d=loopRadius(u+.047*Math.cos(10*w-9*v)+.054*b,v+.049*Math.sin(10*u+6*w),w+.049*Math.cos(10*v-6*u))+.243*n
+        if(d<.67)return part(1,n-.21*b>.24?red:d<.326&&b<-.045?clear:plasma)
+        if(d<.883)return part(1,capsule)
+        if(shell<gap+.084&&d>1.373&&b+a<-.026)return part(2,clear)
+        return part(1,d<1.12?chief:b>.208?pale:gland)
       }
-      tube(x+.14*Math.sin(y*2.8+z),z+Math.sin(x*2-y*2)*.13,.492)
-      const distal=randomness>.64
-      return part(distal?4:3,radius>wall+.04?collagen:radius>wall?capsule:
-        radius<(distal?.206:.118+.14*b)?clear:distal?gland:parietal)
+      // Proximal profiles have a granular, narrow apical edge. Distal
+      // profiles keep a paler wall and a more open lumen.
+      const x1=x+.137*Math.sin(y*2.6+z*2)+.113*a+.075*Math.sin(x*3+y*2)
+      const z1=z+.18*Math.sin(x*2.6-y*1.8)+.128*b+.068*Math.sin(3*z-y)
+      lob.sample(x1*1.87,z1*1.63)
+      const distal=lob.seed>.735,id=distal?4:3
+      const gap=lob.edge+.057*b-.025*n
+      if(gap<.054)return part(id,gap<.022?collagen:capsule)
+      const d=.823*lob.r+.177*(.5-.5*lob.edge)+.073*b+.039*n
+      if(distal)return part(4,d<.18+.063*a?clear:gland)
+      const brush=d-.095*b-.182*n-.071*a
+      return part(3,brush<.092?clear:brush<.181?lining:parietal)
     },
     'GU-02':(x,y,z,a,b,n)=>{
       const r=Math.sqrt(sq(x+1.487)+sq(y-.155)+sq(z+.518))
@@ -1145,7 +1176,12 @@ const palette=[
 // Looser bundles in a villus interleave with numerous lymphocytes.
 // Keep their nuclei distinct from elongated stromal fibroblast profiles.
 const lamina=[238,183,188,.081,.304,1.28,.19]
-const septum=[246,191,206,.123,.217,1.81,.26]
+const thinSeptum=[246,191,206,.123,.217,1.81,.26]
+const septum=[228,146,168,.102,.255,1.57,.26]
+const proximal=[196,99,138,.146,.187,1.47,.17],brushBorder=[209,129,153,0,0,1,.72]
+const distalWall=[219,132,169,.119,.234,1.39,.29],mesangium=[211,135,163,.099,.228,1.64,.27]
+const capillary=[246,167,185,.109,.159,2.18,1],loopFluid=[249,195,203,0,0,1,.01]
+const septalCell=[208,134,164,.092,.31,1.37,.16]
 const tint:Record<string,number[]>={
   gastric:[-21,-27,-21],villi:[-10,-24,-21],liver:[-30,-53,-39],kidney:[-9,-22,-16],
   lung:[-8,-18,-12],breast:[-4,7,6],acini:[-15,-19,-7],brain:[-8,2,4],
@@ -1192,7 +1228,17 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
           continue
         }
         const core=type==='villi'&&material===collagen&&kinds[k]===2
-        const p=core?lamina:type==='lung'&&material===collagen?septum:palette[material]
+        let p=core?lamina:palette[material]
+        if(topic==='GU-01'){
+          if(material===parietal)p=proximal
+          else if(material===lining)p=brushBorder
+          else if(material===capsule)p=capillary
+          else if(material===plasma)p=loopFluid
+          else if(material===gland)p=kinds[k]===1?mesangium:distalWall
+        }else if(topic==='TH-03'){
+          if(material===collagen)p=septum
+          if(material===chief||material===gland)p=septalCell
+        }else if(type==='lung'&&material===collagen)p=thinSeptum
         const a=noise(u*11,v*11),b=noise(u*39,v*39),c=noise(u*113,v*113)
         const grain=noise(u*263,v*263)
         const wash=noise(u*1.37+3,v*1.19)
@@ -1200,10 +1246,12 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
         let nucleus=0,small=0
         if(p[3]){
           const s=(u+.17*v+.048*a+.009*b+.012*z)/p[3],t=(v-u*.23+.037*noise(u*9,v*8)-.009*b+.017*y)/p[3]
-          const gy=Math.round(t),row=s+.62*hash(gy*47),gx=Math.round(row),q=gx+gy*183
+          const dispersed=topic==='GU-01'||topic==='TH-03'
+          const st=dispersed?t+.14*noise(2*s,3*t):t
+          const gy=Math.round(st),row=s+.62*hash(gy*47)+(dispersed?.13*noise(2*t,4*s):0),gx=Math.round(row),q=gx+gy*183
           const angle=material===collagen&&!core||material===muscle?1.63+.48*a+.39*(hash(q+306)-.5):(hash(q+306)-.5)*2.98
           const cs=Math.cos(angle),sn=Math.sin(angle)
-          const nx=row-gx-(hash(q)-.5)*.42,ny=t-gy-(hash(q+733)-.5)*.42
+          const nx=row-gx-(hash(q)-.5)*.42,ny=st-gy-(hash(q+733)-.5)*.42
           const atypical=view.disease===3&&kinds[k]===5
           const axis=p[5]*(.81+.43*hash(q+102))
           const radius=p[4]+(atypical?.24:.125)*(hash(q+463)-.5)+.041*c+(atypical?.044:0)
@@ -1238,6 +1286,14 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
           const i=u*12.8+a*.38,j=v*14+b*.32
           const d=sq(wrap(i+.46*Math.round(j)))+sq(wrap(j))
           small+=clamp((.097-d)*12)*39+clamp((d-.165)*9)*78-18
+        }
+        if(p===brushBorder)small+=99*c+74*grain+91*b
+        if(p===proximal)small+=c*34+26*grain+19*density
+        if(p===capillary)small+=19*grain-8
+        if(topic==='GU-01'||topic==='TH-03'){
+          if(nucleus>.01)nucleus=clamp(nucleus*(1.19+.19*a+.12*b))
+          if(material!==red&&material!==collagen&&material!==capsule&&material!==plasma)
+            small+=18*(noise(u*78+v*14,x*65+y*73-z*47)+grain)
         }
         const variation=material===colloid?13*a+7*b+7*c+11*grain+35*wash:
           small+47*a+39*b+38*c+39*grain+46*density+34*wash

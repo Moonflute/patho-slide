@@ -69,7 +69,7 @@ function raster(view: Drawing, image: ImageData): Raster {
 }
 
 function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
-  map: (image: Overview) => void, compact: boolean) {
+  map: (image: Overview) => void, compact: boolean, paired:boolean) {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), {type:'module'})
   const ctx = el.getContext('2d',{willReadFrequently:true})!
   let id = 0
@@ -106,9 +106,19 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     update(frame)
   }
   function showMap(data:Overview) {
-    if (overview && sameSection(overview.view,data.view)) return
+    if (overview && sameSection(overview.view,data.view) && overview.view.w>=data.view.w) return
     overview = raster(data.view,data.overview)
     map(data)
+  }
+  function rememberMap(data:Overview) {
+    const index=maps.findIndex(m=>sameSection(m.view,data.view))
+    if(index>=0){
+      if(maps[index].view.w>=data.view.w)return
+      maps.splice(index,1)
+    }
+    maps.unshift(data)
+    if(maps.length>(small?3:8))maps.pop()
+    if(sameSection(data.view,view))showMap(data)
   }
   function remember(frame: Frame) {
     pixels -= frames.get(key)?.cells.length ?? 0
@@ -153,6 +163,15 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     const show = (image:HTMLImageElement) => {
       if (current!==id || el.dataset.quality==='fine'||view.wide&&last?.view.wide) return
       const w=image.naturalWidth,h=image.naturalHeight
+      // The same decoded 640 px colon preview covers the whole cut face.
+      // Reuse it once without a second network request or render pass.
+      if(paired&&!view.topic&&w>=440&&!maps.some(m=>sameSection(view,m.view)&&m.view.w>=440)){
+        const surface=document.createElement('canvas')
+        surface.width=w;surface.height=h
+        const c=surface.getContext('2d')!
+        c.drawImage(image,0,0)
+        rememberMap({overview:c.getImageData(0,0,w,h),view:{...view,u:0,v:0,w,h,zoom:820/(2*W)}})
+      }
       const scale=Math.min(1,640/view.w,640/view.h)
       el.width=Math.round(view.w*scale)
       el.height=Math.round(view.h*scale)
@@ -172,9 +191,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
   }
   worker.onmessage = ({data}:MessageEvent<Frame | Overview>) => {
     if ('overview' in data) {
-      maps.unshift(data)
-      if (maps.length>(small?3:8)) maps.pop()
-      if (sameSection(data.view,view)) showMap(data)
+      rememberMap(data)
       return
     }
     if (data.id !== id) {
@@ -193,11 +210,11 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     }
     if (data.fine) {
       remember(data)
-      if(!compact)warmTabs()
+      if(!compact&&!paired)warmTabs()
       // Fetch only the other two standard cuts of the active specimen, once
       // its detailed section is on screen. Skip small screens and data saver.
       const connection=(navigator as Navigator & {connection?:{saveData:boolean}}).connection
-      if (!view.topic && !compact && el.clientWidth>=800 && !connection?.saveData &&
+      if (!view.topic && !compact && !paired && el.clientWidth>=800 && !connection?.saveData &&
           view.position===50 && view.stain==='H&E') {
         for (const angle of [0,45,90]) loadPlane(angle)
       }
@@ -263,10 +280,13 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
         if(changed&&!shownPlane)ctx.clearRect(0,0,el.width,el.height)
       }
       update(null)
-      const submit = (view:Drawing,fine:boolean) => worker.postMessage({view,fine,id:current} satisfies Request)
+      const submit = (view:Drawing,fine:boolean) => {
+        const haveMap=paired&&maps.some(m=>sameSection(view,m.view)&&m.view.w>=(fine?440:160))
+        worker.postMessage({view,fine,id:current,paired,haveMap} satisfies Request)
+      }
       // An exact first view already on screen needs no second procedural
       // thumbnail. The worker returns the full image and its region map.
-      const standard=hasSection(view)
+      const standard=hasSection(view,paired)
       if(standard&&shownPlane){
         firstFrame=requestAnimationFrame(()=>submit(view,true))
         return
@@ -283,7 +303,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
         cancelAnimationFrame(firstFrame)
         if(cached&&known)display(cached)
         else submit(view,true)
-      },reuse&&busy?124:standard?32:small?110:56)
+      },reuse&&busy?(paired?68:124):standard?32:small?110:56)
     },
     dispose() {
       id++
@@ -294,7 +314,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
   }
 }
 
-export function useSlide(canvas: RefObject<HTMLCanvasElement | null>, job: Parameters, compact=false,firstView?:Ref<FirstView>) {
+export function useSlide(canvas: RefObject<HTMLCanvasElement | null>, job: Parameters, compact=false,firstView?:Ref<FirstView>,paired=false) {
   const instance = useRef<ReturnType<typeof renderer> | null>(null)
   const [frame,setFrame] = useState<Frame | null>(null)
   const [overview,setOverview] = useState<Overview | null>(null)
@@ -305,9 +325,9 @@ export function useSlide(canvas: RefObject<HTMLCanvasElement | null>, job: Param
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     measure()
-    instance.current = renderer(el,setFrame,setOverview,compact)
+    instance.current = renderer(el,setFrame,setOverview,compact,paired)
     return () => { observer.disconnect(); instance.current?.dispose() }
-  },[compact])
+  },[compact,paired])
   useImperativeHandle(firstView,()=>next=>{
     if(size.w&&size.h)instance.current?.request(next,size.w,size.h)
   },[size])

@@ -52,12 +52,16 @@ export default defineConfig({
         const name=chunk.facadeModuleId?.split('/PLAN.md?menu-')[1]
         return name&&isMode(name)?[[name,chunk.fileName]]:[]
       }))
+      const cut=resources('/cut/Desk.tsx')
+      const digital=resources('/start/Digital.tsx',start)
       const guide=resources('/tour/Tours.tsx',start)
       const review=resources('/recall/ReviewBoard.tsx',start)
-      const preload = `if(!location.hash||location.hash==='#start'||location.hash.startsWith('#start/')){
-  const key=location.hash.split('/')[1]
+      const preload = `if(!location.hash||location.hash==='#start'||location.hash.startsWith('#start/')||location.hash.startsWith('#cut/')){
+  const isCut=location.hash.startsWith('#cut/')
+  const key=isCut?'':location.hash.split('/')[1]
   const list=${JSON.stringify(lists)}[key]
-  const paths=${JSON.stringify(start)}
+  const paths=isCut?${JSON.stringify(cut)}:${JSON.stringify(start)}
+  if(key==='digital')paths.push(...${JSON.stringify(digital)})
   if(typeof list==='string')paths.push(list,...${JSON.stringify(browse)})
   if(key==='guide')paths.push(...${JSON.stringify(guide)})
   if(key==='review')paths.push(...${JSON.stringify(review)})

@@ -5,7 +5,7 @@ import type {Source} from './volumeData'
 import type {Pose} from './tissueVolume'
 import type {Reply,Request} from './atlasWorker'
 
-export function volumeEngine(canvas:HTMLCanvasElement,source:Source,ready:()=>void){
+export function volumeEngine(canvas:HTMLCanvasElement,source:Source,ready:(request?:Request,scale?:number)=>void,onError?:()=>void){
   const ctx=canvas.getContext('2d')!
   const camera='topic' in source?initialCamera(source.topic):home
   const angle='topic' in source?defaultAngle(source.topic):0
@@ -21,6 +21,7 @@ export function volumeEngine(canvas:HTMLCanvasElement,source:Source,ready:()=>vo
     if(worker||disposed)return
     worker=new Worker(new URL('./atlasWorker.ts',import.meta.url),{type:'module'})
     worker.onmessage=onFrame
+    if(onError)worker.onerror=()=>{if(!disposed)onError()}
     worker.postMessage({source,base})
   }
   // Leave the first paint to the section and the matching pre-rendered
@@ -29,7 +30,9 @@ export function volumeEngine(canvas:HTMLCanvasElement,source:Source,ready:()=>vo
   function request(fine:boolean){
     if(!latest||previewPending||disposed||fine&&requestedFine===serial)return
     const width=canvas.clientWidth,height=canvas.clientHeight
-    if(!width||!height)return
+    // A single-pane switch can hide this canvas during the settle timer.
+    // Forget the key so restoring that exact size schedules the missed pass.
+    if(!width||!height){key='';return}
     start()
     const cap=fine?1580000:slow>=2?21600:width<500?30800:42500
     if(!fine)previewAt=performance.now()
@@ -43,6 +46,7 @@ export function volumeEngine(canvas:HTMLCanvasElement,source:Source,ready:()=>vo
   }
   function showPose(){
     if(!homeView||disposed||!poster.naturalWidth)return
+    if(!canvas.clientWidth||!canvas.clientHeight){key='';return}
     const w=canvas.width=Math.round(canvas.clientWidth*1.5),h=canvas.height=Math.round(canvas.clientHeight*1.5)
     const size=Math.min(w,h)
     ctx.imageSmoothingQuality='high'
@@ -100,7 +104,7 @@ export function volumeEngine(canvas:HTMLCanvasElement,source:Source,ready:()=>vo
       canvas.dataset.backend='volume'
       canvas.dataset.pose=[angle,azimuth??0,position,selected].join(',')
       canvas.dataset.quality=fine?'fine':'preview'
-      ready()
+      ready(data.request,data.scale)
       if(fine&&id===serial&&pendingPick){pendingPick();pendingPick=undefined}
     }
     if(!fine){

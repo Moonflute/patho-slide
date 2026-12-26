@@ -5,7 +5,8 @@ import { Star,PanelsTopLeft, ArrowUpRight, Bookmark, BookOpen, Box, Check, Circl
   Link2, Link2Off, Microscope, Maximize, Minimize, GraduationCap, Pause, Play, Moon, RotateCcw, Sun, Trash2, X } from 'lucide-react'
 import {dyes} from './stainLab'
 import { goblet, intersection, startView, type Specimen, type Cut, type Stain, type View } from './anatomy'
-import { home, type Camera } from './anatomy'
+import { home, specimens, type Camera } from './anatomy'
+import {pathFor,read as readSection,type State as CutState} from './cut/session'
 import { cellLessons, lessons } from './lessons'
 import {hasVolume} from './practical'
 import {isStudy,studyStart,choices,type Study} from './foundations'
@@ -40,6 +41,7 @@ const ModelViewer = lazy(()=>import('./ModelViewer'))
 const CellViewer = lazy(()=>import('./CellViewer').then(m=>({default:m.CellViewer})))
 
 type Experiment = {
+  initialPose?:Pick<CutState,'camera'|'open'>
   study?:Study
   deck?:Deck
   organ?:OrganView
@@ -149,6 +151,12 @@ function experiment(route:LabRoute){
       if(!code.startsWith('wsi/')||(ref&&(ref.organ??'colon')===code.slice(4)))return saved.state
     }
   }
+  if(code.startsWith('lab/')){
+    const {topic,variant,view,cut,stain,camera,open}=readSection(code.slice(4))
+    const base={...preset(0),view,cut,stain,camera,initialPose:{camera,open}}
+    return topic==='GI-01'?{...base,specimen:specimens[variant]}:
+      {...base,organ:{topic,altered:!!variant,mask:0}}
+  }
   const next=fromTopic(code.startsWith('model/')?code.slice(6):code)
   if(field&&next.reference){
     next.reference={...landmark(!!field.point,field.um===800?100:400,next.reference.organ),linked:false}
@@ -158,8 +166,8 @@ function experiment(route:LabRoute){
 type Props={route:LabRoute;dark:boolean;toggle:()=>void;covered:boolean;openBook:(s:string)=>void;showAtlas:(s:string)=>void}
 export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas}:Props){
   const {ticket}=useTour()
-  const [cutaway,expose]=useState(ticket?.id==='colon'&&ticket.at===1)
   const [state, set] = useState<Experiment>(()=>experiment(route))
+  const [cutaway,expose]=useState(state.initialPose?.open??(ticket?.id==='colon'&&ticket.at===1))
   const { study,deck,organ,reference, layers, mark, lesson, camera, cut, frozen, view, selected, focus, stain, moving, labels, specimen, compare, cell } = state
   const pairKey=reference?.organ
   useEffect(()=>{
@@ -215,12 +223,27 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
     const code=next.study?.mode==='volume'?'volume/'+next.study.id:next.reference?.organ&&pairFor(next.reference.organ).extra?'wsi/'+next.reference.organ:next.deck?'cases/'+organs[next.deck.index][0]:next.study?.id??next.organ?.topic??(next.compare?'GI-02':lessons[next.lesson].id)
     const path=location.pathname+location.search+(code?'#'+code:'')
     if(saveRoute && location.hash.slice(1)!==code)history.pushState(history.state?.psTour?{psTour:history.state.psTour}:null,'',path)
+    if(next.initialPose)expose(next.initialPose.open)
     setTool('pan');set(next);setLabel('');show(null);expand(null)
     if(window.scrollY)window.scrollTo(0,0)
   },[])
   const paired=!!reference
   const firstView=useRef<FirstView|null>(null)
+  const pose=useRef<Camera|undefined>(undefined)
+  const trackCamera=useCallback((camera:Camera)=>{pose.current=camera},[])
   const go=useCallback((code:string)=>{
+    // Carry the microscope centre, stain and tissue variant both ways. The
+    // separate WSI, disease and comparative workspaces have their own grids.
+    if(code.startsWith('cut/')){
+      const s=latest.current?.state
+      if(s&&!s.study&&!s.deck&&!s.compare&&!s.organ?.disease){
+        const current=s.organ
+        const path=pathFor({topic:current?.topic??'GI-01',variant:current?+current.altered:specimens.indexOf(s.specimen),
+          cut:s.frozen??s.cut,view:s.view,stain:s.stain,camera:current?pose.current??s.camera:s.camera,open:true,mark:true})
+        showAtlas(path)
+      }else showAtlas(code)
+      return
+    }
     if(/^(?:anatomy|panel|marrow|blood|atlas|slide)(?:\/|$)/.test(code)){showAtlas(code);return}
     const preview=warmOrgan(code)
     const next=fromTopic(code,paired)
@@ -405,7 +428,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
       {study?<StudyLab value={study} back={sourceCell.current?()=>{if(sourceCell.current)changeLab(sourceCell.current)}:undefined} set={study=>patch({study})} go={go}/>:
         <CaseLab deck={deck!} set={deck=>patch({deck})} view={view} move={view=>patch({view})} go={go}/>}
     </Suspense>:<main>
-      {organ?<AtlasSidebar organ={organ} change={changeAtlas} cut={cut} onCut={cutAtlas}
+      {organ?<AtlasSidebar organ={organ} initialPose={state.initialPose} trackCamera={trackCamera} change={changeAtlas} cut={cut} onCut={cutAtlas}
         stain={stain} expanded={expanded==='model'} expand={expandAtlas}/>:
       <aside className="sidebar" aria-label="슬라이드와 절단 설정">
         <CaseBar active={specimen} compare={compare} choose={choose} toggle={toggleCompare} paired={!!reference} togglePair={togglePair}/>

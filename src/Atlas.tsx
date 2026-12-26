@@ -2,7 +2,7 @@ import {hasSculpt as supported,SculptLink} from './SculptLink'
 import {guidance} from './atlasGuidance'
 import { lazy,Suspense,memo,useState } from 'react'
 import { Box,ChevronDown,Layers,LibraryBig,Lightbulb,Maximize,Minimize,Microscope,Shapes } from 'lucide-react'
-import type { Cut,Stain } from './anatomy'
+import type { Camera,Cut,Stain } from './anatomy'
 import { isOrgan,organLabels,primary,regionChange,type TopicCode } from './atlasCatalog'
 import topics from '../PLAN.md?topics'
 import type { OrganView } from './slide'
@@ -52,7 +52,8 @@ export const OrganBar=memo(function OrganBar({active,subject,go,paired,togglePai
   </div>
 })
 
-export const AtlasSidebar=memo(function AtlasSidebar({organ,change,cut,onCut,stain,expanded,expand}:{
+export const AtlasSidebar=memo(function AtlasSidebar({organ,change,cut,onCut,stain,expanded,expand,initialPose,trackCamera}:{
+  initialPose?:{camera:Camera;open:boolean};trackCamera:(c:Camera)=>void
   organ:OrganView;change:(next:Partial<OrganView>)=>void;cut:Cut;onCut:(v:Cut)=>void;stain:Stain
   expanded:boolean;expand:()=>void
 }){
@@ -87,7 +88,7 @@ export const AtlasSidebar=memo(function AtlasSidebar({organ,change,cut,onCut,sta
         </button>
       </header>
       <Suspense fallback={<div className="model-stage"/>}>
-        {detail?<Sculpt key={topic} id={topic} linked={()=>setLinked(topic)}/>:<Block key={topic+Number(altered)} organ={organ} cut={cut} stain={stain} onMask={mask=>change({mask})} expanded={expanded}/> }
+        {detail?<Sculpt key={topic} id={topic} linked={()=>setLinked(topic)}/>:<Block key={topic+Number(altered)+!!initialPose} initialPose={initialPose} trackCamera={trackCamera} organ={organ} cut={cut} stain={stain} onMask={mask=>change({mask})} expanded={expanded}/> }
       </Suspense>
       {!detail&&<><div className="parts">
         <div><Shapes/>구조 분리<button onClick={()=>change({mask:0})} disabled={!mask}>전체 보기</button></div>

@@ -307,3 +307,56 @@
  .sh-header>div button{padding-inline:6px}
  .sh-header>div .sh-records{font-size:12px}
 }
+
+.sh-header .sh-short{display:none}
+.sh-launch .sh-cut .sh-photo img{object-fit:contain;background:#303944}
+.sh-organ .sh-cut-link{color:var(--hot);font-weight:600}
+@media(min-width:1021px){
+  .sh-primary{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sh-launch .sh-task{grid-template-columns:minmax(68px,32%) minmax(0,1fr) 10px;gap:10px;padding:12px;min-height:133px}
+  .sh-photo{min-height:103px}
+  .sh-caption{gap:5px}
+  .sh-caption strong{font-size:16px;word-break:keep-all}
+  .sh-caption>span{font-size:13px;line-height:1.45}
+  .sh-caption small{font-size:12px;word-break:keep-all}
+}
+@media(min-width:1021px) and (max-width:1170px){
+  .sh-launch .sh-task{grid-template-columns:minmax(58px,29%) minmax(0,1fr);padding:9px}
+  .sh-task>.lucide{display:none}
+  .sh-caption strong{font-size:15px}
+}
+@media(min-width:721px) and (max-width:1020px){
+  .sh-primary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sh-launch .sh-task{grid-template-columns:80px minmax(0,1fr) 16px;min-height:99px;padding:10px;gap:11px}
+  .sh-home .sh-task>.lucide{display:block}
+  .sh-photo{min-height:78px}
+  .sh-caption{gap:3px}
+  .sh-caption>span{font-size:12.5px}
+  .sh-caption strong{font-size:15.5px}
+}
+@media(max-width:1130px){
+  .sh-header{padding-inline:15px;gap:12px}
+  .sh-header button{padding-inline:8px}
+}
+@media(max-width:1010px){
+  .sh-header>div span,.sh-header nav button svg{display:none}
+}
+@media(max-width:810px){
+  .sh-header nav button{padding-inline:6px}
+}
+@media(max-width:720px){
+  .sh-header{padding:0;gap:0}
+  .sh-header nav button{padding:0 4px}
+  .sh-header>div .sh-records span{display:inline}
+  .sh-header>div button{height:38px}
+}
+@media(max-width:480px){
+  .sh-header nav button{padding:0 2px;font-size:12px}
+  .sh-header nav button span:not(.sh-short){display:none}
+  .sh-header .sh-short{display:inline}
+}
+@media(max-width:370px){
+  .sh-header nav{padding-inline:2px}
+  .sh-header nav button{padding:0 1px;font-size:11.5px;letter-spacing:-.04em}
+  .sh-header>div button{padding:0 7px}
+}

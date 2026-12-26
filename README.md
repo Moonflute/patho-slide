@@ -8,15 +8,31 @@
 
 ## 처음 열었을 때
 
-첫 화면에서 학습 목적이나 장기를 선택합니다. 오른쪽 위 **사용 안내**에서 대장 점막을 예로 든 네 단계 실습을 시작할 수 있습니다.
+처음에는 표본이 열리지 않습니다. 첫 화면에서 모형을 자를지, 전장 슬라이드를 볼지, 정상과 병변을 비교할지, 3D 모델을 찾을지 선택합니다. **사용 안내**에는 실제 표본 관찰부터 판독 연습까지 네 가지 예시가 있습니다.
+
+- **모형을 직접 자를 때** [3D 조직 절단](https://moonflute.github.io/patho-slide/#cut/GI-01/guide)을 누르면 대장으로 네 가지 동작을 익힙니다. 아래 장기별 목록의 **3D 절단**으로 원하는 조직을 바로 열 수도 있습니다.
 
 - **실제 표본을 보고 싶을 때** [전장 슬라이드 관찰](https://moonflute.github.io/patho-slide/#start/slides)에서 장기와 분류를 선택합니다. 별표를 단 표본, 열어본 표본, 배율·각도까지 저장한 시야는 시작 화면 아래에 모입니다.
 - **근거를 찾아보고 싶을 때** [정상과 병변 비교](https://moonflute.github.io/patho-slide/#start/pairs)에서 소견 비교 또는 증례 비교를 선택합니다. [판독 연습](https://moonflute.github.io/patho-slide/#slide/practice)을 열면 이름을 가린 표본이 나옵니다.
-- **단면과 기전을 공부할 때** [3D 해부와 절단](https://moonflute.github.io/patho-slide/#start/models), [염색·검사](https://moonflute.github.io/patho-slide/#start/stain), [혈액·골수](https://moonflute.github.io/patho-slide/#start/hem), [분자병리](https://moonflute.github.io/patho-slide/#start/mol)에서 골라 봅니다.
+- **단면과 기전을 공부할 때** [3D 모델 찾아보기](https://moonflute.github.io/patho-slide/#start/models), [염색·검사](https://moonflute.github.io/patho-slide/#start/stain), [혈액·골수](https://moonflute.github.io/patho-slide/#start/hem), [분자병리](https://moonflute.github.io/patho-slide/#start/mol)에서 골라 봅니다.
 - **틀린 문제를 다시 볼 때** 오른쪽 위 [학습 기록](https://moonflute.github.io/patho-slide/#start/review)에서 **다시 보기**를 누릅니다.
+- **디지털병리 원리가 궁금할 때** 독립된 [디지털병리·AI](https://moonflute.github.io/patho-slide/#start/digital) 탭에서 스캔과 타일 전송, 패치와 특징 학습, 히트맵을 모식도로 봅니다. 이 탭은 환자 영상이나 뷰어의 표본을 분석하지 않습니다.
 - **특정 주제를 찾을 때** 시작 화면에서 Ctrl 또는 ⌘와 K를 함께 누르거나 `/`를 누릅니다. 사구체, 과립구, EGFR처럼 검색해 전장 표본·모형·사진·실습을 한 번에 찾습니다. ↑·↓로 결과를 선택하고 Enter로 열거나 Esc로 지웁니다. 화면 왼쪽 위 로고로 돌아오거나 브라우저 뒤로가기로 직전 목록을 복원합니다. 기존 자료 링크는 저장한 위치로 바로 열립니다.
 
 목록 오른쪽에 있는 두 버튼으로 **목록으로 보기**와 **사진으로 보기**를 바꿉니다. 표본 사진은 첫 관찰점에서 잘라낸 영역입니다. 두 장을 함께 보여 주는 소견 비교의 왼쪽은 정상 참고, 오른쪽은 병변입니다. 직교 단면이나 전자현미경을 보려면 [실제 영상·단면](https://moonflute.github.io/patho-slide/#start/models/measured)을, 절단 방향에 따라 조직이 달라지는 원리를 공부하려면 [모의 절단](https://moonflute.github.io/patho-slide/#start/models/virtual)을 고릅니다. [정밀 모형](https://moonflute.github.io/patho-slide/#start/models/fine)과 [조직 도해](https://moonflute.github.io/patho-slide/#start/models/diagrams)도 따로 찾을 수 있습니다.
+
+## 3D 모형과 같은 위치의 절편 보기
+
+[![대장 모형에서 자른 면과 같은 좌표의 모의 H&E 절편](docs/cut.jpg)](https://moonflute.github.io/patho-slide/#cut/GI-01/guide)
+
+1. 모형을 끌어 회전합니다. **전체**로 모양을 확인하고 **단면**으로 돌아옵니다. **정면**은 잘린 면을 마주 보는 시점으로 이동합니다.
+2. **횡단**, **사선**, **종단** 중 하나를 누르거나 **기울기**, **방향**, **절단 위치**를 움직입니다. **보는 방향으로 자르기**는 현재 시점을 유지한 채 화면과 평행한 절편을 만듭니다.
+3. 잘린 면을 누르면 그 위치가 슬라이드 중앙으로 옵니다. 노란 테두리는 슬라이드에 보이는 범위입니다. 반대로 슬라이드를 끌거나 한 곳을 누르면 모형의 위치 표시도 따라갑니다.
+4. 휠이나 두 손가락으로 확대하고 **구조 이름**을 켭니다. 한 화면만 크게 보려면 해당 도구막대 끝의 화살표를 누릅니다. 키보드로는 화면에 초점을 둔 뒤 방향키, +, −, 0을 씁니다.
+
+**상세 실습**으로 넘어가도 고른 조직·변화, 절단면, 모의 염색과 시야 중심이 유지됩니다. **관련 자료 → 3D 조직 절단**을 누르면 다시 절단 화면으로 이동합니다. **시야 복사**로 같은 조직·변화·절단면·시점·염색·배율·중심을 다시 열 수 있습니다. [사구체](https://moonflute.github.io/patho-slide/#cut/GU-01)에서는 모세혈관 고리와 보먼주머니 공간, [폐포](https://moonflute.github.io/patho-slide/#cut/TH-03)에서는 중격과 작은 혈관을 살펴보세요. **실제 표본**은 해당 장기의 별도 참고 전장을 엽니다. 두 자료는 조직의 형태를 대조하는 용도이며, 표본과 모형 사이에 환자나 좌표의 대응은 없습니다.
+
+선택 항목은 89개입니다. 대장 4가지와 다른 88개 조직의 기본형·변화형을 합하면 180가지 모형 상태입니다. 기존 대장 병변 항목을 대장의 변화 선택에 묶었습니다. H&E, PAS, Alcian blue, Alcian blue–PAS, Mucicarmine, Masson trichrome은 계산한 모의 염색입니다. 실제 염색 강도나 검사 결과를 예측할 수 없습니다.
 
 ## 실습 따라 하기
 
@@ -29,6 +45,7 @@
 | [유방](https://moonflute.github.io/patho-slide/#start/guide/breast) | 유선 상피를 따라가며 ER과 HER2의 판독 위치, 두 블록의 FISH 수치, HER2와 항체의 결합을 구분합니다. |
 | [혈액](https://moonflute.github.io/patho-slide/#start/guide/blood) | 호중구와 호산구를 실제 도말에서 비교하고 호염기구의 절단 모형, 골수 성숙 단계, BCR::ABL1 기전을 확인합니다. |
 | [췌장](https://moonflute.github.io/patho-slide/#start/guide/pancreas) | 선방과 췌도를 찾고 미세 CT, 같은 코어의 별도 염색 절편, 관선암 시야를 대조합니다. |
+| [결장 신경총](https://moonflute.github.io/patho-slide/#start/guide/plexus) | 공초점 영상의 세 채널과 직교 단면을 확인하고, 별도 생검에서 보이는 신경 구조를 대조합니다. |
 | [폐](https://moonflute.github.io/patho-slide/#start/guide/lung) | 선분화와 표지 단백질의 반응 위치를 짚습니다. ALK 검사 불일치와 별개 표적인 EGFR의 결정 구조를 살펴봅니다. |
 
 [![대장 모형을 비스듬히 자르고 모의 H&E 절편을 함께 보는 안내 실습](docs/guided-section.jpg)](https://moonflute.github.io/patho-slide/#start/guide/colon)
@@ -216,7 +233,7 @@
 - 양쪽 시야는 물리적인 폭과 이동 거리를 공유합니다. 실제 조직과 모형은 각각 독립된 조직입니다. 한쪽에서 선택한 세포가 다른 쪽의 특정 세포와 일치하지 않습니다.
 - **연동** 버튼으로 독립 탐색을 켜거나 끕니다. 실제 표본 전체 보기 또는 지도에서 이동해도 독립 탐색이 켜집니다. 드래그, 휠, 방향키, 두 손가락 확대와 전체 화면을 지원합니다.
 - 염색·초점·절단은 모형에 적용됩니다. 실제 표본은 고정된 H&E 스캔이며 펜 메뉴의 길이·면적 측정과 눈금은 DICOM의 픽셀 간격을 기준으로 계산합니다. 별도 병변 사진에는 물리 단위 측정을 적용하지 않습니다.
-- 대장 스캔은 24,960 × 27,886픽셀이고 픽셀 간격은 0.2501 µm입니다. 비교 모드를 열 때만 7단계 해상도 중 필요한 WebP 타일을 불러옵니다. 동시에 최대 5장을 요청하고, 표시할 타일 수에 따라 캐시 용량을 조절합니다. 캐시의 기본 용량은 일반 화면 48장, 작은 화면 22장입니다. 이동을 멈추면 인접 타일을 최대 4장, 작은 화면은 최대 2장 미리 읽습니다. 저속 연결이나 데이터 절약 모드에서는 미리 읽기를 생략합니다.
+- 대장 스캔은 24,960 × 27,886픽셀이고 픽셀 간격은 0.2501 µm입니다. 비교 모드를 열 때만 7단계 해상도 중 필요한 WebP·AVIF 타일을 불러옵니다. 동시에 최대 5장을 요청하고, 표시할 타일 수에 따라 캐시 용량을 조절합니다. 캐시의 기본 용량은 일반 화면 48장, 작은 화면 22장입니다. 이동을 멈추면 인접 타일을 최대 4장, 작은 화면은 최대 2장 미리 읽습니다. 저속 연결이나 데이터 절약 모드에서는 미리 읽기를 생략합니다.
 - 기준 대장의 [DICOM 변환 자료](https://doi.org/10.5281/zenodo.12666784)와 배포용 타일은 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)입니다. [출처, 저자와 변환 내역](https://moonflute.github.io/patho-slide/wsi/source.html)을 확인하세요.
 
 ## 조직 내부와 자유 절단
@@ -277,6 +294,8 @@ npm run dev
 npm test
 npm run test:browser
 npm run test:start
+npm run test:cut
+npm run bench:cut
 npm run test:recall
 npm run test:recovery
 npm run test:browse
@@ -319,12 +338,15 @@ npm run test:release
 
 ## 렌더링과 성능 확인
 
+- `npm run test:cut`은 절단 안내, 회전과 단면, 양방향 좌표, 시야 링크, 실제 표본 전환과 뒤로 가기, 독립 개념 탭을 확인합니다. `npm run test:cut:all`은 180가지 상태의 3D와 모의 절편을 모두 엽니다. `npm run bench:cut`은 모형의 실제 프레임 도착 간격과 마우스를 놓은 뒤 두 화면이 선명해질 때까지 걸린 시간을 분리해 기록합니다.
+- `node scripts/start-cut.mjs`는 로컬 빌드와 Chromium에서 대장·사구체·폐포의 첫 시점과 대장 실습의 시작 버튼용 이미지를 만듭니다. 절단면과 시점이 일치할 때만 첫 시점을 잠시 표시합니다.
+
 - `npm run test:plexus`로 공초점 영상, 입체와 단면 연결, 터치와 재시도를 확인합니다. `npm run bench:plexus`는 광학면 탐색과 회전 후 정밀 표시를 따로 측정합니다.
 - `npm run test:tour`로 일곱 주제의 단계 이동, 관찰 문항, 기록과 독립적인 표본 바로가기를 확인합니다.
 - `npm run test:recall`은 기록별 이동과 복습·가림을, `npm run test:recovery`는 끊긴 사진의 재요청과 이전 화면 요청 취소를 검사합니다. `npm run bench:menus`로 첫 화면, 개별 목록, 검색까지의 요청 수와 표시 시간을 비교합니다.
 - `npm run bench:start`로 느린 연결에서 메뉴와 표지가 준비되는 시간을 확인합니다. `npm run test:start`는 첫 화면에서 전장 타일, 원본 증례, 입체 데이터를 불러오지 않는지 검사합니다.
 - `npm run bench:tiles`는 로컬에서 동일한 고배율 시야를 번갈아 열어 기본 이미지와 이미지 비트맵의 준비 시간, 타일 수와 전송량을 기록합니다. [타일별 원본 대조](scripts/tiles/README.md)에서는 고배율 사진을 브라우저에 표시한 뒤 색과 구조를 비교합니다. `TILE_LEVEL=base`를 지정하면 전장 피라미드의 최상세 단계에서 측정합니다. 관찰점 고배율 타일 4,270개 중 1,579개, 피라미드 타일 13,596개 중 782개를 AVIF로 제공합니다. AVIF와 WebP를 모두 지원하는 브라우저를 사용하세요.
-- 뇌 단면 두 격자에 [가역 예측](scripts/human/README.md)을 사용하고 `python3 scripts/pack-assets.py --apply`로 미리 만든 3D 자료와 영상의 DEFLATE 스트림을 다시 압축했습니다. 두 작업으로 12,450,351바이트가 줄었습니다. 압축을 푼 뒤 같은 데이터가 나오는지 검사합니다. 이 단계는 일반 빌드에서 실행할 필요가 없습니다.
+- 뇌 단면 두 격자에 [가역 예측](scripts/human/README.md)을 사용하고 `python3 scripts/pack-assets.py --apply`로 미리 만든 3D 자료와 영상의 DEFLATE 스트림을 다시 압축했습니다. 두 작업으로 12,450,351바이트가 줄었습니다. 이어서 사구체·폐포 4개와 소기관 6개 파일의 전송량을 738,338바이트 더 줄였습니다. 특정 파일만 처리할 때는 `python3 scripts/pack-assets.py --apply GU-01 GU-01-alt`처럼 확장자를 뺀 이름을 붙입니다. 압축을 푼 뒤 같은 데이터가 나오는지 검사합니다. 이 단계는 일반 빌드에서 실행할 필요가 없습니다.
 
 - `npm run bench:desktop`은 전장 뷰어의 이동·확대·비교·회전을, `npm run bench:sections`는 연속 절단 중 2D와 3D의 일치를, `npm run bench:settled`는 회전 후 정밀 화면이 완성되기까지의 시간 7회 중앙값을 측정합니다. 같은 빌드·해상도에서 다른 테스트가 없는 상태로 실행합니다. [측정과 한계](docs/resident-review.md)
 - `npm run bench:molecular`로 결정 구조, 원자쌍, 두 화면 동시 회전, 공간 채움의 갱신 간격과 조작 후 정밀 렌더링 시간을 측정합니다.

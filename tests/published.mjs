@@ -5,8 +5,9 @@ import {localSite} from './localSite.mjs'
 const {page,url,close}=await localSite()
 const errors=[],failed=[]
 const routes=[
-  ['', '.sh-task',3],
+  ['', '.sh-task',4],
   ['start/review','.rc-entry'],
+  ['start/digital','.dp-intro .dp-art',6],
   ['start/guide/colon','.tg-choices button[aria-pressed=true] img'],
   ['start/guide/plexus','.tg-choices button[aria-pressed=true] img'],
   ['start/guide/blood','.tg-choices button[aria-pressed=true] img'],
@@ -17,6 +18,9 @@ const routes=[
   ['start/pairs/read','[data-id=read-adenoma] .sh-half img',2],
   ['start/hem/cells','.sh-item[data-id=hem-segmented_neutrophil] img'],
   ['start/mol/3d','.sh-item[data-id=mol-1M17] img'],
+  ['cut/GI-01/guide','.ct-desk[data-step="0"] canvas[data-quality=fine]',2],
+  ['cut/GU-01','.ct-desk[data-topic="GU-01"] canvas[data-quality=fine]',2],
+  ['cut/TH-03','.ct-desk[data-topic="TH-03"] canvas[data-quality=fine]',2],
   ['slide/mucosa', '.ps-pane[data-slide=mucosa] .ps-plate[data-quality=fine]'],
   ['slide/adenoma~mucosa','.ps-plate[data-quality=fine]',2],
   ['anatomy/kidney','.ha-render[data-model=kidney] canvas[data-quality=fine]'],
@@ -88,6 +92,12 @@ try{
       assert.equal(await page.locator('.rc-sources button').count(),4)
       assert.equal(await page.locator('.rc-board canvas,.rc-board img').count(),0)
       assert.ok(!await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('.vol')||e.name.includes('/wsi/'))))
+    }else if(route==='start/digital'){
+      assert.equal(await page.locator('canvas,.ct-desk,.ps-pane').count(),0)
+      assert.equal(await page.locator('.sh-computing[aria-current=page]').count(),1)
+    }else if(route.startsWith('cut/')){
+      await page.locator('.ct-surface[data-state=linked]').waitFor()
+      assert.equal(await page.locator('.ct-choose optgroup option').count(),89)
     }else if(route.startsWith('start/')){
       const example=page.locator(selector).nth(count-1)
       await example.evaluate(async item=>{

@@ -85,24 +85,38 @@ function rowIndex(ca:number,sa:number,wide=false) {
 const transmission = Float32Array.from({length:4096},(_,i)=>255*Math.exp(-i/640))
 const light = (d:number) => transmission[Math.min(4095,Math.max(0,(d*640)|0))]
 
-export function allocateLayer(view: Drawing, previous?: Layer) {
+// Only extend a centre field after it has been delivered. Preserve the
+// sampling lattice and bound the extra allocation on high-DPI displays.
+export function fullColonPlane(v:Drawing){
+  if(!v.specimen||v.topic||v.wide||v.face!==undefined||v.u||v.v||v.zoom!==200||v.position!==50||v.azimuth)return
+  const plane=section(v),step=fieldWidth(v.zoom)/v.w
+  const w=v.w+2*Math.max(0,Math.ceil(plane.halfWidth/step-v.w/2))
+  const h=v.h+2*Math.max(0,Math.ceil(Math.max(plane.max,-plane.min)/step-v.h/2))
+  if(w*h>1_550_000||w*h-v.w*v.h>780_000||w===v.w&&h===v.h)return
+  return {...v,w,h,zoom:v.zoom*v.w/w}
+}
+
+export function allocateLayer(view: Drawing, previous?: Layer, extend=false) {
   const { w, h, zoom } = view
   const step = fieldWidth(zoom) / w
   const old = previous?.view
-  const reuse = old && old.w === w && old.h === h && old.zoom === zoom && !!view.wide===!!old.wide && sameTissue(view, old) ? previous : undefined
-  const dx = reuse ? Math.round((view.u - reuse.view.u) / step) : w
-  const dy = reuse ? Math.round((view.v - reuse.view.v) / step) : h
-  const start = Math.max(0, -dx), end = Math.min(w, w - dx)
-  const unchanged = reuse && !dx && !dy
+  const sameSize=old&&old.w===w&&old.h===h&&old.zoom===zoom
+  const aligned=extend&&old&&!(Math.abs(old.w-w)%2)&&!(Math.abs(old.h-h)%2)&&
+    Math.abs(old.zoom*old.w-zoom*w)<1e-7
+  const reuse = old && (sameSize||aligned) && !!view.wide===!!old.wide && sameTissue(view, old) ? previous : undefined
+  const dx = reuse ? Math.round((view.u-reuse.view.u)/step)+(reuse.view.w-w)/2 : w
+  const dy = reuse ? Math.round((view.v-reuse.view.v)/step)+(reuse.view.h-h)/2 : h
+  const start = Math.max(0,-dx), end = Math.min(w,(reuse?.view.w??w)-dx)
+  const unchanged = reuse && sameSize && !dx && !dy
   const layer = unchanged ? {...reuse,view} : {
     view, data: new Uint8ClampedArray(w*h*4), pas: new Uint8ClampedArray(w*h*4), cells: new Uint16Array(w*h),
     affinity:new Uint8Array(w*h), depths: new Float32Array(w*h), kinds: new Uint8Array(w*h),
   }
   return { layer, step, unchanged, start, end, reuse, dx, dy }
 }
-export function prepareLayer(view: Drawing, previous?: Layer) {
+export function prepareLayer(view: Drawing, previous?: Layer,extend=false) {
   const { w,h }=view
-  const { layer,step,unchanged,start,end,reuse,dx,dy }=allocateLayer(view,previous)
+  const { layer,step,unchanged,start,end,reuse,dx,dy }=allocateLayer(view,previous,extend)
   const { data, pas, cells, depths, kinds } = layer
   const hePixel = new Uint32Array(data.buffer), pasPixel = new Uint32Array(pas.buffer)
   const specimen = view.specimen ?? 'normal'
@@ -118,9 +132,9 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
   function rows(from: number, to: number) {
     if (unchanged) return
     for (let j = from; j < to; j++) {
-      const shared = reuse && start < end && j + dy >= 0 && j + dy < h
+      const shared = reuse && start < end && j + dy >= 0 && j + dy < reuse.view.h
       if (shared) {
-        const dst = j*w + start, src = (j+dy)*w + start+dx, stop = src + end-start
+        const dst = j*w + start, src = (j+dy)*reuse.view.w + start+dx, stop = src + end-start
         data.set(reuse.data.subarray(src*4, stop*4), dst*4)
         layer.affinity.set(reuse.affinity.subarray(src,stop),dst)
         pas.set(reuse.pas.subarray(src*4, stop*4), dst*4)
@@ -308,7 +322,8 @@ export function prepareLayer(view: Drawing, previous?: Layer) {
       }
     }
   }
-  return { layer, rows }
+  const backing=extend&&reuse&&reuse.view.w>=w&&reuse.view.h>=h&&(reuse.view.w>w||reuse.view.h>h)?reuse:layer
+  return { layer, rows, backing }
 }
 
 export function highlight(pixels:Uint8ClampedArray,kinds:Uint8Array|Uint16Array,mask:number){
@@ -326,11 +341,33 @@ export function highlight(pixels:Uint8ClampedArray,kinds:Uint8Array|Uint16Array,
   }
 }
 
+// Mild optical spread at high sampling rates. Keep the region IDs and
+// source stain buffers intact so panning and changing stains never blur a
+// previously filtered image. Exterior glass stays transparent.
+function spread(dst:Uint8ClampedArray,src:Uint8ClampedArray,w:number,h:number,step:number){
+  const r=clamp(Math.round(.36/step),1,3)
+  const mix=clamp(.42/step,.12,.82)/16
+  const a=r*4,b=a*w
+  for(let y=r;y<h-r;y++){
+    const end=((y+1)*w-r)*4
+    for(let i=(y*w+r)*4;i<end;i+=4){
+      if(!src[i+3]||!src[i-b-a+3]||!src[i+b+a+3]||!src[i-b+a+3]||!src[i+b-a+3])continue
+      for(let k=i;k<i+3;k++){
+        const plus=src[k-a]+src[k+a]+src[k-b]+src[k+b]
+        const diag=src[k-a-b]+src[k+a-b]+src[k-a+b]+src[k+a+b]
+        dst[k]=src[k]+mix*(3*plus+diag-16*src[k])
+      }
+    }
+  }
+}
+
 export function finishLayer(layer: Layer, focus: number) {
   const { w, h, zoom } = layer.view
   const image = new ImageData(w,h)
   const source = specialStain(layer,layer.view.stain)
   image.data.set(source)
+  if(!focus&&(layer.view.topic==='GU-01'||layer.view.topic==='TH-03'))
+    spread(image.data,source,w,h,100*fieldWidth(zoom)/w)
   defocus(image, source, layer.depths, focus, fieldWidth(zoom)/w)
   const {mask}=layer.view
   if(mask)highlight(image.data,layer.kinds,mask)

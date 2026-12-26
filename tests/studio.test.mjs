@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {parsePlan} from '../src/catalog.ts'
+import {patterns} from '../src/atlasCatalog.ts'
 import {scans} from '../src/wsi.ts'
 import {readings} from '../src/reading.ts'
 import {organs3d} from '../src/human/atlas.ts'
@@ -103,7 +104,7 @@ test('annotations retain units, reject malformed geometry and keep bounded edit 
 })
 
 test('context menu reaches a real destination for every topic without mistaken fallback',()=>{
-  const valid=new Set([...ids,'panel','marrow',...families.map(k=>'blood/'+k+'/model'),'anatomy/series/colon','anatomy/series/pancreas','anatomy/volume/brain','anatomy/volume/chest','anatomy/cell/37/lyso',
+  const valid=new Set([...ids,...['GI-01','GI-02',...Object.keys(patterns)].map(k=>'cut/'+k),'panel','marrow',...families.map(k=>'blood/'+k+'/model'),'anatomy/series/colon','anatomy/series/pancreas','anatomy/volume/brain','anatomy/volume/chest','anatomy/cell/37/lyso',
     ...scanKeys.map(k=>'slide/'+k),...readings.map(r=>'atlas/read/'+r.key),...units.map(u=>'anatomy/unit/'+u.key),
     ...studies.map(s=>'atlas/stain/'+s.id),...stains.map(([k])=>'atlas/stain/'+k),...organs3d.map(o=>'anatomy/'+o.id),...cellFields.map(([id])=>'anatomy/cell/'+id)])
   const set=new Set()

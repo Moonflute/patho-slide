@@ -54,18 +54,38 @@ def compress(paths, publish):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--apply", action="store_true", help="write smaller streams after byte-for-byte verification")
+    ap.add_argument("assets", nargs="*", help="optional file stems, for example GU-01 GU-01-alt")
     args = ap.parse_args()
-    meshes, tissue, studies = [], [], []
+    meshes, tissue, studies, cells = [], [], [], []
     for f in sorted(Path("public/specimens").glob("*.vol")):
+        if args.assets and f.stem not in args.assets:
+            continue
         if f.name.startswith("human-") or "-sculpt" in f.name:
             meshes.append((f, 0))
+        elif re.fullmatch(r"em-[0-9]+\.vol", f.name):
+            cells.append((f, 0))
         elif f.name.startswith("study-"):
             studies.append((f, 0))
         elif re.fullmatch(r"(?:[A-Z]+-[0-9]{2}(?:-alt)?|colon-[a-z]+)\.vol", f.name):
             tissue.append((f, 1))  # rate and palette flags precede the stream
-    for group in (meshes, tissue, studies):
-        compress(group, args.apply)
-    if args.apply:
+    if args.assets:
+        missing = set(args.assets) - {p.stem for p, _ in meshes + tissue + studies + cells}
+        if missing:
+            ap.error("Unknown volumes: " + ", ".join(sorted(missing)))
+    for group in (meshes, tissue, studies, cells):
+        if group:
+            compress(group, args.apply)
+    if args.apply and cells:
+        # The channel table records compressed bytes for progress reporting.
+        meta = Path("src/human/emData.ts")
+        text = meta.read_text()
+        for path, _ in cells:
+            pattern = r'("key":"' + re.escape(path.stem) + r'".*?"bytes":)[0-9]+'
+            text, count = re.subn(pattern, lambda m: m[1] + str(path.stat().st_size), text)
+            if count != 1:
+                raise ValueError(path.stem)
+        meta.write_text(text)
+    if args.apply and studies:
         # Keep progress metadata in sync with the final stream sizes.
         import json
         grid = Path('src/human/grid.ts')

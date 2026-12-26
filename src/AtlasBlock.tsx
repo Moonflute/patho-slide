@@ -1,6 +1,6 @@
 import {useLayoutEffect,useRef,useState} from 'react'
 import {Minus,Plus,Scan,Tags} from 'lucide-react'
-import {clamp,type Cut,type Stain} from './anatomy'
+import {clamp,type Camera,type Cut,type Stain} from './anatomy'
 import {initialCamera,spaceCast} from './volumeView'
 import {dragHandlers} from './Viewers'
 import {volumeEngine} from './volumeEngine'
@@ -8,13 +8,17 @@ import {organLabels} from './atlasCatalog'
 import {anchors,type Anchor} from './atlasLabels'
 import type {OrganView} from './slide'
 
-type Props={organ:OrganView;cut:Cut;stain:Stain;expanded:boolean;onMask:(mask:number)=>void}
-export default function AtlasBlock({organ,cut,stain,expanded,onMask}:Props){
+type Props={
+  organ:OrganView;cut:Cut;stain:Stain;expanded:boolean;onMask:(mask:number)=>void
+  initialPose?:{camera:Camera;open:boolean};trackCamera:(c:Camera)=>void
+}
+export default function AtlasBlock({organ,cut,stain,expanded,onMask,initialPose,trackCamera}:Props){
   const {topic,altered,mask}=organ
   const names=organLabels(topic)
   const initial=initialCamera(topic)
-  const [camera,move]=useState(initial)
-  const [open,toggle]=useState(false)
+  const [camera,move]=useState(initialPose?.camera??initial)
+  const [open,toggle]=useState(initialPose?.open??false)
+  useLayoutEffect(()=>trackCamera(camera),[camera,trackCamera])
   const [loaded,ready]=useState(false)
   const [showNames,label]=useState(true)
   const [marks,place]=useState<Anchor[]>([])

@@ -12,13 +12,16 @@ function release(){
   old?.request.abort()
   old?.ready.then(pair=>{pair?.image.close();pair?.ids.close()})
 }
-export function hasSection(v:Drawing){
+export function hasSection(v:Drawing,paired=false){
+  // The atlas stores the entire default plane and its region IDs together.
+  // A shifted viewport may also use it up to the native sampling rate.
   return !!v.topic && v.disease===undefined && v.stain==='H&E' && !v.wide && !v.focus &&
-    v.zoom===200 && !v.u && !v.v && v.position===50 && !v.azimuth && v.angle===defaultAngle(v.topic)
+    (v.zoom===200&&!v.u&&!v.v||paired&&v.w*2*W/fieldWidth(v.zoom)<=1440) &&
+    v.position===50 && !v.azimuth && v.angle===defaultAngle(v.topic)
 }
-export function firstSection(v:Drawing) {
-  if(!hasSection(v)){
-    release()
+export function firstSection(v:Drawing,paired=false) {
+  if(!hasSection(v,paired)){
+    if(!paired||!v.topic||current?.name!==v.topic+(v.altered?'-alt':''))release()
     return
   }
   const name=v.topic!+(v.altered?'-alt':'')
@@ -47,10 +50,12 @@ export function projectFirst({image,ids}:Atlas,v:Drawing) {
   const {w,h}=v
   const ctx=new OffscreenCanvas(w,h).getContext('2d',{willReadFrequently:true})!
   const width=2*W*w/fieldWidth(v.zoom),height=width*ids.height/ids.width
+  const scale=w/fieldWidth(v.zoom)
+  const x=(w-width)/2-v.u*scale,y=(h-height)/2-v.v*scale
   function project(bitmap:ImageBitmap,smooth:boolean){
     ctx.imageSmoothingEnabled=smooth
     ctx.clearRect(0,0,w,h)
-    ctx.drawImage(bitmap,(w-width)/2,(h-height)/2,width,height)
+    ctx.drawImage(bitmap,x,y,width,height)
     return ctx.getImageData(0,0,w,h)
   }
   const map=project(ids,false).data

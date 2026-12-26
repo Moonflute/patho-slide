@@ -41,7 +41,7 @@ try{
   await page.goto(url,{waitUntil:'networkidle'})
   await wait('.sh-home .sh-task')
   await page.evaluate(()=>document.fonts.ready)
-  assert.equal(await get('.sh-task').count(),3)
+  assert.equal(await get('.sh-task').count(),4)
   assert.equal(await get('.sh-other button').count(),4)
   assert.equal(await get('.sh-organ[role=group]').count(),18)
   assert.equal(await get('canvas,.ps-pane,dialog').count(),0)
@@ -53,7 +53,7 @@ try{
       assets:list.filter(r=>r.name.includes('/specimens/')).map(r=>r.name.split('/').pop()).sort()}
   })
   console.log('Home on cold local load',downloads)
-  assert.deepEqual(downloads.assets,['home-adenoma.webp','home-kidney.webp','home-mucosa.webp','human-heart.webp'])
+  assert.deepEqual(downloads.assets,['colon-normal-cutaway.webp','home-adenoma.webp','home-kidney.webp','home-mucosa.webp','human-heart.webp'])
   assert.deepEqual(files.filter(f=>/\/wsi\/|\.vol$|\.wasm$|\/assets\/(patho-ui-detail|reading|wsi|caseCatalog|personal|Studio|HumanAtlas|Laboratory|Resident|Browse|Protein|CaseViewer)-/.test(f)),[])
   for(const w of [1920,1280,1221,1130,1021,980,861,820,780,721,720,627,540,410,390,374,360,320]){
     await size(w,Math.max(608,Math.min(w,875)))
@@ -200,7 +200,7 @@ try{
   await route('start')
   await sleepFrame()
   assert.deepEqual(errors,[])
-  console.log('Start, no automatic slide, all seven tasks, search, filters, guide, 18 widths, saved views and return paths passed')
+  console.log('Start, no automatic slide, eight launch options and independent concepts tab, search, filters, guide, 18 widths, saved views and return paths passed')
 }finally{
   if(errors.length)console.log(errors.slice(0,4))
   console.log(page.url(),await get('.sh-filters').first().textContent({timeout:80}).catch(()=>''))

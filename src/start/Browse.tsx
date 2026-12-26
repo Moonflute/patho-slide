@@ -93,6 +93,7 @@ export default function Browse({menu,mode,query,group,filter,go:leave,initial,pr
       </select>}
       <output aria-live="polite">{total}개 항목</output>
       {hint&&<span className="sh-hint">{hint}</span>}
+      {mode==='models'&&(!term||term.model)&&<button title="3D 모형과 절편을 나란히 열기" onClick={()=>go('cut/'+(term?.model||'GI-01'))}>3D 조직 절단<ChevronRight/></button>}
       {mode==='hem'&&<button onClick={()=>go('blood/neutrophil/model')}>혈액도말 3D</button>}
       {mode==='stain'&&<div className="sh-shortcuts"><button onClick={()=>go('panel')}>림프종 11장 비교</button><button onClick={()=>go('start/mol/lab')}>분자검사 판독<ChevronRight/></button></div>}
       <div className="sh-layout" role="group" aria-label="보기 방식">

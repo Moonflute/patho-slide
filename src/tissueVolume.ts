@@ -1,6 +1,6 @@
 import {D,H,W,clamp,section,type Camera,type Cut,type Stain} from './anatomy.ts'
 import {defaultAngle} from './atlasCatalog.ts'
-import {spaceCast} from './volumeView.ts'
+import {cutExtent,spaceCast} from './volumeView.ts'
 import {patterns} from './atlasCatalog.ts'
 import {noise} from './slide.ts'
 import {colonMaterials,dimensions,sampleVolume,type Source,type Volume} from './volumeData.ts'
@@ -310,8 +310,8 @@ export function tissueRenderer(src:Source,volume:Volume){
     const clipping=open&&!mask&&Math.abs(facing)>.00001
     const [cx,cy,cz]=!open||mask?centre:[0,0,0]
     const mark=!open&&!mask&&type!=='blood'&&(view.position!==50||view.azimuth||view.angle!==(colon?0:defaultAngle(src.topic)))
-    const scale=zoom*Math.min(w/(mask?Math.max(1.45,Math.hypot(width,depth)):open?6.4:5.97),
-      h/(mask?Math.max(1.45,Math.hypot(width,height,depth)):open?6.49:type==='kidney'?6.42:6.12))
+    const scale=zoom*Math.min(w/(mask?Math.max(1.45,Math.hypot(width,depth)):open?cutExtent.w:5.97),
+      h/(mask?Math.max(1.45,Math.hypot(width,height,depth)):open?cutExtent.h:type==='kidney'?6.42:6.12))
     const pixels=new Uint8ClampedArray(w*(end-start)*4),ids=new Uint8Array(w*(end-start))
     const kx=nx/(2*W),ky=ny/(2*H),kz=nz/(2*D)
     const dx=ex*kx,dy=ey*ky,dz=ez*kz
