@@ -457,3 +457,6 @@
 .ps-page button {height:25px;width:26px}
 .ps-page span {min-width:43px;text-align:center;font-variant-numeric:tabular-nums}
 .ps-cases{margin-top:6px}
+.ps-model[data-human] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ps-model[data-human] button[title]:not(:last-of-type) {color:var(--deep)}
+.ps-model[data-human] button:last-child:nth-child(odd) {grid-column:1/-1}

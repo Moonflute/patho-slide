@@ -22,7 +22,7 @@
 장기별 학습의 **대장 → 정상 참고**를 선택하면 [횡행결장 점막](https://moonflute.github.io/patho-slide/#slide/mucosa)이 열립니다. 샘의 방향과 표면 성숙을 확인한 다음 왼쪽 슬라이드 목록에서 [관융모샘종](https://moonflute.github.io/patho-slide/#slide/adenoma)의 비교 버튼을 누릅니다. 두 표본의 같은 물리적 범위를 대조하고, 눈금을 보면서 측정합니다. 시야를 옮기고 휠로 확대하거나 Shift와 휠로 회전합니다. 작은 화면에서는 왼쪽 창과 판독 가이드를 필요할 때 엽니다.
 
 - **주석**에서 선 길이·면적·계수와 메모를 관리합니다. 각 위치는 슬라이드 좌표로 저장합니다. 화면 PNG와 기록 JSON·CSV를 내려받을 수 있습니다. PNG 하단에 표본의 출처와 이용 조건을 확인할 링크가 표시됩니다. 공유 링크는 시야의 위치, 배율과 회전을 재현합니다. 환자 정보는 입력하지 마세요.
-- **장기 해부**를 열어 육안 구조를 찾고 **조직 단위**에서 해당 부위의 도해를 살펴봅니다. **절단 실습**은 교육용 모형을 직접 자르는 별도 화면입니다. 전장 슬라이드와 다른 출처의 모형은 같은 환자의 위치로 연동하지 않습니다.
+- **장기 해부**를 열어 육안 구조를 찾고 **조직 단위**에서 해당 부위의 도해를 살펴봅니다. **모의 절단**은 교육용 모형을 직접 자르는 별도 화면입니다. 전장 슬라이드와 다른 출처의 모형은 같은 환자의 위치로 연동하지 않습니다.
 - [림프종 염색 비교](https://moonflute.github.io/patho-slide/#panel)에서 한 증례의 H&E, 면역조직화학 9종, EBER ISH를 최대 네 칸에서 비교합니다. 세 구역을 바꾸고 원본 방향과 유사한 방향을 대조해 보세요. 같은 세포인지, 양성률이나 유전자형은 확인할 수 없습니다. [비교 화면](docs/panel.jpg) · [원자료와 문헌](public/specimens/markers.html) · [재현 절차](scripts/clinical/README.md)
 
 ## 두 시야에서 판독 근거 찾기
@@ -56,6 +56,24 @@
 | [흉부 CT](https://moonflute.github.io/patho-slide/#anatomy/volume/chest) · [기증 뇌](https://moonflute.github.io/patho-slide/#anatomy/volume/brain) · [다평면 화면](docs/mpr.jpg) | 교차선과 3D 위치를 연결해 세 방향으로 관찰. 흉부는 폐 창과 종격동 창, 뇌는 1 mm와 0.4 mm 영상 비교 | 흉부 77개 단면은 13개 분할 영역 내부를 발췌. 기증 뇌는 여러 기증자의 표준화된 평균 영상 |
 | [세포 FIB-SEM](https://moonflute.github.io/patho-slide/#anatomy/cell/33) · [미토콘드리아 화면](docs/mitochondria.jpg) | 원본 흑백 단면 위에 주석을 겹치고 같은 위치의 3D 소기관을 선택 | HeLa와 Jurkat 세포주 6영역의 576개 기준 단면, 22종 주석. 3D 표면은 주석을 평활화한 근사치 |
 
+## 인체 조직의 실제 단면과 3D
+
+[시작 화면](https://moonflute.github.io/patho-slide/)에서 **유방·신장·췌장 → 실제 조직 3D**를 선택합니다. 휴대폰에서는 장기명을 눌러 메뉴를 펼칩니다. **해부 아틀라스**의 장기 목록 위에서도 열 수 있습니다.
+
+[![사람 유방의 KRT8 형광 단면과 추정 표면](docs/tissue.jpg)](https://moonflute.github.io/patho-slide/#anatomy/tissue/lobule)
+
+1. **단면에서 지점을 찍습니다.** 가운데 작은 XY·XZ·YZ 영상을 눌러 같은 위치를 다른 방향에서 봅니다. 아래 깊이 막대·화살표로 앞뒤 단면을 넘기거나 연속 재생합니다.
+2. **입체 영상을 돌립니다.** 3D 표면을 클릭하면 해당 지점으로 단면이 이동합니다. 절단·반대편·절단면 정면 보기로 확인한 뒤 **위치 복사**로 현재 단면 링크를 보관할 수 있습니다.
+3. **관찰 지점을 고릅니다.** 조직마다 다섯 곳에 질문과 해설이 있습니다. 금색 윤곽은 명암으로 찾은 영역이며 실제 세포 경계와 다를 수 있습니다. 십자선 버튼으로 윤곽도 함께 숨길 수 있습니다.
+
+| 표본 | 직접 확인할 부분 |
+|---|---|
+| [유방](https://moonflute.github.io/patho-slide/#anatomy/tissue/lobule) | 광시트 형광에서 밝은 KRT8 상피와 약한 중심 신호를 구분합니다. **상피 고리**와 **최대강도**를 번갈아 켜 보세요. |
+| [신장](https://moonflute.github.io/patho-slide/#anatomy/tissue/tubule) | 개관 전자현미경에서 내강과 세뇨관 상피, 간질을 따라갑니다. 원자료의 Z 간격이 일치하지 않아 XY에서만 거리를 잽니다. |
+| [췌장](https://moonflute.github.io/patho-slide/#anatomy/tissue/acinus) | 방사광 미세 CT의 둥근 영역과 통로를 찾고 [같은 코어의 H&E·인슐린·Ki-67](https://moonflute.github.io/patho-slide/#anatomy/tissue/acinus/stains)을 비교합니다. 다른 절편이므로 각 창의 위치는 따로 맞춥니다. |
+
+선택한 자료만 1.94–4.25 MB 단위로 불러옵니다. [표본 출처와 주의점](https://moonflute.github.io/patho-slide/specimens/tissue.html) · [재현 방법](scripts/sections/README.md)
+
 ## 사구체 여과장벽 실습
 
 [![생쥐 사구체의 연속 전자현미경 단면과 명암으로 계산한 표면](docs/barrier.jpg)](https://moonflute.github.io/patho-slide/#anatomy/barrier/wall)
@@ -79,7 +97,7 @@
 상단 **병리 사전**을 엽니다. 항목을 열지 않고 닫으면 기존 시야가 유지됩니다. 작은 화면에서는 책 아이콘을 누르세요. 모든 판독 설명은 교육용 초안이며 전문의 검토 전입니다.
 
 - [소견 비교 23항목](https://moonflute.github.io/patho-slide/#atlas/read/coad)에서 H&E 표본 두 장을 같은 물리적 폭으로 비교합니다. 시야 1·2와 구조·세포 버튼을 전환해 보고, 해설을 가린 뒤 정상 기준과 감별점을 떠올려 보세요. 별표로 복습할 항목을 이 브라우저에 저장합니다.
-- [3D 모델](https://moonflute.github.io/patho-slide/#atlas/models)의 [미리보기](docs/models.jpg)에서 모형·도해·단면 실습 265개를 찾습니다. 하나의 모델을 사용하는 여러 실습이 포함됩니다.
+- [3D 모델](https://moonflute.github.io/patho-slide/#atlas/models)의 [미리보기](docs/models.jpg)에서 모형·도해·단면 실습 268개를 찾습니다. 하나의 모델을 사용하는 여러 실습이 포함됩니다.
 - [염색·검사](https://moonflute.github.io/patho-slide/#atlas/stain/mmr) 24항목에서 실제 사진 97장을 봅니다. 장기별 비교 84장과 기본 검사 14장 중 같은 식도 사진을 두 곳에서 사용합니다. [식도 장상피화생](https://moonflute.github.io/patho-slide/#atlas/stain/barrett) · [대장 MMR 내부 대조](https://moonflute.github.io/patho-slide/#atlas/stain/mmr/artifact-b~artifact-c) · [신장 반월체](https://moonflute.github.io/patho-slide/#atlas/stain/crescent) · [간 섬유화](https://moonflute.github.io/patho-slide/#atlas/stain/liver) · [폐 분화](https://moonflute.github.io/patho-slide/#atlas/stain/pulmonary) · [유방 HER2 IHC와 FISH](https://moonflute.github.io/patho-slide/#atlas/stain/lobular)를 비교합니다. 확대를 연동해도 사진의 위치는 각각 맞춥니다. 같은 상대 배율이 같은 물리적 크기를 뜻하지 않습니다. [비교 화면](docs/assays.jpg) · [그림 출처](public/specimens/assays.html) · [선별 기준과 재현](scripts/assays/README.md)
 - [기본 검사 사진](https://moonflute.github.io/patho-slide/#atlas/stain/her) 14장에는 판독 주의점이 있습니다. 모의 조직에는 H&E, PAS, Alcian blue, AB–PAS, mucicarmine, Masson trichrome을 적용합니다. 후자의 네 종류는 도구막대의 **특수**에서 고릅니다. 조직 성분의 분포를 단순화한 교육용 표현입니다.
 - [분자기전](https://moonflute.github.io/patho-slide/#atlas/mol/1N8Z)에서 wwPDB 좌표로 만든 구조 14개를 회전·분리합니다. 결합 상태는 실험 좌표를 따르며 재생은 접촉면을 보여 주는 모식 이동입니다. 실제 생체 반응이나 해당 스캔의 유전자 검사를 나타내지 않습니다.
@@ -208,6 +226,7 @@ npm run test:cases
 npm run test:studio
 npm run test:review
 npm run test:barrier
+npm run test:tissue
 npm run test:sources
 npm run test:fields
 npm run test:assays
@@ -229,9 +248,9 @@ npm run test:practical
 npm run test:release
 ```
 
-`npm run test:published`는 첫 화면부터 30개 주요 경로와 출처 페이지 9개를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
+`npm run test:published`는 첫 화면부터 35개 주요 경로와 출처 페이지 10개를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
 
-`npm run bench:cases`는 두 시야를 이동·확대할 때의 갱신 간격과 요청량을, `npm run bench:annotations`는 480개와 2,000개 주석이 쌓인 표본을 움직여 보고, `npm run bench:hematology`는 도말 사진·입체·단면과 골수 시야의 입력 지연과 화면 갱신을 측정합니다.
+`npm run bench:tissue`는 실제 인체 조직의 단면 표시, 입체 회전과 정밀 화면 대기 시간을 측정합니다. `npm run bench:cases`는 두 시야를 이동·확대할 때의 갱신 간격과 요청량을, `npm run bench:annotations`는 480개와 2,000개 주석이 쌓인 표본을 움직여 보고, `npm run bench:hematology`는 도말 사진·입체·단면과 골수 시야의 입력 지연과 화면 갱신을 측정합니다.
 
 브라우저 테스트는 실제 빌드를 임시 HTTP 서버의 `/patho-slide/` 경로에서 실행합니다. 시스템 Chromium이 없으면 `npx playwright install chromium`으로 설치하거나 `CHROMIUM_PATH`로 경로를 지정합니다. 별도 서버 없이 빌드만 하려면 `npm run build`를 사용합니다.
 

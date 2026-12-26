@@ -473,6 +473,18 @@ image. Unmodified source archives are linked from the per-dataset pages.
   https://doi.org/10.5281/zenodo.14933087 via NCI Imaging Data Commons.
   Native JPEG fragments, selected and translated annotation data, CC BY 4.0.
   See specimens/marrow.html for all authors and details of changes.
+- specimens/tissue-*.vol and tissue-*.webp. Human tissue volumes, signal
+  examples, surface previews and whole-core histology excerpts. CC BY 4.0
+  from the BioImage Archive. See specimens/tissue.html for file names,
+  calibration limits, attribution, processing and the related paper.
+  Mammary gland: Oona Paavolainen, Markus Peurla, Emilia Peuhu,
+  Larissa Mourao, Colinda LGJ Scheele, Pia Boström and Pauliina Hartiala.
+  https://doi.org/10.6019/S-BIAD1136 (2024). Cropped, averaged, rescaled.
+  Kidney: Paolo Ronchi. https://doi.org/10.6019/S-BIAD4204 (2026).
+  Cropped overview. The section spacing is uncertain.
+  Pancreas: Lukas Hessel and Gabriel Salg.
+  https://doi.org/10.6019/S-BIAD2917 (2026). Cropped, averaged and rescaled
+  CT. Same-core H&E, insulin and Ki-67 sections resized and converted.
 - specimens/pdb-*, atoms-* and pathways.vol. Selected wwPDB coordinates,
   https://www.wwpdb.org/about/usage-policies, CC0 1.0. See specimens/sculpt.html
   for individual structure authors and citations. Educational interpretation

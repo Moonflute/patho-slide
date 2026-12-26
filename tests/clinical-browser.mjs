@@ -125,7 +125,11 @@ try{
     await layout()
   }
   await byTitle('염색 비교 닫기')
-  await wait('.ps-plate[data-quality=fine]')
+  // A directly opened comparison closes to the task chooser, with no sample chosen.
+  await wait('.sh-task')
+  await route('start')
+  assert.equal(await get('.ps-pane,canvas').count(),0)
+  assert.ok(!files.some(f=>f.includes('/wsi/')||f.endsWith('.vol')))
   assert.deepEqual(errors,[])
   console.log('DLBCL • 11 sections, 4 layouts for questions, retry, maps, trackpad bursts, independent cameras, URLs and 12 viewport widths passed')
 }finally{await close()}

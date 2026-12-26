@@ -1,0 +1,122 @@
+{
+  "lobule": {
+    "origin": [
+      120,
+      100,
+      580
+    ],
+    "nm": [
+      790.5,
+      790.5,
+      800
+    ],
+    "stride": 2,
+    "maximum": 4095,
+    "shape": [
+      480,
+      400,
+      224
+    ],
+    "clipped": 322,
+    "rawSHA256": "d9fafe0149f6a5ab9923c596c482b45600de398d8cb35d1f405abe31ea2bf5f8",
+    "teachingSHA256": "66df04f8b9e81ebc8f11ea46c160a853bb0135472276fba00d81edc4970b5353",
+    "bytes": 1941587,
+    "region": {
+      "box": [
+        [
+          107,
+          152,
+          47
+        ],
+        [
+          30,
+          23,
+          31
+        ]
+      ],
+      "selected": 4691,
+      "components": 1,
+      "sha256": "a7466e3fc97eedd441344149674d6ff8851fcfcd600c31333a30956467d31bca"
+    }
+  },
+  "tubule": {
+    "origin": [
+      936,
+      660,
+      40
+    ],
+    "nm": [
+      500,
+      500,
+      500
+    ],
+    "stride": 1,
+    "maximum": 255,
+    "shape": [
+      288,
+      236,
+      76
+    ],
+    "clipped": 0,
+    "rawSHA256": "9184357596c1f5f1a2aade46bf7dda2c485029cad1f8bc7a3726c4a89f626d51",
+    "teachingSHA256": "9184357596c1f5f1a2aade46bf7dda2c485029cad1f8bc7a3726c4a89f626d51",
+    "bytes": 3200366,
+    "region": {
+      "box": [
+        [
+          37,
+          0,
+          3
+        ],
+        [
+          137,
+          147,
+          73
+        ]
+      ],
+      "selected": 405434,
+      "components": 1,
+      "sha256": "b95a5799dd5713ec7b5758952696290e1ecb2e10413657b8c62bffd170f7e026"
+    }
+  },
+  "acinus": {
+    "origin": [
+      624,
+      736,
+      2908
+    ],
+    "nm": [
+      650,
+      650,
+      650
+    ],
+    "stride": 2,
+    "maximum": 65535,
+    "shape": [
+      456,
+      448,
+      256
+    ],
+    "clipped": 13,
+    "rawSHA256": "1cd43301f87c339951d5960fced70f0e9c0a5f5938bdb76511926658ac1c698b",
+    "teachingSHA256": "38108bbb80cd95d60dd82d102523a16b0fada8251c5ede0de82b56f95cc11f42",
+    "bytes": 4242069,
+    "region": {
+      "box": [
+        [
+          0,
+          40,
+          0
+        ],
+        [
+          228,
+          184,
+          128
+        ]
+      ],
+      "selected": 609953,
+      "components": 7,
+      "sha256": "5cdd272b76c15660c880e0c1fc2ed9d250c6740f2c888f10f6e22131feda8bbf"
+    }
+  }
+}

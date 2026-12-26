@@ -59,7 +59,7 @@
 .sh-select button svg{width:16px;height:16px}
 .sh-shelf{margin-top:23px}
 .sh-organs,.sh-list,.sh-nothing,.sh-browse{border:var(--rule);background:var(--paper)}
-.sh-organ{display:grid;grid-template-columns:12% 18% 20% 20% minmax(0,1fr);align-items:center;padding:0 10px;min-height:48px;row-gap:2px}
+.sh-organ{display:grid;grid-template-columns:11% 16% 18% 27% minmax(0,1fr);align-items:center;padding:0 10px;min-height:48px;row-gap:2px}
 .sh-organ+.sh-organ,.sh-item+.sh-item,.sh-list button+button{border-top:var(--faint)}
 .sh-organ:hover:not(.sh-columns),.sh-item:hover{background:var(--panel)}
 .sh-organ.sh-columns{min-height:33px;background:var(--steel);font-size:12px;font-weight:580;color:var(--dim);border-bottom:var(--rule)}
@@ -70,6 +70,11 @@
 .sh-organ small{font-size:12px;color:var(--dim);font-weight:470}
 .sh-stack{flex-wrap:wrap;column-gap:2px}
 .sh-stack button{color:var(--dim)}
+.sh-stack button.sh-real{color:var(--hot)}
+.sh-organ .sh-anatomy button{padding-inline:6px}
+@media(min-width:721px) and (max-width:945px){
+ .sh-organ .sh-anatomy button{padding-inline:3px;gap:2px;font-size:12px}
+}
 .sh-stack button .lucide{width:15px;height:15px}
 .sh-stack small{padding-inline:10px;color:var(--soft)}
 .sh-stack button+button{position:relative}
@@ -116,7 +121,7 @@
  .sh-launch .sh-task{gap:12px;padding:12px;min-height:142px}
  .sh-caption strong{font-size:16px}
  .sh-caption>span{font-size:12.5px}
- .sh-organ{grid-template-columns:12% 18% 21% 20% 29%}
+ .sh-organ{grid-template-columns:11% 17% 18% 27% 27%}
  .sh-stack button{padding-inline:6px;gap:4px}
  .sh-columns span,.sh-stack small{padding-inline:6px}
  .sh-organ button{font-size:12.5px}
@@ -129,7 +134,7 @@
  .sh-launch .sh-task{grid-template-columns:28% minmax(0,1fr);min-height:146px}
  .sh-home .sh-task>.lucide{display:none}
  .sh-stack button .lucide{display:none}
- .sh-organ{grid-template-columns:12% 18% 20% 19% 31%;padding-inline:4px}
+ .sh-organ{grid-template-columns:11% 17% 19% 27% 26%;padding-inline:4px}
  .sh-other button{gap:9px;padding-inline:12px}
  .sh-other small{font-size:12px}
  .sh-home main.sh-frame{padding-inline:16px}
@@ -146,7 +151,7 @@
  .sh-caption small{font-size:11px}
  .sh-search kbd{display:none}
  .sh-stack{column-gap:0}
- .sh-organ{grid-template-columns:13% 18% 23% 20% 26%}
+ .sh-organ{grid-template-columns:12% 17% 20% 26% 25%}
  .sh-stack button{padding:4px;font-size:12px;white-space:normal;word-break:keep-all;text-align:left}
  .sh-organ .sh-name{font-size:13px;gap:3px;padding-inline:4px}
  .sh-other button{justify-content:flex-start}

@@ -1,8 +1,9 @@
-import {useEffect,useMemo,useRef,useState} from 'react'
+import {aids} from '../sections/aids'
+import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {Box,Focus,Maximize,Minus,Pause,Play,Plus,Slice} from 'lucide-react'
 import {clamp,identity,rotate} from '../molecular/camera'
 import {bar,plane} from './study'
-import {grids,type Vector} from './volumes'
+import {grids,human,type Vector} from './fields'
 import {bounds,initialPose,orientation,project,scaleFor,type Model,type Request} from './raster'
 import {useBox,useGrid,useRaster,useWheel} from './useGrid'
 import {useGestures} from './gestures'
@@ -38,14 +39,18 @@ function Outline({frame,p,w,h,marks}:{frame:Request;p:Vector;w:number;h:number;m
     </g>
   </svg>}
   {mirrored&&<div className="gb-mirror">단면과 좌우 반전</div>}
-  <div className="gb-scale"><i style={{width:t.length}}/>{t.label}</div></>
+  {level!=='tubule'&&<div className="gb-scale"><i style={{width:t.length}}/>{t.label}</div>}</>
 }
 
 export function Surface({grid,p,setPoint,model,marks,change,playing,retry}:Props){
-  const {level,cut,reverse,axis,block}=model
+  const {level,cut,reverse,axis,block,projected}=model
   const node=useRef<HTMLDivElement>(null)
   const {w,h}=useBox(node)
   const [pose,move]=useState(()=>initialPose(level)),[spin,play]=useState(false)
+  useLayoutEffect(()=>{
+    play(false)
+    move(prev=>prev.zoom===1&&prev.pan[0]===0&&prev.pan[1]===0?prev:{...prev,pan:[0,0],zoom:1})
+  },[model.trace])
   const spec=useMemo(()=>({...model,...pose}),[model,pose])
   const {canvas,shown,pick}=useRaster(grid,spec,w,h,spin||playing&&cut)
   const loading=!shown
@@ -94,8 +99,8 @@ export function Surface({grid,p,setPoint,model,marks,change,playing,retry}:Props
   })
   return <section className="gb-section gb-volume">
     <div className="gb-sub">
-      <b>{block?'3D 원자료 블록':'3D 추정 표면'}</b>
-      <button title="원자료 블록 표시" aria-pressed={block} onClick={()=>change({block:!block})}><Box/>블록</button>
+      <b>{model.trace&&human(level)?aids[level].title+' · 추정':projected?'최대강도 투영':block?'3D 영상 블록':'3D 추정 표면'}</b>
+      <button title="원자료 블록 표시" aria-pressed={block} onClick={()=>change({block:!block,projected:false,trace:false})}><Box/>블록</button>
       <button title="자동 회전" disabled={loading} onClick={()=>play(!spin)} aria-pressed={spin}>{spin?<Pause/>:<Play/>}</button>
       <div className="gb-gap"/>
       <button title="입체 축소" onClick={()=>zoom(.8)} disabled={pose.zoom<=.45}><Minus/></button>
@@ -112,15 +117,20 @@ export function Surface({grid,p,setPoint,model,marks,change,playing,retry}:Props
         else return
         play(false);e.preventDefault()
       }}>
-      <canvas ref={canvas} aria-label="전자현미경 3D 재구성"/>
+      <canvas ref={canvas} aria-label={human(level)?'인체 조직 3D 재구성':'전자현미경 3D 재구성'}/>
       {shown&&!!w&&!!h&&<Outline frame={shown} p={p} w={w} h={h} marks={marks}/>}
       {grid.error?<button className="gb-retry" onClick={retry}>3D 다시 열기</button>:
         loading&&<div className="ha-wait">{grid.raw?'3D 준비 중…':'원자료 읽는 중…'}</div>}
       <div className="gb-float">{Math.round(pose.zoom*100)}%</div>
     </div>
     <div className="gb-sub gb-views">
+      {human(level)?<>
+        <button title="앞쪽에서 보기" onClick={()=>face(identity())}>앞면</button>
+        <button title="옆쪽에서 보기" onClick={()=>face(rotate(identity(),Math.PI/2,0))}>옆면</button>
+      </>:<>
       <button title="내강을 내려다본 시점" onClick={()=>face(rotate(identity(),-.27,1.25,-.08))}>내강 쪽</button>
       <button title="발돌기를 올려다본 시점" onClick={()=>face(rotate(identity(),.29,-1.21,-.12))}>발돌기 쪽</button>
+      </>}
       <div className="gb-gap"/>
       <button title="현재 단면에서 자르기" aria-pressed={cut} onClick={()=>{
         if(!cut)change({cut:true,reverse:pose.matrix[axis+6]<0})

@@ -1,3 +1,4 @@
+import {series as tissueStudies,tissuePath,tissueTitle} from './sections/directory.ts'
 import {photo,sets,sequence} from './serial/library.ts'
 import {modelList} from './atlasIndex.ts'
 import {specimens} from './sculptCatalog.ts'
@@ -9,7 +10,7 @@ import {gridFor,labels} from './human/em.ts'
 
 import {families,directory,poster as smear} from './blood/directory.ts'
 
-export const categories=['전체','장기 해부','세포 EM','혈액도말','연속 단면','조직 도해','정밀 해부','장기·병변','세포·조직','대장 기초']
+export const categories=['전체','장기 해부',tissueTitle,'세포 EM','혈액도말','연속 단면','조직 도해','정밀 해부','장기·병변','세포·조직','대장 기초']
 export type ModelEntry={id:string;name:string;type:string;source:string;poster:string;path:string;description:string;search:string;topic:string}
 
 const grossModels:ModelEntry[]=organs3d.map(m=>({
@@ -38,6 +39,11 @@ const barrier:ModelEntry={id:'barrier',name:'사구체 여과장벽',topic:'GU-0
   source:'CellMap · 생쥐 FIB-SEM',poster:'./specimens/barrier.webp',path:'anatomy/barrier',
   description:'전자현미경 · 세 시야와 추정 표면',
   search:'GU-01 신장 내피 창 기저막 여과틈새 발세포 발돌기 혈관벽 전자현미경 glomerular filtration barrier kidney podocyte GBM'}
+const measured:ModelEntry[]=tissueStudies.map(s=>({
+  id:'tissue-'+s.id,name:s.name,topic:s.topic,type:tissueTitle,source:'BioImage Archive · 사람 조직',
+  description:s.method+' · 다평면과 3D',path:tissuePath(s.id),poster:'./specimens/tissue-'+s.id+'.webp',
+  search:s.topic+' '+s.search+' 실제 연속 단면 실측 인체 조직 '+s.method
+}))
 const optical:ModelEntry[]=sets.map(group=>{
   const list=sequence(group.id),high=list.filter(f=>f.box).length
   return {id:'series-'+group.id,name:group.title,type:'연속 단면',source:'광학현미경 · Roy 외',topic:group.study,
@@ -59,8 +65,8 @@ export function catalogue(topics:Topic[]):ModelEntry[]{
         m.id==='L-06'?'neutrophil eosinophil basophil 호중구 호산구 호염기구':'' ].join(' ')}
   })
   // Give each imaging scale a visible entry without duplicating any model.
-  const all=[...grossModels,...cells,barrier,...blood,...slices,...optical,...diagrams,...lab]
-  const pick=['gross-heart','barrier','em-33','series-colon','blood-neutrophil','gross-large-intestine','unit-kidney-renal-corpuscle','chest','L-06','gross-kidney','em-37','gross-lung-ct','brain','em-16','gross-brain']
+  const all=[...grossModels,...cells,barrier,...measured,...blood,...slices,...optical,...diagrams,...lab]
+  const pick=['gross-heart','tissue-lobule','barrier','em-33','tissue-tubule','series-colon','blood-neutrophil','tissue-acinus','gross-large-intestine','unit-kidney-renal-corpuscle','chest','L-06','gross-kidney','em-37','gross-lung-ct','brain','em-16','gross-brain']
   const priority=(id:string)=>{const i=pick.indexOf(id);return i<0?pick.length:i}
   return all.sort((a,b)=>priority(a.id)-priority(b.id))
 }

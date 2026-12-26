@@ -1,4 +1,4 @@
-// Orthographic renderer for the CellMap glomerular EM fields. Coordinates
+// Orthographic renderer for calibrated microscopy and CT fields. Coordinates
 // address voxel centres. The cut faces read the original volume directly.
 // Everything else is an intensity surface for spatial orientation, not a
 // traced or classified cell model. Freestanding wasm32, one field per worker.
@@ -25,7 +25,7 @@ static inline float inv(float x){return absf(x)<1.e-8f?1.e8f:1.f/x;}
 static inline float lane(V p,int a){return a==0?p.x:a==1?p.y:p.z;}
 static inline void set(V &p,int a,float t){if(a==0)p.x=t;else if(a==1)p.y=t;else p.z=t;}
 
-static int W,H,D,P,Xtiles,Ytiles;
+static int W,H,D,P,Xtiles,Ytiles,material;
 static V limit;
 // Volume memory layout: immutable original, working surface and block minima.
 static B *raw,*smooth,*minimum;
@@ -48,7 +48,8 @@ static void blurOther(const B *src,B *dst,int n,int stride){
       for(int j=0;j<stride;j++)dst[d+j]=B((src[a+j]+2*src[d+j]+src[c+j]+2)>>2);
     }
 }
-extern "C" U prepare(int w,int h,int d,int passes){
+extern "C" U prepare(int w,int h,int d,int passes,int kind){
+  material=kind;
   W=w;H=h;D=d;P=w*h;
   limit=V{float(w-1),float(h-1),float(d-1)};
   raw=(B*)(start()+64);
@@ -63,6 +64,11 @@ extern "C" U prepare(int w,int h,int d,int passes){
     blurOther(two,one,D,P);
     src=one;
   }
+  // For transmitted EM a dark signal bounds the rendered surface. In
+  // fluorescence and phase contrast use a bright signal. Preserve raw
+  // display values in both cases, including those on exposed cut faces.
+  if(material==1||material==3)
+    for(int i=0;i<P*d;i++)smooth[i]=255-smooth[i];
   // Include the next sample on each positive face for trilinear sampling.
   // This conservative bound is independent of the chosen intensity.
   Xtiles=(W+7)/8;Ytiles=(H+7)/8;
@@ -137,10 +143,67 @@ static void shade(int w,int h,float zoom,U *color,const float *depth,const Shade
   }
 }
 
+// Sample every crossed native plane of the dominant axis. This is exact
+// for axis-aligned projections. At oblique angles interpolate only between
+// the four recorded samples of that plane. The pick remains on that plane.
+template<int axis,bool fine>
+static inline int projection(V o,V dir,float near,float far,float &best){
+  constexpr int a=(axis+1)%3,b=(axis+2)%3;
+  const int stride[]={1,W,P};
+  const int w=stride[a],h=stride[b];
+  const float xa=lane(limit,a),yb=lane(limit,b);
+  const float dz=lane(dir,axis),phase=lane(o,axis)+near*dz;
+  const int step=dz>0?1:-1;
+  int layer=step>0?int(__builtin_ceilf(phase-.0002f)):int(__builtin_floorf(phase+.0002f));
+  layer=int(bound(float(layer),lane(limit,axis)));
+  float t=(layer-lane(o,axis))/dz;
+  if(t>far+.0003f){
+    const V q=clip(o+dir*near);
+    best=sample(raw,q);
+    return nearest(q);
+  }
+  const int skip=fine?1:3;
+  const float dt=step*skip/dz;
+  const int n=1+int((far+.0003f-t)/dt);
+  const int cap=1+(step>0?int(lane(limit,axis))-layer:layer)/skip;
+  const int count=n<cap?n:cap;
+  const float dx=lane(dir,a)*dt,dy=lane(dir,b)*dt;
+  float x=lane(o,a)+lane(dir,a)*t,y=lane(o,b)+lane(dir,b)*t;
+  // Use fixed-point for the inner loop. Positions advance with 20
+  // fractional bits. Ten are retained per interpolation weight, keeping
+  // the products of 8-bit observations within signed 32-bit precision.
+  constexpr int one=1<<20,half=one/2;
+  int ix=int(x*one),iy=int(y*one),sx=int(dx*one),sy=int(dy*one);
+  const int xmax=int(xa)*one,ymax=int(yb)*one;
+  int hit=0,peak=-1,offset=layer*stride[axis];
+  for(int i=0;i<count;i++,ix+=sx,iy+=sy,offset+=step*skip*stride[axis]){
+    int u=ix<0?0:(ix>=xmax?xmax-1:ix),v=iy<0?0:(iy>=ymax?ymax-1:iy);
+    int intensity;
+    if(fine){
+      const B* r=raw+offset+(u>>20)*w+(v>>20)*h;
+      const int a=((u&(one-1))+512)>>10,b=((v&(one-1))+512)>>10;
+      const int l=1024*r[0]+a*(r[w]-r[0]),m=1024*r[h]+a*(r[h+w]-r[h]);
+      intensity=1024*l+b*(m-l);
+    }else intensity=raw[offset+((u+half)>>20)*w+((v+half)>>20)*h]*one;
+    if(intensity>peak){
+      peak=intensity;
+      hit=offset+((u+half)>>20)*w+((v+half)>>20)*h;
+      if(peak>=255*one)break;
+    }
+  }
+  best=peak*(1.f/one);
+  return hit;
+}
+
 template<bool fine> static void draw(U pointer,int w,int h,int axis,int slice,int reverse,int mode,int y0,int y1){
   const float *cam=(float*)start();
   V right{cam[0],cam[1],cam[2]},down{cam[3],cam[4],cam[5]},dir{cam[6],cam[7],cam[8]};
   const float zoom=cam[9],threshold=cam[10],black=cam[11],gain=cam[12];
+  // Trace in voxel space, with camera coordinates in XY pixel units.
+  // The breast light sheet has unequal in-plane and axial spacing.
+  const float zScale=cam[15];
+  V rightAxis=right,downAxis=down,viewAxis=dir;
+  right.z/=zScale;down.z/=zScale;dir.z/=zScale;
   V inverse{inv(dir.x),inv(dir.y),inv(dir.z)};
   V origin=limit*.5f,lo{},hi=limit;
   if(axis>=0){
@@ -165,6 +228,16 @@ template<bool fine> static void draw(U pointer,int w,int h,int axis,int slice,in
          !slab(o.z,inverse.z,lo.z,hi.z,near,far))continue;
       float t=near;
       V p=clip(o+dir*t);
+      if(mode==2){
+        const float ax=absf(dir.x),ay=absf(dir.y),az=absf(dir.z);
+        float best=-1.f;
+        int hit=ax>=ay&&ax>=az?projection<0,fine>(o,dir,near,far,best):
+                ay>=az?projection<1,fine>(o,dir,near,far,best):projection<2,fine>(o,dir,near,far,best);
+        const float l=bound((best-black)*gain,255);
+        pixels[q]=rgb(.24f*l+l*l*.0021f,l,.68f*l+.0008f*l*l);
+        hits[q]=hit+1;
+        continue;
+      }
       // A complete block face or an exposed edge of tissue on a cut.
       if(mode||sample(smooth,p)<=threshold){
         float lum=bound((sample(raw,p)-black)*gain,255);
@@ -197,7 +270,11 @@ template<bool fine> static void draw(U pointer,int w,int h,int axis,int slice,in
             p=clip(o+dir*t);
           }
           V n=normal(p,fine?1.65f:2.2f);
-          float nx=dot(n,right),ny=dot(n,down),nz=bound(-dot(n,dir),1);
+          if(zScale!=1.f){
+            n.z/=zScale;
+            n=n*(1.f/__builtin_sqrtf(dot(n,n)+.0001f));
+          }
+          float nx=dot(n,rightAxis),ny=dot(n,downAxis),nz=bound(-dot(n,viewAxis),1);
           float key=bound(-nx*.445f-ny*.56f+nz*.696f,1);
           float fill=bound(.72f*nx+.27f*ny+.64f*nz,1);
           float gloss=bound(-.242f*nx-.303f*ny+.922f*nz,1);
@@ -206,7 +283,10 @@ template<bool fine> static void draw(U pointer,int w,int h,int axis,int slice,in
           float ambient=1-distance*.26f;
           float light=ambient*(54+126*key+28*nz);
           float shine=38*gloss+23*fill;
-          pixels[q]=rgb(light*1.06f+shine,light*.95f+shine+4,light*.82f+shine+fill*10+8);
+          if(material==1)pixels[q]=rgb(.75f*light+shine,.99f*light+shine+8,.86f*light+shine+7);
+          else if(material==2)pixels[q]=rgb(1.05f*light+shine+3,.81f*light+shine,.77f*light+shine+8);
+          else if(material==3)pixels[q]=rgb(light*1.06f+shine,light*.92f+shine,light*.72f+shine+3);
+          else pixels[q]=rgb(light*1.06f+shine,light*.95f+shine+4,light*.82f+shine+fill*10+8);
           hits[q]=nearest(p)+1;
           depth[q]=t;
           if(fine)shading[q]={I(126*nx),I(126*ny),I(126*nz),1};

@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowLeftRight,BookOpenText,Box,Check,ChevronRight,Crosshair,Dna,ExternalLink,Eye,EyeOff,FlaskConical,Link2,Link2Off,LocateFixed,Microscope,NotebookPen,RotateCcw,ScanSearch,Trash2} from 'lucide-react'
 import {readings} from '../reading'
+import {tissueFor,tissuePath} from '../sections/directory'
 import {forScan} from '../human/route'
 import {studies} from '../clinical/directory'
 import {start,type View} from '../clinical/photoView'
@@ -22,7 +23,7 @@ export default function CaseViewer({id,tail,link,jump,go}:Props){
   const course=findCase(id)!,study=cases[id]
   const read=chapters[course.organ][1]
   const entry=readings.find(r=>r.key===read)!
-  const model=forScan(read)
+  const model=forScan(read),volume=tissueFor(model)
   const pair=useMemo(()=>parsePair(id,tail),[id,tail])
   const options=useMemo(()=>choicesFor(id),[id])
   const [focus,select]=useState<Slot>(0)
@@ -165,6 +166,7 @@ export default function CaseViewer({id,tail,link,jump,go}:Props){
       <div className="rb-buttons dx-jumps">
         <button onClick={()=>jump('read',entry.key)}><Microscope/>전장 소견 비교</button>
         {model&&<button onClick={()=>go('anatomy/'+model)}><Box/>장기 해부</button>}
+        {volume&&<button onClick={()=>go(tissuePath(volume.id))}><ScanSearch/>인체 조직 3D</button>}
         {course.organ==='kidney'&&<button onClick={()=>go('anatomy/barrier')}><ScanSearch/>사구체 EM</button>}
         {course.organ==='pancreas'&&<button onClick={()=>go('anatomy/series/pancreas')}>연속 절편</button>}
         {extras.map(e=><button key={e.id} onClick={()=>jump('stain',e.id)}><FlaskConical/>{e.title}</button>)}

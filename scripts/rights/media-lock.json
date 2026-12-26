@@ -679,6 +679,21 @@
     "by/4.0",
     "2b20fba6d1ee7d98cd0892248128c6286df9da6f9e1c6d4791453bd40f6df19a"
   ],
+  "tissue-lobule": [
+    2,
+    "by/4.0",
+    "aa72cf9ef5e7eecc62e9c43a8054d9bfd1a05ffd84f302163ec2ff1d14d6baff"
+  ],
+  "tissue-tubule": [
+    2,
+    "by/4.0",
+    "24dd1209b985dea3dd198b87c0309f78a12c44f907b32da564fbf8979931c57f"
+  ],
+  "tissue-acinus": [
+    5,
+    "by/4.0",
+    "218821d07afb8866a2987ea8318508bbd4a93af36fe4dc8aa55bec4e3007a935"
+  ],
   "barrier": [
     4,
     "by/4.0",

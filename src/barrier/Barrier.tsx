@@ -1,5 +1,6 @@
+import {FieldGuide} from './FieldGuide'
 import {useEffect,useMemo,useRef,useState} from 'react'
-import {ArrowRight,Box,ChevronLeft,ChevronRight,Copy,Crosshair,Eye,EyeOff,FlaskConical,Microscope,RotateCcw} from 'lucide-react'
+import {ArrowRight,Box,Copy,Crosshair,FlaskConical,Microscope,RotateCcw} from 'lucide-react'
 import {clamp} from '../molecular/camera'
 import {grids,type Level,type Vector} from './volumes'
 import {type Model,type Axis} from './raster'
@@ -24,11 +25,10 @@ function Workspace({level,start,link,go,cache,via,save}:Props&{
   const [axis,select]=useState(opening.axis)
   const [nm,anchor]=useState(via?.nm??physical(level,opening.p))
   const p=locate(level,nm)??opening.p
-  const grid=grids[level],lesson=lessons[level],n=lesson.sites.length
+  const grid=grids[level],lesson=lessons[level]
   const [tab,show]=useState(via?.tab??'image')
   const [focus,reframe]=useState(0),[smooth,interpolate]=useState(true)
   const [at,mark]=useState(-1),[blind,hide]=useState(false)
-  const landmark=lesson.sites[at]
   const [tone,windowing]=useState(0),[threshold,tune]=useState(lesson.density)
   const [cut,clip]=useState(false),[reverse,flip]=useState(false),[block,fill]=useState(false)
   const [marks,outline]=useState(true),[running,play]=useState(false)
@@ -140,26 +140,12 @@ function Workspace({level,start,link,go,cache,via,save}:Props&{
       </div>
     </div>
     <footer className="gb-foot">
-      <article>
-        <div className="gb-guide">
-          <b>관찰 지점</b>
-          <button title="이전 관찰 지점" onClick={()=>guide(at<=0?n-1:at-1)}><ChevronLeft/></button>
-          <select aria-label="여과장벽 관찰 지점" value={at} onChange={e=>guide(+e.target.value)}>
-            <option value={-1}>자유 탐색 · {n}곳</option>
-            {lesson.sites.map((s,i)=><option key={s.label} value={i}>{i+1}{blind?'번 지점':'　'+s.label}</option>)}
-          </select>
-          <button title="다음 관찰 지점" onClick={()=>guide((at+1)%n)}><ChevronRight/></button>
-          <button title="설명 가리고 복습" aria-pressed={blind} onClick={()=>{hide(!blind);if(!landmark)guide(0)}}>
-            {blind?<Eye/>:<EyeOff/>}{blind?'해설':'가리기'}
-          </button>
-          {landmark&&!blind&&<small>{landmark.term}</small>}
-        </div>
-        <p>{!landmark?lesson.intro:blind?landmark.question:landmark.read}</p>
-      </article>
+      <FieldGuide name="여과장벽" {...{lesson,at,guide,blind,hide}}/>
       <aside>
         <b>사람 신장과 비교 <span>별도 표본</span></b>
         <div>
-          <button onClick={()=>link('kidney')}><Box/>신장 해부</button>
+          <button onClick={()=>link('tissue/tubule')}><Box/>세뇨관 3D</button>
+          <button onClick={()=>link('kidney')}>해부</button>
           <button onClick={()=>go('slide/kidney')}><Microscope/>H&amp;E</button>
           <button onClick={()=>go('atlas/stain/membrane')}><FlaskConical/>기저막</button>
           <button onClick={()=>go('atlas/stain/crescent')}>반월체<ArrowRight/></button>

@@ -20,6 +20,11 @@ const routes=[
   ['atlas/mol/2HYY/compare/2','.ma-two canvas[data-quality=fine]',2],
   ['atlas/mol/2GQG/pathway/4/variant','.mc-stage canvas[data-stage="4"][data-condition=alternate][data-quality=fine]'],
   ['anatomy/cell/33','.ha-render[data-model=em-33] canvas[data-quality=fine]'],
+  ['anatomy/list','.ha-grid button b',48],
+  ['anatomy/tissue/lobule','.gb-work[data-level=lobule] .gb-solid canvas[data-quality=fine]'],
+  ['anatomy/tissue/tubule','.gb-work[data-level=tubule] .gb-solid canvas[data-quality=fine]'],
+  ['anatomy/tissue/acinus','.gb-work[data-level=acinus] .gb-solid canvas[data-quality=fine]'],
+  ['anatomy/tissue/acinus/stains','.td-field[data-state=ready]',2],
   ['anatomy/barrier/wall','.gb-volume canvas[data-quality=fine]'],
   ['anatomy/series/colon','.ss-right canvas[data-quality=fine]'],
   ['anatomy/volume/chest','.mp-panels[data-study=chest] .mp-ray canvas[data-quality=fine]'],
@@ -76,6 +81,9 @@ try{
   assert.ok((await page.goto(url+'specimens/cases.html')).ok())
   assert.equal(await page.locator('article[id]').count(),21)
   assert.equal(await page.locator('article li[id]').count(),93)
+  assert.ok((await page.goto(url+'specimens/tissue.html')).ok())
+  assert.equal(await page.locator('article[id]').count(),3)
+  assert.match(await page.locator('#tubule').innerText(),/2.461632/)
   assert.ok((await page.goto(url+'specimens/barrier.html')).ok())
   assert.match(await page.locator('body').textContent(),/janelia.24164004.v1/)
   assert.ok((await page.goto(url+'wsi/collections.html')).ok())
@@ -88,6 +96,8 @@ try{
   assert.equal(await page.locator('tbody tr:visible').getAttribute('data-term'),'by/3.0')
   await search.fill(url+'specimens/cases/papck.webp')
   await page.locator('#case-8606058').waitFor()
+  await search.fill('tissue-insulin.webp')
+  await page.locator('#tissue-acinus').waitFor()
   await search.fill('barrier-slit.vol')
   await page.locator('#barrier').waitFor()
   await search.fill('10.18632/oncotarget.10291')

@@ -35,6 +35,8 @@ const dictionary:Row[]=sections.flatMap(s=>s.rows.map(row=>{
 const exercises:Row[]=topics.map(t=>({key:'lab-'+t.id,id:'lab',type:t.id,category:'기초 실습',
   title:t.name,note:t.structures,index:normalize([t.id,t.name,t.english,t.structures,t.task].join(' ')),path:t.id,icon:LibraryBig}))
 const extras:Row[]=[
+  {key:'core',id:'stain',type:'같은 코어',category:'염색·검사',title:'췌장 · 기증 조직의 염색 3종',note:'H&E · 인슐린 · Ki-67 · 미세 CT',path:'anatomy/tissue/acinus/stains',icon:Microscope,
+    index:normalize('췌장 이자 기증 췌도 인슐린 베타세포 pancreas pancreatic islet insulin ki67 Ki-67 H&E 미세CT SRµCT 면역염색 IHC')},
   {key:'panel',id:'stain',type:'연속 검사',category:'염색·검사',title:'림프종 · 11장 비교',note:'같은 증례의 H&E, 면역염색, EBER ISH',path:'panel',icon:Box,
     index:normalize('DLBCL lymphoma 림프종 11장 비교 H&E 면역염색 EBV EBER ISH BCL2 CD20 BCL6 Ki67 MUM1 TP53')},
   {key:'practice',id:'practice',type:'자가 학습',category:'판독 연습',title:'표본명 가리고 풀기',note:'관찰 근거와 감별을 기록하고 복습합니다.',path:'slide/practice',icon:GraduationCap,

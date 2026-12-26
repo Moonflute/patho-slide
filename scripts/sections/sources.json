@@ -1,0 +1,103 @@
+{
+  "lobule": {
+    "id": "S-BIAD1136",
+    "doi": "10.6019/S-BIAD1136",
+    "title": "3D light sheet microscopy imaging of cleared human mammary gland terminal ductal lobular unit",
+    "authors": [
+      "Oona Paavolainen",
+      "Markus Peurla",
+      "Emilia Peuhu",
+      "Larissa Mourao",
+      "Colinda LGJ Scheele",
+      "Pia Boström",
+      "Pauliina Hartiala"
+    ],
+    "release": "2024-09-22",
+    "checked": "2026-12-26",
+    "license": "CC BY 4.0",
+    "study": "https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD1136",
+    "root": "https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/136/S-BIAD1136/Files/",
+    "file": "image_54.tif",
+    "bytes": 2902700838,
+    "header": {
+      "bytes": 24576,
+      "sha256": "a185575509b1c249a7fc0c1c122460919742f73e60c21ed0bf6e0876aa17be80"
+    },
+    "sampling": [
+      0.7905,
+      0.7905,
+      0.8
+    ]
+  },
+  "tubule": {
+    "id": "S-BIAD4204",
+    "doi": "10.6019/S-BIAD4204",
+    "title": "iSBEM: An Open-Source Workflow for Automated ROI Targeting in Volume Electron Microscopy (targeting of immune cells in human kidney biopsy)",
+    "authors": [
+      "Paolo Ronchi"
+    ],
+    "release": "2026-11-15",
+    "checked": "2026-12-26",
+    "license": "CC BY 4.0",
+    "study": "https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD4204",
+    "root": "https://ftp.ebi.ac.uk/pub/databases/biostudies/S-BIAD/204/S-BIAD4204/Files/",
+    "file": "Kidney_slice14/ov000-500.tif",
+    "bytes": 386702299,
+    "sha256": "f0f79e2d5c86e3d101fe29fa5eaca89795a63225a101a9a33e43e2a6f5746e02",
+    "overviewNm": [
+      500,
+      500,
+      500
+    ],
+    "imagejZ": 2.46163206380113
+  },
+  "acinus": {
+    "id": "S-BIAD2917",
+    "doi": "10.6019/S-BIAD2917",
+    "title": "Synchrotron X-ray Data of normal and diabetic Human Pancreas Tissue and Islet Segmentation Model",
+    "authors": [
+      "Lukas Hessel",
+      "Gabriel Salg"
+    ],
+    "release": "2026-02-10",
+    "checked": "2026-12-26",
+    "license": "CC BY 4.0",
+    "study": "https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD2917",
+    "root": "https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/917/S-BIAD2917/Files/",
+    "folder": "P_6/P_6_10/P_6_10_2/raw_data/",
+    "paper": "10.1038/s41597-026-08613-1",
+    "layer": "https://webknossos.embl-hamburg.de/data/datasets/6931b1260100006c39edaff3/layers/xray/data",
+    "files": [
+      {
+        "path": "X-Ray_tomography/slice_3036.tiff",
+        "name": "raw3036.tiff",
+        "bytes": 4569282,
+        "sha256": "cdfbdde083dc037c6187bccd410869773fb5ba9652adf48364992fbc2f9eaa56"
+      },
+      {
+        "path": "X-Ray_tomography/slice_4034.tiff",
+        "name": "raw4034.tiff",
+        "bytes": 4471802,
+        "sha256": "a579046ab45a202c6bcfe0706ad002bc64016e808a6d3666538cc6a95cd19861"
+      },
+      {
+        "path": "histology/HE_1.tif",
+        "name": "core-HE-1.tif",
+        "bytes": 77168912,
+        "sha256": "fb063fb347ed4fb55b201da9a72b9c008008c1ce3f5b6602b07f5e32e34d71c6"
+      },
+      {
+        "path": "histology/Insulin_1.tif",
+        "name": "core-Insulin-1.tif",
+        "bytes": 87920912,
+        "sha256": "5c27d07731b5f8072de46f4b77a069e95213fd8d975a6361da4dfacffbb61f4b"
+      },
+      {
+        "path": "histology/KI67_1.tif",
+        "name": "core-KI67-1.tif",
+        "bytes": 85967120,
+        "sha256": "7bc5ff43762c2e80b7e76d9bd8df9f15d495f919e66437633490d80434776bbd"
+      }
+    ]
+  }
+}

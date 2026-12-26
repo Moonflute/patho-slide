@@ -118,7 +118,7 @@ try{
   await wait('.sh-home')
   assert.equal(await search.inputValue(),'')
   const modes=['slides','pairs','models','stain','hem','mol']
-  const counts=[45,62,265,25,66,14]
+  const counts=[45,62,268,26,66,14]
   for(const [i,m] of modes.entries()){
     if(i<3)await get('.sh-'+m).click()
     else await get('.sh-other button').nth(i-3).click()

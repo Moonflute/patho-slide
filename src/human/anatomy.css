@@ -110,13 +110,13 @@ dialog.ha-atlas[open] {position:fixed;inset:0;margin:auto;width:min(96vw,1610px)
 .ha-source span:first-child {text-align:left;text-overflow:ellipsis;overflow:hidden}
 .ha-switch {display:none}
 .ha-shelf {display:flex;flex-direction:column;min-height:0}
-.ha-catalog-head {gap:7px;padding:0 10px;border-bottom:1px solid var(--line)}
+.ha-catalog-head {flex:none;gap:7px;padding:0 10px;border-bottom:1px solid var(--line)}
 .ha-catalog-head label {width:min(380px,40vw)}
 .ha-catalog-head>span {margin-left:auto}
-.ha-grid {background:var(--steel);overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;align-content:start;padding:12px}
-.ha-grid button {background:var(--paper);border:1px solid var(--hairline);display:grid;align-content:start;justify-content:stretch;align-items:start;gap:3px;padding-bottom:9px;overflow:hidden;text-align:left}
+.ha-grid {background:var(--steel);overflow-y:auto;display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;align-content:start;padding:12px}
+.ha-grid button {background:var(--paper);border:1px solid var(--hairline);display:grid;align-content:start;justify-content:stretch;align-items:start;gap:3px;padding:0 0 9px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;text-align:left}
 .ha-grid img {object-fit:contain;width:100%;height:149px;background:radial-gradient(ellipse at 45% 43%,#4f585f,#232934);margin-bottom:5px}
-.ha-grid button b,.ha-grid button span {padding:0 9px;white-space:normal}
+.ha-grid button b,.ha-grid button span {padding:0 9px;white-space:normal;overflow-wrap:anywhere}
 .hu-grid img {background:#fff}
 .ha-grid span {font-size:11.5px;color:var(--dim);white-space:normal}
 @media(max-width:1080px){
@@ -213,4 +213,36 @@ dialog.ha-atlas[open] {position:fixed;inset:0;margin:auto;width:min(96vw,1610px)
   .ha-quiz.ha-mode-parts {padding-left:34%}
   .ha-quiz.ha-mode-parts .ha-parts {width:34%}
   .ha-quiz .ha-hint,.ha-quiz.ha-mode-parts .ha-challenge p {display:none}
+}
+.ha-top .td-library {width:155px;flex:none;color:var(--deep);font-weight:600}
+@media(min-width:701px){
+  .ha-top .td-more {display:none}
+}
+@media(max-width:700px){
+  .ha-top>button.ha-collection {display:none}
+  .ha-top .td-library {width:clamp(133px,44%,195px)}
+  .ha-top select:not(.td-library) {min-width:0}
+}
+.ha-specimens {display:flex;align-items:center;flex:none;padding:6px 12px;margin:0;gap:7px;background:var(--paper);border-bottom:1px solid var(--hairline)}
+.ha-specimens b {font-weight:600;margin-right:6px}
+.ha-specimens button {display:inline-flex;align-items:center;border:1px solid var(--hairline);background:var(--panel);min-height:29px;padding:2px 8px;font-size:12px;color:var(--deep)}
+.ha-specimens button span {color:var(--dim)}
+.ha-grid button:hover {border-color:var(--edge)}
+.ha-grid>p {grid-column:1/-1}
+@media(max-width:700px) {
+  .ha-specimens {padding:5px 7px;font-size:12px;gap:4px}
+  .ha-specimens b {margin-right:3px}
+  .ha-specimens button {gap:4px;flex:1;padding:2px 4px;justify-content:center}
+  .ha-specimens button span {display:none}
+}
+@media(max-width:365px) {
+  .ha-specimens .lucide {display:none}
+  .ha-catalog-head button {padding-inline:4px;font-size:12px}
+  .ha-catalog-head select {max-width:96px;font-size:12px}
+}
+.ha-top .ha-collection .ha-long {display:contents}
+@media(max-width:700px) {
+  .ha-top[data-shelf=true] button.ha-collection {display:inline-flex;align-items:center;justify-content:center;gap:1px;flex:1;text-align:center;min-width:44px;padding-inline:2px}
+  .ha-top[data-shelf=true] .td-library {width:34%}
+  .ha-top[data-shelf=true] button.ha-collection :is(svg,.ha-long) {display:none}
 }

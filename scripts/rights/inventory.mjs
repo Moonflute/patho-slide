@@ -10,6 +10,7 @@ import {chapters} from '../../src/cases/topics.ts'
 import {observations} from '../../src/cases/observations.ts'
 import {pairFor,scans} from '../../src/wsi.ts'
 import {organs3d,origin} from '../../src/human/atlas.ts'
+import {series as tissueSeries} from '../../src/sections/directory.ts'
 import {cellFields} from '../../src/human/cellLinks.ts'
 import {units} from '../../src/human/unitIndex.ts'
 import {directory} from '../../src/blood/directory.ts'
@@ -114,6 +115,16 @@ export function inventory(){
     '원본 JPEG 조각과 선정·번역한 관찰 주석',groups.filter(f=>f.startsWith(p+'bm-')))
   add('serial','연속 단면','대장·췌장 연속 절편','B. Roy, M. Gupta, B. Goswami',cc,'specimens/serial.html',doi('10.17632/fzskwpzs5j.1'),
     '절편 일부 선별·축소·정합 · 대장샘 윤곽 보간',groups.filter(f=>f.startsWith(p+'seq-')))
+  const tissues=json('scripts/sections/sources.json')
+  for(const {id,name,method,search} of tissueSeries){
+    const study=tissues[id],prefix='tissue-'+id
+    assert.equal(study.license,'CC BY 4.0')
+    const extra=id==='acinus'?['tissue-he.webp','tissue-insulin.webp','tissue-ki67.webp']:[]
+    add(prefix,'인체 조직 3D',name+' · '+method,study.authors.join(', '),cc,'specimens/tissue.html#'+id,
+      doi(study.doi),'BioImage Archive '+study.id+' · 일부 발췌와 표시 변환 · 명암 기반 관찰 영역과 3D 미리보기'+
+      (extra.length?' · 기증 코어의 염색 사진 3장 축소와 WebP 변환':''),
+      series([prefix+'.webp',prefix+'.vol',...extra]),[search,study.title])
+  }
   add('barrier','연속 단면','생쥐 사구체 여과장벽','CellMap Project Team 외 · Janelia',cc,'specimens/barrier.html',doi('10.25378/janelia.24164004.v1'),
     '동일 시야의 일부를 세 단계로 발췌 · 무손실 압축 · 밝기 기반 추정 표면',series(['barrier.webp',...['loop','wall','slit'].map(n=>'barrier-'+n+'.vol')]))
   add('chest','연속 단면','흉부 CT','NCI CPTAC · NCI IDC',cc,'specimens/human.html#ct-lung-ct',doi('10.7937/k9/tcia.2018.pat12tbs'),

@@ -1,5 +1,5 @@
 import {useLayoutEffect,useRef,useState,type RefObject} from 'react'
-import {type Level,type Vector} from './volumes'
+import {filename,type Field as Level,type Vector} from './fields'
 import {position,type Model,type Request} from './raster'
 
 export type Container=RefObject<HTMLElement|null>
@@ -51,7 +51,7 @@ export function useGrid(level:Level,cache:Cache,retry:number){
       if(data.ready)activate(worker)
       if(data.frame)receive.current?.(data.frame)
     }
-    const url=new URL('./specimens/barrier-'+level+'.vol',document.baseURI).href
+    const url=new URL('./specimens/'+filename(level),document.baseURI).href
     if(!cache[level])worker.postMessage({level,url})
     return ()=>{worker.onmessage=null;worker.onerror=null;worker.terminate()}
   },[level,cache,retry])

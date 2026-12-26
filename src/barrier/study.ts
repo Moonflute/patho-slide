@@ -1,8 +1,9 @@
-import {grids,type Level,type Vector} from './volumes.ts'
+import type {Level,Vector} from './volumes.ts'
+import {grids,type Field} from './fields.ts'
 import type {Axis} from './raster.ts'
 
 export const sequence:Level[]=['loop','wall','slit']
-type Landmark={label:string;term:string;at:Vector;axis:Axis;read:string;question:string}
+export type Landmark={label:string;term:string;at:Vector;axis:Axis;read:string;question:string}
 type Lesson={name:string;density:number;intro:string;sites:Landmark[]}
 export const lessons:Record<Level,Lesson>={
   loop:{name:'모세혈관 고리',density:126,
@@ -91,7 +92,7 @@ export function bar(scale:number,maxWidth:number,step:number){
   return {label:sizeText(nm),length:nm*scale/step}
 }
 
-export function section(level:Level,axis:Axis,depth:number,data:Uint8Array,black:number,white:number){
+export function section(level:Field,axis:Axis,depth:number,data:Uint8Array,black:number,white:number){
   const [a,b]=plane[axis],{dims}=grids[level]
   const stride=[1,dims[0],dims[0]*dims[1]]
   const planeSize=dims[a]*dims[b]

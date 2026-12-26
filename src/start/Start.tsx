@@ -4,6 +4,7 @@ import {loadView} from '../loadView'
 import {read,validViews} from '../studio/marks'
 import {isLog,reviewKey,queue} from '../studio/review'
 import {kind,poseHash,scanNumber,slideName} from '../studio/optics'
+import {tissuePath} from '../sections/directory'
 import {organName} from '../studio/slideIndex'
 import {caseCount,codes,isMode,modules,organs,readingCount,sampleCount,sectionFor} from './index'
 import {previous,remember,type Leave,type Selection} from './history'
@@ -23,7 +24,7 @@ const special=[
 const primary=[
   ['slides','전장 표본 '+sampleCount+'장',['home-kidney']],
   ['pairs','소견 '+readingCount+'종 · 증례 과제 '+caseCount+'개',['home-mucosa','home-adenoma']],
-  ['models','장기 48종 · 세포와 조직',['human-heart']]
+  ['models','장기 48종 · 인체 조직과 세포',['human-heart']]
 ] as const
 
 function Launch({go}:{go:Go}){
@@ -75,7 +76,8 @@ function Organs({go:leave,initial}:{go:Go;initial:Selection}){
       </div>
       <div className="sh-stack sh-anatomy">
         {o.gross&&<button onClick={()=>go('anatomy/'+o.gross)} title={o.name+' 3D 해부'}><Box/>3D 해부</button>}
-        <button onClick={()=>go(o.model)} title={o.name+' 조직의 모의 절편'}>절단 실습</button>
+        {o.tissue&&<button className="sh-real" title={o.name+' 실측 조직의 단면과 3D'} onClick={()=>go(tissuePath(o.tissue!))}>실제 조직 3D</button>}
+        <button onClick={()=>go(o.model)} title={o.name+' 조직의 모의 절편'}>모의 절단</button>
       </div>
       <div className="sh-stack sh-more">
         {o.task&&<button onClick={()=>go('atlas/cases/'+o.caseId)} title={o.task}>{o.task}</button>}

@@ -1,4 +1,4 @@
-import {grids,type Level} from './volumes'
+import {grids,human,type Field as Level} from './fields'
 import {renderer,type Request} from './raster'
 import {restoreGrid} from '../human/predict'
 
@@ -16,18 +16,19 @@ async function volume({level,url}:Open){
   const response=await fetch(url)
   if(!response.ok||!response.body)throw Error('Missing volume')
   const reader=response.body.pipeThrough(new DecompressionStream('deflate')).getReader()
-  const samples=new Uint8Array(w*h*d)
+  const size=w*h*d
+  const samples=new Uint8Array(size+(human(level)?Math.ceil(size/8):0))
   let n=0,last=0
   for(;;){
     const block=await reader.read()
     if(block.done)break
     samples.set(block.value,n)
-    restoreGrid(samples,w,h,n,n+block.value.length)
+    if(n<size)restoreGrid(samples,w,h,n,Math.min(size,n+block.value.length))
     n+=block.value.length
     if(n-last>samples.length*.065){self.postMessage({progress:n/samples.length});last=n}
   }
   if(n!==samples.length)throw Error('Incomplete volume')
-  self.postMessage({raw:samples},{transfer:[samples.buffer]})
+  self.postMessage({raw:samples.subarray(0,size)},{transfer:[samples.buffer]})
 }
 async function kernel(){
   const file=await fetch(new URL('./surface.wasm',import.meta.url))
@@ -47,7 +48,10 @@ function next(){
   if(!band){
     start=performance.now()
     const w=frame.w,h=frame.h
-    const scale=Math.min(1,Math.sqrt((frame.fine?530000:preview)/(w*h)))
+    // At fit the 240 × 200 fluorescence volume is already oversampled
+    // at 430 × 355. Increase the budget for zoomed projections.
+    const budget=frame.projected?Math.min(530000,160000*Math.max(1,frame.zoom)**2):530000
+    const scale=Math.min(1,Math.sqrt((frame.fine?budget:preview)/(w*h)))
     frame.w=Math.max(1,Math.round(w*scale))
     frame.h=Math.max(1,Math.round(h*scale))
     band=paint.begin(frame)
