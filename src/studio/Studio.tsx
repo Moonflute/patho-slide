@@ -8,7 +8,12 @@ import Stage,{original,peer,type Adjustment,type Pane,type StageRef} from './Sta
 import Dock,{organName,readingFor,type DockTab} from './Dock'
 import {Display,Files,Guide,Help} from './Panels'
 import Toolbar,{menuIcons as I,Menubar,toolItems,type Menu} from './Toolbar'
+import {chooseTrial,isLog,opening,reviewKey,type Card,type Trial,type Track} from './review'
+import {loadView} from '../loadView'
 import './studio.css'
+
+const Review=loadView(()=>import('./Review'))
+if(location.hash==='#slide/practice')Review.prepare()
 
 type Props={route:{view:string};dark:boolean;toggle:()=>void;go:(s:string)=>void;library:()=>void;book:(s:string)=>void;covered:boolean}
 type State={views:SlidePose[];active:Pane;lock:boolean}
@@ -62,13 +67,17 @@ function useDeferredSave(key:string,value:unknown,failed:()=>void){
 }
 
 export default function Studio({route,dark,toggle,go,library,book,covered}:Props){
-  const [{views,active,lock},set]=useState(()=>initial(route.view))
+  const [log,archive]=useState(()=>read(reviewKey,[],isLog))
+  const [temporary,volatile]=useState(false)
+  const [trial,ask]=useState(()=>route.view==='practice'?chooseTrial(log):undefined)
+  const [{views,active,lock},set]=useState<State>(()=>trial?{views:[opening(trial)],active:0,lock:true}:initial(route.view))
   const [size,setSize]=useState(()=>read('width',281,(v):v is number=>typeof v==='number'&&v>=240&&v<=430))
-  const [sidebar,side]=useState(!compact()),[inspector,inspect]=useState(false)
+  const [target,setTarget]=useState(trial?.point??0)
+  const [sidebar,side]=useState(!trial&&!compact()),[inspector,inspect]=useState(!!trial&&!compact())
   const [tab,choose]=useState<DockTab>('슬라이드')
-  const [modal,show]=useState<'files'|'help'|'display'|null>()
+  const [modal,show]=useState<'files'|'help'|'display'|'review'|null>()
   const [map,overview]=useState(true),[bar,legend]=useState(true),[visible,labels]=useState(true)
-  const [masked,mask]=useState(false),[full,fullscreen]=useState(false)
+  const [masked,mask]=useState(!!trial),[full,fullscreen]=useState(false)
   const [tool,setTool]=useState<Tool>('pan'),[ink,setInk]=useState(colors[0])
   const [adjust,filter]=useState<Adjustment>(original)
   const [stars,fav]=useState(()=>read('stars',[],isCodes))
@@ -90,6 +99,8 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
   useEffect(()=>{
     if(initialRoute.current===route)return
     initialRoute.current=route
+    if(route.view==='practice'){quiz();return}
+    show(null)
     const n=initial(route.view);set(n);mask(false);inspect(false)
     openTabs(old=>n.views.reduce((prev,v)=>remember(prev,v.key),old))
   },[route])
@@ -206,6 +217,7 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
     if(dual)set(old=>({...old,views:[old.views[1],old.views[0]],active:peer(old.active)}))
   }
   function visit(n:number){
+    setTarget(n)
     set(old=>({...old,views:old.views.map((v,i)=>old.lock||i===old.active?constrain({...v,...fields(v.key)[n]}):v)}))
     if(compact()){side(false);if(masked)inspect(false)}
   }
@@ -217,14 +229,26 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
     if(compact())side(false)
     inspect(!inspector)
   }
-  function quiz(){
-    const rest=scanKeys.filter(k=>k!==key)
-    const id=rest[Math.floor(Math.random()*rest.length)]
-    select('');showLink('');notify('')
-    mask(true);inspect(true);side(false);setTool('pan');show(null)
-    set({views:[begin(id)],active:0,lock:true})
-    openTabs(old=>remember(old,id))
+  function ledger(){
+    mask(false);show('review')
   }
+  function updateLog(rows:Card[]){
+    archive(rows)
+    volatile(!save(reviewKey,rows))
+  }
+  function launch(next:Trial){
+    ask(next);setTarget(next.point);select('');showLink('');notify('')
+    mask(true);inspect(!compact());side(false);setTool('pan');show(null)
+    set({views:[opening(next)],active:0,lock:true})
+    openTabs(old=>remember(old,next.key))
+    historyReplace('#slide/practice')
+  }
+  function practice(track:Track,skip=true){
+    const item=chooseTrial(log,skip?key:undefined,track)
+    if(item)launch(item)
+    else ledger()
+  }
+  function quiz(){practice('auto')}
   function blocked(){
     notify('표본명과 해설을 확인한 뒤 사용할 수 있습니다.')
   }
@@ -320,8 +344,8 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
       ['실행 취소',back,I.Undo2,'Ctrl Z',undefined,!history.past.length],['다시 실행',forward,I.Redo2,'Ctrl Y',undefined,!history.future.length],['선택 주석 삭제',()=>remove(selected),I.Trash2,'Del',undefined,!selected]
     ]],
     ['학습',[
-      ['판독 가이드',showGuide,I.PanelRight,'',inspector],['표본 분류 연습',quiz,I.Microscope],['병리 사전',()=>book('read'),I.BookOpenText,'D'],['학습 목록',library,I.BookOpen],null,
-      ['장기 해부 아틀라스',()=>go('anatomy/list'),I.Box],['세포 전자현미경',()=>go('anatomy/cell/33'),I.Microscope],['연속 절편 · 광학현미경',()=>go('anatomy/series/'+(topic==='HPB-06'?'pancreas':'colon')),I.Microscope],['연속 단면 · CT',()=>go('anatomy/volume/chest'),I.Scan],['절단면 실습',lab,I.Box],['3D 모델 목록',()=>book('models/'+topic),I.Box],['실제 염색 비교',()=>go('panel'),I.FlaskConical],['말초혈액 · 사진과 3D',()=>go('blood'),I.Microscope],['골수도말 · 백혈병',()=>go('marrow'),I.Microscope],['혈액·골수 사전',()=>book('hem'),I.BookOpenText],['염색·검사',()=>book('stain'),I.FlaskConical],['분자기전',()=>book('mol'),I.Dna]
+      ['판독 가이드',showGuide,I.PanelRight,'',inspector],['표본 분류 연습',quiz,I.Microscope],['복습 기록',ledger,I.BookOpenText],['병리 사전',()=>book('read'),I.BookOpenText,'D'],['학습 목록',library,I.BookOpen],null,
+      ['장기 해부 아틀라스',()=>go('anatomy/list'),I.Box],['세포 전자현미경',()=>go('anatomy/cell/33'),I.Microscope],['연속 절편 · 광학현미경',()=>go('anatomy/series/'+(topic==='HPB-06'?'pancreas':'colon')),I.Microscope],['연속 단면 · CT',()=>go('anatomy/volume/chest'),I.Scan],['절단면 실습',lab,I.Box],['3D 모델 목록',()=>book('models/'+topic),I.Box],['장기별 염색 비교',()=>book('stain/mmr'),I.FlaskConical],['실제 염색 비교',()=>go('panel'),I.FlaskConical],['말초혈액 · 사진과 3D',()=>go('blood'),I.Microscope],['골수도말 · 백혈병',()=>go('marrow'),I.Microscope],['혈액·골수 사전',()=>book('hem'),I.BookOpenText],['염색·검사',()=>book('stain'),I.FlaskConical],['분자기전',()=>book('mol'),I.Dna]
     ]],
     ['도움말',[
       ['사용 가이드',help,I.CircleHelp,'?'],['현재 표본 출처',()=>window.open(pairFor(key).link,'_blank','noopener,noreferrer'),I.ArrowUpRight]
@@ -403,6 +427,10 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
               {currentTabs.length>1&&<button title={slideName(k)+' 탭 닫기'} onClick={()=>closeTab(k)}><X/></button>}
             </div>)}
           </div>
+          {masked?!inspector&&<div className="ps-trial-tools">
+            {[0,1].map(n=><button key={n} onClick={()=>visit(n)} aria-pressed={target===n}>관찰점 {n+1}</button>)}
+            <button onClick={()=>inspect(true)}>분류 선택</button>
+          </div>:<>
           <button title="다른 표본 열기" aria-label="다른 표본 열기" onClick={files}><Plus/></button>
           <div className="ps-tab-extra">
             {dual?<><button title="배율과 상대 이동 거리 연동" aria-label="시야 연동" onClick={sync} aria-pressed={lock}>
@@ -410,7 +438,7 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
               <button title="선택한 표본만 보기" onClick={()=>single(active)}><Expand/>단일 보기</button>
             </>:<button title="탐색도 (M)" onClick={()=>overview(!map)} aria-pressed={map}><MapIcon/>탐색도</button>}
             <button title="시야 링크 복사" onClick={share}><I.Share2/></button>
-          </div>
+          </div></>}
         </div>
         <div className={'ps-stack'+(dual?' paired':'')}>
           {views.map((v,i)=>{
@@ -424,19 +452,28 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
         {modal==='display'&&<Display value={adjust} set={filter} close={close}/>}
         {linkText&&<div className="ps-link"><span>시야 링크</span><input aria-label="시야 링크" readOnly value={linkText} onFocus={e=>e.currentTarget.select()} autoFocus/><button title="닫기" onClick={()=>showLink('')}><X/></button></div>}
         {message&&<div className="ps-notice" role="status">{message}</div>}
-        {masked&&!inspector&&<button className="ps-show" onClick={()=>inspect(true)}>분류 선택</button>}
       </div>
-      {inspector&&<Guide key={key} id={key} masked={masked} reveal={()=>mask(false)} start={quiz} next={quiz} visit={visit} close={()=>inspect(false)} book={book}/>}
+      {masked&&trial?<Review key={key} trial={trial} view={view} log={log} temporary={temporary} update={updateLog} hidden={!inspector}
+        focus={target} visit={visit} close={()=>inspect(false)} ledger={ledger} next={()=>practice(trial.track)} reveal={()=>{mask(false);openTabs(old=>remember(old,key))}}/>:
+        inspector&&<Guide key={key} id={key} ledger={ledger} start={quiz} close={()=>inspect(false)} book={book}/>}
     </div>
     <div className="ps-status">
       <span className="ps-id"><FileImage/>{masked?'판독 연습':'PS-'+scanNumber(key)+'　'+organName(key)+' / '+stainFor(key)}</span>
       <span className="ps-coords"><Crosshair/><span ref={coords}>X  —     Y  — µm</span></span>
       <span>{powerText(view)}　{Number(view.k.toFixed(3))} µm/화면 px</span>
-      {!!count&&<span>계수 {count}</span>}
+      {!masked&&!!count&&<span>계수 {count}</span>}
       <span className="ps-hint">{dual&&lock?'같은 배율 · 상대 이동 연동 · 비정합 영상':hints[tool]}</span>
       <span><GraduationCap/>교육용 · 진단 사용 불가</span>
     </div>
     {modal==='files'&&<Files {...fileProps} close={close}/>}
+    {modal==='review'&&<Review log={log} update={updateLog} temporary={temporary} close={close}
+      study={track=>practice(track,false)} open={v=>{
+        close();mask(false);setTool('pan');inspect(false)
+        if(compact())side(false)
+        openTabs(old=>remember(old,v.key))
+        set({views:[constrain(v)],active:0,lock:true})
+      }}
+      repeat={prior=>launch({key:prior.view.key,point:1-prior.point,prior,track:'auto'})}/>}
     {modal==='help'&&<Help close={close}/>}
     <input type="file" ref={importer} hidden accept="application/json,.json" onChange={e=>restore(e.target.files?.[0])}/>
   </div>

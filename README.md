@@ -14,6 +14,14 @@
 - **장기 해부**를 열어 육안 구조를 찾고 **조직 단위**에서 해당 부위의 도해를 살펴봅니다. **절단 실습**은 교육용 모형을 직접 자르는 별도 화면입니다. 전장 슬라이드와 다른 출처의 모형은 같은 환자의 위치로 연동하지 않습니다.
 - [림프종 염색 비교](https://moonflute.github.io/patho-slide/#panel)에서 한 증례의 H&E, 면역조직화학 9종, EBER ISH를 최대 네 칸에서 비교합니다. 세 구역을 바꾸고 원본 방향과 유사한 방향을 대조해 보세요. 같은 세포인지, 양성률이나 유전자형은 확인할 수 없습니다. [비교 화면](docs/panel.jpg) · [원자료와 문헌](public/specimens/markers.html) · [재현 절차](scripts/clinical/README.md)
 
+## 표본을 가리고 판독 연습하기
+
+[분류 연습](https://moonflute.github.io/patho-slide/#slide/practice)을 열거나 **학습 → 표본 분류 연습**을 선택합니다. H&E 45개 표본의 이름과 해설을 가립니다. 두 관찰점에서 저배율 구조, 세포·핵의 특징과 감별 근거를 기록해 보세요. 휴대폰에서는 위쪽 **관찰점 1 · 2**를 오간 뒤 **분류 선택**을 엽니다. [연습 화면](docs/review.jpg)
+
+- 처음 누른 답과 확신도, 당시의 위치·배율·회전각을 기록합니다. 제공처가 부여한 표본 단위 분류와 대조하며 개별 시야의 진단 능력을 평가하지 않습니다.
+- **학습 → 복습 기록**에서 이전 시야를 다시 열거나 같은 표본의 다른 관찰점에서 시작합니다. 복습할 표본과 미응답을 우선합니다. 불일치는 10분 후, 일치는 다음 날부터 1·3·7·14·30·60일 간격입니다. 확신이 낮을 때는 다음 날 다시 봅니다.
+- 표본별 최근 두 응답과 누적 횟수는 브라우저에 저장됩니다. JSON 내보내기에는 메모가 포함됩니다. 환자 식별정보를 입력하지 마세요. 불러오기는 표본별로 더 최근 기록을 유지합니다.
+
 ## 장기부터 세포까지
 
 | 실습 | 관찰 방법 | 자료의 범위 |
@@ -39,7 +47,8 @@
 
 - [소견 비교 23항목](https://moonflute.github.io/patho-slide/#atlas/read/coad)에서 H&E 표본 두 장을 같은 물리적 폭으로 비교합니다. 시야 1·2와 구조·세포 버튼을 전환해 보고, 해설을 가린 뒤 정상 기준과 감별점을 떠올려 보세요. 별표로 복습할 항목을 이 브라우저에 저장합니다.
 - [3D 모델](https://moonflute.github.io/patho-slide/#atlas/models)의 [미리보기](docs/models.jpg)에서 모형·도해·단면 실습 264개를 찾습니다. 하나의 모델을 사용하는 여러 실습이 포함됩니다.
-- [염색·검사](https://moonflute.github.io/patho-slide/#atlas/stain/her)에서는 실제 사진 14장과 판독 주의점을 확인합니다. 모의 조직에는 H&E, PAS, Alcian blue, AB–PAS, mucicarmine, Masson trichrome을 적용합니다. 후자의 네 종류는 도구막대의 **특수**에서 고릅니다. 조직 성분의 분포를 단순화한 교육용 표현입니다.
+- [염색·검사](https://moonflute.github.io/patho-slide/#atlas/stain/mmr) 23항목에서 실제 사진 87장을 봅니다. [대장 MMR 내부 대조](https://moonflute.github.io/patho-slide/#atlas/stain/mmr/artifact-b~artifact-c) · [신장 반월체](https://moonflute.github.io/patho-slide/#atlas/stain/crescent) · [간 섬유화](https://moonflute.github.io/patho-slide/#atlas/stain/liver) · [폐 분화](https://moonflute.github.io/patho-slide/#atlas/stain/pulmonary) · [유방 HER2 IHC와 FISH](https://moonflute.github.io/patho-slide/#atlas/stain/lobular)를 비교합니다. 확대를 연동해도 사진의 위치는 각각 맞춥니다. 같은 상대 배율이 같은 물리적 크기를 뜻하지 않습니다. [비교 화면](docs/assays.jpg) · [그림 출처](public/specimens/assays.html) · [선별 기준과 재현](scripts/assays/README.md)
+- [기본 검사 사진](https://moonflute.github.io/patho-slide/#atlas/stain/her) 14장에는 판독 주의점이 있습니다. 모의 조직에는 H&E, PAS, Alcian blue, AB–PAS, mucicarmine, Masson trichrome을 적용합니다. 후자의 네 종류는 도구막대의 **특수**에서 고릅니다. 조직 성분의 분포를 단순화한 교육용 표현입니다.
 - [분자기전](https://moonflute.github.io/patho-slide/#atlas/mol/1N8Z)에서 wwPDB 좌표로 만든 구조 14개를 회전·분리합니다. 결합 상태는 실험 좌표를 따르며 재생은 접촉면을 보여 주는 모식 이동입니다. 실제 생체 반응이나 해당 스캔의 유전자 검사를 나타내지 않습니다.
 - [EGFR의 관찰 지점](https://moonflute.github.io/patho-slide/#atlas/mol/1M17/atoms/2)에서 원자 두 개를 선택해 3차원 거리를 측정합니다. [KRAS 비교](https://moonflute.github.io/patho-slide/#atlas/mol/4OBE/compare/2)에서는 두 결정을 같은 방향과 배율로 돌려 볼 수 있습니다.
 - [신호 경로](https://moonflute.github.io/patho-slide/#atlas/mol/4OBE/pathway/3/variant)에서 11개 경로의 두 조건을 전환하고 네 단계를 따라가며 판독 질문에 답합니다. 분자를 누르면 역할이 표시됩니다. 단백질의 이동과 막 구조는 교육을 위해 단순화했습니다.
@@ -162,6 +171,8 @@ npm run dev
 npm test
 npm run test:browser
 npm run test:studio
+npm run test:review
+npm run test:assays
 npm run test:clinical
 npm run test:blood
 npm run test:marrow
@@ -180,13 +191,15 @@ npm run test:practical
 npm run test:release
 ```
 
-`npm run test:published`는 첫 화면부터 18개 주요 경로와 출처 페이지를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
+`npm run test:published`는 첫 화면부터 22개 주요 경로와 출처 페이지 5개를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
 
 `npm run bench:annotations`는 480개와 2,000개 주석이 쌓인 표본을 움직여 보고, `npm run bench:hematology`는 도말 사진·입체·단면과 골수 시야의 입력 지연과 화면 갱신을 측정합니다.
 
 브라우저 테스트는 실제 빌드를 임시 HTTP 서버의 `/patho-slide/` 경로에서 실행합니다. 시스템 Chromium이 없으면 `npx playwright install chromium`으로 설치하거나 `CHROMIUM_PATH`로 경로를 지정합니다. 별도 서버 없이 빌드만 하려면 `npm run build`를 사용합니다.
 
 ## 렌더링과 성능 확인
+
+- 뇌 단면 두 격자에 [가역 예측](scripts/human/README.md)을 사용하고 `python3 scripts/pack-assets.py --apply`로 미리 만든 3D 자료와 영상의 DEFLATE 스트림을 다시 압축했습니다. 두 작업으로 12,450,351바이트가 줄었습니다. 압축을 푼 뒤 같은 데이터가 나오는지 검사합니다. 이 단계는 일반 빌드에서 실행할 필요가 없습니다.
 
 - `npm run bench:desktop`은 전장 뷰어의 이동·확대·비교·회전을, `npm run bench:sections`는 연속 절단 중 2D와 3D의 일치를, `npm run bench:settled`는 회전 후 정밀 화면이 완성되기까지의 시간 7회 중앙값을 측정합니다. 같은 빌드·해상도에서 다른 테스트가 없는 상태로 실행합니다. [측정과 한계](docs/resident-review.md)
 - `npm run bench:molecular`로 결정 구조, 원자쌍, 두 화면 동시 회전, 공간 채움의 갱신 간격과 조작 후 정밀 렌더링 시간을 측정합니다.

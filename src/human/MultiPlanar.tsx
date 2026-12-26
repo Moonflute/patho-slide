@@ -118,7 +118,7 @@ export default function MultiPlanar({chest,link,openSlide}:Props){
         {chest?<p>77장의 내부 구조만 표시합니다. 외부는 가려져 있으며 자동 분할은 경계 오류가 있을 수 있습니다.</p>:<>
           <div className="mp-opts">
             <button aria-pressed={!detail} onClick={()=>change(false)}>기본 1 mm</button>
-            <button aria-pressed={detail} onClick={()=>change(true)}>0.4 mm · 20 MB</button>
+            <button aria-pressed={detail} onClick={()=>change(true)}>0.4 mm · 14.4 MB</button>
           </div><p>기증 뇌 10례의 HiP-CT 평균 영상입니다. 밝기는 상대값이며 3D 표시는 {detail?'0.8':'1'} mm 간격입니다.</p>
         </>}
         <div className="mp-row"><b>{chest?'영상 값':'상대 밝기'}</b>

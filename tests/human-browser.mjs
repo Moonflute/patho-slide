@@ -201,7 +201,7 @@ try{
   if(!process.env.VERIFY_PAGES){
     await go('volume/brain')
     await wait('.mp-panels[data-study="brain"] .mp-ray canvas[data-quality=fine]')
-    await btn('0.4 mm · 20 MB').click()
+    await btn('0.4 mm · 14.4 MB').click()
     await wait('.mp-panels[data-study="detail"] .mp-ray canvas[data-quality=fine]')
     await get('[aria-label="입체 영상 절단"]').selectOption("1")
     await btn('반대쪽').click()

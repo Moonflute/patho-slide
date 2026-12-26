@@ -1,5 +1,6 @@
+import {stainPath} from '../clinical/directory'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
-import {ArrowRight,ArrowUpRight,BookOpenText,Check,ChevronLeft,ChevronRight,Columns2,CornerDownLeft,Dna,Eye,FlaskConical,Microscope,RotateCcw,Search,Star,X} from 'lucide-react'
+import {ArrowRight,ArrowUpRight,BookOpenText,ChevronLeft,ChevronRight,Columns2,CornerDownLeft,Dna,FlaskConical,Microscope,RotateCcw,Search,Star,X} from 'lucide-react'
 import {pairFor,scans,type ScanKey} from '../wsi.ts'
 import {categoryOptions,matchRows,options,organName,readingFor,SlideGlass,type FileProps} from './Dock'
 import {kind,limits,scanKeys,scanNumber,slideName,stainFor} from './optics'
@@ -80,6 +81,8 @@ export function Help({close}:{close:()=>void}){
         ['O · D','전장 슬라이드 보관함 · 병리 사전'],
         ['G · H','관찰점 저장 · 주석 표시 전환'],
       ].map(([a,b])=><div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+      <h3>표본 분류와 복습</h3>
+      <p>학습 메뉴에서 표본 분류 연습을 엽니다. 관찰 근거와 감별점을 적고 분류를 고르면 현재 시야가 복습 기록에 남습니다. 해설만 열거나 건너뛴 경우에는 점수를 기록하지 않습니다. 복습 기록은 주석과 별도의 로컬 파일로 백업할 수 있습니다.</p>
       <h3>측정과 기록</h3>
       <dl>{[
         ['V · A','이동 · 주석 선택. 선택한 주석은 드래그해 옮깁니다.'],
@@ -110,27 +113,13 @@ export function Display({value,set,close}:{value:Adjustment;set:(n:Adjustment)=>
   </div>
 }
 
-const answers=['정상 참고','염증','양성','악성']
-export function Guide({id,masked,reveal,book,start,close,next,visit}:{visit:(n:number)=>void;id:ScanKey;masked:boolean;reveal:()=>void;book:(s:string)=>void;start:()=>void;close:()=>void;next:()=>void}){
+export function Guide({id,book,start,close,ledger}:{id:ScanKey;book:(s:string)=>void;start:()=>void;close:()=>void;ledger:()=>void}){
   const r=readingFor(id)
-  const [answer,set]=useState(''),[step,change]=useState(0)
+  const [step,change]=useState(0)
   const assessment=kind(id)
   const steps=['구조','세포','보조 검사']
-  useEffect(()=>{set('');change(0)},[id,masked])
   return <div className="ps-inspector">
-    <div className="ps-strip"><strong><Microscope/>{masked?'표본 분류 연습':'판독 가이드'}</strong><button title="가이드 닫기" onClick={close}><X/></button></div>
-    {masked?<div className="ps-challenge">
-      <p>조직 구조와 세포의 변화를 관찰하세요. 전체 표본에 붙은 교육용 분류를 예측해 보세요.</p>
-      <div className="ps-locations"><button onClick={()=>visit(0)}>관찰점 1</button><button onClick={()=>visit(1)}>관찰점 2</button></div>
-      {answers.map(a=><button key={a} aria-pressed={answer===a} onClick={()=>set(a)}>{a}{answer===a&&<Check/>}</button>)}
-      <p>선택한 시야가 병변을 대표하지 않을 수 있습니다. 저배율부터 두 관찰점을 함께 확인하세요.</p>
-      {answer&&<div className="ps-answer">
-        <b>{assessment===answer?'자료의 분류와 일치합니다.':'자료의 분류는 '+assessment+'입니다.'}</b>
-        <p>{assessment==='정상 참고'?r?.normal:r?.low}</p>
-      </div>}
-      <button onClick={reveal}><Eye/>표본명과 해설 보기</button>
-      <button onClick={next}>다음 표본<ArrowRight/></button>
-    </div>:<>
+    <div className="ps-strip"><strong><Microscope/>판독 가이드</strong><button title="가이드 닫기" onClick={close}><X/></button></div>
       <div className="ps-teach">
         <h3>{slideName(id)}</h3>
         <div className="ps-category">{organName(id)} · {assessment} · {stainFor(id)}</div>
@@ -146,10 +135,10 @@ export function Guide({id,masked,reveal,book,start,close,next,visit}:{visit:(n:n
           <button onClick={()=>book('read/'+r.key)}><BookOpenText/>사전에서 두 조직 비교</button>
           {r.pdb&&<button onClick={()=>book('mol/'+r.pdb)}><Dna/>관련 분자기전</button>}
         </>}
-        <button onClick={()=>book('stain'+(r?.stain?'/'+r.stain:''))}><FlaskConical/>염색·검사 자료</button>
+        <button onClick={()=>book(stainPath(r))}><FlaskConical/>염색·검사 자료</button>
         <p className="ps-disclosure">질환별 대표 소견을 설명합니다. 보고 있는 시야의 진단이나 해당 검체의 검사 결과를 의미하지 않습니다.</p>
       </div>
       <button className="ps-practice" onClick={start}>다른 표본으로 분류 연습<ArrowRight/></button>
-    </>}
+      <button className="ps-practice" onClick={ledger}>복습 기록<ChevronRight/></button>
   </div>
 }

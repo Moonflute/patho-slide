@@ -12,6 +12,8 @@
     "test:atlas": "node tests/atlas-browser.mjs && node tests/preview-browser.mjs",
     "test:human": "node tests/human-browser.mjs",
     "test:published": "node tests/published.mjs",
+    "test:assays": "node tests/assays-browser.mjs",
+    "test:review": "node tests/review-browser.mjs",
     "test:studio": "node tests/studio-browser.mjs",
     "test:clinical": "node tests/clinical-browser.mjs",
     "test:blood": "node tests/blood-browser.mjs",

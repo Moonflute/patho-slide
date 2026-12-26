@@ -19,10 +19,14 @@ const routes=[
   ['anatomy/cell/33','.ha-render[data-model=em-33] canvas[data-quality=fine]'],
   ['anatomy/series/colon','.ss-right canvas[data-quality=fine]'],
   ['anatomy/volume/chest','.mp-panels[data-study=chest] .mp-ray canvas[data-quality=fine]'],
+  ['anatomy/volume/brain','.mp-panels[data-study=brain] .mp-ray canvas[data-quality=fine]'],
+  ['atlas/stain/mmr/artifact-b~artifact-c','.as-field[data-state=ready]',2],
+  ['atlas/stain/lobular','.as-field[data-state=ready]',2],
   ['atlas/mol/1N8Z','canvas[data-id="1N8Z"][data-quality=fine]'],
   ['atlas/mol/1M17/atoms/2','.ma-views canvas[data-id="1M17"][data-quality=fine]'],
   ['atlas/mol/4OBE/compare/2','.ma-two canvas[data-quality=fine]',2],
-  ['atlas/mol/1JPW/pathway/3/variant','.mc-stage canvas[data-stage="3"][data-condition=alternate][data-quality=fine]']
+  ['atlas/mol/1JPW/pathway/3/variant','.mc-stage canvas[data-stage="3"][data-condition=alternate][data-quality=fine]'],
+  ['slide/practice','.rv-answers button',4]
 ]
 page.setDefaultTimeout(60000)
 page.on('pageerror',e=>errors.push(e.message))
@@ -39,6 +43,11 @@ try{
   for(const [route,selector,count=1] of routes){
     if(route)await page.goto(url+'#'+route)
     await page.locator(selector).nth(count-1).waitFor()
+    if(route==='anatomy/volume/brain'){
+      await page.getByRole('button',{name:'0.4 mm · 14.4 MB'}).click()
+      await page.locator('.mp-panels[data-study=detail] .mp-ray canvas[data-quality=fine]').waitFor()
+    }
+    if(route==='slide/practice')await page.locator('.ps-plate[data-quality=fine]').waitFor()
     assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1))
     if(route.startsWith('atlas/mol/'))assert.match(await page.title(),/분자기전/)
     console.log('✓',route||'home',await page.title())
@@ -46,10 +55,10 @@ try{
   const link=url+'specimens/markers.html'
   assert.ok((await page.goto(link)).ok())
   assert.equal(await page.locator('article[id]').count(),11)
-  for(const doc of ['blood','marrow','sculpt']){
+  for(const doc of ['blood','marrow','sculpt','assays']){
     const source=await page.goto(url+'specimens/'+doc+'.html')
     assert.ok(source.ok())
-    assert.match(await page.locator('body').textContent(),doc==='blood'?/snkd93bnjr/:doc==='marrow'?/14933087/:/2HYY/)
+    assert.match(await page.locator('body').textContent(),doc==='blood'?/snkd93bnjr/:doc==='marrow'?/14933087/:doc==='assays'?/10\.7717\/peerj\.4341/:/2HYY/)
   }
   assert.deepEqual(errors,[])
 }finally{

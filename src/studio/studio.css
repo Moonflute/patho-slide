@@ -99,8 +99,19 @@
 .ps-tab-extra button {color:var(--dim);padding:0 6px;font-size:12px}
 .ps-tab-extra button[aria-pressed=true]:not(:disabled) {background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
 .ps-tab-extra .lucide {width:14px;height:14px}
+.ps-trial-tools {display:flex;align-items:center;flex:none;margin-left:auto;gap:4px;padding-right:4px}
+.ps-trial-tools button {height:calc(var(--tabs) - 5px);padding:0 7px;font-size:12px;border:1px solid var(--line);background:var(--panel)}
+.ps-trial-tools button:last-child {border-color:var(--edge);color:var(--hot);background:var(--row);font-weight:600}
+@media(max-width:400px){
+  .ps-tabs:has(.ps-trial-tools) .ps-tab small {display:none}
+  .ps-trial-tools button {font-size:11.5px;padding-inline:5px}
+}
 .ps-stack,.ps-pane,.ps-field {display:flex;min-width:0;min-height:0;position:relative}
 .ps-stack {background:var(--heavy);gap:3px;overflow:hidden}
+/* Keep rotating tiles, their calibrated overlays and each neighbouring
+   slide in separate paint regions. Leave the native image filter intact. */
+.ps-pane,.ps-field {contain:layout paint}
+.ps-map {will-change:transform}
 .ps-pane {flex:1;flex-direction:column;overflow:hidden}
 .ps-split-title {display:flex;align-items:center;gap:8px;height:26px;padding-right:5px;background:var(--steel);flex:none;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim)}
 .ps-split-title b {min-width:24px;height:100%;display:grid;place-items:center;background:var(--dim);color:var(--paper)}
@@ -127,13 +138,13 @@
 .ps-map-body img,.ps-map-body svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ps-map-body i {position:absolute;background:#046cca;width:4px;height:4px;transform:translate(-50%,-50%);box-shadow:0 0 0 1px white;border-radius:50%;pointer-events:none}
 .ps-stack.paired .ps-map {width:clamp(92px,9.2vw,150px)}
-.ps-ruler,.ps-source,.ps-notice,.ps-retry,.ps-polygon-done,.ps-link,.ps-show {position:absolute;font-size:12px}
+.ps-ruler,.ps-source,.ps-notice,.ps-retry,.ps-polygon-done,.ps-link {position:absolute;font-size:12px}
 .ps-ruler,.ps-source {bottom:12px;background:#fcfcfdd9;color:#10161c;border:1px solid #35404d44;pointer-events:none}
 .ps-ruler {left:14px;display:flex;flex-direction:column;gap:2px;align-items:center;padding:2px 10px 6px;font:600 12px 'Patho Slide UI',sans-serif}
 .ps-ruler i {height:7px;border:solid currentColor;border-width:0 2px 2px}
 .ps-source {right:12px;padding:2px 5px;font-size:11px}
 .ps-source progress {position:absolute;top:-4px;height:3px;left:0;width:100%;accent-color:#1773c9}
-.ps-retry,.ps-polygon-done,.ps-link,.ps-notice,.ps-show {left:50%;bottom:58px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 8px;background:var(--paper);color:var(--text);border:1px solid var(--heavy);box-shadow:1px 2px 5px #1112;max-width:90%;z-index:4}
+.ps-retry,.ps-polygon-done,.ps-link,.ps-notice {left:50%;bottom:58px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 8px;background:var(--paper);color:var(--text);border:1px solid var(--heavy);box-shadow:1px 2px 5px #1112;max-width:90%;z-index:4}
 .ps-notice {pointer-events:none;bottom:8px;color:#fff;background:#252e38;border-color:#1113;padding:8px 15px}
 .ps-polygon-done button,.ps-link button {padding:2px 6px}
 .ps-link {width:450px}
