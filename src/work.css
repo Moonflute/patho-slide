@@ -261,3 +261,18 @@
 @media(max-width:1060px){.organ-bar>.related-toggle span,.organ-bar>.related-toggle svg:last-child{display:none}}
 @media(max-width:650px){.organ-bar>.related-toggle{height:30px;padding-inline:5px}}
 @media(max-width:490px){.organ-bar>.organ-tabs{overflow:auto;scrollbar-width:none;flex:1}.organ-bar>.organ-tabs button{min-width:37px}}
+
+.app:not(.ps-shell){grid-template-columns:minmax(0,1fr)}
+.organ-bar .compare-button,.organ-bar .organ-select {white-space:nowrap;flex-shrink:0}
+@media(min-width:801px) and (max-width:1190px){
+  .organ-bar {gap:7px;padding-right:8px}
+  .organ-bar>.organ-select {width:min(var(--rail),23vw);padding-inline:10px;gap:5px}
+  .organ-tabs {flex:1;max-width:432px}
+  .organ-tabs button {flex:1;min-width:35px}
+  .organ-bar>.pair-open {padding-inline:8px}
+}
+@media(min-width:491px) and (max-width:650px){
+  .organ-bar .organ-select {padding-inline:5px}
+  .organ-bar .organ-tabs {min-width:0}
+  .organ-bar .organ-tabs button {min-width:25px;font-size:11px}
+}

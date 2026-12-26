@@ -21,7 +21,11 @@
       ]
     ],
     "native": "bd92ccb4-db66-430d-bf4f-b7966415100f/a37abba7-15e4-459b-b57c-903c01a46618.dcm",
-    "overview": "bd92ccb4-db66-430d-bf4f-b7966415100f/c15f3351-a5c0-46d0-b43f-d10df709976f.dcm"
+    "overview": "bd92ccb4-db66-430d-bf4f-b7966415100f/c15f3351-a5c0-46d0-b43f-d10df709976f.dcm",
+    "sha256": {
+      "native": "2e5b710dec977fcd92496f8b7779c5f9e09b2a7e4ae39891ace431394a6b92e2",
+      "overview": "c34619bf66e14db5b5fc4f0d84f3e4c0134baddef5486a38f0e1d6a81f0596fb"
+    }
   },
   "cd20": {
     "desc": "CD20 T",
@@ -45,7 +49,11 @@
       ]
     ],
     "native": "780ec3e9-3afb-4f76-b9d2-1794b24f3d23/dd3bebdd-3ec9-4251-88d5-815413bf4d3a.dcm",
-    "overview": "780ec3e9-3afb-4f76-b9d2-1794b24f3d23/80e17b07-187a-406c-b06c-0e6d719d72fc.dcm"
+    "overview": "780ec3e9-3afb-4f76-b9d2-1794b24f3d23/80e17b07-187a-406c-b06c-0e6d719d72fc.dcm",
+    "sha256": {
+      "native": "d613d1a902a292594616ed1bf501f1d02d185b784032d83842d422b60b894c44",
+      "overview": "3412b6d18a8569aaf2ff8e6cad4020c6840849ff7eb4d2e7e7b2464fc7d22e91"
+    }
   },
   "cd3": {
     "desc": "CD3 T",
@@ -69,7 +77,11 @@
       ]
     ],
     "native": "016c6834-e23a-459c-8cb2-69946c8b89fd/6c0a80e2-9951-4509-afc2-dbff0f9e84ae.dcm",
-    "overview": "016c6834-e23a-459c-8cb2-69946c8b89fd/e492fb42-45e4-4020-ac80-4e2c16ab1a44.dcm"
+    "overview": "016c6834-e23a-459c-8cb2-69946c8b89fd/e492fb42-45e4-4020-ac80-4e2c16ab1a44.dcm",
+    "sha256": {
+      "native": "0ef359296bc66083e4118ec4474f42ea68d5d9f85b068b4892b42f814ec783fe",
+      "overview": "df006149839d064f46c313d77223f4a0a47b29863a9e11030b1f0215baa22fdd"
+    }
   },
   "cd79a": {
     "desc": "CD79a T",
@@ -93,7 +105,11 @@
       ]
     ],
     "native": "e9109cc3-88e3-4910-bd21-f7cf53643691/140fbe03-ac43-477e-bf72-224ab5c02e04.dcm",
-    "overview": "e9109cc3-88e3-4910-bd21-f7cf53643691/b477f425-d6af-40a7-8ff6-9be43fe3abfc.dcm"
+    "overview": "e9109cc3-88e3-4910-bd21-f7cf53643691/b477f425-d6af-40a7-8ff6-9be43fe3abfc.dcm",
+    "sha256": {
+      "native": "c45d7b08dc143ac1ffdc30b11d006c8347db4886955622e7a21b821ba3ae7548",
+      "overview": "eb711d1382c5449f94e227a49e756bea1b428d64186a85fd84dda27994b266d3"
+    }
   },
   "cd10": {
     "desc": "CD10 T",
@@ -117,7 +133,11 @@
       ]
     ],
     "native": "269f0e6c-d9e2-4590-a16e-551aee1310b7/0b54b392-a310-4723-99aa-8bdd3dc752ad.dcm",
-    "overview": "269f0e6c-d9e2-4590-a16e-551aee1310b7/17e8d9a8-f8f9-4441-abb0-22a66dfa0656.dcm"
+    "overview": "269f0e6c-d9e2-4590-a16e-551aee1310b7/17e8d9a8-f8f9-4441-abb0-22a66dfa0656.dcm",
+    "sha256": {
+      "native": "fb5eaeeda52347420e9d371d39c93b6c88866325801b53ade1e806e443f834f0",
+      "overview": "9a447133b9b56a281742dc802ea6f722cd5f488fbccab5d2319a63d021f96a88"
+    }
   },
   "bcl6": {
     "desc": "BCL6 T",
@@ -141,7 +161,11 @@
       ]
     ],
     "native": "54bc0049-ee07-4c44-be33-f05da973bf5e/2f69a1df-4351-498d-b68f-238d95aaaa0f.dcm",
-    "overview": "54bc0049-ee07-4c44-be33-f05da973bf5e/64c73f44-017c-4bc6-a48f-6875ec045d15.dcm"
+    "overview": "54bc0049-ee07-4c44-be33-f05da973bf5e/64c73f44-017c-4bc6-a48f-6875ec045d15.dcm",
+    "sha256": {
+      "native": "1790f2b44366120815cf120a81bc4a19af98ce557b6f32cdc1f40b6334d76e86",
+      "overview": "63360f23b089e89f163f62f2013788b0ff4aeddd710c5372b340c987d7a3820c"
+    }
   },
   "mum1": {
     "desc": "MUM1 T",
@@ -165,7 +189,11 @@
       ]
     ],
     "native": "d7af7dab-bfee-4d4c-a9a0-ead78f4607bc/39d4bdea-4c7d-4cc2-9c62-025de5624b9f.dcm",
-    "overview": "d7af7dab-bfee-4d4c-a9a0-ead78f4607bc/41b3568e-1f6c-4ebe-a76c-8f87f43c9b77.dcm"
+    "overview": "d7af7dab-bfee-4d4c-a9a0-ead78f4607bc/41b3568e-1f6c-4ebe-a76c-8f87f43c9b77.dcm",
+    "sha256": {
+      "native": "5b365a448f9ecdecf6a665b19115d565c5a9f72f9b0e2feab71e96037478f569",
+      "overview": "7a03a24dbb52e7f6b51f8c6aa2a77ba77ccf8d0ec5dad0db654d0f5d1d0e6a3c"
+    }
   },
   "bcl2": {
     "desc": "BCL2 T",
@@ -189,7 +217,11 @@
       ]
     ],
     "native": "e3a6dd21-5d3c-4ff2-9b4c-98a82e4936a7/8b3c3d88-c15d-4e82-b20f-6e71ececb9b0.dcm",
-    "overview": "e3a6dd21-5d3c-4ff2-9b4c-98a82e4936a7/bf683f32-f346-4eda-b414-204723c92bd5.dcm"
+    "overview": "e3a6dd21-5d3c-4ff2-9b4c-98a82e4936a7/bf683f32-f346-4eda-b414-204723c92bd5.dcm",
+    "sha256": {
+      "native": "4ea6c037ba9f38747b4e87f474b5c77f393f7b1dec57ded8eb667a531270b011",
+      "overview": "54df586b8897e067c6392af0774a5223279292ecee294060edc479bf7b642747"
+    }
   },
   "ki67": {
     "desc": "Ki67 T",
@@ -213,7 +245,11 @@
       ]
     ],
     "native": "89499e54-8901-4f50-acf0-d28ce1be8aeb/87efccf2-555f-443d-8ae6-ca95ee6863d1.dcm",
-    "overview": "89499e54-8901-4f50-acf0-d28ce1be8aeb/946fee4f-a71d-4b47-8e67-9f51dbf17e79.dcm"
+    "overview": "89499e54-8901-4f50-acf0-d28ce1be8aeb/946fee4f-a71d-4b47-8e67-9f51dbf17e79.dcm",
+    "sha256": {
+      "native": "c36e7e5405e5ee11596159800ec0a90c4de9e26d91d3e30212b86c657f4d1184",
+      "overview": "7a2a9be032cef5e476aa5782368f1f2539ebb6011378b0375139e9d1f03082b8"
+    }
   },
   "tp53": {
     "desc": "TP53 T",
@@ -237,7 +273,11 @@
       ]
     ],
     "native": "0b8b9dac-b987-4b4a-bcbb-cae39b2b4894/34388db8-5dd1-4ace-b813-f2e156492cdf.dcm",
-    "overview": "0b8b9dac-b987-4b4a-bcbb-cae39b2b4894/475cd58e-45c5-4d5a-9904-32094ef6c6cd.dcm"
+    "overview": "0b8b9dac-b987-4b4a-bcbb-cae39b2b4894/475cd58e-45c5-4d5a-9904-32094ef6c6cd.dcm",
+    "sha256": {
+      "native": "d045b573909af37b458ed502d598068f4160919ba3a20d90820200f55089c447",
+      "overview": "494cf71733928656ce645cf93c769a745c5413d8ee79ad218bfbd7a662fe179e"
+    }
   },
   "eber": {
     "desc": "EBER T",
@@ -261,6 +301,10 @@
       ]
     ],
     "native": "5be40627-0e35-4cd2-8e40-21bf885ca17c/10841dab-708a-49f4-90e2-4a3c7ff9baec.dcm",
-    "overview": "5be40627-0e35-4cd2-8e40-21bf885ca17c/2bba4f72-173e-4e57-bee8-9a3f29c6e6aa.dcm"
+    "overview": "5be40627-0e35-4cd2-8e40-21bf885ca17c/2bba4f72-173e-4e57-bee8-9a3f29c6e6aa.dcm",
+    "sha256": {
+      "native": "66a0693f355a4968ae8c664c95fe5dad50f22362da9176856065be4570bca417",
+      "overview": "34b97ab75ab527a45bcd758c473ee2646277afe6268f21ff533aa88b61eb9171"
+    }
   }
 }

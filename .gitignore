@@ -10,3 +10,7 @@ dist/
 *.svs
 *.ndpi
 *.mrxs
+*.dcm
+*.dicom
+*.nii
+*.nii.gz

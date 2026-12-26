@@ -1,5 +1,5 @@
 """Convert selected CC BY 4.0 HRA reference organs to compact PS meshes.
-Run with a directory containing the original GLBs, CSVs and credits.json.
+Run with the original GLB and CSV files named as in sources.json.
 See the accompanying README for build steps and licence information.
 """
 from pathlib import Path
@@ -99,7 +99,7 @@ def metadata(node,cross):
 def build(path):
  name=slug(path)
  if path.stem in ('lymph-node-female-left','blood-vasculature-female','epiploic-appendage-of-transverse-colon-female'):return
- info=json.loads((src/'credits.json').read_text())[path.stem]
+ info=json.loads(Path(__file__).with_name('sources.json').read_text())[path.stem]
  assert 'creativecommons.org/licenses/by/4.0' in str(info['license'])
  cross={r['node_name']:r for r in csv.DictReader(path.with_suffix('.csv').read_text(encoding='utf-8-sig').splitlines())}
  pieces=[]

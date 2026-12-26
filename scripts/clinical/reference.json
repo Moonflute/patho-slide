@@ -1,0 +1,122 @@
+{
+  "mucosa": {
+    "key": "mucosa",
+    "name": "횡행결장 점막",
+    "width": 5975,
+    "height": 6309,
+    "mpp": 1.9770481338910002,
+    "points": [
+      [
+        4365,
+        900
+      ],
+      [
+        4380,
+        1200
+      ]
+    ],
+    "maxLevel": 4,
+    "radius": 4,
+    "collection": "gtex",
+    "lic": "CC BY 4.0",
+    "doi": "10.5281/zenodo.11099099",
+    "native": {
+      "object": "403d2e59-6250-4ec0-88a8-660c449352b6/2c03e3b3-3fe1-40ce-a08d-1aac31809fd1.dcm",
+      "sha256": "6f0714df5d953a6f476660c42a029d367b4c0bbc2160604c0c26728dc4fe918a",
+      "mpp": 0.4942,
+      "size": [
+        23903,
+        25237
+      ]
+    },
+    "overview": {
+      "object": "403d2e59-6250-4ec0-88a8-660c449352b6/f7e5cd90-4192-42ca-b785-a376d77aa437.dcm",
+      "sha256": "92077c7c12caffe5db294f1247dd82ba886fa853d7c64a06255f331d8a7b41fa",
+      "mpp": 1.9770481338910002,
+      "size": [
+        5975,
+        6309
+      ]
+    }
+  },
+  "wall": {
+    "key": "wall",
+    "name": "횡행결장 벽",
+    "width": 6971,
+    "height": 6095,
+    "mpp": 1.977012681107,
+    "points": [
+      [
+        4630,
+        1380
+      ],
+      [
+        4350,
+        1830
+      ]
+    ],
+    "maxLevel": 4,
+    "radius": 3,
+    "collection": "gtex",
+    "lic": "CC BY 4.0",
+    "doi": "10.5281/zenodo.11099099",
+    "native": {
+      "object": "774149e9-6e38-4633-ac96-c6f81baa046f/74352b4d-75b6-42a9-a8f2-474245da3f77.dcm",
+      "sha256": "c279e6aff553df0ffd9bc7bfd1311cc008acd4809c44ef831bb1c69961c11c71",
+      "mpp": 0.4942,
+      "size": [
+        27887,
+        24383
+      ]
+    },
+    "overview": {
+      "object": "774149e9-6e38-4633-ac96-c6f81baa046f/3b80412f-cc6f-4c8c-9a8f-917d1bbb3a21.dcm",
+      "sha256": "743df423d3eed6fec4e936f02ca971430629a40a923db40a5549b4cf1b9f7f7f",
+      "mpp": 1.977012681107,
+      "size": [
+        6971,
+        6095
+      ]
+    }
+  },
+  "alveoli": {
+    "key": "alveoli",
+    "name": "폐 · 같은 증례의 참고 조직",
+    "width": 3983,
+    "height": 3715,
+    "mpp": 1.977172231986,
+    "points": [
+      [
+        2800,
+        1450
+      ],
+      [
+        2480,
+        1660
+      ]
+    ],
+    "maxLevel": 3,
+    "radius": 4,
+    "collection": "cptac_luad",
+    "lic": "CC BY 4.0",
+    "doi": "10.5281/zenodo.12666813",
+    "native": {
+      "object": "47713bda-2b08-40ee-9206-9ef1d6111119/bfb52223-3b74-4a79-a31f-ff15ab231e14.dcm",
+      "sha256": "6c23661f55cbda7422476eff59a7d383777104f08c4fe3d8165e97587080c412",
+      "mpp": 0.4942,
+      "size": [
+        15935,
+        14862
+      ]
+    },
+    "overview": {
+      "object": "47713bda-2b08-40ee-9206-9ef1d6111119/e4f99f28-26b0-47f7-a38b-a3057b21d659.dcm",
+      "sha256": "1c06522f69ece107b4f3d078edd052a12b510837162bf83a75403caba63e454e",
+      "mpp": 1.977172231986,
+      "size": [
+        3983,
+        3715
+      ]
+    }
+  }
+}

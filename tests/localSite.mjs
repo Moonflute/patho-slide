@@ -5,6 +5,15 @@ import { existsSync } from 'node:fs'
 import { extname, resolve } from 'node:path'
 
 export async function localSite(root=process.env.TEST_ROOT||'dist') {
+  if (process.env.VERIFY_PAGES) {
+    const browser=await chromium.launch({
+      executablePath:process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+      proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined,
+      args:['--enable-unsafe-swiftshader']
+    })
+    const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:1440,height:900}})
+    return {page,url:'https://moonflute.github.io/patho-slide/',close:()=>browser.close()}
+  }
   const types = { '.vol':'application/octet-stream', '.png':'image/png', '.webp':'image/webp', '.js':'text/javascript', '.css':'text/css', '.html':'text/html', '.woff2':'font/woff2', '.svg':'image/svg+xml' }
   const server = createServer(async (req,res) => {
     const match = /^\/patho-slide\/((?:(?:assets|specimens|lesions|wsi|wsi\/[a-z]+\/(?:[0-6]|detail)\/[0-9]+)\/)?[A-Za-z0-9_.-]*)$/.exec(req.url)

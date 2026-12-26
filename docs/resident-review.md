@@ -2,7 +2,33 @@
 
 2026-12-26 · 전공의 교육용 개발본 · 전문의 판독 검수 전
 
-## 시각 검토
+## 공개 표본 작업대 검토
+
+| 재현 위치 | 발견 및 변경 | 남은 한계 |
+|---|---|---|
+| [시작 화면](workstation.jpg) | 실제 결장 점막을 첫 시야로 선택했다. 도구별로 색이 달랐던 버튼을 중립색과 선택색으로 통일했다. 표본 탭, 줌 눈금과 탐색도를 고정하고 가이드는 접을 수 있다. 데스크톱과 좁은 창에서 도구가 겹치던 구간을 수정했다. | 고배율 타일은 각 전장 영상의 두 관찰점 부근에 있다. 화면의 확대 배수만으로 원자료 해상도를 추정할 수 없다. |
+| [염색 패널](panel.jpg) | H&E, IHC와 ISH 11장의 방향이 달랐다. 대략적인 방향과 위치를 맞춘 세 구역을 선택하고 원본 방향으로 돌아가는 기능을 두었다. | 세포 단위 대응과 절편 간격은 미확인이다. 염색 대조와 검사실 검증, 유전학적 결론은 이 자료로 대신할 수 없다. |
+| [장기 해부](kidney.jpg) · [모델 및 도해 목록](models.jpg) | 경계의 틈, 얇은 층의 소실, 움직이는 절단면과 이름표의 불일치를 수정했다. 48개 장기와 648개 구조의 면 교차를 확인했다. | 원자료의 한쪽 면만 분할된 곳, 겹친 면과 열린 절단선이 있다. 일부 굴곡, 장기 재질과 절단면 색은 설명용이다. |
+| [흉부 단면](mpr.jpg) | 한 복셀에 여러 라벨이 겹치는 구역을 보존했다. 폐 창·종격동 창·투영·3D 좌표와 mm 눈금을 확인했다. | 공개 자동 분할의 누락과 오류를 포함한다. 영역 밖은 신체 영상에서 제외했다. |
+| [연속 절편](serial.jpg) · [세포 소기관](mitochondria.jpg) | 광학현미경 시야에서는 서로 대응하는 범위와 수동 윤곽을 표시한다. EM에서는 3D와 같은 격자의 원본 강도를 읽고 주석만 숨길 수 있다. | 광학 단면 간 깊이는 순서로만 표현한다. 세포주는 인체 조직의 동일 세포를 추적한 결과와 구별한다. |
+
+### 최적화 검토
+
+같은 1440 × 900 헤드리스 Chromium의 CPU 경로에서 키보드로 돌린 뒤 정밀 화면까지 7회 중앙값을 쟀다. 조작 종료 감지와 워커의 전송, 다음 애니메이션 프레임까지를 포함한다. 같은 기기에서 측정 시점에 따라 달라진다. 화면 갱신 수는 별도의 연속 입력 검사에서 캔버스에 제출한 횟수다.
+
+| 대상 | 단일 JavaScript 경로 | WebAssembly 구현 후 | 별도 재측정 | 회전 중 초당 캔버스 갱신 |
+|---|---:|---:|---:|---:|
+| 뇌 | 434 ms | 183 ms | 190 ms | 55.7 |
+| 심장 | 318 ms | 119 ms | 133 ms | 60.0 |
+| 흉부 CT | 359 ms | 169 ms | 152 ms | 60.0 |
+| 신장 | 233 ms | 134 ms | 149 ms | 60.0 |
+| 안구 | 274 ms | 166 ms | 167 ms | 59.0 |
+
+재측정에서 첫 정밀 표면이 준비되는 데에는 로컬에서도 1.06~1.74초가 걸렸다. 첫 진입에는 저장된 기본 시점을 사용하며 가장 먼저 완성된 경량 표면에서 회전할 수 있다. 실제 네트워크에서는 파일 전송 시간이 더해진다. 흉부 CT의 절단면 이동에서는 갱신 간격 95백분위가 66 ms인 경우가 있었다. 회전 갱신과 단면 갱신은 별도 수치다. 신장·뇌·심장·흉부의 연속 절단 검사에서 준비된 단면이 비거나 다른 자세의 단면을 겹친 경우는 0회였다.
+
+재현은 프로덕션 빌드 후 `npm run test:human`, `npm run test:serial`, `npm run test:sections`, `npm run bench:settled`, `npm run bench:sections`, `npm run bench:sculpt -- anatomy/brain anatomy/heart anatomy/lung-ct anatomy/kidney anatomy/eye`를 각각 실행한다. 동일한 재질·픽셀·구조 선택 결과를 유지하는지 `node tests/raster.test.mjs`에서 검증한다. 모바일 크기와 소프트웨어 그래픽 가속 검사는 실제 스마트폰 및 임상용 모니터 측정을 대체할 수 없다.
+
+## 이전 절단 실습과 병리 사전 검토
 
 | 확인한 내용 | 이번 반영 | 남은 한계 |
 |---|---|---|
@@ -20,7 +46,7 @@
 - 학습 문안은 직접 작성했다. 정상 조직은 [Human Protein Atlas](https://www.proteinatlas.org/learn/dictionary/normal), 특수염색은 [Utah WebPath](https://webpath.med.utah.edu/HISTHTML/STAINS/STAINS.html), 유전자 기능은 [MedlinePlus Genetics](https://medlineplus.gov/genetics/gene/)를 참고한다. 자료 링크는 참고 범위에 맞춰 연결했으며 교과서 원문이나 권한이 불확실한 사진은 포함하지 않았다.
 - 판독 해석의 주요 참조는 [CAP 유방 HER2](https://www.cap.org/protocols-and-guidelines/cap-guidelines/current-cap-guidelines/recommendations-for-human-epidermal-growth-factor-2-testing-in-breast-cancer), [CAP MMR·MSI](https://www.cap.org/protocols-and-guidelines/cap-guidelines/current-cap-guidelines/mismatch-repair-and-microsatellite-instability-testing-for-immune-checkpoint-inhibitor-therapy), [NCI 대장암 유전학](https://www.cancer.gov/types/colorectal/hp/colorectal-genetics-pdq), [NCI 비소세포폐암](https://www.cancer.gov/types/lung/hp/non-small-cell-lung-treatment-pdq), [NCI BRCA](https://www.cancer.gov/about-cancer/causes-prevention/genetics/brca-fact-sheet), [WHO 중추신경계 종양 분류 2021 요약](https://pmc.ncbi.nlm.nih.gov/articles/PMC8328013/)이다. 검사실 검증 및 최신 장기별 지침을 대체하지 않는다.
 
-## 재현 가능한 확인
+## 기존 절단 실습의 측정 기록
 
 `npm test`는 원자료 경로, 두 시야와 두 범위의 타일, 염색 전후 구조 ID와 이동 후 캐시 일치, 분자 그룹과 단면 교선의 무결성을 검사한다. `npm run build` 후 `npm run test:resident`와 `npm run test:sculpt`로 실제 브라우저에서 검색, 회전, 분리, 단면, 표본 및 모바일 배치를 확인한다. `SCULPT_GL=1`로 WebGL 2 경로를 별도로 확인할 수 있다.
 

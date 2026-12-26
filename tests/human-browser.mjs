@@ -4,8 +4,7 @@ import {gross} from '../src/human/atlas.ts'
 import {cellFields} from '../src/human/cellLinks.ts'
 import {ruler} from '../src/human/ruler.ts'
 
-const {page,url:local,close}=await localSite()
-const url=process.env.VERIFY_PAGES?'https://moonflute.github.io/patho-slide/':local
+const {page,url,close}=await localSite()
 const errors=[],requests=[]
 page.on('pageerror',e=>errors.push(e.message))
 page.on('response',r=>{
