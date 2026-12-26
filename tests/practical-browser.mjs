@@ -89,6 +89,13 @@ try{
   await click('다른 시야',pane)
   await fine('.work-pane:nth-child(3) .photo-field>canvas')
   console.log('Microscopy photos, favorites and guided fields OK')
+  // Reproduce an old delayed save firing between hash updates. This
+  // document was reloaded earlier. New navigation must use the new code.
+  if(!live)await page.evaluate(()=>{
+    const key='patho-slide:tabs:v1:last'
+    const old=JSON.parse(localStorage.getItem(key))
+    localStorage.setItem(key,JSON.stringify({...old,hash:'#wsi/coad'}))
+  })
   const scan=page.locator('.reference')
   for(const [key,other] of Object.entries(companions)){
     await select('wsi/'+other)

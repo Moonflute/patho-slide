@@ -135,18 +135,19 @@ function modelLink(){
   const topic=location.hash.startsWith('#model/')?location.hash.slice(7):''
   return isOrgan(topic)||topic==='GI-01'?topic:null
 }
-function previous() {
-  const topic=modelLink()
-  if(topic)return fromTopic(topic)
-  const saved=readLocal<{hash:string;state:Experiment}|null>(tabKey+':last',null)
-  if(saved?.hash===location.hash && (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type==='reload')
-    return saved.state
-  return fromTopic(location.hash.slice(1))
-}
-export type LabRoute={code:string; dye?:Stain; field?:{point:number;um:number}; direct?:boolean}
+export type LabRoute={code:string; dye?:Stain; field?:{point:number;um:number}; restore?:boolean}
 function experiment(route:LabRoute){
-  if(route.direct)return previous()
   const {code,dye,field}=route
+  // The navigation entry keeps its "reload" flag for the entire document.
+  // A later hash change must start the requested lesson, even if a previous
+  // delayed save raced the URL update in an older release.
+  if(route.restore&&!code.startsWith('model/')&&(performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type==='reload'){
+    const saved=readLocal<{hash:string;state:Experiment}|null>(tabKey+':last',null)
+    if(saved?.state&&saved.hash==='#'+code){
+      const ref=saved.state.reference
+      if(!code.startsWith('wsi/')||(ref&&(ref.organ??'colon')===code.slice(4)))return saved.state
+    }
+  }
   const next=fromTopic(code.startsWith('model/')?code.slice(6):code)
   if(field&&next.reference){
     next.reference={...landmark(!!field.point,field.um===800?100:400,next.reference.organ),linked:false}
@@ -301,14 +302,16 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
   useEffect(()=>{
     if(covered)return
     // Writes are deferred during panning. Flush the most recent state on reload.
+    const hash=location.hash
     const save=()=>{
-      const ok=writeLocal(tabKey,recent)&&writeLocal(tabKey+':last',{hash:location.hash,state:current.state})
+      if(hash!==location.hash||request.current!==route)return
+      const ok=writeLocal(tabKey,recent)&&writeLocal(tabKey+':last',{hash,state:current.state})
       if(!ok)notify('슬라이드 탭을 이 기기에 저장하지 못했습니다.')
     }
     const timer=setTimeout(save,280)
     window.addEventListener('pagehide',save)
     return ()=>{clearTimeout(timer);window.removeEventListener('pagehide',save)}
-  },[state,tabs,covered])
+  },[state,tabs,covered,route])
   useEffect(() => {
     if(!covered)document.title = item.name + ' · Patho Slide'
   }, [item.name,covered])

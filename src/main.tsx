@@ -20,18 +20,18 @@ const Catalogue=lazy(()=>import('./Library').then(m=>({default:m.Catalogue})))
 type Desk={view:string}
 type Page=Desk|LabRoute
 const overlayPath=()=>humanPath()||(/^#atlas(?:$|\/)/.test(location.hash)?location.hash.slice(1):'')
-function currentPage():Page|null {
+function currentPage(restore=false):Page|null {
   if(overlayPath())return null
   const id=location.hash.slice(1)
   if(!id||id.startsWith('slide/'))return {view:id.slice(6)||'mucosa'}
-  return {code:id,direct:true}
+  return {code:id,restore}
 }
 function url(hash:string,replace=false){
   if(location.hash===hash)return
   history[replace?'replaceState':'pushState'](null,'',location.pathname+location.search+hash)
 }
 function App(){
-  const [page,update]=useState(currentPage)
+  const [page,update]=useState(()=>currentPage(true))
   const [overlay,display]=useState(overlayPath)
   const back=useRef(overlay?'#slide/mucosa':location.hash)
   const [dark,setDark]=useState(()=>readLocal<boolean>('ps:workstation:dark',false)===true)
