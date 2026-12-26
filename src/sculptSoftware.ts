@@ -4,11 +4,16 @@ import type {Frame,MeshData,Picture} from './sculptGL'
 import {coefficients} from './materials.ts'
 export type Surface={mesh:MeshData;palette:Float32Array;fine:boolean;finishes:Uint8Array;pattern?:Uint8Array}
 
-const grain=new Float32Array(64*64*64)
-let seed=191923
-for(let i=0;i<grain.length;i++){
-  seed=(Math.imul(1664525,seed)+1013904223)>>>0
-  grain[i]=(seed>>>24)/255-.5
+let grain:Float32Array
+function getGrain(){
+  if(grain)return grain
+  let seed=191923
+  grain=new Float32Array(64*64*64)
+  for(let i=0;i<grain.length;i++){
+    seed=(Math.imul(1664525,seed)+1013904223)>>>0
+    grain[i]=(seed>>>24)/255-.5
+  }
+  return grain
 }
 function noise(x:number,y:number,z:number,field=grain){
   const u=Math.floor(x),v=Math.floor(y),w=Math.floor(z)
@@ -20,6 +25,7 @@ function noise(x:number,y:number,z:number,field=grain){
 }
 
 export function prepare({mesh:{vertices,indices},palette:basePalette,fine,finishes,pattern}:Surface){
+  getGrain()
   const tissue=pattern?Float32Array.from(pattern,x=>x/255):grain
   const count=vertices.length/12,scale=1.6/32767
   const shorts=new Int16Array(vertices.buffer,vertices.byteOffset,count*6)
@@ -69,9 +75,11 @@ export function prepare({mesh:{vertices,indices},palette:basePalette,fine,finish
   }
   const distances=new Float32Array(count)
   let depth=new Float32Array(),front=new Int32Array(),weights=new Float32Array()
-  return function draw(frame:Frame,storage?:ArrayBuffer):Picture{
+  // Rasterize with absolute row coordinates to keep every sample, including
+  // samples along a worker boundary, identical to a single full-frame pass.
+  return function draw(frame:Frame,storage?:ArrayBuffer,first=0,last=frame.height):Picture{
     const {width:w,height:h,matrix:m,transform:[sx,sy,tx,ty],group,axis,cut}=frame
-    const n=w*h,palette=frame.palette??basePalette,dir=frame.direction
+    const n=w*(last-first),palette=frame.palette??basePalette,dir=frame.direction
     if(depth.length<n){
       depth=new Float32Array(n)
       front=new Int32Array(n)
@@ -97,7 +105,7 @@ export function prepare({mesh:{vertices,indices},palette:basePalette,fine,finish
       const ax=x[a],bx=x[b],cx=x[c],ay=y[a],by=y[b],cy=y[c]
       const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(w-1,Math.floor(Math.max(ax,bx,cx)))
       if(x1<x0)continue
-      const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy))),y1=Math.min(h-1,Math.floor(Math.max(ay,by,cy)))
+      const y0=Math.max(first,Math.ceil(Math.min(ay,by,cy))),y1=Math.min(last-1,Math.floor(Math.max(ay,by,cy)))
       if(y1<y0)continue
       const det=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay)
       if(Math.abs(det)<.00001)continue
@@ -126,7 +134,7 @@ export function prepare({mesh:{vertices,indices},palette:basePalette,fine,finish
           right=Math.min(right,Math.floor(Math.max(l,r)+.0001))
         }
         let u=(left-ax)*du+(row-ay)*eu,v=(left-ax)*dv+(row-ay)*ev
-        for(let j=row*w+left,end=row*w+right;j<=end;j++,u+=du,v+=dv){
+        for(let j=(row-first)*w+left,end=(row-first)*w+right;j<=end;j++,u+=du,v+=dv){
           if(u<0||v<0||u+v>1)continue
           const d=az+u*bz+v*cz
           if(d<=depth[j]||(cut!==null&&ac+u*bc+v*cc>cut))continue
@@ -154,6 +162,7 @@ export function prepare({mesh:{vertices,indices},palette:basePalette,fine,finish
       }
       return {pixels,ids}
     }
+    if(storage===pixels.buffer)new Uint32Array(storage,0,n).fill(0)
     for(let j=0;j<n;j++){
       const i=front[j]
       if(i<0)continue

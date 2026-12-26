@@ -71,3 +71,53 @@ test('scanline coverage agrees with per-pixel visibility for both windings, flat
     for(let i=0;i<expected.length;i++)if(fast.pixels[4*i+3]!==+!!expected[i]*255)assert.fail('motion silhouette '+i)
   }
 })
+
+test('refinement bands exactly preserve colour, selection and transparent pixels',()=>{
+  const bands=Array.from({length:3},()=>prepare({mesh,palette:colors,fine:true,finishes:materials('test',3)}))
+  const storage=[]
+  for(const opts of [{},{cut:.2,direction:[.01,.4,.91]},{group:1},{transform:[1.6,2.8,.82,-.31]},{motion:true},{cut:-.8}]){
+    const frame={...base,...opts}
+    const expected=renderer(frame)
+    for(let i=0;i<bands.length;i++){
+      const lo=Math.floor(i*height/3),hi=Math.floor((i+1)*height/3)
+      const {pixels,ids}=bands[i](frame,storage[i],lo,hi)
+      if(storage[i])assert.equal(pixels.buffer,storage[i])
+      storage[i]=pixels.buffer
+      assert.deepEqual(pixels,expected.pixels.subarray(lo*width*4,hi*width*4))
+      assert.deepEqual(ids,expected.ids.subarray(lo*width,hi*width))
+    }
+  }
+})
+
+import {readFileSync} from 'node:fs'
+import {wasmRaster} from '../src/wasmRaster.ts'
+import {coefficients,withLobes,lobules} from '../src/materials.ts'
+
+test('packaged WebAssembly and JavaScript render the same IDs and RGBA over every material profile',()=>{
+  const module=new WebAssembly.Module(readFileSync(new URL('../src/raster.wasm',import.meta.url)))
+  assert.deepEqual(WebAssembly.Module.imports(module),[{module:'env',name:'atan2',kind:'function'}])
+  const texture=lobules(),total=coefficients.length/8
+  for(let k=0;k<total;k+=3){
+    const finishes=Uint8Array.from([k,(k+1)%total,(k+2)%total])
+    const setup={mesh,palette:colors,fine:true,finishes,pattern:withLobes(finishes)?texture:undefined}
+    const js=prepare(setup),wasm=wasmRaster(module,setup)
+    let storage
+    const x=.62,z=Math.sqrt(1-x*x)
+    const matrix=[z,0,x,0,1,0,-x,0,z]
+    for(const field of [{},{matrix,cut:.017,direction:[.8,0,.6]},{matrix,motion:true,group:2},
+      {matrix,width:319,height:297,separation:.47},{transform:[1,1,0,.3],axis:0,cut:.17}]){
+      const frame={...base,...field}
+      const first=Math.round(frame.height/5),last=frame.height-1
+      const expected=js(frame,undefined,first,last),actual=wasm(frame,storage,first,last)
+      storage=actual.pixels.buffer
+      for(const key of ['pixels','ids']){
+        assert.equal(actual[key].length,expected[key].length)
+        const bad=expected[key].findIndex((v,i)=>v!==actual[key][i])
+        assert.equal(bad,-1,key+' mismatch at '+bad+' with profile '+k)
+      }
+    }
+  }
+  const draft={mesh,palette:colors,fine:false,finishes:materials('test',3)}
+  const cpu=prepare(draft),fast=wasmRaster(module,draft)
+  for(const frame of [base,{...base,motion:true}])assert.deepEqual(fast(frame),cpu(frame))
+})

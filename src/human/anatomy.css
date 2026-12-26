@@ -4,6 +4,7 @@
 .ha-render>canvas:active {cursor:grabbing}
 .ha-wait,.ha-reload {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:6px;color:#ecf3fc;font-size:12px}
 .ha-wait {pointer-events:none}
+.ha-render:has(>canvas[data-quality]) .ha-wait {display:none}
 
 
 dialog.ha-atlas[open] {position:fixed;inset:0;margin:auto;width:min(96vw,1610px);height:min(94dvh,1150px);max-width:none;max-height:none;display:grid;grid-template-rows:44px minmax(0,1fr) 27px;padding:0;border:1px solid var(--heavy);background:var(--panel);border-radius:3px;color:var(--text);font:470 13px/1.42 'Segoe UI','Patho Slide UI',sans-serif;letter-spacing:-.01em;box-shadow:1px 8px 34px #0004;overflow:hidden}

@@ -234,6 +234,7 @@ export type Frame=Display&{
 export type Picture={pixels:Uint8ClampedArray<ArrayBuffer>;ids:Uint8Array}
 type Drawable={paint:(frame:Frame)=>void;dispose:()=>void}
 type Output={
+  backend?:(backend:string,bands:number)=>void
   show:(frame:Frame,pixels?:Uint8ClampedArray<ArrayBuffer>)=>void
   points:(frame:Frame,ids:Uint8Array,w:number,h:number)=>void
   error:()=>void
@@ -250,30 +251,57 @@ function tissueField(){
   })
 }
 
-function software(palette:Float32Array,out:Output,finishes:Uint8Array){
+function software(palette:Float32Array,out:Output,finishes:Uint8Array,area:()=>number){
+  const cores=navigator.hardwareConcurrency??1
+  const memory=(navigator as Navigator&{deviceMemory?:number}).deviceMemory
+  const capacity=cores>=4&&(!memory||memory>4)?2:1
   return {
     make(mesh:MeshData,fine:boolean,pattern?:Uint8Array):Drawable{
-      const worker=new Worker(new URL('./sculptWorker.ts',import.meta.url),{type:'module'})
-      worker.postMessage({mesh,palette,fine,finishes,pattern},[mesh.vertices.buffer])
-      let busy:Frame|undefined,next:Frame|undefined,storage:ArrayBuffer|undefined
+      // A small preview and the motion pass keep a single worker. Parallel
+      // refinement is bounded by both available cores and the display area.
+      const count=fine&&area()>285000?capacity:1
+      let busy:Frame|undefined,next:Frame|undefined
+      let waiting=0,rgba:Uint8ClampedArray<ArrayBuffer>|undefined,labels:Uint8Array|undefined
+      const buffers:Array<ArrayBuffer|undefined>=[]
+      const workers=Array.from({length:count},(_,i)=>{
+        const task=new Worker(new URL('./sculptWorker.ts',import.meta.url),{type:'module'})
+        task.postMessage({mesh,palette,fine,finishes,pattern},i===count-1?[mesh.vertices.buffer]:[])
+        task.onmessage=({data:{pixels,ids,backend}}:MessageEvent<Picture&{backend?:string}>)=>{
+          const f=busy!
+          if(backend&&fine)out.backend?.(backend,count)
+          buffers[i]=pixels.buffer
+          if(count>1){
+            const offset=Math.floor(f.height*i/count)*f.width
+            rgba!.set(pixels,offset*4)
+            if(ids.length)labels!.set(ids,offset)
+            if(--waiting)return
+            pixels=rgba!;ids=labels!
+          }
+          out.show(f,pixels)
+          if(ids.length)out.points(f,ids,f.width,f.height)
+          busy=undefined
+          if(next){const pending=next;next=undefined;paint(pending)}
+        }
+        task.onerror=out.error
+        return task
+      })
       function paint(f:Frame){
         if(busy){next=f;return}
         busy=f
-        // putImageData copies the frame. Return the motion buffer to the
-        // worker instead of allocating a new transferable on each turn.
-        if(f.motion&&storage){worker.postMessage({frame:f,storage},[storage]);storage=undefined}
-        else worker.postMessage({frame:f})
+        if(count>1){
+          waiting=count
+          if(rgba?.length!==f.width*f.height*4)rgba=new Uint8ClampedArray(f.width*f.height*4)
+          labels=new Uint8Array(f.motion?0:f.width*f.height)
+        }
+        for(let i=0;i<count;i++){
+          const first=Math.floor(f.height*i/count),last=Math.floor(f.height*(i+1)/count)
+          // Canvas copies pixels synchronously. Reuse each transfer buffer
+          // without retaining a duplicate of the posted mesh on this thread.
+          const storage=buffers[i];buffers[i]=undefined
+          workers[i].postMessage({frame:f,first,last,storage},storage?[storage]:[])
+        }
       }
-      worker.onmessage=({data:{pixels,ids}}:MessageEvent<Picture>)=>{
-        const f=busy!
-        out.show(f,pixels)
-        if(f.motion)storage=pixels.buffer
-        if(ids.length)out.points(f,ids,f.width,f.height)
-        busy=undefined
-        if(next){paint(next);next=undefined}
-      }
-      worker.onerror=out.error
-      return {paint,dispose:()=>worker.terminate()}
+      return {paint,dispose:()=>workers.forEach(worker=>worker.terminate())}
     },
     dispose(){}
   }
@@ -410,7 +438,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     const n=parseInt(hex,16)
     colors.set([(n>>16)/255,((n>>8)&255)/255,(n&255)/255,group],i*4)
   }
-  let generation=0,mapW=0,mapH=0,ids:Uint8Array=new Uint8Array()
+  let generation=0,refined=-1,mapW=0,mapH=0,ids:Uint8Array=new Uint8Array()
   const gl=hasAcceleration()?canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'high-performance'}):null
   const context=gl?null:canvas.getContext('2d')
   canvas.dataset.engine=gl?'webgl2':'worker'
@@ -426,8 +454,10 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     hooks.pick(part||0)
   }
   const output:Output={
+    backend:(key,bands)=>{canvas.dataset.kernel=key;canvas.dataset.bands=String(bands)},
     show(f,pixels){
-      if(signal.aborted||(f.serial!==generation&&!(dragging&&f.motion)))return
+      if(signal.aborted||(f.serial!==generation&&!(dragging&&f.motion))||(!f.fine&&f.serial===refined))return
+      if(f.fine&&!f.motion)refined=f.serial
       if(pixels&&context){
         adaptBudget(f.motion)
         if(canvas.width!==f.width)canvas.width=f.width
@@ -444,7 +474,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
       if(f.fine&&!f.motion)hooks.status('ready')
     },
     points(f,data,w,h){
-      if(signal.aborted||f.serial!==generation)return
+      if(signal.aborted||f.serial!==generation||(!f.fine&&f.serial===refined))return
       ids=data
       mapW=w
       mapH=h
@@ -456,7 +486,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     error:()=>hooks.status('failed')
   }
   const finishes=materials(id,spec.materials.length,hooks.labelsByMaterial)
-  const renderer=gl?hardware(gl,colors,output,finishes):software(colors,output,finishes)
+  const renderer=gl?hardware(gl,colors,output,finishes):software(colors,output,finishes,()=>hooks.small?0:canvas.clientWidth*canvas.clientHeight)
   const pattern=withLobes(finishes)?tissueField():undefined
   const initial=():Pose=>({yaw:spec.view[0],pitch:spec.view[1],zoom:1,x:0,y:0})
   let pose=hooks.pose?{...hooks.pose}:initial()
@@ -470,7 +500,8 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     const w=canvas.clientWidth,h=canvas.clientHeight
     if(!w||!h||!mesh||signal.aborted)return
     if(gl)adaptBudget(dragging)
-    const dpr=Math.min(devicePixelRatio*(dragging?1:1.16),Math.sqrt((dragging?budget:1760000)/(w*h)))
+    const limit=dragging?budget:mesh===draft?255000:1760000
+    const dpr=Math.min(devicePixelRatio*(dragging?1:1.16),Math.sqrt(limit/(w*h)))
     const width=Math.round(w*dpr),height=Math.round(h*dpr)
     const scale=Math.min(w*.91,h*.926)*pose.zoom*spec.view[2]/(1+.37*(display.separation??0))
     const matrix=camera(pose)
@@ -496,15 +527,16 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     }
     lastFrame=moving?now:0
   }
-  function request(moving=false){
-    valid=false
-    generation++
+  function request(moving=false,delay=110,upgrade=false){
+    // A more detailed mesh at the same pose may finish after a quick first
+    // preview. Accept the preview until the precise frame is actually visible.
+    if(!upgrade){valid=false;generation++}
     clearTimeout(settle)
-    if(!dragging)hooks.labels([])
+    if(!dragging&&!upgrade)hooks.labels([])
     if(moving&&!dragging)hooks.motion?.()
     dragging=moving
     if(!frame)frame=requestAnimationFrame(paint)
-    if(moving)settle=window.setTimeout(()=>request(),110)
+    if(moving)settle=window.setTimeout(()=>request(),delay)
   }
   const prefix='./specimens/'+id+'-sculpt'
   const reader=meshReader(signal)
@@ -533,7 +565,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
       if(signal.aborted)return
       if(hooks.mesh)hooks.mesh(gl?m:structuredClone(m))
       detail=renderer.make(m,true,map)
-      if(!dragging)request()
+      if(!dragging)request(false,0,true)
     }
     await Promise.allSettled([lightweight(),reference()])
     if(!signal.aborted&&!detail)hooks.status(draft?'partial':'failed')
@@ -551,7 +583,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
       if(signal.aborted)return
       if(hooks.mesh)hooks.mesh(gl?data:structuredClone(data))
       detail=renderer.make(data,true)
-      if(!dragging)request()
+      if(!dragging)request(false,0,true)
     }catch{if(!signal.aborted)hooks.status(draft?'partial':'failed')}
   }
   void load().finally(reader.dispose)
@@ -564,12 +596,12 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     pose.x=pan(x+(pose.x-x)*ratio)
     pose.y=pan(y+(pose.y-y)*ratio)
     hooks.zoom(next)
-    request(true)
+    request(true,60)
   }
   function rotate(x:number,y:number){
     pose.yaw+=x
     pose.pitch=clamp(pose.pitch+y,-Math.PI/2,Math.PI/2)
-    request(true)
+    request(true,55)
   }
   const fingers=new Map<number,[number,number]>()
   let moved=false,startX=0,startY=0
@@ -604,7 +636,14 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
     }else rotate(-dx*.008,dy*.008)
   },{signal})
   canvas.addEventListener('pointerup',e=>{
-    if(!fingers.delete(e.pointerId)||moved)return
+    if(!fingers.delete(e.pointerId))return
+    if(moved){
+      if(!fingers.size&&dragging){
+        clearTimeout(settle)
+        settle=window.setTimeout(()=>request(),18)
+      }
+      return
+    }
     pick(...relative(e.clientX,e.clientY))
   },{signal})
   canvas.addEventListener('lostpointercapture',e=>fingers.delete(e.pointerId),{signal})
