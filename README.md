@@ -34,6 +34,8 @@
 - [3D 모델](https://moonflute.github.io/patho-slide/#atlas/models)의 [미리보기](docs/models.jpg)에서 모형·도해·단면 실습 256개를 찾습니다. 하나의 모델을 사용하는 여러 실습이 포함됩니다.
 - [염색·검사](https://moonflute.github.io/patho-slide/#atlas/stain/her)에서는 실제 사진 14장과 판독 주의점을 확인합니다. 모의 조직에는 H&E, PAS, Alcian blue, AB–PAS, mucicarmine, Masson trichrome을 적용합니다. 후자의 네 종류는 도구막대의 **특수**에서 고릅니다. 조직 성분의 분포를 단순화한 교육용 표현입니다.
 - [분자기전](https://moonflute.github.io/patho-slide/#atlas/mol/1N8Z)에서 wwPDB 좌표로 만든 구조 12개를 회전·분리합니다. 결합 상태는 실험 좌표를 따르며 재생은 접촉면을 보여 주는 모식 이동입니다. 실제 생체 반응이나 해당 스캔의 유전자 검사를 나타내지 않습니다.
+- [EGFR의 관찰 지점](https://moonflute.github.io/patho-slide/#atlas/mol/1M17/atoms/2)에서 원자 두 개를 선택해 3차원 거리를 측정합니다. [KRAS 비교](https://moonflute.github.io/patho-slide/#atlas/mol/4OBE/compare/2)에서는 두 결정을 같은 방향과 배율로 돌려 볼 수 있습니다.
+- [신호 경로](https://moonflute.github.io/patho-slide/#atlas/mol/4OBE/pathway/3/variant)에서 10개 경로의 두 조건을 전환하고 네 단계를 따라가며 판독 질문에 답합니다. 분자를 누르면 역할이 표시됩니다. 단백질의 이동과 막 구조는 교육을 위해 단순화했습니다.
 - [검토 기록과 남은 한계](docs/resident-review.md) · [실험 구조 출처](https://moonflute.github.io/patho-slide/specimens/sculpt.html#pdb)
 
 ## 모의 절단 실습과 정밀 해부
@@ -156,6 +158,8 @@ npm run test:human
 npm run test:sections
 npm run test:serial
 npm run test:resident
+npm run test:molecular
+npm run test:pathways
 npm run test:study
 npm run test:atlas
 npm run test:volume
@@ -165,13 +169,14 @@ npm run test:practical
 npm run test:release
 ```
 
-`npm run test:published`는 첫 화면부터 8개 주요 경로와 비교 패널의 출처를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
+`npm run test:published`는 첫 화면부터 11개 주요 경로와 비교 패널의 출처를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
 
 브라우저 테스트는 실제 빌드를 임시 HTTP 서버의 `/patho-slide/` 경로에서 실행합니다. 시스템 Chromium이 없으면 `npx playwright install chromium`으로 설치하거나 `CHROMIUM_PATH`로 경로를 지정합니다. 별도 서버 없이 빌드만 하려면 `npm run build`를 사용합니다.
 
 ## 렌더링과 성능 확인
 
 - `npm run bench:desktop`은 전장 뷰어의 이동·확대·비교·회전을, `npm run bench:sections`는 연속 절단 중 2D와 3D의 일치를, `npm run bench:settled`는 회전 후 정밀 화면이 완성되기까지의 시간 7회 중앙값을 측정합니다. 같은 빌드·해상도에서 다른 테스트가 없는 상태로 실행합니다. [측정과 한계](docs/resident-review.md)
+- `npm run bench:molecular`로 결정 구조, 원자쌍, 두 화면 동시 회전, 공간 채움의 갱신 간격과 조작 후 정밀 렌더링 시간을 측정합니다.
 - 장기 해부에는 WebGL 2 또는 소프트웨어 워커를 사용합니다. CPU 경로는 저장소의 [C++ 렌더러](scripts/sculpt/raster.cpp)를 컴파일한 WebAssembly와 JavaScript 대체 경로를 지원합니다. 네이티브 빌드가 필요할 때만 [컴파일 스크립트](scripts/sculpt/build-raster.mjs)를 사용합니다. 일반 빌드는 포함된 wasm을 그대로 사용합니다.
 
 

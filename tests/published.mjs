@@ -12,7 +12,10 @@ const routes=[
   ['anatomy/cell/33','.ha-render[data-model=em-33] canvas[data-quality=fine]'],
   ['anatomy/series/colon','.ss-right canvas[data-quality=fine]'],
   ['anatomy/volume/chest','.mp-panels[data-study=chest] .mp-ray canvas[data-quality=fine]'],
-  ['atlas/mol/1N8Z','canvas[data-id="1N8Z"][data-quality=fine]']
+  ['atlas/mol/1N8Z','canvas[data-id="1N8Z"][data-quality=fine]'],
+  ['atlas/mol/1M17/atoms/2','.ma-views canvas[data-id="1M17"][data-quality=fine]'],
+  ['atlas/mol/4OBE/compare/2','.ma-two canvas[data-quality=fine]',2],
+  ['atlas/mol/1JPW/pathway/3/variant','.mc-stage canvas[data-stage="3"][data-condition=alternate][data-quality=fine]']
 ]
 page.setDefaultTimeout(60000)
 page.on('pageerror',e=>errors.push(e.message))

@@ -1,13 +1,16 @@
 import {clamp,project,rotate,window3D,zoomTo,type Lens,type Pose,type Window3D} from './camera'
+import type {OutlineTable} from './assembly'
 import type {Shapes} from './model'
 import type {Request} from './renderWorker'
 
 type View={cam:Window3D;css:Window3D;ratio:number}
 type Pending={views:View[];pose:Pose;layers:Shapes[];fine:boolean;buffers?:ArrayBuffer[]}
 type Hooks={
+  components?:OutlineTable
   zoom:(scale:number)=>void
   failure:()=>void
   pick?:(i:number,id:number)=>void
+  overlayHit?:(u:number,v:number)=>number|undefined
   hover?:(i:number,id:number)=>void
   overlay:(ctx:CanvasRenderingContext2D,cam:Window3D,i:number,pose:Pose,scene:Shapes)=>void
   shown?:(fine:boolean)=>void
@@ -23,6 +26,7 @@ export function surface(nodes:HTMLCanvasElement[],layers:Shapes[],initial:Pose,h
   let pending:Pending|undefined,last:Pending|undefined
   const fail=()=>{if(!failed){failed=true;hooks.failure()}}
   renderer.onerror=fail
+  if(hooks.components)renderer.postMessage({components:hooks.components})
   function draw(frame:Pending){
     if(!frame.buffers)return
     for(const [i,node] of nodes.entries()){
@@ -49,7 +53,7 @@ export function surface(nodes:HTMLCanvasElement[],layers:Shapes[],initial:Pose,h
     if(!pending.fine)budget=clamp(budget*(t>14?.78:t<8?1.055:1),82000,224000)
     // Linked panes are replaced together. Retain the current buffer for
     // immediate label changes. Return the previous buffers on the next draw.
-    if(pending.layers===layers){
+    if(pending.layers===layers||hooks.components&&moving&&!pending.fine){
       recycle=last?.buffers??[]
       last={...pending,buffers:data}
       draw(last)
@@ -111,11 +115,13 @@ export function surface(nodes:HTMLCanvasElement[],layers:Shapes[],initial:Pose,h
       return [(x-rect.x)/rect.width-.5,(y-rect.y)/rect.height-.5]
     }
     const hit=(x:number,y:number)=>{
-      if(!last||last.layers!==layers)return -1
+      if(!last||last.layers!==layers&&!hooks.components)return -1
       const cam=last.views[i].css
       const [u,v]=relative(x,y)
+      const onLabel=hooks.overlayHit?.((u+.5)*cam.w,(v+.5)*cam.h)
+      if(onLabel!==undefined)return onLabel
       let z=-Infinity,best=Infinity,id=-1
-      for(const ball of layers[i].balls){
+      for(const ball of last.layers[i].balls){
         const p=project(cam,ball.xyz)
         const radius=ball.r*cam.scale,d=Math.hypot(p[0]-(u+.5)*cam.w,p[1]-(v+.5)*cam.h)
         const surface=p[2]+Math.sqrt(Math.max(0,radius*radius-d*d))

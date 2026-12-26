@@ -14,6 +14,7 @@
     "test:published": "node tests/published.mjs",
     "test:serial": "node tests/serial-browser.mjs",
     "test:sections": "FULL_SECTIONS=1 node tests/human.test.mjs",
+    "test:pathways": "node tests/pathways-browser.mjs",
     "test:molecular": "node tests/molecular-browser.mjs",
     "bench:molecular": "node tests/molecular-performance.mjs",
     "test:resident": "node tests/resident-browser.mjs",

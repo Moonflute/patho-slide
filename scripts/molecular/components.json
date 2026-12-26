@@ -1,0 +1,32 @@
+{
+  "3EQC": {
+    "title": "MEK1",
+    "chains": "A",
+    "sha256": "1e401b5879d7d8b42ae2e8188b6c86c663ce350036eae60f5968d7b885c25da0"
+  },
+  "4ZZN": {
+    "title": "ERK2",
+    "chains": "A",
+    "sha256": "1c8af2c7a457e27e707a90938d8b874d784acf2e51c59792ac910c6c938ff527"
+  },
+  "2E9W": {
+    "title": "KIT·SCF",
+    "chains": "ABCD",
+    "sha256": "466ec782445b8d2b1216fa1721a8b1275c0336e7264d691f37ea553c1ad89fde"
+  },
+  "1UBQ": {
+    "title": "Ubiquitin",
+    "chains": "A",
+    "sha256": "d4a6812d8951cf6594e6a0763f089e35f5a80b62acb3c117b2c5565228a7b161"
+  },
+  "2AC0": {
+    "title": "p53·DNA",
+    "chains": "ABCDEFGH",
+    "sha256": "6a9542828bc8abecacce2e44c83b99fe7e3516b4e03cad916c78ff4704d48754"
+  },
+  "8RM6": {
+    "title": "AR·DNA",
+    "chains": "ABCD",
+    "sha256": "9b28f5f094e4da648112c1bd609c0429418fe436c6641c837b65895b7202251c"
+  }
+}

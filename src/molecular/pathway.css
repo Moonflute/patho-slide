@@ -1,0 +1,41 @@
+.mc-scenario,.mc-scenario label,.mc-review>div,.mc-load{display:flex;align-items:center}
+.mc-scenario{gap:5px;border-bottom:1px solid var(--edge-in);padding:7px 9px}
+.mc-scenario button{padding:4px 8px;border:1px solid #59636e}
+.mc-scenario label{margin-left:auto;gap:5px;font-size:12px;white-space:nowrap}
+.mc-scenario input{accent-color:#a9d0fb;margin:0}
+.mc-stage{min-height:clamp(323px,43dvh,490px);background:radial-gradient(ellipse at center,#303943,#1d232a)}
+.mc-load{position:absolute;inset:0;background:#1f2935;justify-content:center}
+.mc-load button{padding:4px 8px;color:var(--mark)}
+.mc-motion button:not(:first-child){min-width:28px;margin:0;padding:0}
+.mc-motion output{font-size:12px;padding-left:4px}
+.mc-grid .ma-index button em{font-size:11px;color:#c1cedc;font-style:normal}
+.mc-grid .ma-index>button{min-height:42px}
+.resident .mc-grid .ma-inspect p{font-size:13.5px;color:#ecf2f9}
+.mc-grid .ma-inspect strong{margin-top:0;font-weight:650}
+.mc-grid .ma-inspect small{color:#aebecd;margin-top:14px}
+.resident .rb-protein .mc-selection{background:#243c50;color:#e9f2f9;padding:9px 12px}
+.mc-review{border-top:1px solid var(--edge-in);padding:1px 0}
+.mc-review>button{padding:9px 12px;font-weight:600;width:100%;text-align:left;justify-content:flex-start}
+.mc-review>button[aria-expanded=true] .lucide{transform:rotate(90deg)}
+.mc-review>button span{margin-left:auto;color:var(--mark);font-weight:500;white-space:nowrap}
+.resident .mc-review p{padding:0 16px 9px 34px}
+.mc-review>div{font-size:11.5px;flex-wrap:wrap;gap:6px 13px;padding:2px 12px 8px;color:var(--quiet)}
+.resident .mc-review a{color:#b8dcff;gap:3px}
+.resident .mc-review .lucide-external-link{width:11px;height:11px}
+@container(max-width:735px){
+  .mc-grid .ma-left>.mc-stage{min-height:clamp(285px,76cqw,395px)}
+  .mc-grid .ma-index{display:grid;grid-template-columns:1fr 1fr}
+  .mc-grid .ma-title{display:none}
+  .mc-grid .ma-inspect{grid-column:1/-1}
+  .mc-grid .ma-index>button{grid-template-columns:18px 1fr;min-height:36px;border-right:1px solid var(--edge-in);padding-inline:8px}
+  .mc-grid .ma-index>button strong{font-size:12px}
+  .mc-grid .ma-index>button em{display:none}
+  .mc-scenario{gap:4px;padding-inline:6px}
+  .mc-scenario button{padding:4px 6px}
+  .mc-scenario label{padding-right:3px}
+}
+@container(max-width:355px){
+  .mc-scenario button,.mc-scenario label{font-size:11px}
+  .mc-scenario button{padding-inline:4px}
+  .mc-grid .ma-index>button strong{font-size:11px}
+}

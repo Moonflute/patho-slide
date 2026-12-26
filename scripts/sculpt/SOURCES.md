@@ -42,6 +42,12 @@ python scripts/sculpt/fields.py /tmp/patho-fields
 blender -b -t 3 --factory-startup --python-exit-code 1 --python scripts/sculpt/units.py -- /tmp/patho-fields
 ```
 
+### 신호 경로 모식도
+
+세포막·핵막과 핵공·DNA·RNA·프로테아솜 중심부는 직접 그린 3차원 모식도다. 주요 분자의 윤곽은 아래에서 설명하는 12건 중 11건과 [추가 좌표 6건](../molecular/components.json)을 가공한 것이다. p53 모식도는 2AC0의 DNA 결합 도메인 네 개를, 원자 화면은 1TUP에서 선택한 사슬 하나를 사용한다. 각 도메인의 상대 크기, 생략된 연결부, 포즈와 색 변화는 경로의 순서를 설명하기 위해 배치했다. 추가 자료의 저자 및 DOI는 [신호 경로 출처](../../public/specimens/sculpt.html#pathway)에서 확인할 수 있다.
+
+단백질별 설명은 [UniProtKB](https://www.uniprot.org/)의 검토된 기능 기록을 대조하여 따로 작성했다. 화면에 표시하는 모식도의 조건과 각 단계의 참고 항목은 [stories](../../src/molecular/pathways.ts)에 있다. 사용한 공개 구조의 대체 위치·배향·사슬을 처리하는 방법은 [데이터 생성 코드](../molecular/motifs.py)에 표시한다. 모식도의 구는 원자 위치 측정에 사용할 수 없다.
+
 ### 분자 좌표와 관찰 지점
 
 [wwPDB 아카이브 사용 정책](https://www.wwpdb.org/about/usage-policies)에 따른 CC0 1.0 자료다. [선택 범위·원저자·논문·해상도](../../public/specimens/sculpt.html#pdb)를 공개한다. 원본 12건의 SHA-256과 선택 사슬·저분자·이온은 [source.json](../molecular/source.json), 36개 관찰 지점의 PDB 원자 일련번호는 [landmarks.json](../molecular/landmarks.json)에 있다. 재생성 시 파일 지문이 달라지면 변경 내용을 먼저 대조해야 한다.
@@ -54,6 +60,7 @@ blender -b -t 3 --factory-startup --python-exit-code 1 --python scripts/sculpt/u
 
 ```sh
 python scripts/molecular/export.py /tmp/patho-pdb --download
+python scripts/molecular/motifs.py /tmp/patho-pdb --download
 # Zig 0.13.0이 필요한 선택적 단계. 저장소의 빌드 결과를 그대로 쓸 수 있다.
 node scripts/molecular/build.mjs
 blender -b -t 3 --factory-startup --python-exit-code 1 --python scripts/sculpt/proteins.py -- /tmp/patho-pdb
@@ -64,6 +71,7 @@ node scripts/sculpt/cards.mjs
 npm run build
 npm run test:resident
 npm run test:molecular
+npm run test:pathways
 npm run bench:molecular
 ```
 
