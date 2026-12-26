@@ -1,3 +1,4 @@
+import {cellPlate} from './cellPlate.ts'
 import {brushes,smear} from './microscopy.ts'
 import {random} from './anatomy.ts'
 import type {StudyID} from './foundations.ts'
@@ -98,80 +99,7 @@ export function plate(c:CanvasRenderingContext2D,id:StudyID,k:number,density:num
   c.translate(300,225);c.scale(.8+amount*.65,.8+amount*.65);c.translate(-300,-225)
   if('ETMIVP'.includes(family)&&id!=='T-08'&&id!=='P-02'&&id!=='P-03'&&id!=='E-04'&&id!=='E-05'&&id!=='E-07'||id==='L-04'||id==='L-03'||id==='L-05')stroma()
   if(family==='C'){
-    contour(300,223,260,183,.02,.077)
-    fill(shade(300,223,244,'#fff0e5','#f9d8cd','#e49baf'),'#9e4e6e',2)
-    for(let j=0;j<49;j++){
-      const a=j*2.4,d=.59+r()*.34,x=300+244*d*Math.cos(a),y=221+174*d*Math.sin(a)
-      oval(x,y,14,6,'#c96b80ba',a+1.7,'#9b4b6088',.67)
-      stipple(x,y,8,4,7,1.1,'#72264da8')
-    }
-    stipple(300,223,244,170,1800,1.6,'#90307040')
-    points(300,223,236,167,520,1.8,'#d38dab88')
-    if(n<9&&n!==6)nucleus(190,225,74,ink)
-    if(n===4||n===5){
-      if(n===4&&k===2)points(368,222,116,110,173,3.8,purple)
-      else for(let i=0;i<6;i++){
-        const yy=115+i*36+r()*6
-        wave(279+i*3,yy,151,18,n===4?blue:rose,13,i*.15+.3)
-        wave(279+i*3,yy,151,18,'#fff4ed',6,i*.15+.3)
-        if(n===4&&!k)for(let j=4;j<150;j+=11)oval(279+i*3+j,yy+18*Math.sin(j/28+i*.15+.3)+18*.26*Math.sin(j/13)-9,3.7,3.7,purple)
-        if(n===5&&k)oval(464+i%2*25+(k===2&&i===3?74:0),yy,10,10,rose,0,ink)
-      }
-      if(n===5&&k===2)points(564,215,23,26,26,3,ink)
-    }else if(n===6){
-      if(k===2)nucleus(300,220,73)
-      for(let i=0;i<(k===2?9:1);i++){
-        const t=i*6.283/9,s=k===2?.22:1
-        c.save();c.translate(300+(k===2?156*Math.cos(t):0),225+(k===2?110*Math.sin(t):0));c.rotate(t+.3);c.scale(s,s)
-        oval(0,0,175,82,'#e48079',0,'#94364d',5);ring(0,0,163,70,'#ffe4b9',5)
-        stipple(0,0,157,65,760,2.12,'#83224273')
-        for(let j=-138;j<=138;j+=23){
-          const d=Math.sqrt(1-(j/155)**2)*66,dir=r()>.47?1:-1,end=dir*d*(.21+r()*.57)
-          const fold=[j,-dir*d,j-4,0,j+3,end,j+8,end,j+10,0,j+12,-dir*d*.94]
-          path(fold,'#853946',8);path(fold,'#ffc285',k?5:3)
-        }
-        c.restore()
-      }
-    }else if(n===7){
-      oval(352,220,79,79,'#f1a494',0,ink,4)
-      if(k===1)ring(352,220,87,87,ink,3)
-      if(k===3)oval(352,220,41,20,blue,.65)
-      points(352,220,63,64,k===2?18:78,k===2?12:4,k===2?'#87503a':purple)
-    }else if(n===8){
-      for(let j=0;j<36;j++){
-        const t=j*.1745
-        if(!k)ring(300,225,215+r()*25,145+r()*21,rose,1.7)
-        else if(k===1)ring(193,224,81+r()*45,70+r()*26,ink,1.4,t)
-        else path([293,210,300+214*Math.cos(t),225+160*Math.sin(t)],blue,3)
-      }
-    }else if(n===9||n===10){
-      for(let i=0;i<4;i++){
-        c.fillStyle=pink;c.fillRect(86+i*108,153,99,195)
-        nucleus(137+i*108,281,29)
-      }
-      path([70,356,530,356],ink,7)
-      if(n===9)for(let i=0;i<3;i++){
-        const x=190+i*108,y=[165,202,254,349][k]
-        path(k===3?[x-82,y,x-25,y]:[x-10,y,x+9,y],blue,k===2?25:10)
-        if(k>0)for(let j=-2;j<3;j++)path(k===3?[x-53,y,x-48+14*j,y-41]:[x-66,y+11*j,x,y,x+66,y-11*j],ink,2)
-      }
-      else for(let i=0;i<422;i+=[5,10,8][k]){const len=[22,55,74+34*r()][k];path([86+i,156,86+i+8*k,155-len*.5,86+i+(k===1?3:r()*13),155-len],ink,k?3:4)}
-    }else if(n===11){
-      if(!k)nucleus(300,226,97)
-      else if(k===5){cell(191,222,99);cell(409,222,99)}
-      else for(let j=0;j<9;j++){
-        const x=k===1?225+r()*150:300,y=107+j*28
-        for(const sign of [-1,1]){
-          const x1=x+sign*[0,3,5,72,110][k]
-          path([117+(sign+1)*183,225,x1,y],'#b680a5',1.3)
-          path([x1+13*sign,y-9,x1-7*sign,y,x1+15*sign,y+9],purple,6)
-        }
-      }
-      if(k===4){ring(190,221,53,131,ink,4);ring(410,221,53,131,ink,4)}
-    }else{
-      nucleus(188,224,66)
-      points(365,220,95,92,k===1?245:24,[24,3,17,7][k],['#fffdf4','#aa297d','#9cd6e4','#704127'][k])
-    }
+    cellPlate(c,n,k)
   }else if(family==='L'){
     if(n===5)vessel(300,223,94,[1,4,11][k])
     else if(n===3){

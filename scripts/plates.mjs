@@ -1,9 +1,11 @@
 import { chromium } from 'playwright'
 import {existsSync} from 'node:fs'
-import {writeFile} from 'node:fs/promises'
+import {mkdir,writeFile} from 'node:fs/promises'
 import {createServer} from 'vite'
 import {studies,choices} from '../src/foundations.ts'
 
+const dir=process.env.PLATE_ROOT||'public/specimens'
+await mkdir(dir,{recursive:true})
 const server=await createServer({server:{host:'127.0.0.1',port:5177,watch:null},logLevel:'error',optimizeDeps:{noDiscovery:true,include:[]}})
 await server.listen()
 const browser=await chromium.launch({
@@ -16,7 +18,7 @@ try{
   const ids=process.argv.length>2?process.argv.slice(2):Object.keys(studies)
   for(const id of ids){
     for(const [k] of choices(id).entries()){
-      const file='public/specimens/field-'+id+'-'+k+'.webp'
+      const file=dir+'/field-'+id+'-'+k+'.webp'
       if(process.env.RESUME&&existsSync(file))continue
       const result=await page.evaluate(async({id,k})=>{
         const {plate}=await import('/src/plates.ts')
@@ -27,7 +29,9 @@ try{
         ctx.scale(2.2,2.2)
         plate(ctx,id,k,31)
         optics(ctx,id)
-        return el.toDataURL('image/webp',.88).split(',')[1]
+        // Preserve fine membranous detail, reaction dots and dark fields.
+        const fine=/^(?:C|S)-|^H-(?:09|10|11)$/.test(id)
+        return el.toDataURL('image/webp',fine?.89:.86).split(',')[1]
       },{id,k})
       await writeFile(file,Buffer.from(result,'base64'))
     }

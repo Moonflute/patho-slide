@@ -229,7 +229,7 @@ export function optics(c:Ctx,id:StudyID){
   }
   const dark=id==='H-09'||id==='H-10',fine=id.startsWith('C')||id.startsWith('S')||id==='H-11'
   const smear=id.startsWith('L')&&Number(id.slice(2))>=6
-  const amplitude=smear?4:fine?7:dark?11:34
+  const amplitude=id.startsWith('C')?2:smear?4:fine?7:dark?11:34
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const p=4*(y*w+x)
     const a=noise(x*.008,y*.009),b=noise(x*.037+29,y*.043),d=noise(x*.14,y*.152)
@@ -238,13 +238,15 @@ export function optics(c:Ctx,id:StudyID){
     const Y=Math.max(0,Math.min(h-2.01,y+amplitude*(e+.32*f)+g*2.79))
     const i=Math.floor(X),j=Math.floor(Y),q=4*(j*w+i),u=X-i,v=Y-j
     const stain=Math.min(1,(255-original[q+1])*.012)
+    // Keep material-dependent texture. Fine uncorrelated grain hides delicate outlines
+    // on light fields and is expensive to encode at native resolution.
     const granule=rand()-.5
     const chroma=dark?0:smear?.46:fine?.69:1
-    const shade=(a*29+e*19+b*42+f*37+d*54+g*32+granule*36-18)*chroma
+    const shade=(a*29+e*19+b*42+f*37+d*54+g*32+granule*18-18)*chroma
     for(let l=0;l<3;l++){
       const value=(original[q+l]*(1-u)+original[q+4+l]*u)*(1-v)+
         (original[q+4*w+l]*(1-u)+original[q+4*w+4+l]*u)*v
-      dst[p+l]=value+(l===1?1:.81)*shade*stain+(dark?18:8)*granule
+      dst[p+l]=value+(l===1?1:.81)*shade*stain+(dark?12:4)*granule
     }
     dst[p+3]=255
   }
