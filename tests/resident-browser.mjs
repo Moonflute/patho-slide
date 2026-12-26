@@ -144,7 +144,8 @@ try{
   }
   assert.equal(outputs.size,6)
   console.log('Stain changes',outputs.size)
-  for(const width of [1100,840,670,435,390,360,320]){
+  await dye.selectOption('AB-PAS')
+  for(const width of [1250,1152,1100,1024,1000,970,960,840,760,720,670,435,390,360,320]){
     await page.setViewportSize({width,height:845})
     await page.waitForTimeout(110)
     await layout('home'+width)
