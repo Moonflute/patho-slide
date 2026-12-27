@@ -11,6 +11,7 @@
     "test:browser": "npm run build && node tests/browser.mjs",
     "test:digital": "node tests/digital-browser.mjs",
     "test:labs": "node tests/labs-browser.mjs",
+    "test:theory": "node tests/theory-browser.mjs",
     "test:subjects": "node tests/subjects-browser.mjs",
     "test:cut": "node tests/cut-browser.mjs",
     "test:cut:all": "node tests/cut-inventory.mjs",

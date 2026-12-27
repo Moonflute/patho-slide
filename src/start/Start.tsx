@@ -213,7 +213,7 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
   }
   useEffect(()=>{
     if(covered)return
-    document.title=(subject&&directory?subject.name+' · 전체 자료':title)+' — Patho Slide'
+    if(!digital||group!=='theory')document.title=(subject&&directory?subject.name+' · 전체 자료':title)+' — Patho Slide'
     const key=(e:KeyboardEvent)=>{
       if(guide||digital)return
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'||e.key==='/'&&e.target!==input.current){
@@ -279,7 +279,7 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
     </header>
     <div className="sh-scroll" ref={body}>
       <main className={'sh-frame'+(directory?' su-frame':'')}>
-        {digital?<Digital home={home} lab={group} go={go}/>:<>
+        {digital?<Digital home={home} lab={group} chapter={filter} go={go}/>:<>
         <section className="sh-head" aria-label="학습 자료 검색">
           <div>
             {(page||finding||touring||reviewing)&&<button className="sh-back" onClick={home}><ChevronLeft/>홈</button>}

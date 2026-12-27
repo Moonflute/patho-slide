@@ -22,6 +22,7 @@
 - **근거를 찾아보고 싶을 때** [정상과 병변 비교](https://moonflute.github.io/patho-slide/#start/pairs)에서 소견 비교 또는 증례 비교를 선택합니다. [판독 연습](https://moonflute.github.io/patho-slide/#slide/practice)을 열면 이름을 가린 표본이 나옵니다.
 - **단면과 기전을 공부할 때** [3D 모델 찾아보기](https://moonflute.github.io/patho-slide/#start/models), [염색·검사](https://moonflute.github.io/patho-slide/#start/stain), [혈액·골수](https://moonflute.github.io/patho-slide/#start/hem), [분자병리](https://moonflute.github.io/patho-slide/#start/mol)에서 골라 봅니다.
 - **틀린 문제를 다시 볼 때** 오른쪽 위 [학습 기록](https://moonflute.github.io/patho-slide/#start/review)에서 **다시 보기**를 누릅니다.
+- **이론을 체계적으로 읽을 때** [디지털병리·AI 이론 교재](https://moonflute.github.io/patho-slide/#start/digital/theory) 16장은 검체의 디지털화, [조직 정량](https://moonflute.github.io/patho-slide/#start/digital/theory/color), [AI가 특징을 배우는 과정](https://moonflute.github.io/patho-slide/#start/digital/theory/conv), [성능과 임상 검증](https://moonflute.github.io/patho-slide/#start/digital/theory/errors)을 다룹니다. 목차에서 본문과 한영 용어를 검색합니다. 실습에서 **관련 이론**을 열면 조절값을 유지한 채 같은 장을 읽을 수 있습니다.
 - **디지털병리 원리가 궁금할 때** [디지털병리·AI](https://moonflute.github.io/patho-slide/#start/digital)에서 기초 실습 7개와 심화 실습 16개를 엽니다. [검체 대조](https://moonflute.github.io/patho-slide/#start/digital/identity)부터 [H&E 색 분리](https://moonflute.github.io/patho-slide/#start/digital/color), [가중치 학습](https://moonflute.github.io/patho-slide/#start/digital/train), [환자별 외부 검증](https://moonflute.github.io/patho-slide/#start/digital/split)까지 조절합니다. GTEx 횡행결장과 SPARC 기증 결장의 공개 자료를 선택한 실습에서만 읽습니다. 예시 점수, 세포 분류와 환자군은 가상입니다. 현재 열어 본 뷰어 자료를 분석하거나 전송하지 않습니다.
 - **특정 주제를 찾을 때** 시작 화면에서 Ctrl 또는 ⌘와 K를 함께 누르거나 `/`를 누릅니다. 사구체, 과립구, EGFR처럼 검색해 전장 표본·모형·사진·실습을 한 번에 찾습니다. ↑·↓로 결과를 선택하고 Enter로 열거나 Esc로 지웁니다. 화면 왼쪽 위 로고로 돌아오거나 브라우저 뒤로가기로 직전 목록을 복원합니다. 기존 자료 링크는 저장한 위치로 바로 열립니다.
 
@@ -351,7 +352,7 @@ npm run test:release
 
 ## 렌더링과 성능 확인
 
-- `npm run test:digital`은 디지털병리 탭의 시야 크기, 가상 패치 판정과 지표, 키보드 조작, 화면 배치와 데이터 요청을 검사합니다. `npm run test:labs`는 심화 실습 16개의 계산, 입력과 모바일 배치를 검사합니다.
+- `npm run test:digital`은 디지털병리 탭의 시야 크기, 가상 패치 판정과 지표, 키보드 조작, 화면 배치와 데이터 요청을 검사합니다. `npm run test:labs`는 심화 실습 16개의 계산, 입력과 모바일 배치를 검사합니다. `npm run test:theory`는 16개 장의 본문과 실습 연결, 검색, 화면 크기와 데이터 요청을 검사합니다.
 - `npm run test:cut`은 절단 안내, 회전과 단면, 양방향 좌표, 시야 링크, 실제 표본 전환과 뒤로 가기, 독립 개념 탭을 확인합니다. `npm run test:cut:all`은 180가지 상태의 3D와 모의 절편을 모두 엽니다. `npm run bench:cut`은 모형의 실제 프레임 도착 간격과 마우스를 놓은 뒤 두 화면이 선명해질 때까지 걸린 시간을 분리해 기록합니다.
 - `node scripts/start-cut.mjs`는 로컬 빌드와 Chromium에서 대장·사구체·폐포의 첫 시점과 대장 실습의 시작 버튼용 이미지를 만듭니다. 절단면과 시점이 일치할 때만 첫 시점을 잠시 표시합니다.
 

@@ -5,6 +5,7 @@ import {IdentityLab,FocusLab,ScaleLab,TilesLab} from './Scan'
 import {ConvLab,TrainLab,EmbedLab,MilLab} from './Learning'
 import {ErrorsLab,MetricsLab,SplitLab,DriftLab} from './Validation'
 import './desk.css'
+import {BookOpenText} from 'lucide-react'
 
 function Experiment({lab}:{lab:Lab}){
   switch(lab){
@@ -22,11 +23,13 @@ function Experiment({lab}:{lab:Lab}){
     }
   }
 }
-export default function Workbench({index,visit}:{index:number;visit:(i:number)=>void}){
+export default function Workbench({index,visit,consult}:{index:number;visit:(i:number)=>void;consult:()=>void}){
   const [id,name,question]=labs[index]
   return <>
     <section className="dx-desk" data-lab={id} aria-label={name}>
-      <h2><span>{String(index+1).padStart(2,'0')}</span>{question}</h2>
+      <div className="dt-labbar"><h2><span>{String(index+1).padStart(2,'0')}</span>{question}</h2>
+        <button onClick={consult} aria-haspopup="dialog"><BookOpenText/>관련 이론</button>
+      </div>
       <Experiment lab={id}/>
     </section>
     <div className="dx-footer">

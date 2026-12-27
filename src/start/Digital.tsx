@@ -1,4 +1,5 @@
-import {ArrowDown,ChevronLeft,ChevronRight,ExternalLink} from 'lucide-react'
+import {useRef,useState} from 'react'
+import {ArrowDown,BookOpenText,ChevronLeft,ChevronRight,ExternalLink,X} from 'lucide-react'
 import {PixelExample,ScoreExample} from './DigitalExamples'
 import {FocusLab,TileLab,FilterLab,PoolLab,ValidationLab} from './Mechanisms'
 import './digital.css'
@@ -6,6 +7,7 @@ import {loadView} from '../loadView'
 import {labs,sections} from '../digital/guide'
 
 const Workbench=loadView(()=>import('../digital/Workbench'),<p role="status">실습을 여는 중…</p>)
+const Reader=loadView(()=>import('../digital/book/Reader'),<p role="status">이론 교재를 여는 중…</p>)
 
 // The same hand-drawn outline identifies the specimen through the diagrams.
 // No image, coordinates or scores are read from the slide viewer.
@@ -111,9 +113,17 @@ const experiments=[
   ['스캔·초점','#dm-focus'],['시야 비교','.dp-levels [aria-pressed=true]'],['타일 요청','#dm-tiles'],
   ['합성곱','#dm-filter'],['슬라이드 집계','#dm-pool'],['AI 판정 실습','#dp-cutoff'],['환자 단위 검증','#dm-validation']
 ]
-export default function Digital({home,lab,go}:{home:()=>void;lab?:string;go:(path:string)=>void}){
+export default function Digital({home,lab,chapter,go}:{home:()=>void;lab?:string;chapter?:string;go:(path:string)=>void}){
   const index=labs.findIndex(([id])=>id===lab)
   const section=Math.floor(index/4)
+  const reading=lab==='theory'
+  const dialog=useRef<HTMLDialogElement>(null)
+  const [opened,show]=useState(false)
+  function consult(){
+    if(!dialog.current?.showModal){go('start/digital/theory/'+lab);return}
+    show(true)
+    dialog.current.showModal()
+  }
   const visit=(i:number)=>go('start/digital'+(i<0?'':'/'+labs[i][0]))
   function jump(selector:string){
     const control=document.querySelector<HTMLElement>(selector)
@@ -129,12 +139,19 @@ export default function Digital({home,lab,go}:{home:()=>void;lab?:string;go:(pat
     <button className="sh-back" onClick={home}><ChevronLeft/>홈</button>
     <div className="dp-title">
       <h1>디지털병리·AI</h1>
-      <small>기초 7개 · 심화 실습 16개</small>
+      <small>이론 16장 · 기초 7개 · 심화 실습 16개</small>
     </div>
-    <nav className="dx-nav" aria-label="디지털병리 실습 분야">
-      {['기초 개념',...sections].map((name,i)=><button key={name} aria-current={i-1===section?'page':undefined} onClick={()=>visit(4*(i-1))}>{name}</button>)}
+    <nav className="dx-nav" aria-label="디지털병리 이론과 실습">
+      <button aria-current={!reading&&index<0?'page':undefined} onClick={()=>visit(-1)}>기초 개념</button>
+      <button aria-current={reading?'page':undefined} onClick={()=>go('start/digital/theory')}><BookOpenText/>이론 교재</button>
+      {sections.map((name,i)=><button key={name} aria-current={i===section?'page':undefined} onClick={()=>visit(4*i)}>{name}</button>)}
     </nav>
-    {index<0?<><p>아래 모식도로 기본 개념을 익히거나, 위 메뉴에서 실제 조직 영상과 가상 사례를 다루는 심화 실습을 선택하세요.</p>
+    {reading?<Reader chapter={chapter}/>:index<0?<><div className="dt-start">
+      <a href="#start/digital/theory"><BookOpenText/>이론 교재 <span>16장</span></a>
+      {['검체와 광학계','조직 영상 정량','AI의 학습 원리','성능과 임상 검증'].map((name,i)=>
+        <a key={name} href={'#start/digital/theory/'+labs[i*4][0]}><small>{i+1}부</small>{name}<ChevronRight/></a>)}
+    </div>
+    <p>아래에서 기초 원리를 직접 조절해 보세요. 심화 실습에서는 설정을 유지한 채 관련 이론을 읽을 수 있습니다.</p>
     <div className="dm-jumps" role="navigation" aria-label="작동 원리 실습">
       {experiments.map(([title,selector])=><button key={title} onClick={()=>jump(selector)}>{title}<ArrowDown/></button>)}
     </div>
@@ -168,7 +185,13 @@ export default function Digital({home,lab,go}:{home:()=>void;lab?:string;go:(pat
       <nav className="dx-nav dx-sub" aria-label={sections[section]}>
         {labs.map(([id,name],i)=>Math.floor(i/4)===section&&<button key={id} aria-current={i===index?'step':undefined} onClick={()=>visit(i)}>{name}</button>)}
       </nav>
-      <Workbench key={index} index={index} visit={visit}/>
+      <Workbench key={index} index={index} visit={visit} consult={consult}/>
+      <dialog className="dt-popup" ref={dialog} aria-label="관련 이론" onClose={()=>show(false)}>
+        <div className="dt-popbar"><b><BookOpenText/>관련 이론</b>
+          <button autoFocus onClick={()=>dialog.current?.close()}>실습으로 돌아가기<X/></button>
+        </div>
+        {opened&&<div className="dt-reading"><Reader chapter={lab} compact/></div>}
+      </dialog>
     </>}
   </article>
 }
