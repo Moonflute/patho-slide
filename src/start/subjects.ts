@@ -6,6 +6,8 @@ import {related} from '../related.ts'
 import {isOrgan} from '../atlasCatalog.ts'
 import {hasVolume} from '../practical.ts'
 import {studies} from '../foundations.ts'
+import {branches} from '../marrow/names.ts'
+import type {Label} from '../marrow/source.ts'
 import {courses} from '../tour/courses.ts'
 import type {Row} from './menu.ts'
 
@@ -26,25 +28,31 @@ const sites:Record<string,string>={
   heart:'CV-03 CV-04 CV-05',eye:'EYE-01 EYE-02 EYE-03 EYE-04 EYE-05'
 }
 const synonyms:Record<string,string>={
-  kidney:'콩팥 renal',colon:'결장 colon colorectal large intestine',stomach:'위장 gastric',small:'작은창자 small intestine',
-  thyroid:'갑상선',prostate:'전립선',pancreas:'이자 pancreatic',lung:'허파 pulmonary',liver:'간장 hepatic',
-  cortex:'뇌 brain cerebral',breast:'유선 mammary',uterus:'자궁체부 endometrium',bladder:'오줌보',
-  'L-02':'배상세포', 'L-06':'과립백혈구 granulocyte', 'HEM-01':'임파절', 'C-06':'사립체 mitochondria',
-  'L-08':'대식세포 macrophage', 'L-07':'형질세포 plasma cell', 'L-10':'적혈구 erythrocyte RBC'
+  kidney:'콩팥|renal',colon:'결장|colon|colorectal|large intestine',stomach:'위장|gastric',small:'작은창자|small intestine',
+  thyroid:'갑상선',prostate:'전립선',pancreas:'이자|pancreatic',lung:'허파|pulmonary',liver:'간장|hepatic',
+  cortex:'뇌|brain|cerebral',breast:'유선|mammary',uterus:'자궁체부|endometrium',bladder:'오줌보',
+  'L-02':'배상세포', 'L-06':'과립백혈구|granulocyte', 'HEM-01':'임파절', 'C-06':'사립체|mitochondria',
+  'L-08':'대식세포|macrophage', 'L-07':'형질세포|plasma cell', 'L-10':'적혈구|erythrocyte|RBC'
 }
 const blood:Record<string,[string,string,string]>={
-  neutrophil:['호중구','L-06','중성구 neutrophilic'],
-  eosinophil:['호산구','L-06','호산성구 eosinophilic'],
-  basophil:['호염기구','L-06','호염기성구 basophilic'],
+  neutrophil:['호중구','L-06','중성구|neutrophilic'],
+  eosinophil:['호산구','L-06','호산성구|eosinophilic'],
+  basophil:['호염기구','L-06','호염기성구|basophilic'],
   ig:['미성숙 과립구','L-06','immature granulocytes'],
   lymphocyte:['림프구','L-07','lymphocyte'],monocyte:['단핵구','L-08','monocyte'],
   erythroblast:['적혈모구','L-10','erythroblast'],platelet:['혈소판','L-10','thrombocyte']
 }
-const cells:Record<string,RegExp>={
-  neutrophil:/neutrophil/,eosinophil:/eosinophil/,basophil:/basophil/,
-  ig:/myelocytic|myeloid|promyelocyte|myelocyte|_band|^ig$/,
-  lymphocyte:/lymph|plasma/,monocyte:/monoc|macrophage|phagocytosis|gaucher/,
-  erythroblast:/erythro/,platelet:/platelet|thrombocyte|megakaryocyte/
+// Match the marrow dictionary's lineage, not the staining adjective
+// (a basophilic erythroblast belongs to the erythroid series).
+const lineage=(anchor:Label)=>branches.find(b=>b.types.includes(anchor))!.types
+const neutrophils=lineage('segmented_neutrophil')
+const eosinophils=lineage('segmented_eosinophil')
+const basophils=lineage('segmented_basophil')
+const cells:Record<string,readonly string[]>={
+  neutrophil:neutrophils.filter(t=>t.includes('neutrophil')),eosinophil:eosinophils,basophil:basophils,
+  ig:[...neutrophils,...eosinophils,...basophils].filter(t=>/myelocytic|myeloid|myelocyte|_band$/.test(t)),
+  lymphocyte:lineage('lymphocyte'),monocyte:lineage('monocyte'),
+  erythroblast:lineage('proerythroblast'),platelet:lineage('thrombocyte')
 }
 const proteins:Record<string,string>={
   colon:'1JPW 4OBE 6GOD 1TUP',stomach:'1N8Z 1T46',lung:'3NJP 1M17 4OBE 6GOD',breast:'1N8Z 1TUP',
@@ -72,7 +80,7 @@ function list(topics:Topic[]){
       const t=topics.find(t=>t.id===id)
       if(!t)throw Error('Missing topic '+id)
       if(!family)used.add(id)
-      return [t.name,t.english].join(' ')
+      return [t.name,t.english].join('|')
     })
     all.push({key,name,ids,tab,group,blood:family,aliases:[key,alias,synonyms[key],...ids,...names].filter(Boolean).join('|')})
   }
@@ -142,7 +150,7 @@ export function buildSubjects(topics:Topic[],rows:Row[]){
     for(const row of rows){
       if(row.id==='hem'&&row.group!=='말초혈액'){
         const code=row.key.slice(4)
-        if(key==='HEM-03'||key==='T-08'||row.group==='골수 소견'&&families.some(f=>cells[f].test(code))||
+        if(key==='HEM-03'||key==='T-08'||row.group==='골수 소견'&&families.some(f=>cells[f].includes(code))||
           row.group==='골수 증례'&&families.some(f=>f==='lymphocyte'?/all|mpal/.test(code):f==='monocyte'?/amml|amol/.test(code):blood[f][1]==='L-06'&&/cml|aml|apl/.test(code)))use(row)
       }
       if(row.topic===key&&(row.id==='slides'||row.id==='pairs'))use(row)

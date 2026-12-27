@@ -41,6 +41,11 @@ test('Links use explicit specimen and family keys, including look-alike names',(
     heart:['anatomy/heart','cut/CV-03']
   }))for(const route of expected)assert.ok(paths(key).includes(route),key+' → '+route)
   assert.ok(!paths('neutrophil').includes('blood/basophil/model'))
+  assert.ok(paths('basophil').includes('atlas/hem/basophilic_myelocyte'))
+  assert.ok(paths('erythroblast').includes('atlas/hem/basophilic_erythroblast'))
+  for(const key of ['L-06','basophil','ig','neutrophil','eosinophil']){
+    assert.ok(!paths(key).some(path=>path.includes('erythroblast')),key)
+  }
   assert.ok(!paths('stomach').includes('slide/esophagus'))
   assert.ok(!paths('liver').includes('slide/kidney'))
 })

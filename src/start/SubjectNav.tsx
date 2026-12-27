@@ -25,11 +25,13 @@ if(location.hash.startsWith('#start/topic/'))SubjectView.prepare()
 export function Suggestions({query,go}:{query:string;go:Leave}){
   const q=normalize(query)
   if(!q)return null
+  // A lesson code keeps its direct viewer shortcut even if it also names a subject.
+  const code=/^[a-z]+\d+$/i.test(q)
   const matches=terms.map(({subject,words})=>({subject,rank:normalize(subject.name)===q?0:words.includes(q)?1:
     words.some(t=>t.startsWith(q))?2:q.length>1&&words.some(t=>t.includes(q))?3:4}))
     .filter(m=>m.rank<4).sort((a,b)=>a.rank-b.rank).slice(0,6)
   return matches.length?<div className="su-matches"><strong><FolderOpen/>주제별 자료</strong>
-    {matches.map(({subject:s,rank})=><button key={s.key} data-exact={rank===0} onClick={()=>go('start/topic/'+s.key)}>{s.name}<ChevronRight/></button>)}
+    {matches.map(({subject:s,rank})=><button key={s.key} data-exact={rank<=1&&!code} onClick={()=>go('start/topic/'+s.key)}>{s.name}<ChevronRight/></button>)}
   </div>:null
 }
 
