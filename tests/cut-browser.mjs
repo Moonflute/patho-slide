@@ -196,7 +196,7 @@ try{
   await page.goBack()
   await linked('TH-03')
   assert.deepEqual((await copied()).state,back.state)
-  await press('학습 시작 화면으로')
+  await press('홈으로')
   await $('.sh-organ[aria-label="신장"] .sh-disclose').click()
   await $('.sh-organ[aria-label="신장"] .sh-cut-link').click()
   await linked('GU-01')

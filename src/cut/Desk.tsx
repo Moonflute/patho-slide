@@ -133,7 +133,7 @@ export default function Desk({path,dark,toggle,go}:Props){
     point(null)
   }
   function jump(path:string){
-    history.replaceState(null,'','#'+pathFor(s))
+    history.replaceState(history.state,'','#'+pathFor(s))
     go(path)
   }
   function reset(){

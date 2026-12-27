@@ -6,6 +6,7 @@ import type {ScanKey} from '../wsi'
 import {read,save} from '../studio/storage'
 import type {Leave,Selection} from './history'
 import {codes,organs,type Mode} from './index'
+import subjectKeys from '../../PLAN.md?subjects-lookup'
 import {groups,hints,routes,retry,starred,readPair} from './groups'
 import type {Menu,Row} from './menu'
 import {searchRows} from './search'
@@ -42,6 +43,7 @@ export default function Browse({menu,mode,query,group,filter,go:leave,initial,pr
   const [stars,set]=useState(()=>read('stars',[],codes))
   const [issue,warn]=useState(false)
   const term=choices.find(o=>o.key===organ)
+  const subject=term?.model&&subjectKeys[term.model]
   const list=mode?all.filter(r=>{
     if(!term)return true
     if(mode==='models')return r.type==='장기 해부'?r.key==='models-gross-'+organ:r.topic===term.model
@@ -101,6 +103,7 @@ export default function Browse({menu,mode,query,group,filter,go:leave,initial,pr
         <button aria-pressed={grid} aria-label="사진으로 보기" title="사진으로 보기" onClick={()=>arrange(true)}><Grid2X2/></button>
       </div>
     </div>
+    {subject&&<div className="su-cross"><button onClick={()=>go('start/topic/'+subject)}>{term.name} 관련 자료 모아보기<ChevronRight/></button></div>}
     {issue&&<p role="status">이 브라우저에서는 즐겨찾기를 저장할 수 없습니다.</p>}
     {total===0&&<div className="sh-nothing">
       <strong>{selected||term?'이 조건에 맞는 자료가 없습니다.':'일치하는 학습 자료가 없습니다.'}</strong>

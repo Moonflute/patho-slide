@@ -6,6 +6,8 @@ const {page,url,close}=await localSite()
 const errors=[],failed=[]
 const routes=[
   ['', '.sh-task',4],
+  ['start/topic/kidney','.su-row [data-path="anatomy/barrier"]'],
+  ['start/topic/L-06','.su-row [data-path="blood/eosinophil/model"]'],
   ['start/review','.rc-entry'],
   ['start/digital','.dp-intro .dp-art',6],
   ['start/guide/colon','.tg-choices button[aria-pressed=true] img'],
@@ -102,6 +104,8 @@ try{
     }else if(route.startsWith('cut/')){
       await page.locator('.ct-surface[data-state=linked]').waitFor()
       assert.equal(await page.locator('.ct-choose optgroup option').count(),89)
+    }else if(route.startsWith('start/topic/')){
+      await page.locator('.su-feature img').evaluateAll(images=>Promise.all(images.map(image=>image.decode())))
     }else if(route.startsWith('start/')){
       const example=page.locator(selector).nth(count-1)
       await example.evaluate(async item=>{

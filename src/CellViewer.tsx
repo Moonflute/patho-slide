@@ -5,7 +5,7 @@ import {cellRenderer} from './cellRenderer'
 import { Minus, Plus, Scan } from 'lucide-react'
 import { cellGland, clamp, goblet, nuclearLevel, trait, type Specimen, type Stain } from './anatomy'
 
-type Props = { ids:number[]; specimen:Specimen; stain:Stain; moving:boolean; pick:(id:number)=>void }
+type Props = { ids:number[]; pending:boolean; specimen:Specimen; stain:Stain; moving:boolean; pick:(id:number)=>void }
 const home = { yaw: .22, pitch: .17, zoom: 1 }
 
 function epithelium(id:number, specimen:Specimen, stain:Stain, active:boolean) {
@@ -170,7 +170,7 @@ function makeScene(canvas:HTMLCanvasElement,software:boolean,restart:()=>void) {
   }
 }
 
-export function CellViewer({ids,specimen,stain,moving,pick}:Props) {
+export function CellViewer({ids,pending,specimen,stain,moving,pick}:Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const engine = useRef<ReturnType<typeof makeScene> | null>(null)
   const phase = useRef(0)
@@ -223,7 +223,7 @@ export function CellViewer({ids,specimen,stain,moving,pick}:Props) {
     {ids.length>0 ? <button className="cell-caption" onClick={()=>pick(ids[0])}>
       <span className="marker"/>{goblet(ids[0],specimen) ? '술잔세포' : specimen==='adenoma'?'선종 상피세포':'흡수상피세포'}
       <small>샘 {cellGland(ids[0])+1} · #{ids[0]}</small>
-    </button> : <p className="no-cells">이 시야에는 샘 상피가 없습니다. 절단 위치를 조절하세요.</p>}
+    </button> : <p role="status" className="no-cells">{pending?'슬라이드에서 세포 위치를 찾는 중…':'이 시야에는 샘 상피가 없습니다. 절단 위치를 조절하세요.'}</p>}
     <div className="view-tools">
       <button onClick={()=>zoom(.84)} aria-label="세포 축소"><Minus/></button>
       <button onClick={()=>zoom(1.2)} aria-label="세포 확대"><Plus/></button>

@@ -9,6 +9,7 @@ import {tissuePath} from '../sections/directory'
 import {caseCount,isMode,modules,organs,readingCount,sampleCount,sectionFor} from './index'
 import {previous,remember,type Leave,type Selection} from './history'
 import './start.css'
+import {SubjectNav,SubjectView,Suggestions,subjectFor} from './SubjectNav'
 
 type Props={section:string;dark:boolean;toggle:()=>void;go:(path:string)=>void;library:()=>void;covered:boolean;launch:(target:Target)=>void}
 type Go=Leave
@@ -112,8 +113,8 @@ function Organs({go:leave,initial}:{go:Go;initial:Selection}){
         <strong>{o.name}</strong><small>{o.list.length}장</small>
         <span>{o.examples.join(' · ')||'정상 참고'}</span><ChevronDown/>
       </button>
-      <button className="sh-name" title={o.name+' 표본 목록'} onClick={()=>go('start/slides/'+o.key)}>
-        <span>{o.name}<small>{o.list.length}장</small></span><b>표본 전체</b><ChevronRight/>
+      <button className="sh-name" title={o.name+' 관련 자료'} onClick={()=>go('start/topic/'+o.key)}>
+        <span>{o.name}<small>{o.list.length}장</small></span><b>관련 자료</b><ChevronRight/>
       </button>
       <div className="sh-stack">
         <button onClick={()=>go('slide/'+o.normal)} title={o.normalTitle+' 열기'}><Microscope/>정상 참고</button>
@@ -138,7 +139,7 @@ function Organs({go:leave,initial}:{go:Go;initial:Selection}){
   </div>
 }
 
-const views=['장기별 학습','열어본 표본','즐겨찾기','저장한 시야'] as const
+const views=['장기별 표본표','열어본 표본','즐겨찾기','저장한 시야'] as const
 function Shelf({go,initial,personal:local}:{go:Go;initial:Selection;personal:Personal}){
   const [mode,setMode]=useState(initial.tab??0)
   const options=[organs,...local.lists]
@@ -155,7 +156,7 @@ function Shelf({go,initial,personal:local}:{go:Go;initial:Selection;personal:Per
     {mode===0?<Organs go={go} initial={initial}/>:list.length?<div className="sh-list">
       {list.map(({route,label,caption,number},i)=><button key={i} onClick={()=>go('slide/'+route,{tab:mode})}>
         <small>PS-{number}</small><strong>{label}</strong>
-        <span>{caption}</span><ChevronRight/>
+            <span>{caption}</span><ChevronRight/>
       </button>)}
     </div>:<div className="sh-nothing">
       <strong>{['','열어본 표본이 없습니다.','별표를 표시한 표본이 없습니다.','저장한 시야가 없습니다.'][mode]}</strong>
@@ -180,7 +181,7 @@ function Guide({close,go}:{close:()=>void;go:Go}){
     <ol>{steps.map(([title,detail,label,path])=><li key={title}><strong>{title}</strong><p>{detail}</p>
       <button onClick={()=>{close();go(path)}}>{label}<ChevronRight/></button></li>)}</ol>
     <p>학습 기록에서 틀린 문항과 복습할 표본을 다시 열 수 있습니다.</p>
-    <p>뷰어 왼쪽 위 로고로 시작 화면에 돌아옵니다. 사전과 아틀라스는 닫기 또는 Esc로 이전 화면을 불러옵니다.</p>
+    <p>홈에서 장기·세포·조직·병리 항목을 고르면 관련 자료가 모입니다. 뷰어 왼쪽 위 로고는 홈으로, 주제 이름은 자료 목록으로 돌아갑니다. 사전과 아틀라스는 닫기 또는 Esc로 이전 화면을 불러옵니다.</p>
   </dialog>
 }
 
@@ -188,6 +189,7 @@ function Guide({close,go}:{close:()=>void;go:Go}){
 // and explicit close both return to the same organ, query and scroll position.
 export default function Start({section,dark,toggle,go,library,covered,launch}:Props){
   const [mode,group,filter]=section.split('/')
+  const subject=mode==='topic'?subjectFor(group):undefined
   const touring=mode==='guide',reviewing=mode==='review',digital=mode==='digital'
   const page=isMode(mode)?mode:undefined
   const sub=page?modules[page]:undefined
@@ -201,8 +203,9 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
   const body=useRef<HTMLDivElement>(null)
   const finding=!!query.trim()
   const Browse=lists[!finding&&page?page:'all']
-  const {data,failed}=usePersonal(!finding&&!page&&!touring&&!reviewing&&!digital&&!covered)
-  const title=digital?'디지털병리·AI':finding?'통합 검색':reviewing?'학습 기록':touring?'실습 따라 하기':sub?.[0]??'디지털 병리 실습'
+  const directory=!finding&&!page&&!touring&&!reviewing&&!digital
+  const {data,failed}=usePersonal(directory&&!subject&&!covered)
+  const title=digital?'디지털병리·AI':finding?'통합 검색':reviewing?'학습 기록':touring?'실습 따라 하기':sub?.[0]??'병리 자료 탐색'
   const home=()=>{
     show(false);search('')
     if(section)go('start')
@@ -210,7 +213,7 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
   }
   useEffect(()=>{
     if(covered)return
-    document.title=title+' — Patho Slide'
+    document.title=(subject&&directory?subject.name+' · 전체 자료':title)+' — Patho Slide'
     const key=(e:KeyboardEvent)=>{
       if(guide||digital)return
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'||e.key==='/'&&e.target!==input.current){
@@ -230,7 +233,10 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
     }
     document.addEventListener('keydown',key)
     return ()=>document.removeEventListener('keydown',key)
-  },[title,guide,covered,query,digital])
+  },[title,guide,covered,query,digital,subject,directory])
+  function restore(){
+    if(body.current)body.current.scrollTop=initial.top
+  }
   useLayoutEffect(()=>{
     if(body.current)body.current.scrollTop=top.current
     top.current=0
@@ -238,10 +244,13 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
   function open(path:string,selection?:Selection){
     remember({...selection,query,top:body.current?.scrollTop??0})
     go(path)
+    if(subject&&directory&&/^(?:cut\/|slide\/|volume\/|model\/|[A-Z]+-\d+)/.test(path)){
+      try{history.replaceState({...history.state,psSubject:{name:subject.name,key:subject.key}},'')}catch{ /* History may be restricted. */ }
+    }
   }
   function submit(){
     if(!finding||covered||input.current!==document.activeElement)return
-    const first=body.current?.querySelector<HTMLButtonElement>('.sh-open')
+    const first=body.current?.querySelector<HTMLButtonElement>('.su-matches [data-exact=true],.sh-open')
     // A fast Enter on first search can precede the lazy search index.
     request.current=!first&&body.current?.querySelector('.sh-busy')?query:''
     first?.click()
@@ -252,9 +261,9 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
   }
   return <div className="sh-home">
     <header className="sh-header">
-      <button className="sh-logo" onClick={home} aria-label="Patho Slide 시작 화면"><img src="./mark.svg" alt="" width="24" height="24"/>Patho Slide</button>
+      <button className="sh-logo" onClick={home} aria-label="Patho Slide 홈"><img src="./mark.svg" alt="" width="24" height="24"/>Patho Slide</button>
       <nav aria-label="학습 공간">
-        <button aria-current={page||finding||touring||reviewing||digital?undefined:'page'} onClick={home}><House/>학습 시작</button>
+        <button aria-current={directory?'page':undefined} onClick={home}><House/>홈</button>
         <button onClick={()=>open('atlas')}><BookOpenText/>병리 사전</button>
         <button onClick={()=>open('anatomy/list')}><Box/>해부 아틀라스</button>
         <button className="sh-computing" aria-current={digital?'page':undefined} onClick={()=>{if(!digital)open('start/digital');else if(body.current)body.current.scrollTop=0}}><Cpu/>디지털병리·AI</button>
@@ -269,30 +278,38 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
         <button aria-label={dark?'라이트 모드':'다크 모드'} onClick={toggle}>{dark?<Sun/>:<Moon/>}</button></div>
     </header>
     <div className="sh-scroll" ref={body}>
-      <main className="sh-frame">
+      <main className={'sh-frame'+(directory?' su-frame':'')}>
         {digital?<Digital home={home}/>:<>
         <section className="sh-head" aria-label="학습 자료 검색">
           <div>
-            {(page||finding||touring||reviewing)&&<button className="sh-back" onClick={home}><ChevronLeft/>학습 시작</button>}
+            {(page||finding||touring||reviewing)&&<button className="sh-back" onClick={home}><ChevronLeft/>홈</button>}
             <div className="sh-title"><h1>{title}</h1>
               {!page&&!finding&&!touring&&!reviewing&&<button className="sh-walk" onClick={()=>open('start/guide')}>
                 <ListOrdered/>실습 따라 하기<ChevronRight/>
               </button>}
             </div>
-            {!finding&&<p>{reviewing?'틀린 문항과 복습할 표본을 모아 주제별로 다시 풀 수 있습니다.':touring?'주제를 고르고 원하는 단계부터 시작하세요. 각 화면에서 관찰한 내용을 한 문제로 확인합니다.':page==='pairs'?'나란히 놓인 사진은 왼쪽이 정상 참고, 오른쪽이 병변입니다.':sub?.[1]??'3D 조직을 직접 자르거나 실제 표본을 확대해 정상과 병변을 비교하세요.'}</p>}
+            {!finding&&<p>{reviewing?'틀린 문항과 복습할 표본을 모아 주제별로 다시 풀 수 있습니다.':touring?'주제를 고르고 원하는 단계부터 시작하세요. 각 화면에서 관찰한 내용을 한 문제로 확인합니다.':page==='pairs'?'나란히 놓인 사진은 왼쪽이 정상 참고, 오른쪽이 병변입니다.':sub?.[1]??'장기나 세포를 고르면 관련 슬라이드, 3D 모형과 검사 자료가 한곳에 모입니다.'}</p>}
           </div>
           <div className="sh-search" role="search">
             <Search/>
-            <input ref={input} type="search" aria-label="통합 검색" placeholder="장기, 질환, 염색, 유전자 검색" autoComplete="off" spellCheck={false}
+            <input ref={input} type="search" aria-label="통합 검색" placeholder="장기, 세포, 질환, 염색, 유전자 검색" autoComplete="off" spellCheck={false}
               value={query} maxLength={92} onFocus={lists.all.prepare}
               onChange={e=>{request.current='';search(e.target.value)}} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();submit()}}}/>
             {query?<button aria-label="검색어 지우기" onClick={()=>{search('');input.current?.focus()}}><X/></button>:<kbd>Ctrl K</kbd>}
           </div>
         </section>
+        {finding&&<Suggestions query={query} go={open}/>}
         {reviewing&&!finding?<Board go={open} launch={launch} covered={covered}/>:
         touring&&!finding?<Tours key={group} id={group} go={open}/>:finding||page?<Browse key={finding?'query/'+query.trim():section} mode={finding?undefined:page} group={group} filter={filter} query={query.trim()} initial={finding?(query===initial.query?initial:{}):choices.current}
           preserve={state=>{choices.current=state}} ready={ready} go={open}/>:
-          <><Launch go={open} counts={data.due}/>{failed&&<p role="status">저장한 기록을 열 수 없습니다. 새로고침 후 다시 확인하세요.</p>}<Shelf go={open} initial={initial} personal={data}/></>}
+          <>
+            <div className="su-workspace">
+              <SubjectNav active={subject} go={open}/>
+              {subject?<SubjectView subject={subject} go={open} initial={initial} restore={restore}/>:
+                <div className="su-tools"><h2>자료별 바로가기</h2><Launch go={open} counts={data.due}/></div>}
+            </div>
+            {!subject&&<>{failed&&<p role="status">저장한 기록을 열 수 없습니다. 새로고침 후 다시 확인하세요.</p>}<Shelf go={open} initial={initial} personal={data}/></>}
+          </>}
         </>}
       </main>
     </div>

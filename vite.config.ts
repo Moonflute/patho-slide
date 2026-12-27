@@ -3,9 +3,11 @@ import {defineConfig} from 'vite'
 import {parsePlan} from './src/catalog.ts'
 import {isMode} from './src/start/index.ts'
 import {buildMenus,menuFor} from './src/start/menu.ts'
+import {buildSubjects} from './src/start/subjects.ts'
 
 let lastPlan=''
 let menus:ReturnType<typeof buildMenus>|undefined
+let subjects:ReturnType<typeof buildSubjects>|undefined
 
 // Keep assets and the rendering worker relative to the document on project Pages.
 export default defineConfig({
@@ -18,18 +20,23 @@ export default defineConfig({
     load(id){
       const [path,query]=id.split('?')
       if(!path.endsWith('/PLAN.md')||!query)return
-      if(query!=='topics'&&!query.startsWith('menu-'))return
+      if(query!=='topics'&&!query.startsWith('menu-')&&!query.startsWith('subjects-'))return
       this.addWatchFile(path)
       const text=readFileSync(path,'utf8')
       const topics=parsePlan(text)
       if(!topics.length)throw Error('No exercises in PLAN.md')
       if(query==='topics')return 'export default '+JSON.stringify(topics)
-      const name=query.slice('menu-'.length)
-      if(name!=='all'&&!isMode(name))throw Error('Unknown directory '+name)
       if(!menus||lastPlan!==text){
         menus=buildMenus(topics)
+        subjects=undefined
         lastPlan=text
       }
+      if(query==='subjects-index'||query==='subjects-data'||query==='subjects-lookup'){
+        subjects??=buildSubjects(topics,menus.all)
+        return 'export default '+JSON.stringify(subjects[query.slice(9) as keyof typeof subjects])
+      }
+      const name=query.slice('menu-'.length)
+      if(name!=='all'&&!isMode(name))throw Error('Unknown directory '+name)
       return 'export default '+JSON.stringify(menuFor(menus,name))
     },
   },{
@@ -54,6 +61,7 @@ export default defineConfig({
       }))
       const cut=resources('/cut/Desk.tsx')
       const digital=resources('/start/Digital.tsx',start)
+      const subject=resources('/start/SubjectView.tsx',start)
       const guide=resources('/tour/Tours.tsx',start)
       const review=resources('/recall/ReviewBoard.tsx',start)
       const preload = `if(!location.hash||location.hash==='#start'||location.hash.startsWith('#start/')||location.hash.startsWith('#cut/')){
@@ -62,6 +70,7 @@ export default defineConfig({
   const list=${JSON.stringify(lists)}[key]
   const paths=isCut?${JSON.stringify(cut)}:${JSON.stringify(start)}
   if(key==='digital')paths.push(...${JSON.stringify(digital)})
+  if(key==='topic')paths.push(...${JSON.stringify(subject)})
   if(typeof list==='string')paths.push(list,...${JSON.stringify(browse)})
   if(key==='guide')paths.push(...${JSON.stringify(guide)})
   if(key==='review')paths.push(...${JSON.stringify(review)})

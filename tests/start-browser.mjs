@@ -160,6 +160,8 @@ try{
     await home()
   }
   await group('대장').locator('.sh-name').click()
+  await route('start/topic/colon')
+  await btn('표본 목록')
   await count(5)
   await get('[data-id="wsi-mucosa"] .sh-star').click()
   await result('wsi-mucosa').click()

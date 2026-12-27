@@ -250,3 +250,20 @@ small { color: var(--secondary); font-size: 13px }
 @media(max-width:1170px){.ps-home-key{display:none}}
 @media(max-width:630px){.ps-home-key{display:inline-flex;font-size:11px;padding:0;border:none}.ps-home-key svg{display:none}}
 @media(max-width:374px){.ps-home-key{display:none}}
+
+.ps-origin,.ps-origin a{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ps-origin{flex-shrink:0}
+.app .ps-origin a{color:var(--hot);font-size:13px;font-weight:620;min-height:31px;gap:2px;text-decoration:none}
+.ps-origin span{max-width:112px;overflow:hidden;text-overflow:ellipsis}
+.ps-origin a:hover{background:var(--over)}
+.ps-origin a svg{width:15px;height:15px}
+@media(max-width:800px){
+ .ps-origin{gap:2px}
+ .ps-origin span{max-width:55px}
+ .app .ps-origin a{font-size:12px}
+}
+@media(max-width:440px){
+ .ps-origin span{display:none}
+ .ps-origin a:last-child:after{content:'목록'}
+ .ps-origin a svg{width:11px}
+}

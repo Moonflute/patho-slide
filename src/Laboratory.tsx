@@ -1,3 +1,4 @@
+import {HomeBrand} from './HomeBrand'
 import {useTour} from './tour/context'
 import { startTransition, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {readLocal,writeLocal} from './plane'
@@ -187,8 +188,8 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
   useEffect(()=>{
     if(!organ&&!compare&&location.hash==='#GI-02')history.replaceState(history.state,'',location.pathname+location.search+'#GI-01')
   },[organ,compare])
-  const [sites, setSites] = useState<CellSite[]>([])
-  const strip = useMemo(()=>cell===null?[]:cellStrip(sites,cell,specimen,
+  const [sites, setSites] = useState<CellSite[]|null>(null)
+  const strip = useMemo(()=>cell===null||!sites?[]:cellStrip(sites,cell,specimen,
     base.id==='L-01'?false:['L-02','C-03'].includes(base.id)?true:undefined),[cell,sites,specimen,base])
   const activeCell = strip[0] ?? null
   const patch = (change: Partial<Experiment>) => set(prev => {
@@ -244,7 +245,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
       }else showAtlas(code)
       return
     }
-    if(/^(?:anatomy|panel|marrow|blood|atlas|slide)(?:\/|$)/.test(code)){showAtlas(code);return}
+    if(/^(?:start|anatomy|panel|marrow|blood|atlas|slide)(?:\/|$)/.test(code)){showAtlas(code);return}
     const preview=warmOrgan(code)
     const next=fromTopic(code,paired)
     // Give the decoded image priority over mounting the 3D inspector.
@@ -373,7 +374,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
   const locked = Boolean(frozen)
   const syncTitle = locked ? '절단면 다시 연동' : '슬라이드 고정'
   function zoomTo(zoom:number) {
-    const site = sites.find(s=>s.id===activeCell)
+    const site = sites?.find(s=>s.id===activeCell)
     const scale = 820/view.zoom
     const el = document.querySelector('.slide canvas')
     const aspect = el ? el.clientHeight/el.clientWidth : 1
@@ -403,9 +404,9 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
             pickLabel={(s,id)=>{if(organ)return highlight(id??0);if(id) patch({cell:id,selected:null});inspect(s)}}/>
   return <>
     <header className="topbar">
-      <a href="#start" aria-label="학습 시작 화면으로" title="학습 시작 화면으로" className="brand">
-        <img src="./mark.svg" alt="" width="29" height="29"/>Patho Slide<span className="ps-home-key"><House/>시작</span>
-      </a>
+      <HomeBrand><a href="#start" aria-label="홈으로" title="홈으로" className="brand">
+        <img src="./mark.svg" alt="" width="29" height="29"/>Patho Slide<span className="ps-home-key"><House/>홈</span>
+      </a></HomeBrand>
       <div className="title">
         <span className="code">{item.id}</span><h1>{item.name}</h1><span className="english" lang="en">{item.english}</span>
       </div>
@@ -466,7 +467,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
               </button>
               <Suspense fallback={<span className="model-loading">모델 불러오는 중…</span>}>
                 {cell===null?<ModelViewer cutaway={cutaway} layers={layers??null} stain={stain} specimen={specimen} cut={cut} selected={selected} select={select} moving={moving} camera={camera} change={camera=>patch({camera})}/> :
-                <CellViewer ids={strip} moving={moving} pick={pickCell} specimen={specimen} stain={stain}/>}
+                <CellViewer ids={strip} pending={!sites} moving={moving} pick={pickCell} specimen={specimen} stain={stain}/>}
               </Suspense>
             </div>
           </>}

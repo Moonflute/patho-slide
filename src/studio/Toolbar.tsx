@@ -1,3 +1,4 @@
+import {HomeBrand} from '../HomeBrand'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {ArrowUpRight,BookOpen,BookOpenText,Bookmark,Box,Camera,Check,ChevronDown,CircleHelp,Columns2,Contrast,Crosshair,Dna,Download,Eye,EyeOff,FileDown,FileUp,FlaskConical,FolderOpen,Fullscreen,Hand,House,Link2,Link2Off,Map,MapPin,Maximize,Microscope,Minus,Monitor,MousePointer2,Moon,PanelLeft,PanelRight,PenLine,Plus,Redo2,RotateCcw,RotateCw,Rotate3D,Ruler,Scan,Share2,Square,Sun,SwitchCamera,Tally5,Trash2,Triangle,Undo2,ZoomIn,type LucideIcon} from 'lucide-react'
 import {inkTypes,colors,toolName,type Tool} from './marks'
@@ -15,7 +16,7 @@ export function Menubar({items,dark,toggle,openBook,library,screen,full,files,la
     return ()=>{document.removeEventListener('pointerdown',away);document.removeEventListener('focusin',away);document.removeEventListener('keydown',escape)}
   },[])
   return <div className="ps-menubar">
-    <a className="ps-logo" href="#start" aria-label="학습 시작 화면으로" title="학습 시작 화면으로"><img width="22" height="22" src="./mark.svg" alt=""/>Patho Slide<span className="ps-home-key"><House/>시작</span></a>
+    <HomeBrand><a className="ps-logo" href="#start" aria-label="홈으로" title="홈으로"><img width="22" height="22" src="./mark.svg" alt=""/>Patho Slide<span className="ps-home-key"><House/>홈</span></a></HomeBrand>
     <div className="ps-menus" ref={root} role="menubar" aria-label="메뉴" onKeyDown={e=>{
       if(menu<0)return
       const buttons=Array.from(sub.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')??[])

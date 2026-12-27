@@ -1,3 +1,4 @@
+import {HomeBrand} from '../HomeBrand'
 import type {CSSProperties} from 'react'
 import {ArrowRight,Check,ChevronLeft,CircleHelp,Copy,House,Maximize2,Minimize2,Moon,RotateCcw,Sun,X} from 'lucide-react'
 import topics from '../../PLAN.md?topics'
@@ -34,9 +35,9 @@ export function Header({s,dark,toggle,go,reset,help,guide,copy,choose,change}:He
   const options=isOrgan(t)?['기본',regionChange(t)]:colon
   return <>
     <header className="ct-header">
-      <button className="ct-brand" aria-label="학습 시작 화면으로" onClick={()=>go('start')}>
-        <img src="./mark.svg" alt="" width="22" height="22"/><span>Patho Slide</span><House/><span>시작</span>
-      </button>
+      <HomeBrand><button className="ct-brand" aria-label="홈으로" onClick={()=>go('start')}>
+        <img src="./mark.svg" alt="" width="22" height="22"/><span>Patho Slide</span><House/><span>홈</span>
+      </button></HomeBrand>
       <h1>3D 조직 절단</h1>
       <div className="ct-actions">
         <button className="ct-help" aria-pressed={guide} onClick={help}><CircleHelp/>조작 안내</button>

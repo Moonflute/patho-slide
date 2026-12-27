@@ -4,11 +4,17 @@
 
 병리과 1년차 전공의가 실제 H&E 표본과 3D 모델을 비교하며 공부하는 대화형 병리 사전입니다. 디지털 슬라이드 뷰어에서 조직을 여러 방향으로 자르고 정상 구조와 병적 변화를 비교할 수 있습니다. [기획서](PLAN.md)의 186개 주제를 모두 열어 실습할 수 있습니다. 장기·병변 실습 90개, 대장 모형을 활용하는 기초 실습 11개, 기초 비교 실습 85개로 구성합니다. 모든 시각화와 측정은 학습용입니다.
 
-[![표본을 열기 전에 실습을 고르는 시작 화면](docs/start.jpg)](https://moonflute.github.io/patho-slide/)
+[![장기와 세포를 고르는 홈](docs/start.jpg)](https://moonflute.github.io/patho-slide/)
 
 ## 처음 열었을 때
 
-처음에는 표본이 열리지 않습니다. 첫 화면에서 모형을 자를지, 전장 슬라이드를 볼지, 정상과 병변을 비교할지, 3D 모델을 찾을지 선택합니다. **사용 안내**에는 실제 표본 관찰부터 판독 연습까지 네 가지 예시가 있습니다.
+홈에서 **장기 · 세포 · 조직 · 병리·검사** 중 하나를 고르고 주제 이름을 누릅니다. 처음 접속할 때 표본은 열리지 않습니다. 주제별 자료에는 전장 슬라이드, 3D 모형, 실제 단면, 도해, 염색, 증례와 분자기전 중 연결된 항목만 나타납니다. 서로 다른 참고 표본과 교육용 모형을 포함합니다.
+
+- [신장](https://moonflute.github.io/patho-slide/#start/topic/kidney)에서 사구체 모의 절단, 실제 세뇨관 단면과 여과장벽, 기저막 염색과 신세포암 검사 판독을 오갈 수 있습니다.
+- [과립구](https://moonflute.github.io/patho-slide/#start/topic/L-06)에서 도말 사진, 3D 세포, 골수 소견과 증례를 살펴보고 [호중구](https://moonflute.github.io/patho-slide/#start/topic/neutrophil)로 좁힐 수 있습니다.
+- [미토콘드리아](https://moonflute.github.io/patho-slide/#start/topic/C-06)에서 회전·절단이 가능한 모형과 전자현미경 영상을 각각 엽니다.
+
+작은 화면에서는 **주제 변경**을 누르면 선택 목록이 다시 열립니다. 주제에서 뷰어를 연 경우 왼쪽 위 주제 이름 또는 **목록**을 누르면 관련 자료로 돌아갑니다. 로고를 누르면 홈이 열립니다. 전체 학습 목록의 **관련 자료**에서도 같은 모음을 열 수 있습니다.
 
 - **모형을 직접 자를 때** [3D 조직 절단](https://moonflute.github.io/patho-slide/#cut/GI-01/guide)을 누르면 대장으로 네 가지 동작을 익힙니다. 아래 장기별 목록의 **3D 절단**으로 원하는 조직을 바로 열 수도 있습니다.
 
@@ -16,7 +22,7 @@
 - **근거를 찾아보고 싶을 때** [정상과 병변 비교](https://moonflute.github.io/patho-slide/#start/pairs)에서 소견 비교 또는 증례 비교를 선택합니다. [판독 연습](https://moonflute.github.io/patho-slide/#slide/practice)을 열면 이름을 가린 표본이 나옵니다.
 - **단면과 기전을 공부할 때** [3D 모델 찾아보기](https://moonflute.github.io/patho-slide/#start/models), [염색·검사](https://moonflute.github.io/patho-slide/#start/stain), [혈액·골수](https://moonflute.github.io/patho-slide/#start/hem), [분자병리](https://moonflute.github.io/patho-slide/#start/mol)에서 골라 봅니다.
 - **틀린 문제를 다시 볼 때** 오른쪽 위 [학습 기록](https://moonflute.github.io/patho-slide/#start/review)에서 **다시 보기**를 누릅니다.
-- **디지털병리 원리가 궁금할 때** 독립된 [디지털병리·AI](https://moonflute.github.io/patho-slide/#start/digital) 탭에서 픽셀 크기를 바꿔 한 화면에 보이는 조직 범위를 비교하세요. 가상 패치 10개로 AI 판정 기준에 따라 어떤 병변을 놓치고 어떤 곳을 잘못 표시하는지 살펴볼 수 있습니다. 이 탭은 환자 영상이나 뷰어의 표본을 분석하지 않습니다.
+- **디지털병리 원리가 궁금할 때** [디지털병리·AI](https://moonflute.github.io/patho-slide/#start/digital) 탭에서 초점 지도, 픽셀 크기, 타일 요청, 합성곱, 어텐션 집계, 판정 기준과 환자 단위 양성예측도를 조절합니다. 7개의 해설에서 광학 해상도, DICOM WSI, 색 관리, 학습 과정과 외부 검증 원리를 설명합니다. 모식도와 가상 데이터를 쓰며 뷰어의 환자 영상은 분석하지 않습니다.
 - **특정 주제를 찾을 때** 시작 화면에서 Ctrl 또는 ⌘와 K를 함께 누르거나 `/`를 누릅니다. 사구체, 과립구, EGFR처럼 검색해 전장 표본·모형·사진·실습을 한 번에 찾습니다. ↑·↓로 결과를 선택하고 Enter로 열거나 Esc로 지웁니다. 화면 왼쪽 위 로고로 돌아오거나 브라우저 뒤로가기로 직전 목록을 복원합니다. 기존 자료 링크는 저장한 위치로 바로 열립니다.
 
 목록 오른쪽에 있는 두 버튼으로 **목록으로 보기**와 **사진으로 보기**를 바꿉니다. 표본 사진은 첫 관찰점에서 잘라낸 영역입니다. 두 장을 함께 보여 주는 소견 비교의 왼쪽은 정상 참고, 오른쪽은 병변입니다. 직교 단면이나 전자현미경을 보려면 [실제 영상·단면](https://moonflute.github.io/patho-slide/#start/models/measured)을, 절단 방향에 따라 조직이 달라지는 원리를 공부하려면 [모의 절단](https://moonflute.github.io/patho-slide/#start/models/virtual)을 고릅니다. [정밀 모형](https://moonflute.github.io/patho-slide/#start/models/fine)과 [조직 도해](https://moonflute.github.io/patho-slide/#start/models/diagrams)도 따로 찾을 수 있습니다.
@@ -66,7 +72,7 @@
 
 [![횡행결장 점막의 실제 H&E 전장 슬라이드와 장기 해부 탐색창](docs/workstation.jpg)](https://moonflute.github.io/patho-slide/#slide/mucosa)
 
-장기별 학습의 **대장 → 정상 참고**를 선택하면 [횡행결장 점막](https://moonflute.github.io/patho-slide/#slide/mucosa)이 열립니다. 샘의 방향과 표면 성숙을 확인한 다음 왼쪽 슬라이드 목록에서 [관융모샘종](https://moonflute.github.io/patho-slide/#slide/adenoma)의 비교 버튼을 누릅니다. 두 표본의 같은 물리적 범위를 대조하고, 눈금을 보면서 측정합니다. 시야를 옮기고 휠로 확대하거나 Shift와 휠로 회전합니다. 작은 화면에서는 왼쪽 창과 판독 가이드를 필요할 때 엽니다.
+홈의 장기별 표본표에서 **대장 → 정상 참고**를 선택하면 [횡행결장 점막](https://moonflute.github.io/patho-slide/#slide/mucosa)이 열립니다. 샘의 방향과 표면 성숙을 확인한 다음 왼쪽 슬라이드 목록에서 [관융모샘종](https://moonflute.github.io/patho-slide/#slide/adenoma)의 비교 버튼을 누릅니다. 두 표본의 같은 물리적 범위를 대조하고, 눈금을 보면서 측정합니다. 시야를 옮기고 휠로 확대하거나 Shift와 휠로 회전합니다. 작은 화면에서는 왼쪽 창과 판독 가이드를 필요할 때 엽니다.
 
 - **주석**에서 선 길이·면적·계수와 메모를 관리합니다. 각 위치는 슬라이드 좌표로 저장합니다. 화면 PNG와 기록 JSON·CSV를 내려받을 수 있습니다. PNG 하단에 표본의 출처와 이용 조건을 확인할 링크가 표시됩니다. 공유 링크는 시야의 위치, 배율과 회전을 재현합니다. 환자 정보는 입력하지 마세요.
 - **장기 해부**를 열어 육안 구조를 찾고 **조직 단위**에서 해당 부위의 도해를 살펴봅니다. **모의 절단**은 교육용 모형을 직접 자르는 별도 화면입니다. 전장 슬라이드와 다른 출처의 모형은 같은 환자의 위치로 연동하지 않습니다.
@@ -119,7 +125,7 @@
 
 [![사람 대장샘 회전 영상과 서로 다른 두 깊이의 광학 단면](docs/crypt.jpg)](https://moonflute.github.io/patho-slide/#anatomy/crypt/abscess/plane-76)
 
-첫 화면의 **대장 → 대장샘 3D**로 들어갑니다. PC에서는 좌우로 드래그하거나 회전 창에서 방향키를 누릅니다. 휴대폰에서는 위쪽 샘을 돌리고 아래쪽 사진에서 부분을 선택합니다. 확대·이동과 한 창 크게 보기를 지원합니다.
+홈 아래 장기별 표본표의 **대장 → 대장샘 3D**로 들어갑니다. PC에서는 좌우로 드래그하거나 회전 창에서 방향키를 누릅니다. 휴대폰에서는 위쪽 샘을 돌리고 아래쪽 사진에서 부분을 선택합니다. 확대·이동과 한 창 크게 보기를 지원합니다.
 
 - [곧은 샘](https://moonflute.github.io/patho-slide/#anatomy/crypt/straight)에서 점액과 기저막을 찾습니다. **MPO 대조**에서 호중구 과립의 신호도 확인합니다.
 - [샘염](https://moonflute.github.io/patho-slide/#anatomy/crypt/cryptitis/plane-41-2)과 [샘농양](https://moonflute.github.io/patho-slide/#anatomy/crypt/abscess/plane-76-1)에서 원문의 두 광학 단면을 비교합니다. 회전 영상의 하늘색은 저자가 표시한 호중구입니다. 두 예시는 호중구를 표시한 범위도 다릅니다.
@@ -296,6 +302,7 @@ npm run dev
 npm test
 npm run test:browser
 npm run test:start
+FULL_SUBJECTS=1 npm run test:subjects
 npm run test:digital
 npm run test:cut
 npm run bench:cut
@@ -332,7 +339,9 @@ npm run test:practical
 npm run test:release
 ```
 
-`npm run test:published`는 첫 화면부터 52개 주요 경로와 출처 페이지 11개를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
+`npm run test:published`는 첫 화면부터 64개 주요 경로와 출처 페이지 11개를 열고 빌드와 실제 HTML의 스크립트 이름을 대조합니다. 공개한 뒤 `VERIFY_PAGES=1 npm run test:published`로 배포를 확인합니다.
+
+`src/start/subjects.ts`는 빌드할 때 주제명 색인과 실습별 링크를 따로 만듭니다. 홈에는 이름과 검색 별칭만 포함하고, 연결된 자료는 주제를 선택할 때 불러옵니다. `FULL_SUBJECTS=1 npm run test:subjects`로 모든 주제의 화면과 대표 이미지를 확인할 수 있습니다.
 
 `npm run bench:tissue`는 실제 인체 조직의 단면 표시, 입체 회전과 정밀 화면 대기 시간을 측정합니다. `npm run bench:cases`는 두 시야를 이동·확대할 때의 갱신 간격과 요청량을, `npm run bench:annotations`는 480개와 2,000개 주석이 쌓인 표본을 움직여 보고, `npm run bench:hematology`는 도말 사진·입체·단면과 골수 시야의 입력 지연과 화면 갱신을 측정합니다.
 

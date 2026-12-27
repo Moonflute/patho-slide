@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Search, X } from 'lucide-react'
 import './lab.css'
 import topics from '../PLAN.md?topics'
+import subjectKeys from '../PLAN.md?subjects-lookup'
 import {dyes} from './stainLab'
 import { lessons } from './lessons'
 import { cases, micrographs, references, sourceFor, structures } from './pathology'
@@ -40,10 +41,13 @@ export function Library({ lesson, open, close,go,activeTopic }:{activeTopic?:str
           const index=available.get(t.id)
           return <div key={t.id}>
             {matches[i-1]?.group!==t.group && <h3>{t.group}</h3>}
+            <div className="topic-line">
             <button className="topic" onClick={()=>index===undefined?go(t.id):open(index)}>
               <small>{t.id}</small><span><b>{t.name}</b><em>{t.english}</em></span>
               <strong>실습 {(activeTopic?t.id===activeTopic:index===lesson)?<Check/>:<ChevronRight/>}</strong>
             </button>
+            <button className="topic-all" aria-label={t.name+' 관련 자료'} onClick={()=>go('start/topic/'+subjectKeys[t.id])}>관련 자료</button>
+            </div>
           </div>
         })}
       </div>

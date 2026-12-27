@@ -4,13 +4,14 @@ Run from the repository root after editing Korean labels or the shelf index.
 Requires fonttools[woff]. No font tooling is needed for the site build.
 """
 from pathlib import Path
+import re
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
 source = Path('node_modules/pretendard/dist/public/variable/PretendardVariable.ttf')
 supported = set(TTFont(source).getBestCmap())
 paths = [Path('PLAN.md'), Path('index.html'), *sorted(Path('src').rglob('*'))]
-home = ['src/start/Start.tsx', 'src/start/index.ts', 'src/start/shelfData.ts',
+home = ['src/start/Start.tsx', 'src/start/index.ts', 'src/start/shelfData.ts', 'src/start/SubjectNav.tsx',
         'src/main.tsx', 'src/loadView.tsx', 'index.html']
 primary = set(range(32, 256))
 all_chars = set()
@@ -20,6 +21,14 @@ for path in paths:
         all_chars.update(values)
         if path.as_posix() in home:
             primary.update(values)
+# All organ names and their system headings are present in the initial
+# navigation, including those scrolled out of view. Keep the details lazy.
+for line in Path('PLAN.md').read_text(encoding='utf-8').splitlines():
+    if line.startswith('### '):
+        group = line[4:]
+    if re.match(r'^\| [A-Z]{2,}-\d+ \| [1-4]차 \|', line):
+        primary.update(map(ord, group + line.split('|')[3].split(' · ')[0]))
+primary.update(map(ord, '심장눈'))
 primary &= supported
 rest = (all_chars & supported) - primary
 
