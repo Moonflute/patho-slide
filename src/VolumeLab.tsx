@@ -1,12 +1,13 @@
 import {useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {BufferGeometry,Color,DirectionalLight,DoubleSide,HemisphereLight,
   Mesh,MeshStandardMaterial,OrthographicCamera,Plane,PlaneGeometry,Scene,
-  Vector2,Vector3,WebGLRenderer,Box3,EdgesGeometry,LineSegments,LineBasicMaterial} from 'three'
+  Vector2,Vector3,Box3,EdgesGeometry,LineSegments,LineBasicMaterial} from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {clamp,random} from './anatomy'
 import {choices,type StudyID} from './foundations'
 import {practical,type Body} from './practical'
 import {PhotoField} from './PhotoField'
+import {cellRenderer} from './cellRenderer'
 
 import {glaze,reliefMap,surface} from './histologyGeometry'
 import {Raycaster} from 'three'
@@ -183,14 +184,12 @@ function Volume({items,angle,depth,open,camera,move,active,pick,label}:{active:n
   const click=useRef<Vector2|null>(null)
   const pickRef=useRef(pick)
   pickRef.current=pick
-  const [failed,fail]=useState(false)
+  const [software,restart]=useState(false)
   const pointers=useRef(new Map<number,Vector2>())
   useLayoutEffect(()=>{
     const el=ref.current!
-    const gl=el.getContext('webgl2',{antialias:true,alpha:true})
-    if(!gl){fail(true);return}
-    const renderer=new WebGLRenderer({canvas:el,context:gl,alpha:true,antialias:true})
-    renderer.localClippingEnabled=true
+    const renderer=cellRenderer(el,software,()=>restart(true))
+    if(!renderer)return
     const scene=new Scene(),cam=new OrthographicCamera(-2,2,2,-2,.1,50)
     const light=new DirectionalLight('#fff0dd',3.12)
     const rim=new DirectionalLight('#b4edff',3.8)
@@ -211,13 +210,12 @@ function Volume({items,angle,depth,open,camera,move,active,pick,label}:{active:n
       batches.length=meshes.length=0
       target.clear()
     }
-    function render(){
+    const render=()=>{
       const {angle,depth,open,camera}=settings.current
       tile.visible=border.visible=open
       const w=el.clientWidth,h=el.clientHeight
       if(!w||!h)return
       const d=Math.min(devicePixelRatio,1.5,1200/w,1250/h)
-      if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d))renderer.setSize(Math.round(w*d),Math.round(h*d),false)
       const scale=1.59/Math.min(w,h)/camera.zoom
       cam.left=-w*scale;cam.right=w*scale;cam.top=h*scale;cam.bottom=-h*scale
       const {x,y}=camera
@@ -228,8 +226,7 @@ function Volume({items,angle,depth,open,camera,move,active,pick,label}:{active:n
       tile.quaternion.setFromUnitVectors(new Vector3(0,0,1),normal)
       border.position.copy(tile.position);border.quaternion.copy(tile.quaternion)
       plane.set(normal.negate(),open?depth:6)
-      renderer.render(scene,cam)
-      el.dataset.quality='fine'
+      renderer.render(scene,cam,d,open?{tile,plane}:undefined)
     }
     paint.current=render
     const observer=new ResizeObserver(render);observer.observe(el)
@@ -248,6 +245,7 @@ function Volume({items,angle,depth,open,camera,move,active,pick,label}:{active:n
           roughness:membrane?.3:.51,depthWrite:body.alpha>.63,clippingPlanes:[plane],
           map:textured?relief:null,bumpMap:textured?relief:null,bumpScale:membrane?.011:.026,
           })
+          material.userData.membrane=membrane
           glaze(material,membrane);materials.set(key,material)
         }
         const material=materials.get(key)!
@@ -271,6 +269,7 @@ function Volume({items,angle,depth,open,camera,move,active,pick,label}:{active:n
         target.set(mesh,face=>ids[ends.findIndex(end=>face<end)])
       }
       scene.add(...meshes)
+      renderer.replace(meshes)
     }
     const ray=new Raycaster()
     hit.current=(x,y)=>{
@@ -283,22 +282,23 @@ function Volume({items,angle,depth,open,camera,move,active,pick,label}:{active:n
     replace.current=refresh
     return ()=>{
       observer.disconnect();clear()
+      pointers.current.clear();click.current=null
       for(const m of materials.values())m.dispose()
       tile.geometry.dispose();tile.material.dispose();border.geometry.dispose();border.material.dispose()
       relief.dispose();renderer.dispose()
     }
-  },[])
+  },[software])
   const replace=useRef<(items:Solid[])=>void>(()=>{})
   useLayoutEffect(()=>{
     replace.current(items.map((o,i)=>i===active?{...o,body:{...o.body,color:'#2ce1bb',alpha:Math.max(o.body.alpha,.55)}}:o))
-  },[items,active])
+  },[items,active,software])
   useLayoutEffect(()=>{
     settings.current={angle,depth,open,camera,active}
     paint.current()
-  },[items,angle,depth,open,camera,active])
+  },[items,angle,depth,open,camera,active,software])
   const zoom=(factor:number)=>move({...camera,zoom:clamp(camera.zoom*factor,.66,4)})
   return <div className="practice-volume">
-    <canvas ref={ref} aria-label="입체 구조 모형" tabIndex={0}
+    <canvas key={+software} ref={ref} aria-label="입체 구조 모형" tabIndex={0}
       onKeyDown={e=>{
         const step=({ArrowUp:[1,0],ArrowDown:[-1,0],ArrowLeft:[0,1],ArrowRight:[0,-1]} as Record<string,number[]>)[e.key]
         if(step){e.preventDefault();move({...camera,x:clamp(camera.x+step[0]*.17,-1.5,1.5),y:camera.y+step[1]*.17})}
@@ -322,7 +322,6 @@ function Volume({items,angle,depth,open,camera,move,active,pick,label}:{active:n
         if(click.current)hit.current((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height)
         click.current=null
       }} onLostPointerCapture={e=>pointers.current.delete(e.pointerId)} onDoubleClick={()=>move(initial)}/>
-    {failed&&<p>입체 화면을 열려면 WebGL 2가 필요합니다. 단면은 계속 볼 수 있습니다.</p>}
     <div className="volume-hint">{active<0?'드래그로 회전 · 클릭으로 구조 선택':
       <button onClick={()=>pick(-1)}>{label&&label+' · '}선택 해제 ×</button>}</div>
     <div className="view-tools">

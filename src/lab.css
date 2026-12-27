@@ -121,6 +121,7 @@
   .statusbar .control-row {width:50%}
   .statusbar .lab-power svg {width:16px}
   .sidebar {overflow:visible; border:0; border-top:1px solid var(--border)}
+  .sidebar.cell-lesson {display:contents}
   .section-head {height:38px; padding-inline:12px}
   .section-head h2 {font-size:14px}
   .case-tabs {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; padding:0 10px 9px}

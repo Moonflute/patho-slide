@@ -430,7 +430,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
     </Suspense>:<main>
       {organ?<AtlasSidebar organ={organ} initialPose={state.initialPose} trackCamera={trackCamera} change={changeAtlas} cut={cut} onCut={cutAtlas}
         stain={stain} expanded={expanded==='model'} expand={expandAtlas}/>:
-      <aside className="sidebar" aria-label="슬라이드와 절단 설정">
+      <aside className={cellLessons.includes(item.id)?'sidebar cell-lesson':'sidebar'} aria-label="슬라이드와 절단 설정">
         <CaseBar active={specimen} compare={compare} choose={choose} toggle={toggleCompare} paired={!!reference} togglePair={togglePair}/>
         <section className={'dock'+(expanded==='model'?' expanded':'')} aria-label={compare?'공통 관찰 설정':modelTitle}>
           {compare ? <>
@@ -566,7 +566,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
         <h3>3D 조직 모델과 단면</h3>
         <p>조직 보기의 단면 버튼을 누르면 현재 각도와 깊이까지 잘린 조직을 돌려서 볼 수 있습니다. 연동 상태에서 횡단면과 종단면을 바꾸고, 같은 샘이 슬라이드에서 어떤 모양이 되는지 확인하세요.</p>
         <p>절단 각도는 기울기를, 절단 방위는 회전 방향을 조절합니다. 내부 보기에서 층 이름을 고른 뒤 불투명도를 바꾸거나 눈 아이콘으로 숨기세요. 층 분리는 공간 관계를 보기 위한 교육용 표현입니다.</p>
-        <p>절단면 열기는 시선 가까이의 조직을 걷어냅니다. 모든 내부 층이 켜져 있고 분리 값이 0이면 모의 염색 단면이 표시됩니다. 분리하거나 절단면을 열면 외벽은 자동으로 숨겨집니다. 내부 보기는 WebGL 2가 필요합니다.</p>
+        <p>절단면 열기는 시선 가까이의 조직을 걷어냅니다. 분리하거나 절단면을 열면 외벽은 자동으로 숨겨집니다. 정밀 화면에서는 모든 내부 층이 켜져 있고 분리 값이 0이면 모의 염색 단면이 표시됩니다. 그래픽 가속을 쓸 수 없을 때는 내부 구조를 간략히 표시합니다.</p>
         <p>드래그하거나 방향키로 모형을 돌려 보세요. 청록색 면이 조직을 자르는 위치입니다. 미세 움직임은 교육용 효과이며 실제 생체 운동을 재현하지 않습니다.</p>
         <h3>2D 슬라이드</h3>
         <p>절단 방향과 위치를 바꾸면 같은 조직의 단면이 달라집니다. 연동 버튼으로 단면을 고정하고, 드래그로 시야를 이동하세요. 배율과 눈금은 모형 기준입니다.</p>

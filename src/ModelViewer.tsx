@@ -65,7 +65,7 @@ export default function ModelViewer({ cutaway, specimen, cut, selected, select, 
           rotate(e.key === 'ArrowRight' ? .05 : e.key === 'ArrowLeft' ? -.05 : 0, e.key === 'ArrowUp' ? -.05 : e.key === 'ArrowDown' ? .05 : 0)
         }
       }}/>
-    {layers && ready===specimen && canvas.current?.dataset.backend==='fallback' && <span className="internal-note">조직 내부 보기에는 WebGL 2가 필요합니다.</span>}
+    {layers && ready===specimen && canvas.current?.dataset.backend==='fallback' && <span className="internal-note">내부 구조 · 간략 모형</span>}
     <span className="projection-status" aria-hidden="true">미리보기</span>
     <Axes {...camera}/>
     <div className="view-tools">

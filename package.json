@@ -52,6 +52,7 @@
     "test:sculpt": "node tests/sculpt-browser.mjs",
     "sculpt-posters": "node scripts/sculpt/posters.mjs",
     "test:volume": "node tests/volume-browser.mjs",
+    "test:cell-compat": "node tests/cell-compat-browser.mjs",
     "atlas": "node scripts/atlas.mjs",
     "volumes": "node scripts/volumes.mjs",
     "volume-previews": "node scripts/volume-previews.mjs",

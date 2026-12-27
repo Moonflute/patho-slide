@@ -8,8 +8,11 @@ import type { ModelState } from './model'
 // outstanding. During a drag the following frame uses the most recent pose.
 export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:()=>void) {
   const ctx = canvas.getContext('2d')!
-  const worker = typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined'
-    ? new Worker(new URL('./modelWorker.ts',import.meta.url),{type:'module'}) : null
+  let worker:Worker|null=null
+  if(typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined'){
+    try{worker=new Worker(new URL('./modelWorker.ts',import.meta.url),{type:'module'})}
+    catch{ /* Some embedded browsers block module workers. Use the local projection. */ }
+  }
   let disposed = false, busy = true, dirty = false
   let last:ModelState | undefined
   let preview:ReturnType<typeof createFallback>|undefined
@@ -48,13 +51,18 @@ export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:(
       if(state.layers && preview) project(state)
       return
     }
-    if (projection) { projection.render(state); return }
     const width=canvas.clientWidth,height=canvas.clientHeight
     if (!width || !height) return
     dirty = false
+    requestedCut=[state.angle,state.azimuth??0,state.position,state.selected].join(',')
+    if(projection){
+      projection.render(state)
+      canvas.dataset.pose=requestedCut
+      canvas.dataset.quality='fine'
+      return
+    }
     const camera = JSON.stringify([state.yaw,state.pitch,state.zoom,state.motion,width,height,state.layers,state.layers?state.stain:null,state.layers?.opened?[state.azimuth,state.angle,state.position]:null])
     if (camera!==pose) { clearCuts(); pose=camera }
-    requestedCut=[state.angle,state.azimuth??0,state.position,state.selected].join(',')
     const cached=cuts.get(requestedCut)
     if (cached) { clearTimeout(timer);timer=undefined;paint(cached);return }
     // Show a new layer arrangement before starting the expensive GL pass.
@@ -78,7 +86,7 @@ export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:(
     ready()
   }
   if (worker) {
-    worker.onerror = fallback
+    worker.onerror = event=>{event.preventDefault();void fallback()}
     worker.onmessage = ({data}:MessageEvent<ModelReply>) => {
       if ('fallback' in data) { void fallback(); return }
       if ('hit' in data) {

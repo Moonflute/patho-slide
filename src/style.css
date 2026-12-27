@@ -63,6 +63,9 @@ p {font-size:14px; line-height:1.6; color:var(--secondary); word-break:keep-all}
   border-right:1px solid var(--border); scrollbar-width:thin; scrollbar-color:var(--track) transparent
 }
 .sidebar>section {flex-shrink:0}
+@media(max-width:800px),(max-height:590px) {
+  .sidebar.cell-lesson>.dock {order:-2}
+}
 .section-head {height:var(--head); padding:0 15px; gap:6px}
 .section-head h2 {margin-right:auto}
 .section-head h2 small {font-size:11px; padding:2px 6px; border-radius:2px; background:var(--bg); color:var(--secondary); font-weight:650}
@@ -94,7 +97,7 @@ p {font-size:14px; line-height:1.6; color:var(--secondary); word-break:keep-all}
 .viewport>canvas:active {cursor:grabbing}
 .model {position:absolute; inset:0; background:radial-gradient(ellipse at 46% 42%,#373e46,#22272e 54%,#0c1828)}
 .model .model-loading {color:#d7e6f2}
-.model-loading,.no-cells,.cell-fallback {position:absolute; top:50%; left:50%; width:95%; text-align:center; transform:translate(-50%,-50%); color:var(--secondary); font-size:13px}
+.model-loading,.no-cells {position:absolute; top:50%; left:50%; width:95%; text-align:center; transform:translate(-50%,-50%); color:var(--secondary); font-size:13px}
 .mode-switch,.motion,.view-tools,.cell-caption {
   position:absolute; background:var(--surface); color:var(--body); border:1px solid var(--border); border-radius:2px;
   box-shadow:0 2px 4px #373e460a; overflow:hidden
@@ -114,14 +117,6 @@ p {font-size:14px; line-height:1.6; color:var(--secondary); word-break:keep-all}
 .cell-caption small {font-size:10px}
 .marker {width:7px; height:7px; border-radius:50%; background:#559ae0}
 .cell-highlight {pointer-events:none; filter:drop-shadow(0 0 1.5px #25496c)}
-.cell-fallback button {
-  height:clamp(100px,12vw,200px);width:14%;margin:2px;
-  background:radial-gradient(ellipse 25% 14% at 50% 76%,#743989 90%,transparent),linear-gradient(90deg,#e989ac,#fed5dd,#e989ac);
-  border-radius:20%;font-size:11px;
-}
-.cell-fallback .mucus {background:radial-gradient(ellipse 25% 14% at 50% 76%,#743989 90%,transparent),radial-gradient(ellipse 45% 28% at 50% 34%,#fff2fc 90%,#f8b9cd)}
-.cell-fallback [aria-pressed=true] {outline:3px solid #559ae0}
-.cell-fallback p {margin-top:8px}
 .controls {padding:14px 16px; display:grid; gap:7px; border-top:1px solid var(--line)}
 .control-row {min-width:0; gap:12px; color:var(--body); font-size:13px; font-weight:580}
 .control-row:first-child .control-name {display:none}

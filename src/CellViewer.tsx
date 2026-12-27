@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import * as THREE from 'three'
 import {reliefMap} from './histologyGeometry'
+import {cellRenderer} from './cellRenderer'
 import { Minus, Plus, Scan } from 'lucide-react'
 import { cellGland, clamp, goblet, nuclearLevel, trait, type Specimen, type Stain } from './anatomy'
 
@@ -35,6 +36,7 @@ function epithelium(id:number, specimen:Specimen, stain:Stain, active:boolean) {
     color:secretory ? 0xef9ec2 : 0xe87e9b, shininess:22, specular:0x704561,
     transparent:true, opacity:active ? .38 : .5, depthWrite:false, side:THREE.DoubleSide
   })
+  skin.userData.membrane=true
   // Emphasize the membrane near the silhouette without masking the nucleus.
   skin.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
@@ -111,9 +113,9 @@ function epithelium(id:number, specimen:Specimen, stain:Stain, active:boolean) {
   return group
 }
 
-function makeScene(canvas:HTMLCanvasElement) {
-  const renderer = new THREE.WebGLRenderer({canvas,alpha:true,antialias:true})
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+function makeScene(canvas:HTMLCanvasElement,software:boolean,restart:()=>void) {
+  const renderer=cellRenderer(canvas,software,restart)
+  if(!renderer)return null
   const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-4,4,3,-3,.1,60)
   const relief=reliefMap()
   const light = new THREE.DirectionalLight(0xfff6ff,2.36)
@@ -127,7 +129,7 @@ function makeScene(canvas:HTMLCanvasElement) {
       if(o instanceof THREE.InstancedMesh) o.dispose() })
     scene.remove(...strip)
   }
-  function update(ids:number[], specimen:Specimen, stain:Stain) {
+  const update=(ids:number[], specimen:Specimen, stain:Stain)=>{
     clearStrip()
     strip = ids.map((id,i)=>{
       const cell = epithelium(id,specimen,stain,i===0)
@@ -142,6 +144,7 @@ function makeScene(canvas:HTMLCanvasElement) {
       scene.add(cell)
       return cell
     })
+    renderer.replace(strip)
   }
   const ray = new THREE.Raycaster()
   return {
@@ -149,13 +152,12 @@ function makeScene(canvas:HTMLCanvasElement) {
     draw({yaw,pitch,zoom}:typeof home, motion:number) {
       const w = canvas.clientWidth, h = canvas.clientHeight
       if(!w || !h) return
-      if(canvas.width!==Math.floor(w*renderer.getPixelRatio()) || canvas.height!==Math.floor(h*renderer.getPixelRatio())) renderer.setSize(w,h,false)
       const half = Math.max(2.47,3.15*h/w)/zoom
       camera.left=-half*w/h; camera.right=-camera.left;camera.top=half;camera.bottom=-half
       camera.position.setFromSphericalCoords(10,Math.PI/2-pitch,yaw)
       camera.lookAt(0,0,0);camera.updateProjectionMatrix()
       strip.forEach((cell,i)=>{cell.scale.y=1+.009*Math.sin(motion+i)})
-      renderer.render(scene,camera)
+      renderer.render(scene,camera,Math.min(devicePixelRatio,2))
     },
     hit(x:number,y:number) {
       ray.setFromCamera(new THREE.Vector2(x*2-1,1-y*2),camera)
@@ -173,29 +175,31 @@ export function CellViewer({ids,specimen,stain,moving,pick}:Props) {
   const engine = useRef<ReturnType<typeof makeScene> | null>(null)
   const phase = useRef(0)
   const [camera,set] = useState(home)
-  const [fallback, setFallback] = useState(false)
+  const [software,restart] = useState(false)
   const signature = ids.join(',')
+  const draw=useEffectEvent(()=>engine.current?.draw(camera,phase.current))
   useEffect(()=>{
     const el = ref.current!
-    if(!el.getContext('webgl2',{alpha:true,antialias:true})) { setFallback(true); return }
-    engine.current = makeScene(el)
-    return ()=>engine.current?.dispose()
-  },[])
+    engine.current = makeScene(el,software,()=>restart(true))
+    return ()=>{engine.current?.dispose();engine.current=null}
+  },[software])
   useEffect(()=>{
     engine.current?.update(ids,specimen,stain)
-  },[signature,specimen,stain])
+  },[signature,specimen,stain,software])
+  useEffect(()=>{draw()},[camera,signature,specimen,stain,software])
   useEffect(()=>{
-    const draw = ()=>engine.current?.draw(camera,phase.current)
     const observer = new ResizeObserver(draw)
     observer.observe(ref.current!)
-    draw()
+    return ()=>observer.disconnect()
+  },[software])
+  useEffect(()=>{
     const timer = moving && window.setInterval(()=>{ if(!document.hidden){phase.current+=.11; draw()} },100)
-    return ()=>{observer.disconnect(); if(timer) clearInterval(timer)}
-  },[camera,signature,specimen,stain,moving])
+    return ()=>{if(timer)clearInterval(timer)}
+  },[moving])
   const zoom = (n:number)=>set({...camera,zoom:clamp(camera.zoom*n,.6,2.5)})
   const rotate = (x:number,y:number)=>set({...camera,yaw:camera.yaw-x*5,pitch:clamp(camera.pitch+y*4,-1.45,1.45)})
   return <div className="viewport model cells">
-    <canvas ref={ref} tabIndex={0} aria-label="선택한 세포와 이웃 세포의 입체 모형" onPointerDown={e=>{
+    <canvas key={+software} ref={ref} tabIndex={0} aria-label="선택한 세포와 이웃 세포의 입체 모형" onPointerDown={e=>{
       const el=e.currentTarget, box=el.getBoundingClientRect()
       el.setPointerCapture(e.pointerId)
       let dragged=false
@@ -205,8 +209,9 @@ export function CellViewer({ids,specimen,stain,moving,pick}:Props) {
         if(dragged) rotate(x/box.width,y/box.width)
       }
       el.onpointerup=ev=>{
+        if(dragged)return
         const id=engine.current?.hit((ev.clientX-box.left)/box.width,(ev.clientY-box.top)/box.height)
-        if(!dragged && id) pick(id)
+        if(id) pick(id)
       }
       el.onlostpointercapture=()=>{el.onpointermove=el.onpointerup=null}
     }} onKeyDown={e=>{
@@ -215,16 +220,14 @@ export function CellViewer({ids,specimen,stain,moving,pick}:Props) {
         rotate(e.key==='ArrowLeft' ? -.05 : e.key==='ArrowRight' ? .05 : 0,e.key==='ArrowUp' ? -.05 : e.key==='ArrowDown' ? .05 : 0)
       }
     }}/>
-    {fallback && <div className="cell-fallback">{ids.map(id=><button key={id} onClick={()=>pick(id)}
-      className={goblet(id,specimen)?'mucus':''} aria-pressed={ids[0]===id}>{id}</button>)}<p>세포 도식 · 3D 보기에는 WebGL 2가 필요합니다.</p></div>}
     {ids.length>0 ? <button className="cell-caption" onClick={()=>pick(ids[0])}>
       <span className="marker"/>{goblet(ids[0],specimen) ? '술잔세포' : specimen==='adenoma'?'선종 상피세포':'흡수상피세포'}
       <small>샘 {cellGland(ids[0])+1} · #{ids[0]}</small>
     </button> : <p className="no-cells">이 시야에는 샘 상피가 없습니다. 절단 위치를 조절하세요.</p>}
-    {!fallback && <div className="view-tools">
+    <div className="view-tools">
       <button onClick={()=>zoom(.84)} aria-label="세포 축소"><Minus/></button>
       <button onClick={()=>zoom(1.2)} aria-label="세포 확대"><Plus/></button>
       <button onClick={()=>set(home)} aria-label="세포 시점 복원"><Scan/></button>
-    </div>}
+    </div>
   </div>
 }

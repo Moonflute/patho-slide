@@ -420,9 +420,13 @@ function hardware(gl:GL,colors:Float32Array,out:Output,finishes:Uint8Array){
 }
 
 let accelerated:boolean|undefined
+function webgl(canvas:HTMLCanvasElement,options:WebGLContextAttributes){
+  try{return canvas.getContext('webgl2',options)}
+  catch{return null}
+}
 function hasAcceleration(){
   if(accelerated!==undefined)return accelerated
-  const probe=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true})
+  const probe=webgl(document.createElement('canvas'),{failIfMajorPerformanceCaveat:true})
   const ext=probe?.getExtension('WEBGL_debug_renderer_info')
   accelerated=!!probe&&(!ext||!/swiftshader|llvmpipe|software/i.test(probe.getParameter(ext.UNMASKED_RENDERER_WEBGL)))
   probe?.getExtension('WEBGL_lose_context')?.loseContext()
@@ -434,7 +438,7 @@ export function orbit(canvas:HTMLCanvasElement,id:string,spec:Specimen,hooks:Hoo
   canvas.addEventListener('webglcontextlost',()=>hooks.status('failed'),{signal})
   const colors=pigment(spec.materials)
   let generation=0,refined=-1,mapW=0,mapH=0,ids:Uint8Array=new Uint8Array()
-  const gl=hasAcceleration()?canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'high-performance'}):null
+  const gl=hasAcceleration()?webgl(canvas,{antialias:true,alpha:true,powerPreference:'high-performance'}):null
   const context=gl?null:canvas.getContext('2d')
   canvas.dataset.engine=gl?'webgl2':'worker'
   // When a thumbnail lazy-loads on the first gesture its picking buffer
