@@ -2,7 +2,7 @@ import {random} from './anatomy.ts'
 import type {StudyID} from './foundations.ts'
 
 const tau=Math.PI*2
-type Ctx=CanvasRenderingContext2D
+type Ctx=CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D
 type Paint=string|CanvasGradient
 
 // Draw in specimen coordinates. Separate random streams for the structural

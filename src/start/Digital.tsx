@@ -2,6 +2,10 @@ import {ArrowDown,ChevronLeft,ChevronRight,ExternalLink} from 'lucide-react'
 import {PixelExample,ScoreExample} from './DigitalExamples'
 import {FocusLab,TileLab,FilterLab,PoolLab,ValidationLab} from './Mechanisms'
 import './digital.css'
+import {loadView} from '../loadView'
+import {labs,sections} from '../digital/guide'
+
+const Workbench=loadView(()=>import('../digital/Workbench'),<p role="status">실습을 여는 중…</p>)
 
 // The same hand-drawn outline identifies the specimen through the diagrams.
 // No image, coordinates or scores are read from the slide viewer.
@@ -107,7 +111,10 @@ const experiments=[
   ['스캔·초점','#dm-focus'],['시야 비교','.dp-levels [aria-pressed=true]'],['타일 요청','#dm-tiles'],
   ['합성곱','#dm-filter'],['슬라이드 집계','#dm-pool'],['AI 판정 실습','#dp-cutoff'],['환자 단위 검증','#dm-validation']
 ]
-export default function Digital({home}:{home:()=>void}){
+export default function Digital({home,lab,go}:{home:()=>void;lab?:string;go:(path:string)=>void}){
+  const index=labs.findIndex(([id])=>id===lab)
+  const section=Math.floor(index/4)
+  const visit=(i:number)=>go('start/digital'+(i<0?'':'/'+labs[i][0]))
   function jump(selector:string){
     const control=document.querySelector<HTMLElement>(selector)
     const pane=control?.closest<HTMLElement>('.sh-scroll')
@@ -122,9 +129,12 @@ export default function Digital({home}:{home:()=>void}){
     <button className="sh-back" onClick={home}><ChevronLeft/>홈</button>
     <div className="dp-title">
       <h1>디지털병리·AI</h1>
-      <small>독립 실습 · 모식도와 가상 데이터</small>
+      <small>기초 7개 · 심화 실습 16개</small>
     </div>
-    <p>스캐너가 핵을 기록하는 순간부터 AI가 슬라이드 점수를 만드는 과정까지 직접 조절해 보세요.</p>
+    <nav className="dx-nav" aria-label="디지털병리 실습 분야">
+      {['기초 개념',...sections].map((name,i)=><button key={name} aria-current={i-1===section?'page':undefined} onClick={()=>visit(4*(i-1))}>{name}</button>)}
+    </nav>
+    {index<0?<><p>아래 모식도로 기본 개념을 익히거나, 위 메뉴에서 실제 조직 영상과 가상 사례를 다루는 심화 실습을 선택하세요.</p>
     <div className="dm-jumps" role="navigation" aria-label="작동 원리 실습">
       {experiments.map(([title,selector])=><button key={title} onClick={()=>jump(selector)}>{title}<ArrowDown/></button>)}
     </div>
@@ -154,5 +164,11 @@ export default function Digital({home}:{home:()=>void}){
       <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7418463/" target="_blank" rel="noreferrer">Campanella 등 · 슬라이드 단위 학습<ExternalLink/></a>
       <a href="https://developers.google.com/machine-learning/crash-course/classification/thresholding?hl=ko" target="_blank" rel="noreferrer">Google · 임곗값과 혼동 행렬<ExternalLink/></a>
     </div>
+    </>:<>
+      <nav className="dx-nav dx-sub" aria-label={sections[section]}>
+        {labs.map(([id,name],i)=>Math.floor(i/4)===section&&<button key={id} aria-current={i===index?'step':undefined} onClick={()=>visit(i)}>{name}</button>)}
+      </nav>
+      <Workbench key={index} index={index} visit={visit}/>
+    </>}
   </article>
 }

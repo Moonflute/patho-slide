@@ -1,6 +1,7 @@
 import {bandRenderer} from './volumeBands'
 import {bakedName,dimensions,sampleRate,sampleVolume,type Source,type Volume} from './volumeData'
-import {unpackVolume,tissueRenderer,type Render,type ViewFrame} from './tissueVolume'
+import {unpackVolume,volumeOrders,tissueRenderer,type Render,type ViewFrame} from './tissueVolume'
+import {readGrid} from './voxelCodec'
 
 export type Init={source:Source;base:string}
 export type Request=Render & {serial:number}
@@ -13,8 +14,9 @@ async function load({source,base}:Init):Promise<Volume>{
       const res=await fetch(new URL(name+'.vol',base))
       if(!res.ok)throw Error('Missing sample')
       const file=await res.blob()
-      const rate=new Uint8Array(await file.slice(0,1).arrayBuffer())[0]
-      const stream=file.slice(1).stream().pipeThrough(new DecompressionStream('deflate'))
+      const header=new Uint8Array(await file.slice(0,2).arrayBuffer())
+      const packed=header[0]===0,rate=packed?header[1]:header[0]
+      const stream=file.slice(packed?2:1).stream().pipeThrough(new DecompressionStream('deflate'))
       const [x,y,z]=dimensions(rate&127)
       const size=x*y*z
       if(!size||size>10000000)throw Error('Invalid volume dimensions')
@@ -27,7 +29,11 @@ async function load({source,base}:Init):Promise<Volume>{
         bytes.set(value,offset)
         offset+=value.length
       }
-      if(offset!==bytes.length)throw Error('Incomplete volume')
+      if(packed){
+        if(!(rate&128)||offset<=513)throw Error('Incomplete tissue map')
+        const [a,b]=volumeOrders[bytes[512]],n=[x,y,z]
+        readGrid(bytes.slice(513,offset),bytes.subarray(513),n[a],n[a]*n[b])
+      }else if(offset!==bytes.length)throw Error('Incomplete volume')
       return unpackVolume(source,rate,bytes)
     }catch{ /* Compute the same anatomy locally if the static asset is unavailable. */ }
   }

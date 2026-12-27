@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {defineConfig} from 'vite'
+import {commonMasks} from './scripts/release-index.mjs'
 import {parsePlan} from './src/catalog.ts'
 import {isMode} from './src/start/index.ts'
 import {buildMenus,menuFor} from './src/start/menu.ts'
@@ -12,6 +13,7 @@ let subjects:ReturnType<typeof buildSubjects>|undefined
 // Keep assets and the rendering worker relative to the document on project Pages.
 export default defineConfig({
   base: './',
+  define: {__sharedRegionMasks:JSON.stringify(commonMasks)},
   plugins: [{
     name: 'curriculum',
     enforce: 'pre',

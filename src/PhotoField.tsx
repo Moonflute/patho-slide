@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {clamp} from './anatomy'
 import {planeBox} from './plane'
-import {openField} from './fieldAssets'
+import {openField,quickField,watchField} from './fieldAssets'
 import {Ink} from './Ink'
 
 type Source=HTMLImageElement|HTMLCanvasElement
@@ -16,6 +16,7 @@ export function PhotoField({source,compare,split=.5,zoom,setZoom,caption,credit,
   const canvas=useRef<HTMLCanvasElement>(null)
   const [image,show]=useState<Source|null>(typeof source==='string'?null:source)
   const [second,showSecond]=useState<Source|null>(null)
+  const [preview,rough]=useState(false)
   const [guide,locate]=useState(false)
   const press=useRef<{x:number;y:number}|null>(null)
   const fingers=useRef(new Map<number,{x:number;y:number}>())
@@ -24,12 +25,20 @@ export function PhotoField({source,compare,split=.5,zoom,setZoom,caption,credit,
   const [size,resize]=useState({w:1,h:1})
   useEffect(()=>{
     if(typeof source!=='string'){show(source);return}
-    let aborted=false
+    const release=watchField(source,compare)
+    let aborted=false,done=false
     error(false)
+    const thumbnail=quickField(source)
+    if(thumbnail)Promise.all([thumbnail,compare?quickField(compare):null]).then(([a,b])=>{
+      if(!aborted&&!done&&(!compare||b)){
+        show(a);showSecond(b??null);rough(true)
+      }
+    }).catch(()=>{}) // The full-size drawing is independent of the preview.
     Promise.all([openField(source),compare?openField(compare):null]).then(([a,b])=>{
-      if(!aborted){show(a);showSecond(b)}
-    },()=>{if(!aborted)error(true)})
-    return ()=>{aborted=true}
+      done=true
+      if(!aborted){show(a);showSecond(b);rough(false)}
+    },()=>{done=true;if(!aborted){error(true);show(null);rough(false)}})
+    return ()=>{aborted=true;release()}
   },[source,compare])
   useLayoutEffect(()=>{
     const el=canvas.current!
@@ -70,8 +79,8 @@ export function PhotoField({source,compare,split=.5,zoom,setZoom,caption,credit,
         c.fillStyle='#21588c';c.fillRect(x-scale,top,2*scale,width*aspect)
       }
     }
-    el.dataset.quality='fine'
-  },[image,second,split,size,u,v,span,aspect])
+    el.dataset.quality=preview?'preview':'fine'
+  },[image,second,split,size,u,v,span,aspect,preview])
   useEffect(()=>{
     const el=canvas.current!
     const wheel=(e:WheelEvent)=>{
@@ -130,7 +139,7 @@ export function PhotoField({source,compare,split=.5,zoom,setZoom,caption,credit,
         left:50+(target[0]-.5-u)*100/span+'%',top:50+((target[1]-.5)*aspect-v)*100/height+'%'
       }}/></div>}
     </>}
-    {image?<Ink storage={typeof source==='string'&&!compare?source.replace(/\.avif$/,'.webp'):caption} canvas={canvas} center={{u,v}} span={span} caption={caption} credit={credit}/>:
+    {preview?<small className="plate-pending">미리보기 · 정밀 도식 준비 중</small>:image?<Ink storage={typeof source==='string'&&!compare?source.replace(/\.avif$/,'.webp'):caption} canvas={canvas} center={{u,v}} span={span} caption={caption} credit={credit}/>:
       <small className="photo-state">{failed?'사진을 열지 못했습니다. 새로고침해 주세요.':'불러오는 중…'}</small>}
   </div>
 }

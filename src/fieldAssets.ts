@@ -11,38 +11,110 @@ function remember(url:string,image:Field){
   // Less than 20 MiB of decoded 8-bit RGBA pixels in the four plates.
   if(recent.size>4)recent.delete(recent.keys().next().value!)
   clearTimeout(expiration)
-  expiration=window.setTimeout(()=>recent.clear(),45000)
+  expiration=window.setTimeout(()=>{recent.clear();if(!tasks.size)stop()},45000)
   return image
 }
+// One reusable renderer. Drop speculative work when there is an active job.
+// The source key also identifies users' existing annotations.
+let worker:Worker|undefined
+let offline=false,busy=false
+const skipped=Symbol('no longer visible')
+type Task={id:string;index:number;resolve:(c:HTMLCanvasElement)=>void;reject:(reason?:unknown)=>void}
+const tasks=new Map<string,Task>()
+const users=new Map<string,number>()
+// Stop queued plates from piling up when the operator scrolls quickly
+// through choices. Never cancel the other pane of a comparison.
+export function watchField(url:string,other?:string){
+  const list=[url,other??''].filter(k=>synthetic.test(k))
+  for(const k of list)users.set(k,(users.get(k)??0)+1)
+  return ()=>{
+    for(const k of list){
+      const count=users.get(k)!-1
+      if(count)users.set(k,count)
+      else users.delete(k)
+    }
+  }
+}
+function next(){
+  for(const [url,job] of tasks){
+    if(users.has(url)){
+      worker!.postMessage({url,id:job.id,index:job.index})
+      return
+    }
+    tasks.delete(url)
+    job.reject(skipped)
+  }
+  busy=false
+}
+function stop(){
+  worker?.terminate()
+  worker=undefined
+  busy=false
+}
+function render(url:string,id:string,index:number){
+  return new Promise<HTMLCanvasElement>((resolve,reject)=>{
+    if(!worker){
+      worker=new Worker(new URL('./fieldWorker.ts',import.meta.url),{type:'module'})
+      worker.onerror=e=>{
+        e.preventDefault()
+        stop()
+        offline=true
+        for(const job of tasks.values())job.reject()
+        tasks.clear()
+      }
+      worker.onmessage=({data:{url,bitmap}}:MessageEvent<{url:string;bitmap:ImageBitmap}>)=>{
+        const job=tasks.get(url)!
+        tasks.delete(url)
+        try{
+          const canvas=document.createElement('canvas')
+          canvas.width=bitmap.width;canvas.height=bitmap.height
+          canvas.getContext('2d')!.drawImage(bitmap,0,0)
+          job.resolve(canvas)
+        }catch{job.reject()}finally{bitmap.close();next()}
+      }
+    }
+    tasks.set(url,{id,index,resolve,reject})
+    if(!busy){busy=true;worker.postMessage({url,id,index})}
+  })
+}
+
 async function decode(url:string,hint:boolean){
-  const img=new Image()
-  img.decoding='async'
-  if(hint)img.fetchPriority='low'
-  img.src=url
-  try{
+  const match=synthetic.exec(url)
+  if(!match){
+    const img=new Image()
+    img.decoding='async'
+    img.src=url
     await img.decode()
     return img
-  }catch(error){
-    // Load the original drawing code only if a teaching plate is unsupported
-    // or missing. This includes older browsers without an AVIF decoder.
-    if(hint)throw error
-    const match=synthetic.exec(url)
-    if(!match)throw error
-    const {teachingField}=await import('./teachingField')
-    return teachingField(match[1],+match[2])
   }
+  if(!offline&&typeof Worker!=='undefined'&&typeof OffscreenCanvas!=='undefined'){
+    try{return await render(url,match[1],+match[2])}
+    catch(error){if(error===skipped)throw error;offline=true}
+  }
+  if(hint)throw Error('Skipping speculative local drawing')
+  const {teachingField}=await import('./teachingField')
+  return teachingField(match[1],+match[2])
 }
 export function openField(url:string,hint=false):Promise<Field>{
   if(!synthetic.test(url))return decode(url,false)
   const prior=recent.get(url)
   if(prior)return Promise.resolve(remember(url,prior))
   const inFlight=pending.get(url)
-  if(inFlight)return hint?inFlight:inFlight.catch(()=>openField(url))
+  if(inFlight)return hint?inFlight:inFlight.catch(error=>{
+    if(!users.has(url))throw error
+    return openField(url)
+  })
   const loading=decode(url,hint).then(img=>remember(url,img)).finally(()=>pending.delete(url))
   pending.set(url,loading)
   return loading
 }
 let plan:number|undefined
+export function quickField(url:string){
+  if(!import.meta.env.PROD||!synthetic.test(url))return
+  const cached=recent.get(url)
+  if(cached)return Promise.resolve(cached)
+  return decode(url.replace('/field-','/thumb-').replace('.avif','.webp'),false)
+}
 export function cancelHint(){clearTimeout(plan)}
 export function hintField(url:string){
   cancelHint()
@@ -50,5 +122,5 @@ export function hintField(url:string){
   const {connection}=navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}
   if(connection?.saveData||connection?.effectiveType?.includes('2g'))return
   // A deliberate hover or focus, never on initial load.
-  plan=window.setTimeout(()=>{if(!document.hidden)void openField(url,true).catch(()=>{})},85)
+  plan=window.setTimeout(()=>{if(!document.hidden&&!pending.size)void openField(url,true).catch(()=>{})},85)
 }

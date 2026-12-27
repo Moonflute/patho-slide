@@ -22,7 +22,7 @@
 - **근거를 찾아보고 싶을 때** [정상과 병변 비교](https://moonflute.github.io/patho-slide/#start/pairs)에서 소견 비교 또는 증례 비교를 선택합니다. [판독 연습](https://moonflute.github.io/patho-slide/#slide/practice)을 열면 이름을 가린 표본이 나옵니다.
 - **단면과 기전을 공부할 때** [3D 모델 찾아보기](https://moonflute.github.io/patho-slide/#start/models), [염색·검사](https://moonflute.github.io/patho-slide/#start/stain), [혈액·골수](https://moonflute.github.io/patho-slide/#start/hem), [분자병리](https://moonflute.github.io/patho-slide/#start/mol)에서 골라 봅니다.
 - **틀린 문제를 다시 볼 때** 오른쪽 위 [학습 기록](https://moonflute.github.io/patho-slide/#start/review)에서 **다시 보기**를 누릅니다.
-- **디지털병리 원리가 궁금할 때** [디지털병리·AI](https://moonflute.github.io/patho-slide/#start/digital) 탭에서 초점 지도, 픽셀 크기, 타일 요청, 합성곱, 어텐션 집계, 판정 기준과 환자 단위 양성예측도를 조절합니다. 7개의 해설에서 광학 해상도, DICOM WSI, 색 관리, 학습 과정과 외부 검증 원리를 설명합니다. 모식도와 가상 데이터를 쓰며 뷰어의 환자 영상은 분석하지 않습니다.
+- **디지털병리 원리가 궁금할 때** [디지털병리·AI](https://moonflute.github.io/patho-slide/#start/digital)에서 기초 실습 7개와 심화 실습 16개를 엽니다. [검체 대조](https://moonflute.github.io/patho-slide/#start/digital/identity)부터 [H&E 색 분리](https://moonflute.github.io/patho-slide/#start/digital/color), [가중치 학습](https://moonflute.github.io/patho-slide/#start/digital/train), [환자별 외부 검증](https://moonflute.github.io/patho-slide/#start/digital/split)까지 조절합니다. GTEx 횡행결장과 SPARC 기증 결장의 공개 자료를 선택한 실습에서만 읽습니다. 예시 점수, 세포 분류와 환자군은 가상입니다. 현재 열어 본 뷰어 자료를 분석하거나 전송하지 않습니다.
 - **특정 주제를 찾을 때** 시작 화면에서 Ctrl 또는 ⌘와 K를 함께 누르거나 `/`를 누릅니다. 사구체, 과립구, EGFR처럼 검색해 전장 표본·모형·사진·실습을 한 번에 찾습니다. ↑·↓로 결과를 선택하고 Enter로 열거나 Esc로 지웁니다. 화면 왼쪽 위 로고로 돌아오거나 브라우저 뒤로가기로 직전 목록을 복원합니다. 기존 자료 링크는 저장한 위치로 바로 열립니다.
 
 목록 오른쪽에 있는 두 버튼으로 **목록으로 보기**와 **사진으로 보기**를 바꿉니다. 표본 사진은 첫 관찰점에서 잘라낸 영역입니다. 두 장을 함께 보여 주는 소견 비교의 왼쪽은 정상 참고, 오른쪽은 병변입니다. 직교 단면이나 전자현미경을 보려면 [실제 영상·단면](https://moonflute.github.io/patho-slide/#start/models/measured)을, 절단 방향에 따라 조직이 달라지는 원리를 공부하려면 [모의 절단](https://moonflute.github.io/patho-slide/#start/models/virtual)을 고릅니다. [정밀 모형](https://moonflute.github.io/patho-slide/#start/models/fine)과 [조직 도해](https://moonflute.github.io/patho-slide/#start/models/diagrams)도 따로 찾을 수 있습니다.
@@ -351,7 +351,7 @@ npm run test:release
 
 ## 렌더링과 성능 확인
 
-- `npm run test:digital`은 디지털병리 탭의 시야 크기, 가상 패치 판정과 지표, 키보드 조작, 화면 배치와 데이터 요청을 검사합니다.
+- `npm run test:digital`은 디지털병리 탭의 시야 크기, 가상 패치 판정과 지표, 키보드 조작, 화면 배치와 데이터 요청을 검사합니다. `npm run test:labs`는 심화 실습 16개의 계산, 입력과 모바일 배치를 검사합니다.
 - `npm run test:cut`은 절단 안내, 회전과 단면, 양방향 좌표, 시야 링크, 실제 표본 전환과 뒤로 가기, 독립 개념 탭을 확인합니다. `npm run test:cut:all`은 180가지 상태의 3D와 모의 절편을 모두 엽니다. `npm run bench:cut`은 모형의 실제 프레임 도착 간격과 마우스를 놓은 뒤 두 화면이 선명해질 때까지 걸린 시간을 분리해 기록합니다.
 - `node scripts/start-cut.mjs`는 로컬 빌드와 Chromium에서 대장·사구체·폐포의 첫 시점과 대장 실습의 시작 버튼용 이미지를 만듭니다. 절단면과 시점이 일치할 때만 첫 시점을 잠시 표시합니다.
 
@@ -367,8 +367,9 @@ npm run test:release
 - 장기 해부에는 WebGL 2 또는 소프트웨어 워커를 사용합니다. CPU 경로는 저장소의 [C++ 렌더러](scripts/sculpt/raster.cpp)를 컴파일한 WebAssembly와 JavaScript 대체 경로를 지원합니다. 네이티브 빌드가 필요할 때만 [컴파일 스크립트](scripts/sculpt/build-raster.mjs)를 사용합니다. 일반 빌드는 포함된 wasm을 그대로 사용합니다.
 
 
-- `npm run plates`로 모의 실습 영상을 미리 만듭니다. 특정 실습만 갱신할 때는 `npm run plates -- L-06 C-06`처럼 주제 코드를 지정합니다. AVIF 재생성에는 별도로 설치한 `sharp@0.35.6`이 필요합니다. `NODE_PATH=../tools/node_modules PLATE_ROOT=../baked npm run plates -- C-04`로 배포 파일을 덮어쓰지 않고 시험할 수 있습니다. 모의 시야 325장 중 241장은 AVIF, 84장은 WebP입니다. 기본 화면은 선택한 이미지를 읽고, 포인터나 키보드가 한 선택지에 잠시 머물 때 해당 이미지를 미리 읽습니다. 저속 연결과 데이터 절약 모드에서는 미리 읽지 않습니다.
-- `npm run test:fields`로 모의 실습 파일 325장의 디코딩·주석 복원과 고해상도 중앙 절편 AVIF 176장의 디코딩을 검사합니다. `npm run bench:barrier`로 사구체 전자현미경 3단계의 회전과 단면 전환 속도를 측정합니다.
+- `npm run plates -- L-06 C-06`으로 저장소의 원본 도식을 다시 만듭니다. `PLATE_ROOT=../baked npm run plates -- C-04`로 별도 시험할 수 있습니다. 빌드에서는 교육용 도식 325장에 한해 384 × 288 WebP 미리보기를 저장합니다. 1320 × 990 도식은 기존 생성 코드로 워커에서 그리며, 워커를 쓸 수 없으면 로컬 캔버스로 전환합니다. 실제 사진의 로드 실패 시 도식을 대신 표시하지 않습니다.
+- `scripts/pack-release.mjs`는 배포용 복사본만 최적화합니다. 완전히 일치하는 영역 지도를 공유하고, 230 kB 이하인 장기 팔레트 자료는 무손실 인코딩의 저장 이득이 10% 이상이면 복원을 검증한 뒤 사용합니다. 큰 모형은 기본 DEFLATE 해제를 유지합니다.
+- `npm run test:fields`로 도식의 미리보기·주석 복원·호환 모드와 고해상도 중앙 절편 AVIF 176장의 디코딩을 검사합니다. `FULL_FIELDS=1 npm run test:fields`는 도식 325장을 전부 그립니다. `npm run bench:barrier`로 사구체 전자현미경 3단계의 회전과 단면 전환 속도를 측정합니다.
 - `npm run bench:interaction`은 1440px과 390px 너비에서 이동과 확대를 반복하며 애니메이션 프레임 간격을 측정합니다. 물리 기기의 발열이나 주사율을 측정하는 테스트가 아닙니다.
 
 - `src/microanatomy.ts`는 장기별 구조와 모의 염색을, `src/anatomy.ts`는 대장샘의 축과 내강을 정의합니다. `src/volumeData.ts`에서 공간을 표본화하고 `src/tissueVolume.ts`에서 시선마다 처음 만나는 조직의 재질과 표면 방향, 주변 조직에 가려지는 빛을 계산합니다. 절단 각도, 위치, 방위는 모의 슬라이드와 같은 좌표계를 씁니다. 3D 표면의 미세한 요철과 색은 관찰을 돕는 표현이며 2D의 개별 세포와 일대일로 대응하지 않습니다.

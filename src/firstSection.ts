@@ -5,6 +5,7 @@ import {fieldWidth,highlight,regionLabels,type Drawing} from './slide'
 // The raster and the discrete identity map were exported from the same
 // volume. Keep only the active pair, and stop fetching on a different cut.
 type Atlas={image:ImageBitmap;ids:ImageBitmap}
+declare const __sharedRegionMasks:string[]
 let current:{name:string;request:AbortController;ready:Promise<Atlas|undefined>}|undefined
 function release(){
   const old=current
@@ -29,7 +30,8 @@ export function firstSection(v:Drawing,paired=false) {
   release()
   const request=new AbortController()
   async function load(suffix:string){
-    const url=new URL('../specimens/'+name+suffix,self.location.href)
+    const stem=suffix==='-ids.png'&&v.altered&&__sharedRegionMasks.includes(v.topic!)?v.topic:name
+    const url=new URL('../specimens/'+stem+suffix,self.location.href)
     const response=await fetch(url,{signal:request.signal})
     if(!response.ok)throw Error('First section unavailable')
     return createImageBitmap(await response.blob(),{colorSpaceConversion:'none'})

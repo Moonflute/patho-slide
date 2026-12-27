@@ -99,3 +99,16 @@
   .dp-intro li{grid-template-columns:1fr;padding:13px 16px}
   .dp-art{grid-row:auto;height:73px;margin-bottom:5px}
 }
+
+.dx-nav{display:flex;flex-wrap:wrap;margin:16px 0 12px;border-bottom:1px solid var(--edge);background:var(--steel)}
+.dx-nav button{flex:1 0 auto;font-weight:620;font-size:14px;padding:10px 13px;border:var(--rule);border-bottom:0}
+.sh-home .dx-nav button[aria-current=page]{background:#28577d;color:#fff;border-color:#28577d}
+.dx-sub{background:var(--paper);margin:-12px 0 0;border-bottom:var(--rule)}
+.dx-sub button{font-size:13px;padding:9px 12px}
+.dx-sub button[aria-current=step]{color:var(--hot);box-shadow:inset 0 -3px var(--edge);background:var(--tint)}
+@media(max-width:640px){
+  .dx-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+  .dx-nav:not(.dx-sub) button:first-child{grid-column:1/-1}
+  .dx-sub{margin-top:-12px}
+  .dx-nav button{font-size:13px;padding:7px 2px;white-space:normal}
+}

@@ -28,17 +28,19 @@ async function dims(node){
   return {x:b.x+b.width/2,y:b.y+b.height/2,w:b.width,h:b.height}
 }
 
+import {readdirSync} from 'node:fs'
 import {choices,studies} from '../src/foundations.ts'
 import {field} from '../src/studyFormats.ts'
 import {patterns} from '../src/atlasCatalog.ts'
 const sections=Object.keys(patterns).flatMap(id=>['','-alt'].map(s=>'./specimens/'+id+s+'-hd.avif'))
 const all=Object.keys(studies).flatMap(id=>choices(id).map((_,i)=>field(id,i)))
-const ready=(n=1,render='image')=>page.waitForFunction(([n,render])=>
+const ready=(n=1,render='canvas')=>page.waitForFunction(([n,render])=>
   document.querySelectorAll('.photo-field>canvas[data-render='+render+'][data-quality=fine]').length===n,[n,render])
 const model=get('.photo-field>canvas').first()
 const requests=()=>files.filter(f=>f.includes('/field-'))
 try{
   await page.addInitScript(()=>{
+    if(location.protocol==='about:')return
     localStorage.setItem('patho-slide:ink:v2:./specimens/field-C-04-0.webp:display',
       JSON.stringify({brightness:100,contrast:100,saturate:100,turn:1}))
   })
@@ -47,36 +49,35 @@ try{
   assert.equal(requests().length,0)
   await btn('단일')
   await ready()
-  assert.equal(requests().length,1)
-  assert.ok(requests().at(-1).endsWith('field-C-04-0.avif'))
+  assert.ok(files.some(s=>s.endsWith('/thumb-C-04-0.webp')))
+  assert.equal(requests().length,0)
   assert.equal(await get('.photo-field').getAttribute('data-turn'),'1','annotations retain the existing plate key')
   const option=get('.work-pane .plate-choices button').nth(1)
   await option.hover()
-  await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/field-C-04-1.avif')))
   await option.click()
   await ready()
-  assert.equal(requests().length,2)
+  assert.equal(requests().length,0)
   await get('.work-pane .plate-choices button').nth(0).click()
   await ready()
-  assert.equal(requests().length,2)
+  assert.equal(requests().length,0)
   await btn('밀어서 비교')
   await ready()
-  assert.equal(requests().length,2)
+  assert.equal(requests().length,0)
   await btn('나란히')
   await ready(2)
-  assert.equal(requests().length,2)
+  assert.equal(requests().length,0)
   assert.equal(files.filter(f=>f.includes('teachingField')).length,0)
   await page.getByLabel('B 도식 선택').selectOption('2')
   await ready(2)
-  assert.ok(requests().at(-1).endsWith('field-C-04-2.webp'))
   await btn('단일')
   await ready()
   await page.getByLabel('A 도식 선택').selectOption('2')
   await ready()
-  assert.equal(requests().length,3)
+  assert.equal(requests().length,0)
   assert.deepEqual(errors,[])
   if(!live){
-    await page.route('**/field-C-05-0.avif',r=>r.fulfill({status:200,body:'unknown format',contentType:'image/avif'}))
+    await page.addInitScript(()=>{window.OffscreenCanvas=undefined})
+    await page.goto('about:blank')
     await jump('C-05')
     await wait('.study-lab')
     await btn('단일')
@@ -89,7 +90,6 @@ try{
       return hi-lo
     })
     assert.ok(range>70)
-    await page.unroute('**/field-C-05-0.avif')
     await page.route('**/lesions/neutrophil.webp',r=>r.fulfill({status:200,body:'bad photograph',contentType:'image/webp'}))
     await jump('L-06')
     await page.getByLabel('기초 실습 선택').waitFor()
@@ -117,10 +117,35 @@ try{
       }
       await Promise.all([run(),run(),run()])
       return {failed,totals}
-    },[...all,...sections])
+    },sections)
     assert.deepEqual(summary.failed,[])
     assert.equal(summary.totals.central,176)
-    assert.equal(summary.totals.avif+summary.totals.webp,325)
+    if(process.env.FULL_FIELDS){
+      const file=readdirSync('dist/assets').find(f=>/^fieldWorker-.*\.js$/.test(f))
+      assert.ok(file)
+      const stats=await page.evaluate(async ({file,all})=>{
+        const worker=new Worker('./assets/'+file,{type:'module'})
+        const times=[]
+        try{
+          for(const url of all){
+            const [,id,index]=url.match(/field-([A-Z]+-\d+)-(\d+)/)
+            const start=performance.now()
+            const bitmap=await new Promise((resolve,reject)=>{
+              worker.onerror=()=>reject(Error(url))
+              worker.onmessage=e=>resolve(e.data.bitmap)
+              worker.postMessage({url,id,index:Number(index)})
+            })
+            if(bitmap.width!==1320||bitmap.height!==990)throw Error(url)
+            bitmap.close()
+            times.push(Math.round(performance.now()-start))
+          }
+          times.sort((a,b)=>a-b)
+          return {count:times.length,median:times[times.length>>1],p95:times[Math.floor(times.length*.95)]}
+        }finally{worker.terminate()}
+      },{file,all})
+      assert.equal(stats.count,325)
+      console.log('OffscreenCanvas teaching plates',stats)
+    }
     console.log('Native Chromium decoders',summary.totals)
   }
   assert.deepEqual(errors,[])

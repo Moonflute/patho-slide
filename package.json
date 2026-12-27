@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/pack-release.mjs",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "npm run build && node tests/browser.mjs",
     "test:digital": "node tests/digital-browser.mjs",
+    "test:labs": "node tests/labs-browser.mjs",
     "test:subjects": "node tests/subjects-browser.mjs",
     "test:cut": "node tests/cut-browser.mjs",
     "test:cut:all": "node tests/cut-inventory.mjs",
@@ -87,6 +88,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "playwright": "^1.66.1",
+    "sharp": "0.35.6",
     "typescript": "^6.0.3",
     "vite": "^8.4.4"
   }

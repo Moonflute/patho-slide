@@ -244,7 +244,7 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
   function open(path:string,selection?:Selection){
     remember({...selection,query,top:body.current?.scrollTop??0})
     go(path)
-    if(subject&&directory&&/^(?:cut\/|slide\/|volume\/|model\/|[A-Z]+-\d+)/.test(path)){
+    if(subject&&directory&&/^(?:cases\/|cut\/|slide\/|volume\/|model\/|[A-Z]+-\d+)/.test(path)){
       try{history.replaceState({...history.state,psSubject:{name:subject.name,key:subject.key}},'')}catch{ /* History may be restricted. */ }
     }
   }
@@ -279,7 +279,7 @@ export default function Start({section,dark,toggle,go,library,covered,launch}:Pr
     </header>
     <div className="sh-scroll" ref={body}>
       <main className={'sh-frame'+(directory?' su-frame':'')}>
-        {digital?<Digital home={home}/>:<>
+        {digital?<Digital home={home} lab={group} go={go}/>:<>
         <section className="sh-head" aria-label="학습 자료 검색">
           <div>
             {(page||finding||touring||reviewing)&&<button className="sh-back" onClick={home}><ChevronLeft/>홈</button>}

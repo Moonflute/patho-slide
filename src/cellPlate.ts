@@ -15,7 +15,7 @@ const rose:Trio=['#ffeada','#ed998f','#ab535d']
 const aqua:Trio=['#e9f9ec','#67b5ad','#245571']
 const ochre:Trio=['#fff5c6','#ebb954','#a4642e']
 const dark='#392c50'
-export function cellPlate(c:CanvasRenderingContext2D,n:number,k:number){
+export function cellPlate(c:CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D,n:number,k:number){
   const r=random(31+n*768+119*k)
   const delta=(a:number)=>a*(r()*2-1)
   const sign=()=>r()<.5?1:-1

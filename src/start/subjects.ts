@@ -1,6 +1,7 @@
 // Build-time join. The browser only reads a small name index on the home
 // screen, then a deduplicated set of links when a subject is actually opened.
 import type {Topic} from '../catalog.ts'
+import {organs as decks,fields,photo} from '../caseCatalog.ts'
 import {organs} from './shelfData.ts'
 import {related} from '../related.ts'
 import {isOrgan} from '../atlasCatalog.ts'
@@ -95,7 +96,54 @@ function list(topics:Topic[]){
   for(const [family,[name,id,alias]] of Object.entries(blood))append(family,name,[id],'세포','혈액 세포',alias,family)
   return all
 }
-const headings=['전장 슬라이드','도말 사진','3D 세포','3D 조직 절단','실제 영상·단면','해부·정밀 모형','조직 도해','정상과 병변','염색·검사','증례 비교','검사 판독','분자기전','골수 증례','골수 소견','실습 따라 하기','기초·상세 실습','함께 볼 자료']
+// Cross-references between sites, cell morphology and tests. Explicit paths
+// avoid false matches between similar names and unrelated clinical material.
+const crossReferences:Record<string,string>={
+  'HEM-01':'atlas/cases/node-mmr atlas/hem/pbc-lymphocyte',
+  'HEM-02':'blood/practice',
+  'HEM-03':'marrow/practice',
+  'L-02':'atlas/stain/barrett atlas/cases/metaplasia',
+  'L-08':'atlas/cases/mastitis',
+  'L-06':'blood/practice marrow/practice',
+  'L-03':'anatomy/tissue/acinus',
+  'L-10':'marrow/practice',
+  'E-02':'anatomy/tissue/tubule',
+  'E-08':'anatomy/crypt/straight anatomy/crypt/twist',
+  'E-10':'anatomy/tissue/acinus',
+  'E-11':'anatomy/tissue/acinus/stains',
+  'T-03':'atlas/stain/liver',
+  'M-07':'anatomy/plexus/donor',
+  'S-04':'atlas/cases/sampling atlas/cases/sampling-two',
+  'H-02':'atlas/stain/membrane',
+  'H-03':'atlas/stain/mucin',
+  'H-04':'atlas/stain/liver',
+  'H-07':'atlas/stain/receptor atlas/stain/lobular',
+  'H-08':'atlas/stain/pulmonary',
+  'H-09':'atlas/stain/crescent atlas/stain/membrane',
+  'H-10':'atlas/cases/her2-blocks atlas/cases/alk-rna',
+  'H-11':'anatomy/barrier atlas/stain/membrane',
+  'H-12':'blood/practice marrow/practice',
+  'I-01':'atlas/cases/atrophy atlas/cases/metaplasia',
+  'I-05':'anatomy/cell/19',
+  'I-06':'anatomy/crypt/cryptitis anatomy/crypt/abscess',
+  'I-07':'atlas/cases/gastritis',
+  'I-08':'atlas/cases/mastitis',
+  'I-10':'atlas/stain/crescent',
+  'I-11':'atlas/stain/pas2',
+  'I-12':'slide/liver atlas/stain/iron',
+  'V-05':'cut/CV-01',
+  'P-01':'atlas/cases/reactive',
+  'P-02':'atlas/cases/dysplasia',
+  'P-03':'atlas/cases/capsule atlas/cases/invasion',
+  'P-04':'atlas/cases/branching slide/bph',
+  'P-05':'atlas/cases/papillary atlas/cases/papillae',
+  'P-06':'atlas/cases/clear',
+  'P-08':'atlas/cases/oncocytic atlas/stain/mucin',
+  'P-09':'atlas/stain/pulmonary',
+  'P-10':'atlas/cases/vessels atlas/cases/node-mmr',
+  'P-11':'atlas/cases/sampling-three',
+}
+const headings=['전장 슬라이드','병변 사진 비교','도말 사진','분류 연습','3D 세포','3D 조직 절단','실제 영상·단면','해부·정밀 모형','조직 도해','정상과 병변','염색·검사','증례 비교','검사 판독','분자기전','골수 증례','골수 소견','실습 따라 하기','기초·상세 실습','함께 볼 자료']
 function category(row:Row){
   if(row.id==='slides')return '전장 슬라이드'
   if(row.id==='pairs')return row.group!
@@ -172,6 +220,17 @@ export function buildSubjects(topics:Topic[],rows:Row[]){
     for(const t of courses){
       if(t.id===key||key==='colon'&&t.id==='plexus'||t.id==='blood'&&families.length)
         add('실습 따라 하기','start/guide/'+t.id,t.topic)
+    }
+    const deck=decks.findIndex(([, ,organ])=>organ===key)
+    if(deck>=0){
+      const start=deck*4
+      add('병변 사진 비교','cases/'+decks[deck][0],fields[start][0]+' 외 병변 3종',photo(start+1).url)
+    }
+    for(const path of words(crossReferences[key])){
+      if(path==='blood/practice')add('분류 연습',path,'말초혈액 도말 · 16문항')
+      else if(path==='marrow/practice')add('분류 연습',path,'골수 도말 · 12문항')
+      else if(path==='cut/CV-01')add('3D 조직 절단',path,byPath.get('CV-01')!.title,'./specimens/CV-01-3d.webp')
+      else use(byPath.get(path)!)
     }
     const see=new Set(words(examples[key]))
     for(const [owner,others] of Object.entries(examples)){

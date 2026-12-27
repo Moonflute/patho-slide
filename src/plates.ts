@@ -5,7 +5,7 @@ import type {StudyID} from './foundations.ts'
 
 // Vector teaching plates, drawn in a common 600 x 450 field. A stable seed
 // keeps the comparison focused on the selected structure or reaction.
-export function plate(c:CanvasRenderingContext2D,id:StudyID,k:number,density:number){
+export function plate(c:CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D,id:StudyID,k:number,density:number){
   const family=id[0],n=Number(id.slice(2)),r=random(n*342+family.charCodeAt(0))
   const purple='#542e74',blue='#397ca2',pink='#e7a1b9',red='#bc4864',pale='#f7dbe1',ink='#824982',rose='#ca7595'
   const tau=Math.PI*2
