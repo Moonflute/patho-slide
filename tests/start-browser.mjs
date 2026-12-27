@@ -54,7 +54,7 @@ try{
   })
   console.log('Home on cold local load',downloads)
   assert.deepEqual(downloads.assets,['colon-normal-cutaway.webp','home-adenoma.webp','home-kidney.webp','home-mucosa.webp','human-heart.webp'])
-  assert.deepEqual(files.filter(f=>/\/wsi\/|\.vol$|\.wasm$|\/assets\/(patho-ui-detail|reading|wsi|caseCatalog|personal|Studio|HumanAtlas|Laboratory|Resident|Browse|Protein|CaseViewer)-/.test(f)),[])
+  assert.deepEqual(files.filter(f=>/\/wsi\/|\.vol$|\.wasm$|\/assets\/(patho-ui-detail|reading|wsi|caseCatalog|personal|Digital|Studio|HumanAtlas|Laboratory|Resident|Browse|Protein|CaseViewer)-/.test(f)),[])
   for(const w of [1920,1280,1221,1130,1021,980,861,820,780,721,720,627,540,410,390,374,360,320]){
     await size(w,Math.max(608,Math.min(w,875)))
     await layout()

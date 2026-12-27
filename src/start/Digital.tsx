@@ -1,4 +1,5 @@
-import {ChevronLeft,ChevronRight,ExternalLink} from 'lucide-react'
+import {ArrowDown,ChevronLeft,ChevronRight,ExternalLink} from 'lucide-react'
+import {PixelExample,ScoreExample} from './DigitalExamples'
 import './digital.css'
 
 // The same hand-drawn outline identifies the specimen through the diagrams.
@@ -78,35 +79,54 @@ function Diagram({i}:{i:number}){
 }
 const groups=[
   ['유리 슬라이드가 화면에 보이기까지',[
-    ['스캔','스캐너가 표본을 조금씩 옮겨 촬영하고 시야를 이어 붙입니다. 이렇게 만든 전장 슬라이드 이미지가 WSI입니다.'],
+    ['스캔','스캐너가 여러 시야를 촬영해 전장 슬라이드 이미지(WSI)를 만듭니다. 먼저 초점이 흐리거나 빠진 조직이 있는지 확인합니다.'],
     ['해상도 피라미드','같은 표본을 여러 해상도로 저장합니다. 저배율에서는 축소본을, 확대하면 세부가 남은 큰 이미지를 씁니다.'],
     ['타일과 시야','큰 이미지를 작은 사각형인 타일로 나눕니다. 뷰어는 현재 배율과 화면 위치에 필요한 타일부터 읽어 옵니다.']
   ]],
   ['AI는 조직 이미지를 어떻게 읽을까?',[
-    ['패치 추출','모델에 입력할 작은 영역을 패치라고 합니다. 조직이 있는 곳을 골라 정해진 배율과 크기로 자릅니다.'],
-    ['특징 학습','모델은 많은 예시에서 경계, 색, 핵의 배열과 샘 모양 같은 패턴을 학습합니다. 각 패치의 특징을 숫자 묶음으로 표현합니다.'],
-    ['점수와 히트맵','패치별 점수를 원래 위치에 색으로 표시할 수 있습니다. 슬라이드 전체에 대한 예측은 여러 패치의 정보를 종합해 만듭니다.']
+    ['패치 추출','조직이 있는 곳을 골라 일정한 크기로 자릅니다. AI가 입력으로 받는 패치는 뷰어가 읽는 타일과 크기나 위치가 다를 수 있습니다.'],
+    ['특징 학습','모델은 핵의 배열이나 샘 모양 같은 특징을 숫자로 표현합니다. 학습할 때는 예측과 정답의 차이가 줄도록 가중치를 조정합니다.'],
+    ['점수와 히트맵','패치별 점수를 원래 위치에 색으로 표시하면 히트맵이 됩니다. 슬라이드 전체를 판정할 때는 여러 패치의 정보를 종합합니다.']
   ]]
 ] as const
 
 export default function Digital({home}:{home:()=>void}){
+  function jump(selector:string){
+    const control=document.querySelector<HTMLElement>(selector)
+    const pane=control?.closest<HTMLElement>('.sh-scroll')
+    const demo=control?.closest('.dp-demo')
+    if(!control||!pane||!demo)return
+    // Only move the content pane. Centering every ancestor can displace the fixed header.
+    control.focus({preventScroll:true})
+    const rect=demo.getBoundingClientRect()
+    pane.scrollTop+=rect.top-pane.getBoundingClientRect().top-Math.max(0,(pane.clientHeight-rect.height)/2)
+  }
   return <article className="dp-intro" aria-label="디지털병리와 AI 개념 소개">
     <button className="sh-back" onClick={home}><ChevronLeft/>학습 시작</button>
-    <h1>디지털병리·AI</h1>
-    <p>같은 조직을 화면에 보여 주는 과정과 이미지에서 특징을 찾는 과정을 살펴봅니다.</p>
+    <div className="dp-title">
+      <h1>디지털병리·AI</h1>
+      <div>
+        <button onClick={()=>jump('.dp-levels [aria-pressed=true]')}>시야 비교<ArrowDown/></button>
+        <button onClick={()=>jump('#dp-cutoff')}>AI 판정 실습<ArrowDown/></button>
+      </div>
+    </div>
+    <p>픽셀 크기를 바꿔 같은 조직을 비교하고, 판정 기준을 조절해 AI가 놓치는 병변을 찾아보세요.</p>
     {groups.map(([heading,items],i)=><section key={heading}>
       <h2><span>0{i+1}</span>{heading}</h2>
       <ol>{items.map(([name,text],j)=><li key={name}>
         <Diagram i={i*3+j}/><h3>{name}</h3><p>{text}</p>{j<2&&<ChevronRight aria-hidden="true"/>}
       </li>)}</ol>
+      {i===0?<PixelExample/>:<ScoreExample/>}
     </section>)}
     <div className="dp-note">
-      <p><b>타일은</b> 파일을 저장하거나 전송하는 단위이고, <b>패치는</b> 모델에 입력하는 단위입니다. 두 영역의 크기와 위치는 다를 수 있습니다.</p>
-      <p><b>히트맵</b>의 색은 학습 목표에 따라 의미가 다릅니다. 예를 들어 염색 농도나 접힌 조직에 모델이 반응할 수도 있습니다. 위 그림은 원리를 보여 주는 모식도입니다.</p>
+      <p><b>민감도</b>는 병변이 있는 패치 중 양성으로 판정한 비율이고, <b>특이도</b>는 병변이 없는 패치 중 음성으로 판정한 비율입니다.</p>
+      <p><b>히트맵을 읽을 때</b> 높은 점수를 보인 곳은 원본에서 조직 접힘이나 염색 상태를 확인하세요. 이 모식도의 가상 점수 0.70은 환자의 질병 확률 70%를 뜻하지 않습니다.</p>
+      <p><b>성능을 검증할 때</b> 같은 환자의 패치가 학습용과 평가용에 섞이지 않게 나눕니다. 염색이나 스캐너가 다른 병원에서도 성능이 유지되는지 확인합니다.</p>
     </div>
     <div className="dp-source">더 읽기
-      <a href="https://openslide.org/" target="_blank" rel="noreferrer">OpenSlide · 전장 이미지<ExternalLink/></a>
+      <a href="https://openslide.org/api/python/#openslide.PROPERTY_NAME_MPP_X" target="_blank" rel="noreferrer">OpenSlide · 픽셀 크기<ExternalLink/></a>
       <a href="https://doi.org/10.1038/s41591-019-0508-1" target="_blank" rel="noreferrer">Campanella 등 · 슬라이드 단위 학습<ExternalLink/></a>
+      <a href="https://developers.google.com/machine-learning/crash-course/classification/thresholding?hl=ko" target="_blank" rel="noreferrer">Google · 임곗값과 혼동 행렬<ExternalLink/></a>
     </div>
   </article>
 }

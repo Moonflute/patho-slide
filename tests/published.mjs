@@ -95,6 +95,10 @@ try{
     }else if(route==='start/digital'){
       assert.equal(await page.locator('canvas,.ct-desk,.ps-pane').count(),0)
       assert.equal(await page.locator('.sh-computing[aria-current=page]').count(),1)
+      await page.locator('.dp-levels button').first().click()
+      assert.equal(await page.locator('.dp-pixel .dp-result strong').textContent(),'64 µm')
+      await page.locator('.dp-cuts button').last().click()
+      assert.deepEqual(await page.locator('.dp-metric strong').allTextContents(),['40%','100%'])
     }else if(route.startsWith('cut/')){
       await page.locator('.ct-surface[data-state=linked]').waitFor()
       assert.equal(await page.locator('.ct-choose optgroup option').count(),89)

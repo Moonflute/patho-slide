@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "npm run build && node tests/browser.mjs",
+    "test:digital": "node tests/digital-browser.mjs",
     "test:cut": "node tests/cut-browser.mjs",
     "test:cut:all": "node tests/cut-inventory.mjs",
     "bench:cut": "node tests/cut-performance.mjs",

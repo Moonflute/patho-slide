@@ -16,7 +16,7 @@
 - **근거를 찾아보고 싶을 때** [정상과 병변 비교](https://moonflute.github.io/patho-slide/#start/pairs)에서 소견 비교 또는 증례 비교를 선택합니다. [판독 연습](https://moonflute.github.io/patho-slide/#slide/practice)을 열면 이름을 가린 표본이 나옵니다.
 - **단면과 기전을 공부할 때** [3D 모델 찾아보기](https://moonflute.github.io/patho-slide/#start/models), [염색·검사](https://moonflute.github.io/patho-slide/#start/stain), [혈액·골수](https://moonflute.github.io/patho-slide/#start/hem), [분자병리](https://moonflute.github.io/patho-slide/#start/mol)에서 골라 봅니다.
 - **틀린 문제를 다시 볼 때** 오른쪽 위 [학습 기록](https://moonflute.github.io/patho-slide/#start/review)에서 **다시 보기**를 누릅니다.
-- **디지털병리 원리가 궁금할 때** 독립된 [디지털병리·AI](https://moonflute.github.io/patho-slide/#start/digital) 탭에서 스캔과 타일 전송, 패치와 특징 학습, 히트맵을 모식도로 봅니다. 이 탭은 환자 영상이나 뷰어의 표본을 분석하지 않습니다.
+- **디지털병리 원리가 궁금할 때** 독립된 [디지털병리·AI](https://moonflute.github.io/patho-slide/#start/digital) 탭에서 픽셀 크기를 바꿔 한 화면에 보이는 조직 범위를 비교하세요. 가상 패치 10개로 AI 판정 기준에 따라 어떤 병변을 놓치고 어떤 곳을 잘못 표시하는지 살펴볼 수 있습니다. 이 탭은 환자 영상이나 뷰어의 표본을 분석하지 않습니다.
 - **특정 주제를 찾을 때** 시작 화면에서 Ctrl 또는 ⌘와 K를 함께 누르거나 `/`를 누릅니다. 사구체, 과립구, EGFR처럼 검색해 전장 표본·모형·사진·실습을 한 번에 찾습니다. ↑·↓로 결과를 선택하고 Enter로 열거나 Esc로 지웁니다. 화면 왼쪽 위 로고로 돌아오거나 브라우저 뒤로가기로 직전 목록을 복원합니다. 기존 자료 링크는 저장한 위치로 바로 열립니다.
 
 목록 오른쪽에 있는 두 버튼으로 **목록으로 보기**와 **사진으로 보기**를 바꿉니다. 표본 사진은 첫 관찰점에서 잘라낸 영역입니다. 두 장을 함께 보여 주는 소견 비교의 왼쪽은 정상 참고, 오른쪽은 병변입니다. 직교 단면이나 전자현미경을 보려면 [실제 영상·단면](https://moonflute.github.io/patho-slide/#start/models/measured)을, 절단 방향에 따라 조직이 달라지는 원리를 공부하려면 [모의 절단](https://moonflute.github.io/patho-slide/#start/models/virtual)을 고릅니다. [정밀 모형](https://moonflute.github.io/patho-slide/#start/models/fine)과 [조직 도해](https://moonflute.github.io/patho-slide/#start/models/diagrams)도 따로 찾을 수 있습니다.
@@ -294,6 +294,7 @@ npm run dev
 npm test
 npm run test:browser
 npm run test:start
+npm run test:digital
 npm run test:cut
 npm run bench:cut
 npm run test:recall
@@ -338,6 +339,7 @@ npm run test:release
 
 ## 렌더링과 성능 확인
 
+- `npm run test:digital`은 디지털병리 탭의 시야 크기, 가상 패치 판정과 지표, 키보드 조작, 화면 배치와 데이터 요청을 검사합니다.
 - `npm run test:cut`은 절단 안내, 회전과 단면, 양방향 좌표, 시야 링크, 실제 표본 전환과 뒤로 가기, 독립 개념 탭을 확인합니다. `npm run test:cut:all`은 180가지 상태의 3D와 모의 절편을 모두 엽니다. `npm run bench:cut`은 모형의 실제 프레임 도착 간격과 마우스를 놓은 뒤 두 화면이 선명해질 때까지 걸린 시간을 분리해 기록합니다.
 - `node scripts/start-cut.mjs`는 로컬 빌드와 Chromium에서 대장·사구체·폐포의 첫 시점과 대장 실습의 시작 버튼용 이미지를 만듭니다. 절단면과 시점이 일치할 때만 첫 시점을 잠시 표시합니다.
 
