@@ -10,9 +10,15 @@ import {dimensions} from '../src/volumeData.ts'
 import {volumeOrders} from '../src/tissueVolume.ts'
 import {packGrid,readGrid} from '../src/voxelCodec.ts'
 import {commonMasks} from './release-index.mjs'
+import {bakeSections,bakeColon,bakePosters} from './section-cache.mjs'
 import sharp from 'sharp'
 
 const path='dist/specimens/'
+// The first field, the projected cut and the selection map are exported
+// together. No separate images need to be downloaded for individual cells.
+await bakeSections(path)
+await bakeColon(path)
+await bakePosters(path)
 const fields=Object.keys(studies).flatMap(id=>choices(id).map((_,i)=>field(id,i)))
 let removed=0
 async function previewOf(name){

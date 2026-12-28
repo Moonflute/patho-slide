@@ -31,7 +31,7 @@ export function texture(frame:Frame|null,map:Overview|null){
   const poly=outline(view)
   const left=Math.min(...poly.map(p=>p.u)),right=Math.max(...poly.map(p=>p.u))
   const top=Math.min(...poly.map(p=>p.v)),bottom=Math.max(...poly.map(p=>p.v))
-  const factor=(frame?.fine?560:Math.min(640,Math.max(246,view.w)))/Math.max(right-left,bottom-top)
+  const factor=(frame?.fine?640:Math.min(800,Math.max(246,view.w)))/Math.max(right-left,bottom-top)
   const canvas=document.createElement('canvas')
   const w=canvas.width=Math.ceil((right-left)*factor),h=canvas.height=Math.ceil((bottom-top)*factor)
   const ctx=canvas.getContext('2d',{willReadFrequently:true})!
@@ -41,8 +41,11 @@ export function texture(frame:Frame|null,map:Overview|null){
   const pixels=ctx.getImageData(0,0,w,h)
   const a=pixels.data
   for(let i=0;i<a.length;i+=4){
-    const strength=Math.min(1,Math.max(0,(249-Math.min(a[i],a[i+1],a[i+2]))*.016))
-    a[i+3]=a[i+3]*strength*.86
+    const density=249-Math.min(a[i],a[i+1],a[i+2])
+    // A stained crypt wall or septum covers the dissection below it.
+    // Preserve actual air spaces, even beside highly stained nuclei.
+    const strength=Math.min(1,Math.max(0,density/(view.specimen?38:55)))
+    a[i+3]=a[i+3]*strength*(view.specimen?.96:.9)
   }
   ctx.putImageData(pixels,0,0)
   return {canvas,view,left,top,width:w/factor,height:h/factor}

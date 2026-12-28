@@ -153,17 +153,18 @@ export function prepareLayer(view: Drawing, previous?: Layer,extend=false) {
         const outside=Math.abs(y)>H || (sa ? Math.abs(ca*x+sa*z)>W || Math.abs(ca*z-sa*x)>D : Math.abs(x)>(side?D:W) || Math.abs(z)>(side?W:D))
         if(!view.wide && outside)continue
         const k = j*w+i
-        // All spatial frequencies are tied to section coordinates, not pixels.
-        const a=noise(x*9,v*9), b=noise(x*34,v*34), c=noise(x*84,v*84)
-        const grain=noise(x*185,v*185)
-        const drift=noise(x*3.1,v*3.1)
-        const dx=.09*drift+.039*a+.014*b+.005*c+.0016*grain
-        const dv=.083*noise(v*3.8,x*4.3)+.035*noise(x*12,v*11)-.012*b+.004*c
-        const px=x+dx, pv=v+dv
-        const level=y-dv*plane.sin, across=z+dv*plane.cos
-        const tissueX=side?across:ca*px+sa*across
-        const tissueZ=side?px:ca*across-sa*px
-        const bin=Math.floor((px+16)*4)
+        // Use the same tissue coordinates even on side faces. The old
+        // slide-space displacement moved cells when only the plane turned.
+        const wx=side?z:ca*x+sa*z,wz=side?x:ca*z-sa*x
+        const tx=wx+.52*y,tz=wz-.71*y
+        const a=noise(tx*9,tz*9),b=noise(wx*34-y*18,wz*34+y*21)
+        const c=noise(tx*84,wz*84+y*31),grain=noise(wx*185+y*72,tz*185)
+        const drift=noise(tx*3.1,tz*3.1)
+        const dx=.101*drift+.042*a+.014*b+.005*c+.0016*grain
+        const dz=.096*noise(tz*3.8,tx*4.3)+.041*noise(tx*12,tz*11)-.012*b+.004*c
+        const px=tx+dx,pv=tz+dz
+        const level=y,tissueX=wx+dx,tissueZ=wz+dz
+        const bin=Math.floor(((side?tissueZ:ca*tissueX-sa*tissueZ)+16)*4)
         let first=1.63, second=2, best=-1, radialX=0, radialZ=0
         for(let cursor=index.sizes[bin];cursor>0;) {
           const id=index.bins[bin*24+--cursor]
@@ -209,28 +210,29 @@ export function prepareLayer(view: Drawing, previous?: Layer,extend=false) {
             const lean=(trait(cell,11)-.5)*.57
             const tangent=lateral+(t-.54)*lean+.071*b
             const along=axialD-(t-.62)*lean+.096*a
-            const transverse=plane.cos**2
-            const sideDist=tangent*tangent*(.24+.76*transverse)+along*along*(1-.79*transverse)
+            // In local cell coordinates a nucleus is an ellipsoid. The
+            // intersection of the cut with this solid determines its shape.
+            const sideDist=.83*tangent*tangent+.69*along*along
             const nucleusY=nuclearLevel(cell,specimen)
             const distance=t-nucleusY+.057*a+.039*b+.046*drift
-            const length=(dysplasia ? .194 : .059)+trait(cell,2)*(dysplasia ? .129 : .096)
-            const width=(dysplasia ? 3.7 : 3.64)+trait(cell)*3.2
+            const length=(dysplasia ? .192 : .073)+trait(cell,2)*(dysplasia ? .129 : .096)
+            const width=(dysplasia ? 3.4 : 3.48)+trait(cell)*2.63
             const nucleus=sideDist*width+(distance/length)**2+.22*c+.16*b
             depth=trait(cell,7)-.5
             const basal=clamp((t-.56)*4.9)
-            const rim=clamp((Math.abs(lateral)*transverse+Math.abs(axialD)*(1-transverse)-.395)*10)
+            const rim=clamp((Math.max(Math.abs(lateral),Math.abs(axialD))-.395)*10)
             const border=clamp((.056-t)*18)
-            hema=.046+.215*basal+.116*seed(cell)+.16*b+.147*c+.05*rim
-            eosin=.39+.23*a+.21*b+.19*c+.16*border+.116*rim+.216*drift
+            hema=.056+.254*basal+.13*seed(cell)+.16*b+.147*c+.05*rim
+            eosin=.44+.23*a+.21*b+.19*c+.16*border+.116*rim+.216*drift
             if (dysplasia) { hema+=.16+.17*basal; eosin-=.13 }
             if (goblet(cell,specimen)) {
               const mucin=sideDist*(2.28+seed(cell+4)*1.76)+((t-.307-.193*trait(cell,8)+.056*a)/(.19+.153*seed(cell+5)))**2+.35*b+.182*c
               if(mucin<1) {
                 // A pale apical theca is made up of many small mucin droplets.
                 const fill=clamp((1-mucin)*2.65)
-                const granules=noise(px*62+1.4*a,pv*65+1.17*b)
+                const granules=noise(px*62+1.4*a,pv*65+1.17*b)+.49*grain
                 const vesicle=clamp((Math.abs(granules)-.047)*4.8)
-                const pigment=clamp(fill*(.56+.44*vesicle+.18*c))
+                const pigment=clamp(fill*(.62+.38*vesicle+.18*c))
                 hema*=1-pigment*.9
                 eosin*=1-pigment*.76
                 magenta=fill*(.84-.34*vesicle+.4*b+.23*a+.23*c)+.18*clamp((mucin-.62)*3)
@@ -243,8 +245,8 @@ export function prepareLayer(view: Drawing, previous?: Layer,extend=false) {
               const rim=clamp((nucleus-.49)*2.1)
               const chromatin=noise(px*152+trait(cell,9),pv*153+trait(cell,4))
               const spot=Math.max(c+.56*grain+.21*b+.68*chromatin,0)
-              const nucleolus=(tangent+trait(cell,5)*.28-.14)**2+(distance*2.3-.035)**2<.006
-              hema+=fill*((dysplasia ? .58 : .325)+.46*trait(cell,3)+.35*rim+spot*1.17+.33*grain+.22*chromatin+(nucleolus ? .44 : 0))
+              const nucleolus=(tangent+trait(cell,5)*.28-.14)**2+(distance*2.3-.035)**2+along*along<.009
+              hema+=fill*((dysplasia ? .64 : .435)+.53*trait(cell,3)+.39*rim+spot*1.17+.33*grain+.22*chromatin+(nucleolus ? .44 : 0))
               depth=trait(cell,13)-.5
               eosin*=1-fill*.48
               if (nucleus<.55) label=1
@@ -266,30 +268,38 @@ export function prepareLayer(view: Drawing, previous?: Layer,extend=false) {
           // Loose connective tissue, spindle cells, round stromal nuclei and
           // narrow capillaries among the crypts, then a thin smooth muscle band.
           const muscle=level< -1.435+drift*.11&&level> -1.86+a*.15
-          const strand=noise(px*13+a*2,pv*(muscle?87:54)+a*3.2)
-          const fiber=noise(px*48+drift*4,pv*27+b)
+          const f=level*.81+wz*.52+dz
+          const strand=noise(px*13+a*2,f*(muscle?87:54)+a*3.2)
+          const fiber=noise(px*48+drift*4,f*27+b)
           const cleft=clamp((.187-Math.abs(fiber+.62*b+drift)) * 5.2)
           eosin=(muscle ? .84 : .35)+.57*strand+.48*a+.26*b+.31*fiber+.15*c+.17*noise(px*18,pv*134+drift*3+a*6)
           hema=muscle ? .024 : .061+.18*a+.095*b+.082*fiber
           if(!muscle) {eosin*=1-.74*cleft;hema*=1-.64*cleft}
-          const sx=(px+.08*drift+.036*a)*(muscle?6.2:14.85), sy=(pv+.029*drift-.029*a)*(muscle?15:13.95)
-          const n=Math.floor(sx)+Math.floor(sy)*97
-          const u=sx-Math.floor(sx)-.5+(seed(n)-.5)*.27
-          const l=sy-Math.floor(sy)-.5+(seed(n+12)-.5)*.25
+          const sx=(wx+.058*drift+.029*a)*(muscle?6.2:14.4),sy=(wz+.026*drift-.025*a)*(muscle?15:13.6)
+          const row=Math.round((level+.031*a)*14)
+          const j=Math.round(sy+.43*row),i=Math.round(sx-.38*row+.49*j)
+          const n=i+j*97+row*1999
+          const u=sx-.38*row+.49*j-i+(seed(n)-.5)*.27
+          const l=sy+.43*row-j+(seed(n+12)-.5)*.25
+          const h=(level+.031*a)*14-row+.2*seed(n+13)-.1
           const tilt=muscle?0:seed(n+52)*3.14
-          const sn=Math.sin(tilt), cs=Math.cos(tilt)
-          const p=u*cs+l*sn, q=l*cs-u*sn
+          const sn=Math.sin(tilt),cs=Math.cos(tilt)
+          const p=u*cs+l*sn,q=l*cs-u*sn
           const elongation=seed(n+3)
-          const cell=p*p+q*q*(muscle?5:1+elongation*elongation*elongation*5)
-          const capillary=!muscle && Math.abs(drift+.17*b)<.055 && a>.112
-          if (capillary && cell<.13) {
-            eosin=1.51+.37*c-.57*clamp((.051-cell)*22);hema=.024
-          } else if (seed(n+5)<(muscle ? .39 : .55+.64*drift+.35*a)) {
-            const d=cell/(.046+.11*seed(n+42))
-            if(d<1.27) {
-              const fill=clamp((1.27-d)*3.6)
-              hema+=fill*(.48+.94*seed(n+6)+.49*c+.18*d+.29*grain)
-              eosin*=1-.4*fill
+          const cell=p*p+q*q*(muscle?4:1+elongation**2*5.7)+h*h*(muscle?1.86:.93)
+          // A thin tortuous lumen and small red cell cross-sections.
+          const vessel=Math.abs(drift+.091*b+.036*c)
+          const capillary=!muscle&&vessel<.061&&a>-.068
+          if(capillary){
+            if(cell<.192){
+              eosin=1.46+.39*c-.55*clamp((.057-cell)*21);hema=.026
+            }else{eosin*=.38;hema*=.27}
+          }else if(seed(n+5)<(muscle?.58:.69+.57*drift+.23*a)){
+            const d=cell/(.068+.118*seed(n+42))+.14*b+.11*c
+            if(d<1.24){
+              const fill=clamp((1.24-d)*3.6)
+              hema+=fill*(.61+.89*seed(n+6)+.55*c+.29*d+.34*grain)
+              eosin*=1-.41*fill
               depth=elongation-.5
             }
           }

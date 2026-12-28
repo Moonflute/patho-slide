@@ -110,9 +110,9 @@ test('eight paired traces, 24 teaching marks, no self-crossing photo silhouettes
 // Fingerprints from the original double-precision reference builder. The
 // fast mesh must preserve the seed positions of the high-detail object.
 const expected=[
-  ['d0e19c1955744c2188434f23','da6984215e3883f2c0f0399f'],
-  ['f07684bfa0a562f85151fd0e','fe52fced2c31ce4ad2a7ff8a'],
-  ['f99874420264d815f594c7cb','d3fbc1a009eaff5d8833f2f2'],
+  ['2662831c86798a22073b9695','a120d3e9b81f307cf72033c5'],
+  ['929da60b015b2d044eafc330','3a5189e424b1ccce551d6157'],
+  ['dee226abcf6598dff69eafe9','99dd1ebe6e1fce1bcadbb83d'],
   ['78004d0410c9b4126ed638f2','87bb579fde5a41018e7e4295'],
   ['f8f585c64c78c2457fc692e4','ca4f74a32f3b698005a1b6b3'],
   ['1e400d2d4d58f705aee4a133','4d8f7f49cbbe9d26d23b7cde'],

@@ -16,7 +16,7 @@ function release(){
 export function hasSection(v:Drawing,paired=false){
   // The atlas stores the entire default plane and its region IDs together.
   // A shifted viewport may also use it up to the native sampling rate.
-  return !!v.topic && v.disease===undefined && v.stain==='H&E' && !v.wide && !v.focus &&
+  return !import.meta.env.DEV && !!v.topic && v.disease===undefined && v.stain==='H&E' && !v.wide && !v.focus &&
     (v.zoom===200&&!v.u&&!v.v||paired&&v.w*2*W/fieldWidth(v.zoom)<=1440) &&
     v.position===50 && !v.azimuth && v.angle===defaultAngle(v.topic)
 }

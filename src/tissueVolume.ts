@@ -2,6 +2,8 @@ import {D,H,W,clamp,section,type Camera,type Cut,type Stain} from './anatomy.ts'
 import {defaultAngle} from './atlasCatalog.ts'
 import {cutExtent,spaceCast} from './volumeView.ts'
 import {patterns} from './atlasCatalog.ts'
+import {cellMaterial,field} from './microanatomy.ts'
+import {cellProbe,nuclearDensity,traitAt} from './cytology.ts'
 import {noise} from './slide.ts'
 import {colonMaterials,dimensions,sampleVolume,type Source,type Volume} from './volumeData.ts'
 
@@ -228,6 +230,15 @@ function surface(src:Source,volume:Volume,mask:number,open:boolean){
   const [nx,ny,nz]=dimensions(rate),plane=nx*ny
   const lut=materialTable(src,mask)
   const dissect=!open&&!mask
+  // A teaching dissection deliberately removes connective tissue. A
+  // cut block retains it, otherwise tubules and lobules float over gaps
+  // and shadows look like a second lumen under the stained plane.
+  if(open&&!mask&&'topic' in src){
+    for(let code=1;code<256;code++){
+      const m=code&31
+      lut[code]=m===5?(src.topic==='HEM-02'?6:0):m
+    }
+  }
   const material=dissect?(volume.visible??prepareDissection(src,volume)):new Uint8Array(grid.length)
   let x0=nx,y0=ny,z0=nz,x1=0,y1=0,z1=0,k=0
   const type='topic' in src?patterns[src.topic][0]:'colon'
@@ -288,6 +299,11 @@ const spacing=[1,.083,.177,.126,.073,1,.078,.09,.104,.085,.131,.123,.162,.19,.12
 export function tissueRenderer(src:Source,volume:Volume){
   const {rate}=volume
   const colon='specimen' in src
+  const sample=colon?null:field(src.topic,src.altered)
+  const probe=cellProbe()
+  // A tissue code has three region bits and five material bits. Each
+  // sample uses the same stain palette for its geometry and its colour.
+  const materials=colon?null:Array.from({length:256},(_,i)=>cellMaterial(src.topic,i&31,i>>5))
   let current:ReturnType<typeof surface>|undefined,lastMask=-1,lastOpen=false
   let fullSmear:Volume|undefined
   let overview:ReturnType<typeof surface>|undefined
@@ -352,7 +368,23 @@ export function tissueRenderer(src:Source,volume:Volume){
         let t=front-.00001
         let x=(ox+W)*kx+t*dx,y=(oy+H)*ky+t*dy,z=(oz+D)*kz+t*dz
         let index=0,m=0
-        while(t>far){
+        let exact=-1
+        // On the plane itself use the continuous classifier. A single
+        // nearest voxel can otherwise seal an oblique capillary or put a
+        // region tag on the wrong side of its wall. Deeper hits use the
+        // volume as before. Preview motion deliberately stays on the grid.
+        if(fine&&sample&&planeT<near){
+          const label=sample(ox+ex*planeT,oy+ey*planeT,oz+ez*planeT)
+          m=label&255
+          if(m===5)m=type==='blood'?6:0
+          if(m){
+            exact=label>>8
+            index=(x|0)+nx*(y|0)+plane*(z|0)
+          }else{
+            t-=step;x-=advanceX;y-=advanceY;z-=advanceZ
+          }
+        }
+        while(!m&&t>far){
           index=(x|0)+nx*(y|0)+plane*(z|0)
           m=material[index]
           if(m)break
@@ -361,7 +393,8 @@ export function tissueRenderer(src:Source,volume:Volume){
         }
         if(!m)continue
         const at=pixel*4,code=grid[index]
-        ids[pixel]=code>>shift
+        const region=exact>=0?exact:code>>shift
+        ids[pixel]=region
         // Refine the first hit against continuous density. At the physical
         // and section faces the normal is analytical, even at oblique cuts.
         const face=t>=front-.00002,cap=face&&planeT<near
@@ -376,7 +409,7 @@ export function tissueRenderer(src:Source,volume:Volume){
         }else if(x>2&&x<nx-2&&y>2&&y<ny-2&&z>2&&z<nz-2){
           x-=.5;y-=.5;z-=.5
           if(fine){
-            let advance=.52/rate
+            let advance=.48/rate
             for(let n=0;n<4;n++){
               const d=densityAt(x,y,z)>110?advance:-advance
               x+=dx*d;y+=dy*d;z+=dz*d
@@ -410,7 +443,7 @@ export function tissueRenderer(src:Source,volume:Volume){
         const alpha=noise(px*9+py*4,pz*11+py*8)
         const beta=noise(px*19-pz*11,py*23+pz*17)
         const onCell=m!==2&&m!==3&&m!==6&&m!==11&&m!==15&&m!==19&&m!==20
-        const pitchCell=spacing[m]*(type==='blood'&&!open?5:1)
+        const pitchCell=spacing[m]*(type==='blood'&&!open?6:1)
         const f=(px+.234*py-.13*pz+.031*alpha)/pitchCell
         const g=(py+.16*pz-.114*px+.028*beta)/pitchCell
         const l=(pz+.17*px-.19*py+.029*alpha)/pitchCell
@@ -420,12 +453,27 @@ export function tissueRenderer(src:Source,volume:Volume){
         const fx=tx-Math.round(tx)+alpha*.32+.411*wobble
         const fy=ty-Math.round(ty)+.27*beta-.358*wobble,fz=tz-h1+.314*alpha+.291*wobble
         const rr=fx*fx+fy*fy+fz*fz
-        const cell=clamp(1-rr*3.9)
-        const nucleus=onCell?clamp((.078+.03*grain-rr)*14)*(m===4?.91:face?.78:m===9?.57:.33):0
-        const relief=(onCell?.78:m===6?.68:.083)*Math.sqrt(cell)
-        gx+=fx*relief+.16*beta+.083*grain
-        gy+=fy*relief+.14*alpha-.07*grain
-        gz+=fz*relief-.132*beta+.07*alpha
+        let cell=clamp(1-rr*3.9)
+        let nucleus=onCell?clamp((.078+.03*grain-rr)*14)*(m===4?.91:face?.78:m===9?.57:.33):0
+        const palette=m<20&&materials?materials[region*32+m]:undefined
+        if(palette&&type!=='blood'){
+          nucleus=0
+          if(palette[3]){
+            const a=noise(px*11+py*6,pz*11-py*8),b=noise(px*39-pz*7,py*31+pz*27)
+            const {key,d,r2,spot}=probe(px,py,pz,palette,a,b,(m===2&&type!=='villi')||m===3)
+            cell=clamp(1-r2*3.6)
+            if(d<1.42&&traitAt(key+851)>.045+.093*noise(px*1.37+3-py*.91,pz*1.19+py*.66)){
+              const c=noise(pz*103-py*41,px*99+py*53)
+              const grains=noise(px*213+py*126,pz*239-py*173)
+              const clumps=noise(px*121+py*83+17,pz*167-py*47+px*26)
+              nucleus=nuclearDensity(d,key,spot,c,grains,clumps,m===4,false)*(cap?.93:m===4?.79:face?.65:.46)
+            }
+          }
+        }
+        const relief=(cap?.22:onCell?.74:m===6?.68:.12)*Math.sqrt(cell)
+        gx+=fx*relief+.11*beta+.043*grain
+        gy+=fy*relief+.095*alpha-.046*grain
+        gz+=fz*relief-.092*beta+.048*alpha
         const inv=1/Math.sqrt(gx*gx+gy*gy+gz*gz+.0001)
         gx*=inv;gy*=inv;gz*=inv
         const ndl=gx*lx+gy*ly+gz*lz,ndv=clamp(gx*ex+gy*ey+gz*ez)
@@ -448,13 +496,13 @@ export function tissueRenderer(src:Source,volume:Volume){
               shade(ax+vx,ay+vy,az+vz)+shade(ax-vx,ay-vy,az-vz))
           }
         }
-        const contact=.28+.72*ambient
+        const contact=.41+.59*ambient
         const key=clamp(.32+.68*ndl)*shadow
-        const light=contact*(.462+.618*key+.089*(gx*ux+gy*uy+gz*uz))*(.94+py*.047+t*.037)
+        const light=contact*(.48+.607*key+.091*(gx*ux+gy*uy+gz*uz))*(.94+py*.041+t*.035)
         const rim=(1-ndv)**2
         const shine=clamp(.553*(ndl+ndv))
         const moist=m===1||m===6||m===7||m===19||m===20
-        const gloss=(shine**32*(moist?69:32)*shadow+rim*(moist?58:42))*ambient
+        const gloss=(shine**28*(moist?55:27)*shadow+rim*(moist?51:36))*ambient*(cap?.24:1)
         const fleck=grain*12+veil*29+alpha*31+beta*19+(cell-.3)*(onCell?27:11)
         const fibrous=m===2||m===3||m===11||m===12
         const bend=veil*13+alpha*2.7+pz*4
@@ -470,6 +518,8 @@ export function tissueRenderer(src:Source,volume:Volume){
           // background. This removes hard colour quantization at a boundary.
           for(let side=0;side<6;side++){
             const offset=side<2?1:side<4?nx:plane
+            if(side===0&&x<1||side===1&&x>=nx-1||side===2&&y<1||side===3&&y>=ny-1||
+              side===4&&z<1||side===5&&z>=nz-1)continue
             const other=material[index+(side%2?offset:-offset)]
             if(!other)continue
             const d=pigment[other]
@@ -490,6 +540,11 @@ export function tissueRenderer(src:Source,volume:Volume){
           r=.6*r+87-17*blood
           green=.42*green+83-blood*38
           blue=.42*blue+85-blood*33
+        }
+        if(cap&&palette&&stain==='H&E'){
+          r=.29*r+.71*palette[0]+.41*delta
+          green=.29*green+.71*palette[1]+.5*delta
+          blue=.29*blue+.71*palette[2]+.46*delta
         }
         if(nucleus>0){
           r+=(73-r)*nucleus;green+=(34-green)*nucleus;blue+=(104-blue)*nucleus

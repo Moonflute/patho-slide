@@ -156,7 +156,7 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     return source
   }
   function previewPlane(current:number) {
-    if(view.disease)return
+    if(view.disease||import.meta.env.DEV)return
     if (view.topic&&(view.mask||view.angle!==defaultAngle(view.topic)))return
     if (view.azimuth || view.zoom>400 || view.position!==50 || ![0,45,90].includes(view.angle) || view.stain!=='H&E' || view.focus!==0) return
     const source = loadPlane(view.angle)

@@ -1,4 +1,5 @@
 import {loopRadius} from './renalLoops.ts'
+import {cellProbe,nuclearDensity,smearSite,traitAt} from './cytology.ts'
 import { D, H, W, clamp, random, section } from './anatomy.ts'
 import { changeFor, organLabels, patterns, type TopicCode } from './atlasCatalog.ts'
 import { allocateLayer, noise, type Drawing, type Layer } from './slide.ts'
@@ -214,17 +215,23 @@ export function field(id:TopicCode,altered:boolean,disease=0){
     },
     'HPB-01':(x,y,z,a,b,n)=>{
       const u=x+.14*y,v=z+.19*Math.sin(y*1.5),r=dist(u,v)
-      if(r<.309)return part(1,r>.266?capsule:b>.27?red:clear)
+      const vein=r+.061*b+.035*n-.039*Math.sin(4*x+5*z)
+      if(vein<.297)return part(1,vein>.269?capsule:b>.27?red:clear)
       const portal=dist(Math.abs(u)-1.53,Math.abs(v)-.93)
       if(portal<.372){
         const duct=dist(Math.abs(u)-1.31,Math.abs(v)-.88)
         const arteriole=dist(Math.abs(u)-1.61,Math.abs(v)-1.159)
         return part(4,duct<.041?clear:duct<.104?gland:arteriole<.092?red:portal<.159?clear:collagen)
       }
-      const theta=Math.atan2(v,u)
-      const branch=Math.sin(theta*15+2*r+b+2.8*a)+.89*Math.sin(theta*31-r*2+a*5)+2.12*b+.63*n
-      if(Math.abs(branch)<.174+.12*r)return part(3,n>.192?red:plasma)
-      if(altered&&dist(wrap(u*5.25),wrap(v*5.25))<.33+a*.41)return part(2,clear)
+      // Short, anastomosing sinusoidal segments. The local cell packing
+      // forms the walls. Avoid a fan of spokes around the central vein.
+      const theta=Math.atan2(v,u),path=theta*7+2.56*r+3.4*a+1.15*b
+      sacs.sample((u+.092*b+.063*Math.cos(path))*4.37,y*4.26,(v-.083*a+.041*Math.sin(path))*4.91)
+      const flow=Math.abs(Math.sin(path)+.61*b+.29*n)
+      const branch=sacs.edge+.155*n-.16*b
+      if(branch<.023+.138*clamp(1.24-flow*1.67)||flow<.127&&r<.59)
+        return part(3,n+.4*a>.109?red:b+.42*n<-.165?capsule:plasma)
+      if(altered&&sacs.r<.26+sacs.seed*.17+a*.18)return part(2,clear)
       return part(2,hep)
     },
     'HPB-02':(x,y,z,a,b)=>{
@@ -747,8 +754,8 @@ export function field(id:TopicCode,altered:boolean,disease=0){
     },
     'BR-01':(x,y,z,a,b)=>{
       const u=x+y*.1,v=z+y*.19
-      const lobule=dist(u+.658,v-.129)
-      const duct=dist(u-.86,v+.19)+.038*b
+      const lobule=dist(u+.658,v-.129)+.056*b
+      const duct=dist(u-.86,v+.19)+.075*b+.046*a+.024*Math.sin(18*v-9*u+y*4)
       if(duct<.386){
         if(duct<.26&&(!altered||a>.214))return part(2,clear)
         return part(2,duct>.334?chief:gland)
@@ -758,13 +765,13 @@ export function field(id:TopicCode,altered:boolean,disease=0){
         const branch=dist(u+.65+.087*Math.sin(4*y),v-.14+.104*Math.cos(4*y))
         sacs.sample((u+.658)*2.32,y*2.57,(v-.129)*2.34)
         if(branch<.109)return part(1,branch<.047?clear:gland)
-        const r=sacs.r-.098*(sacs.seed-.5)
-        if(r<.47 && lobule<.876)return part(1,r<.161?clear:r>.388?chief:gland)
+        const r=sacs.r-.138*(sacs.seed-.5)+.043*b
+        if(r<.466 && lobule<.876)return part(1,r<.122+.063*sacs.seed?clear:r>.386?chief:gland)
         return part(3,pale)
       }
       if(lobule<1.11||duct<.56||Math.abs(v)<.506+a)return part(3,collagen)
-      sacs.sample(x*1.51,y*1.35,z*1.53)
-      return part(4,sacs.edge<.049?collagen:fat)
+      sacs.sample((x+.088*b)*1.51,y*1.35,(z+.059*a)*1.53)
+      return part(4,sacs.edge<.045+.014*b+.017*a?collagen:fat)
     },
     'BR-02':(x,y,z,a,b)=>{
       const s=clamp((y+.846)*.66)
@@ -1052,16 +1059,14 @@ export function field(id:TopicCode,altered:boolean,disease=0){
     if(!shape){
       // One smear layer. Each address has an independent centre and tilt.
       if(Math.abs(y)>.089)return clear
-      const v=z/.106,j=Math.round(v),u=x/.109+.48*j,i=Math.round(u)
-      const key=i+311*j,rx=u-i+.18*(hash(key+39)-.5),rz=v-j+.21*(hash(key+47)-.5)
+      const {rx,rr:d,key}=smearSite(x,z)
       const variation=hash(key+981)
       const h=y+.013*(hash(key+7)-.5)+.026*rx*(hash(key+9)-.5)
-      const d=rx*rx+rz*rz
-      if(variation>.963&&d+sq(h*10)<.238)return part(2,chief)
-      if(variation<.096&&d+sq(h*10)<.023)return part(3,lymph)
-      const r=.344+.069*hash(key+5)
+      if(variation>.969&&d+sq(h*10)<.236)return part(2,chief)
+      if(variation<.068&&d+sq(h*10)<.016)return part(3,lymph)
+      const r=.335+.097*hash(key+5)
       if(d<r*r&&variation>.148&&Math.abs(h)<(.009+.012*clamp(d*13))*Math.sqrt(1-d/(r*r)))
-        return part(1,d<.028?plasma:red)
+        return part(1,d<.024+.02*hash(key+11)?plasma:red)
       return part(4,clear)
     }
     const a=noise(x*2+y+seed,z*1.7-y*.72)
@@ -1178,23 +1183,49 @@ const palette=[
 const lamina=[238,183,188,.081,.304,1.28,.19]
 const thinSeptum=[246,191,206,.123,.217,1.81,.26]
 const septum=[228,146,168,.102,.255,1.57,.26]
-const proximal=[196,99,138,.146,.187,1.47,.17],brushBorder=[209,129,153,0,0,1,.72]
+const proximal=[201,108,144,.137,.232,1.36,.17],brushBorder=[209,129,153,0,0,1,.72]
 const distalWall=[219,132,169,.119,.234,1.39,.29],mesangium=[211,135,163,.099,.228,1.64,.27]
 const capillary=[246,167,185,.109,.159,2.18,1],loopFluid=[249,195,203,0,0,1,.01]
 const septalCell=[208,134,164,.092,.31,1.37,.16]
+const erythrocyte=[0,0,0,.079,.36,1]
+const periductal=[231,154,181,.17,.159,2.32,.24],myoepithelial=[171,119,163,.096,.281,1.99,.18]
+const luminal=[218,158,181,.104,.311,1.39,.31],loose=[230,180,200,.133,.198,1.66,.13]
+const hepatocyte=[219,132,161,.172,.238,1.13,.22]
+export function cellMaterial(topic:TopicCode,material:number,region:number){
+  const type=patterns[topic][0]
+  if(topic==='GU-01'){
+    if(material===parietal)return proximal
+    if(material===lining)return brushBorder
+    if(material===capsule)return capillary
+    if(material===plasma)return loopFluid
+    if(material===gland)return region===1?mesangium:distalWall
+  }else if(type==='lung'){
+    if(material===collagen)return topic==='TH-03'?septum:thinSeptum
+    if(material===chief||material===gland)return septalCell
+  }else if(type==='breast'){
+    if(material===collagen)return periductal
+    if(material===chief)return myoepithelial
+    if(material===gland)return luminal
+    if(material===pale)return loose
+  }else if(type==='villi'&&material===collagen&&region===2)return lamina
+  if(material===hep)return hepatocyte
+  return palette[material]
+}
 const tint:Record<string,number[]>={
-  gastric:[-21,-27,-21],villi:[-10,-24,-21],liver:[-30,-53,-39],kidney:[-9,-22,-16],
-  lung:[-8,-18,-12],breast:[-4,7,6],acini:[-15,-19,-7],brain:[-8,2,4],
+  gastric:[-21,-27,-21],villi:[-10,-24,-21],liver:[-25,-38,-31],kidney:[-9,-22,-16],
+  lung:[-8,-18,-12],breast:[-8,-9,-7],acini:[-15,-19,-7],brain:[-8,2,4],
   lymph:[-15,-19,-9],skin:[-12,-16,-9],lining:[-12,-18,-10],bundle:[-7,-17,-16],
 }
 export function prepareOrgan(view:Drawing,previous?:Layer){
+  if(!view.topic)throw Error('Missing anatomical field')
   const {w,h,topic}=view
-  if(!topic)throw Error('Missing anatomical field')
   const {layer,step,reuse,dx,dy,start,end,unchanged}=allocateLayer(view,previous)
   const {data,pas,kinds,cells,depths}=layer
   const plane=section(view)
   const sample=field(topic,!!view.altered,view.disease)
   const type=patterns[topic][0]
+  const probe=cellProbe()
+  const blood=type==='blood'
   const [dr,dg,db]=tint[type]??[-10,-14,-7]
   function rows(from:number,to:number) {
     if(unchanged)return
@@ -1227,80 +1258,83 @@ export function prepareOrgan(view:Drawing,previous?:Layer){
           data[at+3]=pas[at+3]=255
           continue
         }
-        const core=type==='villi'&&material===collagen&&kinds[k]===2
-        let p=core?lamina:palette[material]
-        if(topic==='GU-01'){
-          if(material===parietal)p=proximal
-          else if(material===lining)p=brushBorder
-          else if(material===capsule)p=capillary
-          else if(material===plasma)p=loopFluid
-          else if(material===gland)p=kinds[k]===1?mesangium:distalWall
-        }else if(topic==='TH-03'){
-          if(material===collagen)p=septum
-          if(material===chief||material===gland)p=septalCell
-        }else if(type==='lung'&&material===collagen)p=thinSeptum
-        const a=noise(u*11,v*11),b=noise(u*39,v*39),c=noise(u*113,v*113)
-        const grain=noise(u*263,v*263)
-        const wash=noise(u*1.37+3,v*1.19)
+        const p=cellMaterial(topic,material,kinds[k])
+        const core=p===lamina
+        // All frequencies, not just the outline and region IDs, belong to
+        // the specimen. None of the following uses slide (u,v) coordinates.
+        const a=noise(x*11+y*6,z*11-y*8),b=noise(x*39-z*7,y*31+z*27)
+        const c=noise(z*103-y*41,x*99+y*53),grain=noise(x*213+y*126,z*239-y*173)
+        const wash=noise(x*1.37+3-y*.91,z*1.19+y*.66)
         depths[k]=a+b*.4
-        let nucleus=0,small=0
-        if(p[3]){
-          const s=(u+.17*v+.048*a+.009*b+.012*z)/p[3],t=(v-u*.23+.037*noise(u*9,v*8)-.009*b+.017*y)/p[3]
-          const dispersed=topic==='GU-01'||topic==='TH-03'
-          const st=dispersed?t+.14*noise(2*s,3*t):t
-          const gy=Math.round(st),row=s+.62*hash(gy*47)+(dispersed?.13*noise(2*t,4*s):0),gx=Math.round(row),q=gx+gy*183
-          const angle=material===collagen&&!core||material===muscle?1.63+.48*a+.39*(hash(q+306)-.5):(hash(q+306)-.5)*2.98
-          const cs=Math.cos(angle),sn=Math.sin(angle)
-          const nx=row-gx-(hash(q)-.5)*.42,ny=st-gy-(hash(q+733)-.5)*.42
-          const atypical=view.disease===3&&kinds[k]===5
-          const axis=p[5]*(.81+.43*hash(q+102))
-          const radius=p[4]+(atypical?.24:.125)*(hash(q+463)-.5)+.041*c+(atypical?.044:0)
-          const minor=nx*cs+ny*sn,major=ny*cs-nx*sn
-          const d=(sq(minor+.59*major*major*(hash(q+451)-.5))*axis+sq(major)/axis)/sq(radius)
-          if(d<1.14&&hash(q+851)>.058+.128*wash){
-            const nucleolus=material!==lymph&&hash(q+94)>.32&&
-              sq(nx+(.58*hash(q+47)-.29)*radius)+sq(ny-radius*.2)<sq(radius*.194)
-            const granule=noise(u*172+nx,v*161+ny)
-            const chromatin=clamp((c+.63*granule+.41*b-.12)*2.9)
-            nucleus=clamp((1.14-d)*3.6)*(.59+.34*hash(q+742)+.17*c+.22*grain+.19*granule+
-              .25*chromatin+(d>.69?.174:nucleolus?.38:0)+.105*wash)
-          }
-          const shell=nx*nx+ny*ny+.04*b+.031*c
-          small=(clamp((2.6-d)*.62)-.38)*21+24*(hash(q+13)-.5)
-          if(material===mucus||material===lining&&type==='villi'){
-            // Pale goblet profiles and a denser apical margin.
-            const vacuole=material===mucus||hash(q+363)>.81
-            if(vacuole)small+=clamp((.216-shell)*8)*44-14
-            small-=clamp((shell-.169)*14)*15
-          }
-          if(material===hep||material===parietal||material===pale)
-            small+=clamp((nx*nx+ny*ny-.168+.06*b)*12)*22
+        if(blood){
+          const {rr,rx,rz,key}=smearSite(x,z)
+          const tint=12*a+17*b+19*c+14*grain+14*(hash(key)-.5)
+          // Approximate transmission through the biconcave profile. The
+          // plasma-coded centre is a thin zone, not a hole through the cell.
+          const centre=clamp((.059-rr+.009*b)*20)
+          const edge=clamp((rr-.109)*10)
+          let r=191+47*centre+28*edge,g=138+76*centre+37*edge,blue=154+51*centre+30*edge
+          if(kinds[k]===2){
+            const q=hash(key+302),cx=rx+.055*a,cy=rz+.042*b
+            const d1=sq(cx+.17)+sq(cy+.12),d2=sq(cx-.17)+sq(cy+.06),d3=sq(cx-.04)+sq(cy-.21)
+            const chrom=q<.35?rr+.023*b:Math.min(d1,d2,d3)+.013*b
+            const nucleus=clamp(((q<.35?.108:.029)-chrom)*110)
+            const granule=clamp((c+.33*grain-.16)*4)
+            r=210-133*nucleus-51*granule;g=187-149*nucleus-76*granule;blue=211-87*nucleus-41*granule
+          }else if(kinds[k]===3){r=132;g=90;blue=160}
+          data[at]=r+tint;data[at+1]=g+tint;data[at+2]=blue+tint
+          // Without the red counterstain, erythrocytes are much paler.
+          const fade=kinds[k]===1?.73:.08
+          pas[at]=r+tint+(249-r)*fade;pas[at+1]=g+tint+(239-g)*fade;pas[at+2]=blue+tint+(247-blue)*fade
+          data[at+3]=pas[at+3]=255
+          continue
         }
         const fibres=material===collagen||material===muscle
-        const density=fibres?noise(x*8+y*4,(z-y*.86)*86+a*4.3+x*13):noise(u*23,v*22+a*3.72+u*8)
-        if(fibres){
-          const strand=noise(u*12+wash,(v+.05*a+.017*b)*121+u*14)
-          small+=strand*(core?29:51)+clamp((density+strand-.38)*3)*33
-        }else if(material===red){
-          // Small anucleate profiles with paler centres, irregularly packed in the lumen.
-          const i=u*12.8+a*.38,j=v*14+b*.32
-          const d=sq(wrap(i+.46*Math.round(j)))+sq(wrap(j))
-          small+=clamp((.097-d)*12)*39+clamp((d-.165)*9)*78-18
+        let nucleus=0,small=0
+        if(p[3]){
+          const atypical=view.disease===3&&kinds[k]===5
+          const {key,d,r2,spot}=probe(x,y,z,p,a,b,fibres&&!core,atypical)
+          if(d<1.42&&traitAt(key+851)>.045+.093*wash){
+            const clumps=noise(x*121+y*83+17,z*167-y*47+x*26)
+            nucleus=nuclearDensity(d,key,spot,c,grain,clumps,material===lymph,atypical)
+            if(nucleus>.1)depths[k]=traitAt(key+52)-.5
+          }
+          // A thin perinuclear halo gives way to granular cytoplasm.
+          const shell=r2+.041*b+.031*c
+          small=(clamp((2.45-d)*.74)-.38)*20+18*(traitAt(key+13)-.5)
+          if(material===mucus||material===lining&&type==='villi'){
+            if(material===mucus||traitAt(key+363)>.81)small+=clamp((.222-shell)*8)*46-15
+            small-=clamp((shell-.182)*14)*13
+          }else if(material===hep||material===parietal||material===pale||p===luminal){
+            const border=clamp(1-Math.abs(shell-.249)*11)
+            small+=border*(material===hep?33:20)+21*grain+13*c
+          }
         }
-        if(p===brushBorder)small+=99*c+74*grain+91*b
+        const density=fibres?noise(x*8+y*4,(z-y*.86)*86+a*4.3+x*13):noise(x*23+y*18,z*22+a*3.72+x*8-y*12)
+        if(fibres){
+          const bundle=wash*.29+.051*a+.013*b
+          const strand=noise(x*12+z*4,(y*.71+z*.84+bundle)*121+x*14)
+          const slit=clamp((density+.89*strand-.41)*3)
+          small+=strand*(core?29:55)+slit*(p===periductal?69:41)
+        }else if(material===red){
+          // Clustered, anucleate erythrocyte profiles and a pale centre.
+          const {r2}=probe(x,y,z,erythrocyte,a,b,false)
+          small+=clamp((.122-r2)*9)*43+clamp((r2-.211)*7)*91-16
+        }
+        if(p===brushBorder)small+=96*c+67*grain+83*b
         if(p===proximal)small+=c*34+26*grain+19*density
         if(p===capillary)small+=19*grain-8
         if(topic==='GU-01'||topic==='TH-03'){
-          if(nucleus>.01)nucleus=clamp(nucleus*(1.19+.19*a+.12*b))
+          if(nucleus>.01)nucleus=clamp(nucleus*(1.12+.19*a+.12*b))
           if(material!==red&&material!==collagen&&material!==capsule&&material!==plasma)
-            small+=18*(noise(u*78+v*14,x*65+y*73-z*47)+grain)
+            small+=18*(noise(z*78+y*14,x*65+y*73-z*47)+grain)
         }
         const variation=material===colloid?13*a+7*b+7*c+11*grain+35*wash:
           small+47*a+39*b+38*c+39*grain+46*density+34*wash
         const blend=1-nucleus
-        const r=(p[0]+dr+variation*.67)*blend+65*nucleus
-        const g=(p[1]+dg+variation)*blend+36*nucleus
-        const blue=(p[2]+db+variation*.78)*blend+108*nucleus
+        const r=(p[0]+dr+variation*.67)*blend+(52+21*c+15*b)*nucleus
+        const g=(p[1]+dg+variation)*blend+(29+17*c+9*grain)*nucleus
+        const blue=(p[2]+db+variation*.78)*blend+(97+32*c+17*a)*nucleus
         data[at]=r;data[at+1]=g;data[at+2]=blue
         if(material===collagen||material===capsule)
           layer.affinity[k]=128+Math.round(127*clamp((.78+density*.38+b*.22)*blend))

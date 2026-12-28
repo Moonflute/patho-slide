@@ -9,6 +9,7 @@ type Paint=string|CanvasGradient
 // layout and the stain keep comparison fields registered across revisions.
 export function brushes(c:Ctx,seed:number){
   const r=random(seed)
+  const detail=random(seed+6193)
   function stipple(x:number,y:number,a:number,b:number,count:number,size:number,col:string){
     c.fillStyle=col
     for(let i=0;i<count;i++){
@@ -49,6 +50,15 @@ export function brushes(c:Ctx,seed:number){
       if(s>9){
         stipple(0,0,s,s,Math.round(3*s),s*.072,'#fff3fe36')
         stipple(0,0,s,s,Math.round(s*.78),s*.16,'#220d3940')
+        // Irregular peripheral chromatin clumps. Never consume the
+        // layout generator here or neighbouring cells move as well.
+        for(let i=0;i<s*1.48;i++){
+          const t=detail()*tau,rad=s*(.56+.4*detail()),v=.3+s*(.024+.061*detail())
+          c.beginPath()
+          c.ellipse(rad*Math.cos(t),rad*Math.sin(t),v*1.57,v,t+1.17,0,tau)
+          c.fillStyle=detail()<.25?'#ffe4f43a':'#160d4191'
+          c.fill()
+        }
         if(nucleolus){
           const u=(r()-.5)*s,v=(r()-.5)*s
           contour(u,v,s*.16,s*.14)
@@ -61,7 +71,9 @@ export function brushes(c:Ctx,seed:number){
   function rbc(x:number,y:number,s:number){
     c.save();c.translate(x,y);c.rotate(r()*tau);c.scale(1,.78+.25*r())
     contour(0,0,s,s,0,.055)
-    fill(shade(0,0,s,'#fceadf','#c28487','#b57280'),'#9943667a',s*.036)
+    const chroma=detail()
+    const body=shade(0,0,s,'#fff0de',chroma<.36?'#bd899f':'#ca92a1','#d6a5af')
+    fill(body,'#9755744a',s*.027)
     if(s>20){
       c.clip();stipple(0,0,s,s,84,s*.046,'#fff3ea24')
       stipple(0,0,s,s,49,s*.037,'#873c6330')
@@ -132,7 +144,7 @@ export function smear(c:Ctx,id:StudyID,k:number){
   const gran=id==='L-06',lymph=id==='L-07',mono=id==='L-08',red=id==='L-10'
   const size=gran?[97,104,91][k]:lymph?[62,94,91][k]:mono?[108,119,126,165][k]:red?[0,54,17,161][k]:104
   const background=red&&k===3||mono&&k>0||id==='L-09'
-  c.fillStyle='#fffdf9';c.fillRect(0,0,600,450)
+  c.fillStyle='#fff4e6';c.fillRect(0,0,600,450)
   if(background){
     c.globalAlpha=.68
     brushes(c,seed+120).stroma()
@@ -175,8 +187,8 @@ export function smear(c:Ctx,id:StudyID,k:number){
       k===1?[[-39,25,43,.38],[42,-16,44,1.31]]:[[-31,-12,57,1.1],[27,22,59,1.17]]
     c.beginPath()
     for(const [x,y] of lobes)c.lineTo(x,y)
-    c.strokeStyle='#562579';c.lineWidth=k===2?20:6;c.stroke()
-    for(const [x,y,s,a] of lobes)nucleus(x,y,s,k===2?'#875480':'#592475',a,.71,false)
+    c.strokeStyle='#542772';c.lineWidth=k===2?20:4.6;c.stroke()
+    for(const [x,y,s,a] of lobes)nucleus(x,y,s,k===2?'#794990':'#452676',a,.71,false)
     const spots:number[][]=[]
     for(let i=0;i<2900;i++){
       const x=r()*206-103,y=r()*206-103
@@ -189,7 +201,7 @@ export function smear(c:Ctx,id:StudyID,k:number){
       if(spots.length>=[990,480,253][k])break
       spots.push([x,y,s])
       contour(x,y,s,s*(.65+r()*.4),r()*tau)
-      fill(k===0?'#9650829a':k===1?(r()>.4?'#cf6046dc':'#e4774bc9'):r()>.38?'#381557e8':'#662483d9')
+      fill(k===0?'#9650829a':k===1?(r()>.4?'#c66759d4':'#e9825aa8'):r()>.38?'#381557e8':'#662483d9')
       if(k)stipple(x-.25*s,y-.18*s,s*.33,s*.33,2,s*.34,'#ffefda62')
     }
   }else if(lymph){
@@ -215,8 +227,7 @@ export function smear(c:Ctx,id:StudyID,k:number){
   c.restore()
 }
 
-// Bake the tissue relief at source resolution. The viewer simply decodes the
-// two active WebPs, so zoom, wipe and annotation never recompute this field.
+// Run once per source plate in the worker. Zoom and annotation reuse it.
 export function optics(c:Ctx,id:StudyID){
   const {width:w,height:h}=c.canvas
   const original=c.getImageData(0,0,w,h).data,out=c.createImageData(w,h),dst=out.data
@@ -241,8 +252,10 @@ export function optics(c:Ctx,id:StudyID){
     // Keep material-dependent texture. Fine uncorrelated grain hides delicate outlines
     // on light fields and is expensive to encode at native resolution.
     const granule=rand()-.5
-    const chroma=dark?0:smear?.46:fine?.69:1
-    const shade=(a*29+e*19+b*42+f*37+d*54+g*32+granule*18-18)*chroma
+    const chroma=dark?0:smear?.58:fine?.69:1
+    const nucleus=!dark&&original[q+2]>original[q]&&original[q+1]<145
+    const stainDetail=nucleus?(d*g*83+granule*22+(f<-.18?-14:5)):0
+    const shade=(a*29+e*19+b*42+f*37+d*47+g*32+granule*17-16+stainDetail)*chroma
     for(let l=0;l<3;l++){
       const value=(original[q+l]*(1-u)+original[q+4+l]*u)*(1-v)+
         (original[q+4*w+l]*(1-u)+original[q+4*w+4+l]*u)*v

@@ -250,18 +250,23 @@ static inline V illuminate(V base,V n,float gloss,float wet){
 static V chromatin(V p,V n,bool cap){
   V color=shades[1];
   if(fine){
-    float field=noise(p,6.53f),rough=noise(p,23.f),grain=noise(p,76.f),grain2=noise(p,173.f);
-    float clump=sat(.5f+1.08f*rough+.52f*field+.43f*grain-.12f*grain2);
-    float speck=grain2*.112f+grain*.136f;
+    // Rotate successive octaves in the cell frame. Axis-aligned sections
+    // of a single noise grid produced square patches of condensed chromatin.
+    const V q={.8f*p.x-.6f*p.z,.36f*p.x+.8f*p.y+.48f*p.z,
+      .48f*p.x-.6f*p.y+.64f*p.z};
+    float field=noise(p,7.2f),rough=noise(q,19.4f),grain=noise(p,83.f),grain2=noise(q,177.f);
+    float strand=noise({q.z+.018f*field,q.x+.026f*rough,q.y-.016f*field},42.f);
+    float clump=sat(.54f+.67f*rough+.43f*field+.57f*strand+.34f*grain-.14f*grain2);
+    float speck=grain2*.089f+grain*.131f;
     if(cap){
-      float t=.982f+.47f*(.5f-clump)+speck;
-      return color*t+V{46,39,45}*(1-clump)+V{8,0,7};
+      float t=.927f+.445f*(.5f-clump)+speck;
+      return color*t+V{54,45,62}*square(1-clump)+V{2,0,10};
     }
-    V variation={rough*.134f+grain*.104f,grain2*.133f-rough*.041f,field*.08f+grain*.064f};
+    V variation={strand*.098f+grain*.08f,grain2*.098f-rough*.043f,field*.06f+grain*.064f};
     n=norm(n+view.camera.rotate(variation));
     color=color*(1.07f-.32f*clump+.17f*field+speck)+V{29,25,26}*(1-clump);
   }
-  return illuminate(color,n,32,18);
+  return illuminate(color,n,24,13);
 }
 static V granule(V normal,byte type,bool cap){
   int m=2+(type>>6);
@@ -272,14 +277,14 @@ static V granule(V normal,byte type,bool cap){
     V n=V{-normal.x,-normal.y,normal.z};
     return illuminate(base,n,25,47)+cool*(16*square(normal.z));
   }
-  return illuminate(base,normal,31,52);
+  return illuminate(base,normal,24,33);
 }
 static V shell(V p,V n,bool cap){
   V tint=shades[0];
   if(fine){
     float larg=noise(p,4.8f),a=noise(p,18),b=noise(p,89),c=noise(p,221);
-    float body=cap?.107f:.073f;
-    tint=tint*(1+body*larg+.082f*a+.073f*b+.063f*c)+V{14,-8,-6}*(larg+b*.49f);
+    float body=cap?.085f:.058f;
+    tint=tint*(1+body*larg+.069f*a+.061f*b+.047f*c)+V{11,-6,-4}*(larg+b*.49f);
     if(!cap)n=norm(n+view.camera.rotate({.16f*b+.081f*c,.104f*a-.138f*c,.15f*larg+.04f*c}));
   }
   if(cap)return tint*1.012f+V{3,1,1};

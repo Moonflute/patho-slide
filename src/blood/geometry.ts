@@ -10,9 +10,9 @@ type Profile={
   count:number;small:number;large:number;seed:number
 }
 export const profiles:Record<Family,Profile>={
-  neutrophil:{tint:[0xeabaca,0x774288,0xe8a1b5,0xac5184],shell:.77,core:.344,reach:.28,folds:1.12,count:1100,small:.011,large:.034,seed:1812},
-  eosinophil:{tint:[0xedb7af,0x714590,0xec7358,0xca4059],shell:.78,core:.425,reach:.433,folds:.91,count:670,small:.038,large:.071,seed:4230},
-  basophil:{tint:[0xe6b7cc,0x845898,0x623480,0x92518e],shell:.75,core:.355,reach:.323,folds:.98,count:540,small:.038,large:.076,seed:9923},
+  neutrophil:{tint:[0xecd4dc,0x522a82,0xc17b9d,0x904282],shell:.77,core:.344,reach:.28,folds:1.12,count:1100,small:.011,large:.034,seed:1812},
+  eosinophil:{tint:[0xeac6be,0x562c8c,0xe77863,0xb74865],shell:.78,core:.425,reach:.433,folds:.91,count:670,small:.038,large:.071,seed:4230},
+  basophil:{tint:[0xdcb9df,0x6c4893,0x482276,0x773696],shell:.75,core:.355,reach:.323,folds:.98,count:540,small:.038,large:.076,seed:9923},
   lymphocyte:{tint:[0x97bcde,0x714086,0xa8619b,0x7655a3],shell:.825,core:.655,reach:.755,folds:.57,count:18,small:.018,large:.037,seed:7777},
   monocyte:{tint:[0xa7bcd0,0x925d9a,0xce94b9,0xb77eab],shell:.71,core:.427,reach:.485,folds:1.28,count:540,small:.011,large:.03,seed:7129},
   ig:{tint:[0xc2aedc,0x88539a,0xac5489,0x873d7d],shell:.77,core:.561,reach:.645,folds:.72,count:610,small:.018,large:.046,seed:4938},

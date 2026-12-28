@@ -74,7 +74,9 @@ export function volumeEngine(canvas:HTMLCanvasElement,source:Source,ready:(reque
       return
     }
     request(false)
-    timer=window.setTimeout(()=>{settled=true;request(true)},76)
+    // A cut preview is cheap and the final pass can be interrupted by
+    // another drag. Wait just over two display frames for the next move.
+    timer=window.setTimeout(()=>{settled=true;request(true)},pose.open?36:76)
   }
   poster.onload=showPose
   poster.onerror=()=>{
