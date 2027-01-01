@@ -1,21 +1,21 @@
 import {memo} from 'react'
-import {ArrowUpRight,BookOpen,Box,ChevronLeft,ChevronRight,Columns2,ExternalLink,Grid3X3,RotateCcw,ScanLine,Star,Tags,X} from 'lucide-react'
+import {ArrowUpRight,BookOpen,Box,ChevronLeft,ChevronRight,Columns2,ExternalLink,Grid3X3,ScanLine,Star,Tags,X} from 'lucide-react'
 import {directory,families,poster} from './directory'
 import {cell,id,imagePath,label,list,number,partner,step,type Cell,type Ledger,type Mode} from './study'
 import {notes,sources} from './notes'
 import {traces} from './traces'
 
 type ListProps={c:Cell;ledger:Ledger;choose:(c:Cell)=>void}
-type PaneProps=ListProps&{hide:()=>void}
-export function Families({c,ledger,choose,hide}:PaneProps){
+type PaneProps=Omit<ListProps,'ledger'>&{hide:()=>void}
+export function Families({c,choose,hide}:PaneProps){
   return <aside className="bf-families" aria-label="세포 분류 목록">
     <div className="bf-head"><b>세포 분류</b><span>8종　320장</span><button title="분류 목록 접기" onClick={hide}><X/></button></div>
     {families.map(kind=>{
-      const entry=directory[kind],seen=list(kind).filter(a=>ledger[id(a)]?.attempts).length
+      const entry=directory[kind]
       return <button className="bf-type" key={kind} onClick={()=>choose(cell(kind))} aria-pressed={c.kind===kind}>
         <img src={poster(kind)} alt=""/>
         <span>{entry.ko}<small>{entry.en}</small></span>
-        <small title={'분류 연습 '+seen+' / 40'}>{seen?seen+'/':''}40</small>
+        <small>40</small>
       </button>
     })}
     <div className="bf-index-title">표본 정보</div>
@@ -38,7 +38,7 @@ export const Rail=memo(function Rail({c,ledger,choose,grid,expand}:RailProps){
       return <button className="bf-frame" key={id(t)} aria-label={label(t)} onClick={()=>choose(t)} aria-pressed={t.i===c.i}>
         <img alt="" src={imagePath(t)} loading={grid?'lazy':'eager'} decoding="async" fetchPriority="low"/>
         <span>{number(t)}</span>
-        {r?.star&&<Star className="star"/>}{r?.retry&&<RotateCcw className="retry"/>}
+        {r?.star&&<Star className="star"/>}
       </button>
     })}
     {!grid&&<>
@@ -67,7 +67,7 @@ export function Guide({c,mode,mark,tag,hide,pair,open,go}:GuideProps){
       </div>:<>
         <p>{n.look}</p>
         <h4>대표 사진 01의 관찰점</h4>
-        {traces[k].points.map(([x,y,name,text],i)=><button className="bf-point" key={name} aria-pressed={!c.i&&mark.on&&mark.index===i}
+        {traces[k].points.map(([,,name,text],i)=><button className="bf-point" key={name} aria-pressed={!c.i&&mark.on&&mark.index===i}
           onClick={()=>tag(i)}><b>{i+1}</b><span>{name}{!c.i&&mark.on&&mark.index===i&&<small>{text}</small>}</span></button>)}
         <button className="bf-link" onClick={()=>tag(-1)}><Tags/>{c.i?'01에서 윤곽 확인':mark.on?'윤곽과 번호 숨기기':'윤곽과 번호 보이기'}</button>
       </>}
@@ -79,10 +79,10 @@ export function Guide({c,mode,mark,tag,hide,pair,open,go}:GuideProps){
       <button className="bf-link" onClick={()=>pair(c,partner(c))}><Columns2/>{directory[d.pair].ko}와 나란히</button>
       <h4>해석할 때</h4><p>{n.context}</p>
       <p>{n.trap}</p>
-      <h4>연계 실습</h4>
+      <h4>관련 자료</h4>
       {mode!=='model'&&<button className="bf-link" onClick={()=>open('model')}><Box/>대표 사진과 3D 모형</button>}
-      {!section&&<button className="bf-link" onClick={()=>open('section')}><ScanLine/>세포 단면 실습</button>}
-      <button className="bf-link" onClick={()=>go(d.lab)}><BookOpen/>{d.lab} · 연계 조직 실습</button>
+      {!section&&<button className="bf-link" onClick={()=>open('section')}><ScanLine/>세포 단면</button>}
+      <button className="bf-link" onClick={()=>go(d.lab)}><BookOpen/>{d.lab} · 관련 조직</button>
       {k==='lymphocyte'&&<button className="bf-link" onClick={()=>go('panel')}><Columns2/>림프종 염색 비교</button>}
       <button className="bf-link" onClick={()=>go('atlas/hem/pbc-'+k)}><BookOpen/>사전 · {d.ko}</button>
       <h4>자료와 참고 문헌</h4>

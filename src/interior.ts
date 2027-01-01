@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import {D,H,W,cryptAxis,glands,random,section,type Specimen,type Cut,type Stain} from './anatomy'
 import {epithelialMesh, type Layers, type Part} from './layers'
 import {renderSlide} from './slide'
+import {interiorIndex} from './interiorIndex'
 
 function epithelium(specimen:Specimen) {
   const cells=epithelialMesh(specimen)
@@ -42,7 +43,19 @@ function epithelium(specimen:Specimen) {
     `)
   }
   const mesh=new THREE.Mesh(geo,material)
-  return mesh
+  const visible=interiorIndex(cells.positions,cells.indices)
+  const index=new THREE.BufferAttribute(visible.indices,1).setUsage(THREE.DynamicDrawUsage)
+  geo.setIndex(index)
+  const eye=new THREE.Vector3()
+  function update(camera:THREE.Camera,pixelSize:number,plane?:THREE.Plane) {
+    if(!mesh.visible)return
+    eye.copy(camera.position).normalize()
+    const count=visible.update(eye,pixelSize,plane,mesh.position.y)
+    if(count===undefined)return
+    geo.setDrawRange(0,count)
+    index.needsUpdate=true
+  }
+  return {mesh,update}
 }
 
 function vesselsAndFibers(specimen:Specimen) {
@@ -123,7 +136,8 @@ export function createInterior(scene:THREE.Scene,specimen:Specimen){
   bed.setAttribute('color',new THREE.BufferAttribute(tints,3))
   bed.computeVertexNormals()
   const muscle=new THREE.Mesh(bed,new THREE.MeshLambertMaterial({vertexColors:true}))
-  const parts={epithelium:epithelium(specimen),...vesselsAndFibers(specimen),muscle}
+  const lining=epithelium(specimen)
+  const parts={epithelium:lining.mesh,...vesselsAndFibers(specimen),muscle}
   const clip=new THREE.Plane()
   const bounds=[new THREE.Plane(new THREE.Vector3(1,0,0),W),new THREE.Plane(new THREE.Vector3(-1,0,0),W),
     new THREE.Plane(new THREE.Vector3(0,0,1),D),new THREE.Plane(new THREE.Vector3(0,0,-1),D)]
@@ -136,7 +150,7 @@ export function createInterior(scene:THREE.Scene,specimen:Specimen){
   const cross=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({alphaTest:.5,side:THREE.DoubleSide}))
   scene.add(cross)
   let previous=''
-  function render(state:Cut,layers:Layers | null, camera:THREE.Camera, stain:Stain) {
+  function render(state:Cut,layers:Layers | null, camera:THREE.Camera, stain:Stain, pixelSize:number) {
     group.visible=!!layers
     cross.visible=false
     if(!layers) return
@@ -155,6 +169,7 @@ export function createInterior(scene:THREE.Scene,specimen:Specimen){
     clip.normal.set(p.sa*p.sin,p.cos,p.ca*p.sin)
     clip.constant=-p.offset
     if(clip.distanceToPoint(camera.position)>0) clip.negate()
+    lining.update(camera,pixelSize,layers.opened?clip:undefined)
     if(!layers.opened){clip.constant=20;return}
     const mid=(p.min+p.max)/2
     // Cap the cut with the corresponding computed section. Never stretch

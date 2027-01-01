@@ -30,7 +30,7 @@ export function Comparison({settings,change,open,info}: {
   const { view,cut,stain,focus } = settings
   return <div className="compare-grid">
     {specimens.map(key=><section key={key} aria-label={cases[key].name}>
-      <header><button onClick={()=>open(key)} title="이 조직으로 실습하기">
+      <header><button onClick={()=>open(key)} title="조직 표본 열기">
         {key==='ssl'?'무경성 톱니모양병변 (SSL)':cases[key].name}<ArrowUpRight/></button>
         <small>{view.zoom}× · {stain}</small></header>
       <SlideViewer compact specimen={key} cut={cut} view={view} stain={stain} focus={focus}

@@ -1,31 +1,36 @@
-import {StepSlot} from '../tour/context'
-import {dialogBack} from '../dialogBack'
+import Missing from '../Missing'
+import {usePageBack} from '../usePageBack'
 import {useEffect,useRef,useState} from 'react'
-import {Box,ChevronLeft,ChevronRight,Columns2,ExternalLink,GraduationCap,Grid3X3,Link2,Link2Off,Microscope,PanelLeft,PanelRight,ScanLine,Square,Tags,X} from 'lucide-react'
+import {Box,ChevronLeft,ChevronRight,Columns2,ExternalLink,Grid3X3,Link2,Link2Off,Microscope,PanelLeft,PanelRight,ScanLine,Square,Tags} from 'lucide-react'
 import {readLocal,writeLocal} from '../plane'
 import {directory,families as mapped} from './directory'
 import {cell,id,ledgerKey,partner,readRoute,step,toRoute,update,validate,type Cell,type Mode,type State} from './study'
 import {home,type Pose} from './field'
 import {Families,Guide,Rail,type Mark} from './Panels'
 import Photo from './Photo'
-import Practice from './Practice'
 import './blood.css'
 
 import {loadView} from '../loadView'
+const Practice=loadView(()=>import('./Practice'))
 const CellModel=loadView(()=>import('./CellModel'),<div className="bf-wait">입체 보기 준비 중…</div>)
 if(/^#blood\/[^/]+\/(model|section)/.test(location.hash))CellModel.prepare()
 type Props={route:string;close:()=>void;go:(s:string)=>void}
 const modes=[
   ['field','도말',Square],['pair','나란히',Columns2],['grid','40장',Grid3X3],
-  ['model','도말 · 3D',Box],['section','3D · 단면',ScanLine],['practice','분류 연습',GraduationCap]
+  ['model','도말 · 3D',Box],['section','3D · 단면',ScanLine]
 ] as const
 const resetFor=(mode:Mode):Pose=>({...home,zoom:mode==='model'?-1:mode==='field'||mode==='pair'?-2:0})
 const unset:Mark={on:false,index:-1}
 const dual=(v:Pose):[Pose,Pose]=>[v,v]
 const small=(side:string)=>matchMedia(side==='left'?'(max-width: 995px)':'(max-width: 835px)').matches
 
-export default function Blood({route,close,go}:Props){
-  const modal=useRef<HTMLDialogElement>(null)
+export default function Blood(props:Props){
+  const [,kind,,mode,pair]=props.route.split('/')
+  if(kind&&kind!=='practice'&&(!Object.hasOwn(directory,kind)||mode==='vs'&&!Object.hasOwn(directory,pair)))return <Missing list="start/hem" label="혈액·골수 목록"/>
+  return <Viewer {...props}/>
+}
+function Viewer({route,close,go}:Props){
+  const modal=useRef<HTMLElement>(null)
   const [s,show]=useState(()=>readRoute(route))
   const {mode,a,b,side,plane}=s
   const c=side===1?b:a,name=directory[c.kind]
@@ -41,9 +46,8 @@ export default function Blood({route,close,go}:Props){
   const path=toRoute(s)
   useEffect(()=>{
     const el=modal.current!,title=document.title
-    el.showModal()
     el.querySelector('h2')?.focus({preventScroll:true})
-    return ()=>{el.close();document.title=title}
+    return ()=>{document.title=title}
   },[])
   useEffect(()=>{
     document.title=(test?'분류 연습':pair?directory[a.kind].ko+' · '+directory[b.kind].ko:
@@ -140,12 +144,12 @@ export default function Blood({route,close,go}:Props){
       mark={i===side?mark:unset} tag={n=>tag(n,i)} choose={v=>choose(v,i)}
       starred={!!ledger[id(t)]?.star} toggle={()=>record(t)} locked={model} model={model}/>
   }
-  return <dialog ref={modal} className="bf-reader" aria-label="말초혈액 도말" {...dialogBack(()=>{
+  usePageBack(()=>{
     if(drawer!=='none')cover('none')
     else if(grid)open('field')
     else close()
-  },close)}>
-    <StepSlot/>
+  })
+  return <main tabIndex={-1} ref={modal} className="bf-reader" aria-label="말초혈액 도말">
     <header className="bf-title">
       <Microscope/><h2 tabIndex={-1}>말초혈액 도말</h2><i/>
       <strong>{test?'분류 연습':pair?directory[a.kind].ko+' · '+directory[b.kind].ko:name.ko}</strong>
@@ -154,7 +158,8 @@ export default function Blood({route,close,go}:Props){
       <span>May–Grünwald–Giemsa　·　PBC</span>
       <button className="mr-blood" onClick={()=>go('marrow')} title="골수 흡인 도말 시야 열기">골수도말</button>
       <a title="자료 출처" href="./specimens/blood.html" target="_blank" rel="noreferrer"><ExternalLink/></a>
-      <button aria-label="혈액도말 닫기" title="닫기 (Esc)" onClick={close}><X/></button>
+      {!test&&<button className="mr-blood" onClick={()=>go('start/topic/'+a.kind)}>세포 자료</button>}
+      <button aria-label="도말에서 돌아가기" title="이전 화면 (Esc)" onClick={close}><ChevronLeft/></button>
     </header>
     <nav className="bf-tools" aria-label="도말 보기 도구">
       {!test&&<button className="bf-edge" title="세포 분류" aria-label="세포 분류" onClick={()=>toggle('left')}><PanelLeft/></button>}
@@ -176,8 +181,8 @@ export default function Blood({route,close,go}:Props){
     <div className={'bf-body '+(left?'':'no-left ')+(right?'':'no-right ')+'open-'+drawer}>
       {!test&&<>
         {drawer!=='none'&&<button className="bf-shade" aria-label="패널 닫기" onClick={()=>cover('none')}/>}
-        <Families c={c} choose={choose} ledger={ledger} hide={()=>toggle('left')}/>
-        <main className={'bf-work bf-mode-'+mode}>
+        <Families c={c} choose={choose} hide={()=>toggle('left')}/>
+        <div className={'bf-work bf-mode-'+mode}>
           {grid?<div className="bf-contact">
             <div className="bf-head"><b>{name.ko}</b><span>40장　·　사진을 선택해 열기</span></div>
             <Rail c={c} grid ledger={ledger} choose={choose}/>
@@ -191,7 +196,7 @@ export default function Blood({route,close,go}:Props){
             {ref&&<div className="bf-note">{section?'단면의 한 지점을 눌러 입체에서 확인하세요.':'도말 01에서 본 세포 윤곽을 참고했습니다.'}
               {' '}깊이와 내부 구조는 교육용 재구성입니다.</div>}
           </>}
-        </main>
+        </div>
         <Guide c={c} mode={mode} mark={mark} tag={tag} pair={compare} open={open} go={go} hide={()=>toggle('right')}/>
       </>}
       {trained&&<div className="bf-test" hidden={!test}><Practice active={test} ledger={ledger} record={record} open={compare}/></div>}
@@ -203,5 +208,5 @@ export default function Blood({route,close,go}:Props){
       {temporary&&<b role="status">이 브라우저에 기록을 저장하지 못했습니다.</b>}
       <a href={'./specimens/blood.html'+(test?'':'#'+id(c))} target="_blank" rel="noreferrer">Acevedo · CC BY 4.0</a>
     </footer>
-  </dialog>
+  </main>
 }

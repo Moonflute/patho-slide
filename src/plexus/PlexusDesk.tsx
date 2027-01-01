@@ -54,11 +54,11 @@ export default function PlexusDesk({id,start,link,go}:Props){
     link('plexus/'+id+(slug?'/'+slug:''))
   }
   return <div className="px-desk">
-    <div className="px-tabs" role="group" aria-label="대장 신경총 실습">
+    <div className="px-tabs" role="group" aria-label="대장 신경총">
       {names.map(([key,name,Icon])=><button key={key} data-mode={key} aria-pressed={section===key} onClick={()=>select(key)}><Icon/>{name}</button>)}
       <span className="px-fill"/>
       <span className="px-study-title">{section==='scan'?sampleFor(id).en:section==='compare'?'소아 결장 · 공초점 촬영':section==='wall'?'결장벽 종단면 · 별도 연구':'직장 생검 · 별도 연구'}</span>
-      <button className="px-guide-link" title="관찰 질문과 해설부터 보기" onClick={()=>go('start/guide/plexus')}>실습 따라 하기</button>
+      <button className="px-guide-link" title="병리 사전에서 장벽과 장신경총 보기" onClick={()=>go('start/topic/colon/GI-11')}>장벽·신경총 자료</button>
     </div>
     {section==='compare'?<Compare id={id} link={link}/>:section==='scan'?
       <Confocal key={id+':'+start} id={id} start={start} link={link} cache={cache.current} remember={slug=>{last.current={id,slug}}}/>:

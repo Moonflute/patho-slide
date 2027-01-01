@@ -1,59 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Search, X } from 'lucide-react'
-import './lab.css'
+import { useState } from 'react'
+import {ArrowUpRight, ChevronDown, ChevronUp, X} from 'lucide-react'
 import topics from '../PLAN.md?topics'
-import subjectKeys from '../PLAN.md?subjects-lookup'
 import {dyes} from './stainLab'
-import { lessons } from './lessons'
 import { cases, micrographs, references, sourceFor, structures } from './pathology'
 import type { Specimen, Stain } from './anatomy'
 
 export {topics}
-const parts = [...new Set(topics.map(t=>t.part))]
-const paths = ['세포','조직','절편·염색','병리 변화','장기·병변']
-const available = new Map(lessons.map((l,i)=>[l.id,i]))
-export function Library({ lesson, open, close,go,activeTopic }:{activeTopic?:string;go:(id:string)=>void;lesson:number;open:(n:number)=>void;close:()=>void}) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const [query, search] = useState('')
-  const [part, filter] = useState(-1)
-  useEffect(()=>{
-    const el=ref.current!
-    el.showModal()
-    return ()=>el.close()
-  },[])
-  const q = query.trim().toLowerCase().replaceAll(' ','')
-  const matches = topics.filter(t=>(part<0 || t.part===parts[part]) &&
-    [...Object.values(t),lessons[available.get(t.id)??-1]?.name??'',t.id==='GI-02'?'관상선종 tubular adenoma hyperplastic polyp sessile serrated lesion':''].join(' ').toLowerCase().replaceAll(' ','').includes(q))
-  return <dialog ref={ref} className="library" aria-label="학습 목록" onCancel={close}
-    onClick={e=>{if(e.target===e.currentTarget) close()}}>
-    <div className="library-body">
-      <header><h2>학습 목록 <span className="code">{topics.length}</span></h2>
-        <button className="icon-button" aria-label="닫기" onClick={close}><X/></button></header>
-      <label className="search"><Search/><input type="search" placeholder="명칭, 영문명, 코드 검색" aria-label="학습 주제 검색"
-        value={query} onChange={e=>search(e.target.value)}/></label>
-      <div className="filters">{['전체',...paths].map((label,i)=><button key={label} aria-pressed={part===i-1}
-        onClick={()=>filter(i-1)}>{label}</button>)}</div>
-      <div className="filter-info"><span>{matches.length}개 주제</span>
-        <span>전 주제 실습 가능</span></div>
-      <div className="topic-scroll" key={part+query}>
-        {!matches.length && <p className="empty">조건에 맞는 주제가 없습니다.</p>}
-        {matches.map((t,i)=>{
-          const index=available.get(t.id)
-          return <div key={t.id}>
-            {matches[i-1]?.group!==t.group && <h3>{t.group}</h3>}
-            <div className="topic-line">
-            <button className="topic" onClick={()=>index===undefined?go(t.id):open(index)}>
-              <small>{t.id}</small><span><b>{t.name}</b><em>{t.english}</em></span>
-              <strong>실습 {(activeTopic?t.id===activeTopic:index===lesson)?<Check/>:<ChevronRight/>}</strong>
-            </button>
-            <button className="topic-all" aria-label={t.name+' 관련 자료'} onClick={()=>go('start/topic/'+subjectKeys[t.id])}>관련 자료</button>
-            </div>
-          </div>
-        })}
-      </div>
-    </div>
-  </dialog>
-}
 
 export function Finding({ label, specimen, stain, close }:{label:string;specimen:Specimen;stain:Stain;close:()=>void}) {
   const [tall, resize] = useState(false)
@@ -89,8 +41,4 @@ export function Finding({ label, specimen, stain, close }:{label:string;specimen
       </a>}
     </div>
   </aside>
-}
-
-export function Catalogue({go,close}:{go:(id:string)=>void;close:()=>void}){
-  return <Library lesson={-1} go={go} open={i=>go(lessons[i].id)} close={close}/>
 }

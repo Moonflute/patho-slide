@@ -16,7 +16,7 @@ async function layout(id,width){
   await p.setViewportSize({width,height:width>800?900:810})
   await p.evaluate(()=>document.fonts.ready)
   const problems=await p.evaluate(()=>{
-    const sel='.sh-scroll,.dp-intro,.dx-nav,.dx-panel,.dx-panel :is(figure,div,table,button,p,label,th,td),.dx-footer'
+    const sel='.sh-scroll,.dp-intro,.dp-current,.dx-panel,.dx-panel :is(figure,div,table,button,p,label,th,td),.dx-footer'
     return [...document.querySelectorAll(sel)].filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+2).map(el=>[el.tagName,el.className,el.clientWidth,el.scrollWidth])
   })
   assert.deepEqual(problems,[],id+' '+width+'px '+JSON.stringify(problems))
@@ -24,7 +24,7 @@ async function layout(id,width){
 try{
   await p.goto(url+'#start/digital',{waitUntil:'networkidle'})
   assert.ok(!files.some(x=>/Workbench-|\.vol$|\/wsi\//.test(x)))
-  await $('.dx-nav').getByText('스캔과 품질').click()
+  await $('.dp-row a[href="#start/digital/identity"]').click()
   for(const [i,[id]] of labs.entries()){
     const el=$('[data-lab='+id+'] .dx-panel')
     await el.waitFor()

@@ -12,7 +12,6 @@ page.on('response',r=>{
 const $=s=>page.locator(s)
 const cutoff=page.getByRole('slider',{name:'양성 판정 기준'})
 const jump=async name=>{
-  await $('.sh-computing').click()
   await page.getByRole('button',{name,exact:true}).click()
 }
 async function expectScores(value,hits,falseAlarms){
@@ -46,6 +45,12 @@ async function layout(width,height){
 
 try{
   await page.goto(url+'#start/digital',{waitUntil:'networkidle'})
+  await $('.dp-catalog').waitFor()
+  assert.equal(await $('.dp-group').count(),4)
+  assert.equal(await $('.dp-row').count(),16)
+  assert.equal(await $('.dp-row a').count(),32)
+  assert.ok(!files.some(f=>/DigitalBasics-|Workbench-|Reader-/.test(f)))
+  await $('.dp-overview').click()
   await cutoff.waitFor()
   await page.evaluate(()=>document.fonts.ready)
   assert.equal(await $('.dp-art').count(),6)
@@ -111,13 +116,15 @@ try{
   await page.getByRole('button',{name:'다크 모드'}).click()
   await layout(375,812)
   await expectScores(.35,5,2)
-  assert.equal(page.url(),url+'#start/digital')
+  assert.equal(page.url(),url+'#start/digital/basics')
   assert.deepEqual(files.slice(before),[],'Changing controls should not fetch any assets')
   console.log('3 fields, 10 scored patches, threshold controls and 14 layouts passed. No follow-up requests.',files.filter(p=>p.includes('/Digital-')))
   await $('.sh-computing').click()
-  await $('.dp-intro .sh-back').click()
+  await $('.dp-catalog').waitFor()
+  await $('.site-nav nav a[href="#start"]').click()
   await $('.sh-task').first().waitFor()
   await $('.sh-computing').click()
+  await $('.dp-overview').click()
   await cutoff.waitFor()
   await expectScores(.5,4,1)
   assert.deepEqual(errors,[])

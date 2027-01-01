@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs'
 import {cellGland, goblet, nuclearLevel, section, startView, worldPoint, inBlock} from '../src/anatomy.ts'
 import {sameSection, renderSlide} from '../src/slide.ts'
 import {epithelialMesh} from '../src/layers.ts'
+import {interiorIndex} from '../src/interiorIndex.ts'
 import {scan,scans,scanFor,landmark,nativeWidth,followModel,followScan,tilePlan} from '../src/wsi.ts'
 
 globalThis.ImageData=class {
@@ -40,6 +41,41 @@ test('the inner epithelium carries cell-specific nuclear heights and mucin trait
       assert.equal(traits[i*4],Math.round(255*nuclearLevel(ids[i],specimen)))
       assert.equal(!!traits[i*4+1],goblet(ids[i],specimen))
     }
+  }
+})
+test('the internal mesh keeps silhouettes, crossing triangles and the section edge',()=>{
+  const points=new Float32Array([
+    3,0,0, 4,0,0, 3,1,0,        // outside x
+    2.51,0,0, 3,0,0, 3,1,0,     // within four screen pixels
+    -4,0,0, 4,0,0, 4,1,0,       // spans both sides
+    0,-2,0, 1,-2,0, 1,-1,0      // below the cut until the layer is lifted
+  ])
+  const triangles=Uint16Array.from({length:12},(_,i)=>i)
+  const view=interiorIndex(points,triangles)
+  const front={x:0,y:0,z:1},side={x:1,y:0,z:0}
+  const clip={normal:{x:0,y:1,z:0},constant:0}
+  const shown=(...args)=>view.indices.slice(0,view.update(...args))
+  assert.deepEqual(shown(front,.01,clip),triangles.slice(3,9))
+  assert.equal(view.update(front,.01,clip),undefined,'unchanged pose should not re-upload indices')
+  assert.deepEqual(shown(front,.01,clip,3),triangles.slice(3))
+  assert.deepEqual(shown(front,.001),triangles.slice(6))
+  assert.deepEqual(shown(side,.001),triangles)
+  assert.deepEqual(shown(front,.01),triangles.slice(3))
+})
+
+test('all colon models retain their original triangle order when a cut closes',()=>{
+  for(const specimen of ['normal','adenoma','hp','ssl']){
+    const {positions,indices}=epithelialMesh(specimen)
+    const original=indices.slice()
+    const view=interiorIndex(positions,indices)
+    const eye={x:.6,y:0,z:.8}
+    const normal={x:0,y:-1,z:0}
+    const closed=view.update(eye,.01)
+    const visible=view.indices.slice(0,closed)
+    const opened=view.update(eye,.01,{normal,constant:0})
+    assert.ok(opened>0&&opened<closed&&closed<indices.length,specimen)
+    assert.deepEqual(view.indices.slice(0,view.update(eye,.01)),visible)
+    assert.deepEqual(indices,original)
   }
 })
 test('scan and simulation use the same physical field and reversible displacement',()=>{

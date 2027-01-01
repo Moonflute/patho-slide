@@ -3,14 +3,17 @@ import type { Faces } from './faces'
 import type { ModelState } from './model'
 
 type Point = [number,number,number]
-// Orthographic projection for browsers without WebGL. Reuse the same five face textures.
-export function createFallback(canvas: HTMLCanvasElement, faces: Faces, specimen:Specimen) {
+// Internal structures can be drawn immediately, before the five exterior
+// textures arrive. The same projection also works when WebGL is unavailable.
+export function createFallback(canvas: HTMLCanvasElement, faces: Faces|null, specimen:Specimen) {
   const c = canvas.getContext('2d')!
-  const [top,...walls] = faces
   let hit: (x:number,y:number) => {x:number;y:number;z:number} | undefined
   function render(state:ModelState) {
     const {yaw,pitch,zoom,motion} = state
-    const w=canvas.width=canvas.clientWidth,h=canvas.height=canvas.clientHeight
+    const w=canvas.clientWidth,h=canvas.clientHeight
+    if(canvas.width!==w)canvas.width=w
+    if(canvas.height!==h)canvas.height=h
+    c.clearRect(0,0,w,h)
     const s=h*zoom/(2*(Math.max(3.25,4.35*h/w)+(state.layers?.separation??0)*.0084))
     const a = Math.sin(yaw), b = Math.cos(yaw), p = Math.sin(pitch), q = Math.cos(pitch)
     function project([x,y,z]:Point) {
@@ -102,11 +105,13 @@ export function createFallback(canvas: HTMLCanvasElement, faces: Faces, specimen
       c.restore()
       c.globalAlpha=layers.opened||layers.separation ? 0 : opacity.shell/100
     }
-    paint(top,corners[3],corners[2],corners[0])
-    const depths = [b,a,-b,-a]
-    corners.forEach((v,i) => {
-      if (depths[i] > 0) paint(walls[i],v,corners[(i+1)%4],[v[0],-topY,v[2]],.05+.24*(1-depths[i]))
-    })
+    if(faces&&c.globalAlpha>0){
+      paint(faces[0],corners[3],corners[2],corners[0])
+      const depths = [b,a,-b,-a]
+      corners.forEach((v,i) => {
+        if (depths[i] > 0) paint(faces[i+1],v,corners[(i+1)%4],[v[0],-topY,v[2]],.05+.24*(1-depths[i]))
+      })
+    }
     c.globalAlpha=1
     c.beginPath()
     const width=cut.halfWidth+.48

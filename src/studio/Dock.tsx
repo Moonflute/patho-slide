@@ -1,4 +1,4 @@
-import {caseEntry} from '../cases/topics'
+import systems from '../../PLAN.md?subjects-systems'
 import {stainPath} from '../clinical/directory'
 import {memo,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import {ArrowUpRight,BookOpenText,Box,ChevronDown,ChevronLeft,ChevronRight,Columns2,Dna,Eye,EyeOff,FlaskConical,FolderOpen,LocateFixed,MapPin,Microscope,Plus,Search,Star,Trash2,X,type LucideIcon} from 'lucide-react'
@@ -7,10 +7,13 @@ import {scanKeys,slideName,scanNumber,kind,scanTopic,slidesFor,fields,stainFor,a
 import {center,measurement,toolName,inkTypes,type Mark,type SavedView} from './marks.ts'
 import {thumbnail} from './Stage.tsx'
 import AnatomyDock from './AnatomyDock'
+import {pairedTopic} from './pairing'
 
+import {materialPath} from '../materialPath'
 import {groups,organName,readingFor,matchRows,recommended,groupSort} from './slideIndex'
 export {organName,readingFor,matchRows,groupNames} from './slideIndex'
-export const options=groups.map(k=><option key={k} value={k}>{organName(k)} ({slidesFor(k).length})</option>)
+const order=systems.flatMap(s=>s.topics)
+export const options=[...groups].sort((a,b)=>order.indexOf(scanTopic(a))-order.indexOf(scanTopic(b))).map(k=><option key={k} value={k}>{organName(k)} ({slidesFor(k).length})</option>)
 export const categoryOptions=<><option value="">전체 분류</option>{groupSort.map(s=><option key={s}>{s}</option>)}<option value="star">즐겨찾기</option></>
 export type FileProps={current:ScanKey;other?:ScanKey;open:(key:ScanKey,split?:boolean)=>void;stars:ScanKey[];toggleStar:(key:ScanKey)=>void;masked:boolean}
 export function SlideGlass({id}:{id:ScanKey}){
@@ -141,9 +144,9 @@ function Notes({marks,current:key,selected,locate,edit,remove,showLabels,labels}
 const Contents=memo(function Contents(props:Props){
   const {current:id,book,go,anatomy,tab,choose,hide,masked,reveal}=props
   const r=readingFor(id)
-  const study=caseEntry[pairFor(id).first]
+  const base=pairFor(id).first
   const {credit,link}=pairFor(id)
-  const topic=scanTopic(id)
+  const topic=pairedTopic(id)
   return <aside className="ps-dock" aria-label="표본 탐색">
     <div className="ps-dock-head">{dockTabs.map(t=><button key={t} aria-pressed={tab===t} onClick={()=>choose(t)}>{t}
       {t==='주석'&&props.marks.some(m=>m.key===id)?' '+props.marks.filter(m=>m.key===id).length:''}</button>)}
@@ -153,11 +156,11 @@ const Contents=memo(function Contents(props:Props){
       {tab==='슬라이드'?<Tray {...props}/>:tab==='관찰점'?<Spots {...props}/>:<Notes key={id} {...props}/>}
       {masked?<div className="ps-mask"><p>조직의 배열과 핵 모양을 먼저 기술해 보세요.</p><button onClick={reveal}>표본명과 해설 보기</button></div>:
         tab==='슬라이드'&&<>
-          <Drawer title="관찰 가이드" icon={BookOpenText} action={()=>book(r?'read/'+r.key:'models/'+topic)} label="사전">
+          <Drawer title="관찰 가이드" icon={BookOpenText} action={()=>go(materialPath('slide/'+id)??'start/topic/'+base)} label="주제 자료">
             <div className="ps-guide">
               <p>{kind(id)==='정상 참고'?r?.normal??fields(id)[0].note:r?.low??fields(id)[0].note}</p>
               <div className="ps-locations">{fields(id).map((f,i)=><button key={i} title={f.note} onClick={()=>props.visit(i)}><LocateFixed/>{f.title}</button>)}</div>
-              {study&&<div className="ps-locations ps-cases"><button onClick={()=>book('cases/'+study)}><Columns2/>{organName(id)} 증례 비교</button></div>}
+              {r&&<div className="ps-locations ps-cases"><button onClick={()=>go('start/pairs/'+base)}><Columns2/>{organName(id)} 비교 목록</button></div>}
             </div>
           </Drawer>
           <Drawer title="3D 해부 · 조직" icon={Box} action={()=>book('models/'+topic)} label="모델 목록">

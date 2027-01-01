@@ -9,6 +9,13 @@ import {sets} from './series'
 import {labels,surface} from './traces'
 import './serial.css'
 
+// React may prepare the strip before its suspended parent is committed.
+// Attach src once the element is mounted so an early failure reaches onError
+// and cannot start a second request on commit before the retry timer.
+function loadThumbnail(img:HTMLImageElement|null){
+  if(img&&!img.hasAttribute('src'))img.src=img.dataset.src!
+}
+
 type Props={id:Key;start?:string;go:(code:string)=>void;link:(path:string)=>void}
 type Mode='split'|'photo'|'scene'
 export default function SerialDesk({id,start,go,link}:Props){
@@ -131,7 +138,7 @@ export default function SerialDesk({id,start,go,link}:Props){
     </div>
     <div className="ss-film" ref={strip} aria-label="절편 순서">
       {list.map((f,i)=><button key={f.n} aria-label={'원본 번호 '+f.n} aria-current={i===index} onClick={()=>move(i)}>
-        <img key={attempts[i]??0} src={photo(id,f,'preview')} onLoad={e=>ready(i,e.currentTarget)} onError={e=>missed(i,e.currentTarget)}
+        <img key={attempts[i]??0} ref={loadThumbnail} data-src={photo(id,f,'preview')} onLoad={e=>ready(i,e.currentTarget)} onError={e=>missed(i,e.currentTarget)}
           fetchPriority="low" decoding="async" alt=""/>
         <span>#{f.n} {f.box&&<b>40×</b>}</span></button>)}
     </div>
@@ -139,7 +146,7 @@ export default function SerialDesk({id,start,go,link}:Props){
       <div><b>관찰 포인트</b><p>{meta.note}</p></div>
       <div><b>{model?'수동 윤곽 4개 · 8장':'절편 번호 순서'}</b><p>{model?'절단면은 촬영 사진, 옆면은 윤곽을 보간한 모형입니다.':'위치 보정은 회전과 이동만 적용합니다. 절편마다 포함된 구조가 달라질 수 있습니다.'}</p></div>
       <div><button onClick={()=>go('slide/'+(colon?'mucosa':'pancreas'))}>다른 H&E 표본<ArrowUpRight/></button>
-        <button onClick={()=>go(meta.study)}>모의 절단 실습<ArrowUpRight/></button></div>
+        <button onClick={()=>go(meta.study)}>모의 절단<ArrowUpRight/></button></div>
     </div>
   </div>
 }

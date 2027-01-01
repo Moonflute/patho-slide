@@ -43,7 +43,6 @@ const position=point=>get('.mr-negative').first().evaluate((el,p)=>{
 },point)
 const choose=(s,v)=>page.getByRole('combobox',{name:s}).selectOption(String(v))
 const width=(width,height=820)=>page.setViewportSize({width,height})
-const rowsOfIndex=()=>get('.rb-index button[aria-current]').count()
 try{
   await jump('marrow')
   await ready()
@@ -143,7 +142,8 @@ try{
   }
   assert.ok((await get('.mr-guide').innerText()).includes('PML::RARA'))
   await btn('세포 소견')
-  await btn('골수 분류 연습')
+  assert.equal(await get('.mr-reader').getByText('골수 분류 연습').count(),0)
+  await jump('marrow/practice')
   await route('marrow/practice')
   await wait('.mr-training')
   for(let i=0;i<12;i++){
@@ -165,8 +165,8 @@ try{
   }
   await get('.mr-summary button').first().click()
   await ready()
-  await btn('골수 분류 연습')
-  await wait('.mr-report')
+  await jump('marrow/practice')
+  await wait('.mr-training')
   await btn('도말 탐색')
   await width(390,844)
   await btn('시야와 분류')
@@ -182,12 +182,11 @@ try{
     await layout()
   }
   await jump('atlas/hem')
-  await wait('.rb-hem-row')
-  assert.equal(await rowsOfIndex(),bloodTerms.length)
-  const search=page.getByRole('searchbox',{name:'사전 검색'})
+  await wait('.sh-open')
+  assert.equal(await get('.sh-filters output').textContent(),bloodTerms.length+'개 항목')
+  const search=page.getByRole('searchbox',{name:'통합 검색'})
   await search.fill('PML::RARA')
-  assert.equal(await rowsOfIndex(),1)
-  await get('.rb-index button').first().click()
+  await get('[data-id="hem-apl"] .sh-open').click()
   await route('atlas/hem/apl')
   await wait('.rb-hem-row')
   await get('.rb-hem-row button').first().click()

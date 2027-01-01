@@ -63,7 +63,7 @@ test('four calibrated CZI windows, all recorded channels, optical layers and lin
     assert.ok(windows.length===3&&windows.every(([lo,hi])=>lo>=0&&hi>lo&&hi<=255))
     const model=index.find(m=>m.path===itemPath(id))
     assert.ok(model.poster.endsWith('/plexus/'+id+'-thumb.webp'))
-    assert.equal(model.topic,'GI-01')
+    assert.equal(model.topic,'GI-11')
     assert.match(model.search,/Auerbach/)
     assert.deepEqual(position(id,n-1),[w-1,h-1,d-1])
     assert.deepEqual(rawPoint(id,[0,0,0]),[origin[0]+.5,origin[1]+.5,origin[2]])

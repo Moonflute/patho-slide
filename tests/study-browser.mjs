@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {localSite} from './localSite.mjs'
+import {internalAction} from './interior-action.mjs'
 
 const {page,url,close}=await localSite()
 const button=name=>page.getByRole('button',{name,exact:true})
@@ -53,33 +54,7 @@ try {
   await fine(slide)
   await page.waitForFunction(()=>document.querySelector('.model canvas').dataset.pose?.startsWith('45,1,'))
   await click('실제 표본 닫기')
-  // Wait for the actual GL frame, including when a lightweight projection
-  // precedes it. Time from dispatch inside the browser, excluding Playwright.
-  const act=async(name,n)=>{
-    const times=await page.evaluate(async ({name,n})=>{
-      const c=document.querySelector('.model canvas')
-      let first=0,done=false
-      const start=performance.now()
-      const obs=new MutationObserver(()=>{
-        if(!first)first=performance.now()-start
-        if(c.dataset.quality==='fine')done=true
-      })
-      obs.observe(c,{attributes:true,attributeFilter:['data-quality']})
-      if(n!==undefined){
-        const el=document.querySelector('input[aria-label="'+name+'"]')
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,n)
-        el.dispatchEvent(new Event('input',{bubbles:true}))
-      }else{
-        Array.from(document.querySelectorAll('button')).find(b=>(b.ariaLabel||b.textContent.trim())===name).click()
-      }
-      while(!done && performance.now()-start<50000) await new Promise(requestAnimationFrame)
-      obs.disconnect()
-      if(!done) throw Error('No GL response for '+name)
-      return {first:Math.round(first),fine:Math.round(performance.now()-start)}
-    },{name,n})
-    console.log(name,times)
-    assert.equal(await page.locator(model).getAttribute('data-backend'),'webgl')
-  }
+  const act=async(name,n)=>console.log(name,await internalAction(page,name,n))
   await act('내부')
   await act('3D 조직 모델 전체 화면')
   await shot('inside')
@@ -109,6 +84,55 @@ try {
   await click('4종 비교')
   assert.equal(await page.locator('.reference').count(),0)
   assert.equal(await page.locator('.compare-grid canvas').count(),4)
+  assert.deepEqual(errors,[])
+  // A viewer can permit the main 3D module but restrict module workers.
+  // Prove the internal view still responds after a synchronous policy block.
+  await page.addInitScript(()=>{
+    const Native=window.Worker
+    window.Worker=class extends Native{
+      constructor(url,options){
+        if(String(url).includes('modelWorker'))throw new DOMException('Worker blocked','SecurityError')
+        super(url,options)
+      }
+    }
+  })
+  await page.goto('about:blank')
+  await page.setViewportSize({width:1120,height:760})
+  await page.goto(url+'#GI-01')
+  await fine(slide)
+  await fine(model)
+  // No network response from a shell texture is necessary to inspect the
+  // gland layout. Hold one input until the user has rotated the preview.
+  const imagePath='**/specimens/normal-top.webp'
+  const {promise:gate,resolve:release}=Promise.withResolvers()
+  const held=page.waitForRequest(imagePath)
+  await page.route(imagePath,async route=>{await gate;await route.continue()},{times:1})
+  try{
+    await click('내부')
+    await held
+    const preview=page.locator(model+'[data-quality=preview]')
+    await preview.waitFor()
+    await page.locator('.model .model-loading').waitFor({state:'hidden',timeout:5000})
+    const visible=()=>preview.evaluate(c=>{
+      const ctx=c.getContext('2d')
+      const d=ctx.getImageData(0,0,c.width,c.height).data
+      let n=0,s=0
+      for(let i=3;i<d.length;i+=32)if(d[i]>10){n++;s+=d[i-2]*i}
+      return [getComputedStyle(c).opacity,n,s]
+    })
+    const before=await visible()
+    assert.equal(before[0],'1')
+    assert.ok(before[1]>100)
+    await preview.press('ArrowRight')
+    const after=await visible()
+    assert.notEqual(before[2],after[2])
+    console.log('Internal layers can be seen and rotated before the exterior finishes downloading')
+  }finally{release()}
+
+  await page.locator(model+'[data-backend=fallback][data-quality=fine]').waitFor()
+  await page.locator('.model .internal-note').waitFor()
+  await click('횡단면')
+  await fine(model)
   assert.deepEqual(errors,[])
   console.log('Passed scan calibration, selective loading, linked pan/zoom, cut, layers, mobile and comparison')
 } finally {await close()}

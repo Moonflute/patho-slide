@@ -10,5 +10,6 @@ export const crypts=[
 ] as const
 export type CryptId=typeof crypts[number]['id']
 export const cryptFor=(id?:string)=>crypts.find(c=>c.id===id)??crypts[0]
+export const cryptTopic=(id:CryptId)=>id==='straight'?'GI-01':'GI-03'
 export const cryptPath=(id:CryptId)=>'anatomy/crypt/'+id
 export const still=(id:CryptId,key:string|number)=>'./specimens/crypt/'+id+'-'+key+'.webp'

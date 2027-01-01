@@ -13,11 +13,11 @@ import {imageInfo} from '../src/cases/media.ts'
 import {covers,thumbModule} from '../scripts/cases/thumbnails.mjs'
 import {groups} from '../scripts/cases/catalog.mjs'
 
-test('17 guided investigations contain 68 independent prompts for 104 referenced fields',()=>{
+test('17 investigations contain 68 distinct observation points for 104 referenced fields',()=>{
   assert.deepEqual(Object.keys(workups),investigationRows.map(x=>x[0]))
   assert.equal(investigationRows.length,17)
   assert.equal(new Set(investigationRows.map(x=>x[1])).size,8)
-  const images=new Set(),questions=new Set(),papers=new Set()
+  const images=new Set(),foci=new Set(),papers=new Set()
   assert.ok(!isInvestigation('prototype')&&!isInvestigation('__proto__'))
   for(const [k,chapter,label,,keywords,pdb] of investigationRows){
     assert.ok(isInvestigation(k)&&findCase(k).title.includes(label))
@@ -45,11 +45,10 @@ test('17 guided investigations contain 68 independent prompts for 104 referenced
       assert.notEqual(pair[0],pair[1])
       assert.equal(connection(pair),connection(pair.toReversed()))
       assert.doesNotMatch(connection(pair),/^동일 검체 여부 미확인$/)
-      assert.equal(s.choices.length,3)
-      assert.equal(new Set(s.choices).size,3)
-      assert.ok(s.choices[s.answer]&&s.reason.length>=34,k+' '+s.label)
-      assert.ok(s.prompt.endsWith('?')&&!questions.has(s.prompt),s.prompt)
-      questions.add(s.prompt)
+      assert.ok(s.reason.length>=34,k+' '+s.label)
+      assert.ok(s.focus.length>4&&!s.focus.endsWith('?')&&!foci.has(s.focus),s.focus)
+      for(const field of ['choices','answer','prompt'])assert.equal(Object.hasOwn(s,field),false)
+      foci.add(s.focus)
       for(const f of pair){
         assert.equal(readouts[f].chapter,chapter)
         assert.ok(readouts[f].sample&&readouts[f].note.length>=28)
@@ -64,7 +63,7 @@ test('17 guided investigations contain 68 independent prompts for 104 referenced
     }
   }
   assert.equal(papers.size,12)
-  assert.equal(questions.size,68)
+  assert.equal(foci.size,68)
   assert.equal(images.size,104)
   assert.deepEqual(images,new Set(Object.keys(readouts)))
 })

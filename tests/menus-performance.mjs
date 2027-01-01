@@ -31,9 +31,9 @@ try{
   await page.addInitScript(()=>{
     let timer=0
     function check(){
-      if(document.querySelector('.sh-task,.sh-item,.rc-entry')){
+      if(document.querySelector('.sh-task,.sh-item,.rc-entry,.cp-table,.ix-book,.ha-grid,.su-pagebar,.dp-row')){
         window.initial=performance.now()
-        if(document.querySelector('.sh-item,.rc-entry'))window.loaded=window.initial
+        if(document.querySelector('.sh-item,.rc-entry,.cp-table,.ix-book,.ha-grid,.su-pagebar,.dp-row'))window.loaded=window.initial
         return
       }
       if(++timer<1800)requestAnimationFrame(check)
@@ -46,12 +46,14 @@ try{
     root=mode==='r'?baseline:process.env.TEST_ROOT||'dist'
     const find=name==='search'
     await cdp.send('Network.clearBrowserCache')
-    await page.goto(url+(name==='home'||find?'':'#start/'+name),{waitUntil:'domcontentloaded'})
+    const route=name==='home'||find?'':name==='atlas'||name.startsWith('anatomy/')?name:'start/'+name
+    await page.goto(url+(route?'#'+route:''),{waitUntil:'domcontentloaded'})
     await page.waitForFunction(()=>window.initial>0)
     if(find){
       await page.evaluate(async()=>{
         const input=document.querySelector('.sh-search input')
         const begin=performance.now()
+        window.searchStart=begin
         input.focus()
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'HER2')
         input.dispatchEvent(new Event('input',{bubbles:true}))
@@ -66,7 +68,8 @@ try{
       await document.fonts.ready
       const parts=performance.getEntriesByType('resource').filter(r=>/\/assets\/[^/]+\.(css|js)$/.test(r.name))
       const scripts=parts.map(f=>[f.name.split('/patho-slide/').at(-1),f.encodedBodySize])
-      return {scripts,ms:Math.round(window.loaded??window.initial),media:performance.getEntriesByType('resource').filter(r=>/\/wsi\/|\.vol$|\.wasm$/.test(r.name)).length}
+      const searchFiles=parts.filter(f=>f.startTime>=window.searchStart).length
+      return {scripts,searchFiles,ms:Math.round(window.loaded??window.initial),media:performance.getEntriesByType('resource').filter(r=>/\/wsi\/|\.vol$|\.wasm$/.test(r.name)).length}
     })
     let raw=0,gzip=0
     for(const [name,n] of result.scripts){
@@ -76,6 +79,11 @@ try{
       raw+=n;gzip+=gzipSync(file).length
     }
     const row={files:result.scripts.length,raw,gzip,ms:result.ms}
+    if(find){
+      row.searchFiles=result.searchFiles
+      // On HTTP/1.1 one focus event should fit in the first six slots.
+      if(mode==='b')assert.ok(row.searchFiles<=6,JSON.stringify(row))
+    }
     assert.equal(result.media,0)
     const key=name+' '+modeNames[mode]
     const log=records[key]??=[]

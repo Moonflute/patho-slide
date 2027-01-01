@@ -1,5 +1,6 @@
 // Model coordinates in 100 µm units. Y points toward the mucosal surface.
 export const W = 2.5, D = 2, H = 1.65
+export const fieldWidth = (zoom: number) => 820 / zoom
 export const base = -0.93
 export const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(x, hi))
 export type Cut = { angle: number; position: number; azimuth?: number }

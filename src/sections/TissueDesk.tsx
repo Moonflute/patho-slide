@@ -19,7 +19,7 @@ import './tissue.css'
 const Companion=lazy(()=>import('./Companion'))
 type Props={id:Tissue;start?:string;link:(s:string)=>void;go:(s:string)=>void}
 type Page='image'|'model'|'clinical'
-const tabs=[['image','2D 단면'],['model','3D 재구성'],['clinical','비교 학습']] as const
+const tabs=[['image','2D 단면'],['model','3D 재구성'],['clinical','표본 비교']] as const
 const limits=['표준','고대비','전체 0–255']
 const modes={
   lobule:'KRT8 신호 · 녹색으로 표시',tubule:'Z 간격 미확정 · XY만 측정 가능',acinus:'영상 간격 1.3 µm · 추정 분해능 1.64 µm'
@@ -158,7 +158,7 @@ function Workspace({id,link,go,start,cache,companion}:Props&{cache:Cache;compani
     <footer className="gb-foot">
       <FieldGuide name={study.short+' 조직'} lesson={trace?{...lesson,intro:aids[id].note}:lesson} {...{at,guide,blind,hide}}/>
       <aside>
-        <b>{study.short} 비교 학습 <span>별도 표본 · 위치 대응 없음</span></b>
+        <b>{study.short} 표본 비교 <span>별도 표본 · 위치 대응 없음</span></b>
         <div>
           <button onClick={()=>link(study.organ)}><Box/>해부</button>
           <button onClick={()=>go('slide/'+study.scan)}><Microscope/>H&amp;E</button>

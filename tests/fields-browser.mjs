@@ -92,7 +92,7 @@ try{
     assert.ok(range>70)
     await page.route('**/lesions/neutrophil.webp',r=>r.fulfill({status:200,body:'bad photograph',contentType:'image/webp'}))
     await jump('L-06')
-    await page.getByLabel('기초 실습 선택').waitFor()
+    await page.getByLabel('주제 선택').waitFor()
     await btn('단일')
     await page.getByText('사진을 열지 못했습니다.',{exact:false}).waitFor()
     assert.equal(await get('.photo-field>canvas[data-render]').count(),0,'do not substitute a diagram for clinical media')

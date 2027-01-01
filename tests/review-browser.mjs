@@ -37,8 +37,11 @@ const log=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]'),key)
 const active=()=>get('.ps-pane.current').getAttribute('data-slide')
 const fine=()=>wait('.ps-plate[data-quality=fine]')
 const menu=async()=>{
-  await page.getByRole('menuitem',{name:'학습',exact:true}).click()
-  await get('.ps-options button').filter({hasText:'복습 기록'}).click()
+  if(new URL(page.url()).hash==='#slide/practice')await page.waitForFunction(()=>location.hash!=='#slide/practice')
+  await jump('slide/practice')
+  await wait('.rv-answers:visible,.ps-trial-tools:visible')
+  if(!await button('복습 기록').isVisible())await btn('분류 선택')
+  await btn('복습 기록')
   await wait('.rv-book')
 }
 const width=(width,height=844)=>page.setViewportSize({width,height})

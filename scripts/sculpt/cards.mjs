@@ -2,7 +2,7 @@
 // atlas textures or loading a GL context for each item in the catalogue.
 import {localSite} from '../../tests/localSite.mjs'
 import {writeFileSync,readFileSync} from 'node:fs'
-import {modelList} from '../../src/atlasIndex.ts'
+import {modelList} from '../../src/atlasModels.ts'
 import {parsePlan} from '../../src/catalog.ts'
 const {page,url,close}=await localSite()
 const names=new Set()

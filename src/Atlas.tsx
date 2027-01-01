@@ -1,54 +1,60 @@
-import {hasSculpt as supported,SculptLink} from './SculptLink'
+import {hasSculpt as supported} from './SculptLink'
 import {guidance} from './atlasGuidance'
 import { lazy,Suspense,memo,useState } from 'react'
-import { Box,ChevronDown,Layers,LibraryBig,Lightbulb,Maximize,Minimize,Microscope,Shapes } from 'lucide-react'
+import { Box,ChevronDown,Layers,LibraryBig,Lightbulb,Maximize,Minimize,Microscope,Shapes,Slice } from 'lucide-react'
 import type { Camera,Cut,Stain } from './anatomy'
 import { isOrgan,organLabels,primary,regionChange,type TopicCode } from './atlasCatalog'
 import topics from '../PLAN.md?topics'
+import systems from '../PLAN.md?subjects-systems'
 import type { OrganView } from './slide'
 import { warmOrgan } from './useSlide'
-import {organs,organIndex} from './caseCatalog'
-import {descriptions} from './scanLibrary'
+import {organs} from './caseCatalog'
+import {scanKeys} from './studio/optics'
+import {pairedTopic} from './studio/pairing'
 import { CutControls } from './Controls'
 
-const Related=lazy(()=>import('./Related'))
+import {materialPath} from './materialPath'
+import {topicPath,unitKey} from './topicPath'
 const Sculpt=lazy(()=>import('./Sculpt'))
 const Block=lazy(()=>import('./AtlasBlock'))
-const items=topics.filter(t=>isOrgan(t.id)||['GI-01','GI-02'].includes(t.id))
-const groups=Array.from(new Set(items.map(t=>t.group)),group=>({group,items:items.filter(t=>t.group===group)}))
+const byId=new Map(topics.map(t=>[t.id,t]))
+const groups=systems.map(({title,topics})=>({group:title,items:topics.map(id=>byId.get(id)!)}))
+const items=groups.flatMap(group=>group.items)
 const menu=groups.map(({group,items})=><optgroup key={group} label={group}>
   {items.map(t=><option key={t.id} value={t.id}>{t.id} · {t.name}</option>)}
 </optgroup>)
 export const topicInfo=(code:TopicCode)=>items.find(t=>t.id===code)!
-const library=Object.values(descriptions)
-export const sourceKey=(code:TopicCode)=>primary.find(([id])=>id===code)?.[2]??
-  library.find(s=>s.topic===code&&s.group==='정상 참고')?.first
-export const OrganBar=memo(function OrganBar({active,subject,go,paired,togglePair,deck}:{active:string;subject:string;deck:boolean;go:(id:string)=>void;paired:boolean;togglePair:()=>void}){
-  const [anchor,setAnchor]=useState<HTMLElement|null>(null)
+const references=new Map<string,typeof scanKeys[number]>(primary.map(([id,,key])=>[id,key]))
+for(const key of scanKeys){
+  const id=pairedTopic(key)
+  if(!references.has(id))references.set(id,key)
+}
+export const sourceKey=(code:TopicCode)=>references.get(code)
+export const OrganBar=memo(function OrganBar({active,subject,go,paired,togglePair,deck,slide}:{active:string;subject:string;slide?:string;deck:boolean;go:(id:string)=>void;paired:boolean;togglePair:()=>void}){
   const hasScan=!deck&&isOrgan(active)&&sourceKey(active)
-  const main=organs[Math.max(0,organIndex(active))][0]
-  return <div className="organ-bar" role="group" aria-label="장기 탐색">
-    <label className="organ-select"><Layers/><span>장기별 실습</span><b>{items.length}</b><ChevronDown/>
-      <select aria-label="장기별 실습 선택" value={active} onChange={e=>go(e.target.value)}>
-        {menu}
-    </select></label>
-    <div className="organ-tabs">
-      {organs.map(([id,name])=><button key={id} aria-pressed={active===id||(id==='GI-01'&&active==='GI-02')}
-        onPointerEnter={()=>warmOrgan(id)} onFocus={()=>warmOrgan(id)} onPointerDown={()=>warmOrgan(id)}
-        onClick={()=>go((deck?'cases/':'')+id)}>{name}</button>)}
-    </div>
-    <button className="related-toggle" title="현재 주제와 연결되는 실제 표본과 3D 모델" aria-label="관련 자료"
-      aria-expanded={!!anchor} aria-haspopup="dialog" onClick={e=>setAnchor(e.currentTarget)}>
-      <LibraryBig/><span>관련 자료</span><ChevronDown/>
-    </button>
-    {anchor&&<Suspense fallback={<small role="status">자료 읽는 중…</small>}>
-      <Related topic={subject} anchor={anchor} close={()=>setAnchor(null)} go={go}/>
-    </Suspense>}
-    <SculptLink/>
-    <button className="compare-button case-entry" aria-pressed={deck} onClick={()=>go(deck?main:'cases/'+main)}>{deck?'실습 복귀':'병변 비교'}</button>
+  const unit=unitKey(subject)
+  const material=slide&&materialPath('slide/'+slide)
+  const main=unit&&organs.find(([id])=>unitKey(id)===unit)?.[0]
+  const siblings=unit?items.filter(t=>unitKey(t.id)===unit):[]
+  return <div className="organ-bar" role="group" aria-label="주제 탐색">
+    {deck?<label className="organ-select"><Layers/><span>병변 사진</span><b>{organs.length}</b><ChevronDown/>
+      <select aria-label="병변 사진 장기 선택" value={main} onChange={e=>go('cases/'+e.target.value)}>
+        {organs.map(([id,name])=><option key={id} value={id}>{name}</option>)}
+      </select></label>:siblings.length>0&&<label className="organ-select"><Layers/><span>{paired?'참고 모형':'장기별 조직'}</span><b>{items.length}</b><ChevronDown/>
+      <select aria-label="장기별 조직 선택" value={active} onChange={e=>go(e.target.value)}>{menu}</select></label>}
+    {!deck&&siblings.length>1&&<div className="organ-tabs" aria-label="같은 장기의 다른 주제">
+      {siblings.map(({id,name})=><button key={id} aria-pressed={active===id} title={name}
+        onPointerEnter={()=>warmOrgan(id)} onFocus={()=>warmOrgan(id)}
+        onClick={()=>go(id)}>{name}</button>)}
+    </div>}
+    {unit&&<button className="related-toggle" title="이 주제의 자료를 병리 사전에서 열기" aria-label="주제 자료"
+      onClick={()=>go(material||(deck?'start/topic/'+unit:topicPath(subject)))}><LibraryBig/><span>주제 자료</span></button>}
+    {!deck&&siblings.length>0&&<button className="related-toggle" aria-label="3D 절단" title="현재 시야와 절단면을 3D로 열기"
+      onClick={()=>go('cut/'+(active==='GI-02'?'GI-01':active))}><Slice/><span>3D 절단</span></button>}
+    {main&&<button className="compare-button case-entry" aria-pressed={deck} onClick={()=>go(deck?main:'cases/'+main)}>{deck?'모의 절편':'병변 사진 비교'}</button>}
     {hasScan?<button className="compare-button pair-open" onClick={togglePair} aria-pressed={paired}
       title="H&E 전장 슬라이드와 나란히 보기"><Microscope/>실제 표본</button>:
-      <small>{deck?'실제 사진 · 모의 절편':isOrgan(active)?'구조 관찰용 모형':active.startsWith('GI-')?'모의 절편 · 실제 표본 비교':'기초 실습'}</small>}
+      <small>{deck?'실제 사진 · 모의 절편':isOrgan(active)?'구조 관찰용 모형':active.startsWith('GI-')?'모의 절편 · 실제 표본 비교' : '구조 관찰'}</small>}
   </div>
 })
 

@@ -1,4 +1,4 @@
-.app {--organ-height:36px;grid-template-rows:var(--top) var(--organ-height) minmax(0,1fr) var(--footer)}
+.ps-area:not(.ps-shell) {--organ-height:36px;grid-template-rows:var(--top) var(--organ-height) minmax(0,1fr) var(--footer)}
 .organ-bar,.organ-tabs,.organ-select,.parts>div:first-child {display:flex;align-items:center}
 .organ-bar {height:var(--organ-height);border-bottom:1px solid var(--border);background:var(--surface);padding-right:17px;color:var(--secondary);gap:12px}
 .organ-select {cursor:pointer;width:var(--rail);position:relative;height:100%;border-right:1px solid var(--border);gap:9px;padding-inline:16px;font-size:13px;font-weight:650;color:var(--ink)}
@@ -97,9 +97,7 @@
 @media(max-width:510px){.optics .options button{padding-inline:4px}.optics .swatch{display:none}.optics .zoom-tools{gap:2px}.toolbar .optics button:not(.options button){min-width:24px}}
 @media(max-width:374px){.optics .options button{padding-inline:2px}.optics .zoom-tools>button{display:none}}
 
-.topbar nav .dictionary-key{color:var(--deep)}
 @media(max-width:1390px){.title .english{display:none}}
 @media(max-width:1190px){.topbar nav button[aria-label="관찰 기록"] span{display:none}}
 @media(max-width:735px){.topbar nav .primary span{display:none}.topbar nav button{padding-inline:6px}}
-@media(max-width:490px){.topbar .brand{font-size:0;gap:0}}
-@media(max-width:370px){.topbar nav button{min-width:25px;padding-inline:3px}.topbar .title{display:none}}
+@media(max-width:370px){.topbar nav button{min-width:25px;padding-inline:3px}}

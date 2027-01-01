@@ -67,3 +67,73 @@
   .sh-home .sh-filters select:has(+select),.sh-home .sh-filters select+select{flex:auto;max-width:48%}
   .sh-home .sh-filters .sh-hint{display:none}
 }
+
+.cp-info{padding:8px 13px;border-bottom:var(--faint);color:var(--dim);line-height:1.6;font-size:13px;word-break:keep-all}
+.cp-info summary{color:var(--hot);font-weight:590;cursor:pointer;width:fit-content}
+.cp-info b{color:var(--text);font-weight:640;margin-right:5px}
+.cp-info ul{margin:8px 0;padding:0 16px}
+.cp-info li+li{margin-top:5px}
+.cp-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px}
+.cp-table th{font-weight:640;text-align:left}
+.cp-table thead th{padding:9px 12px;background:var(--panel)}
+.cp-table thead th:first-child{width:9%}
+.cp-table thead th:nth-child(2){width:26%}
+.cp-table thead th:nth-child(3){width:39%}
+.cp-table thead small{display:block;font-weight:460;color:var(--dim);margin-top:2px;font-size:12px;word-break:keep-all}
+.cp-table td,.cp-table tbody th{border-top:var(--rule);padding:5px}
+.cp-table td,.cp-table th+th{border-left:var(--faint)}
+.cp-table tbody th{padding-left:8px;background:var(--panel)}
+.cp-table tbody th button{font-size:13.5px;font-weight:640;color:var(--hot);padding:5px;word-break:keep-all}
+.cp-table td>div{display:flex;align-items:center;flex-wrap:wrap}
+.cp-table button.cp-link{gap:5px;min-height:32px;text-align:left;font-size:13px;padding:4px 8px;word-break:keep-all;justify-content:flex-start;border-radius:2px}
+.cp-table button.cp-link:hover{text-decoration:underline;text-underline-offset:3px}
+.cp-table .lucide{width:12px;height:12px;color:var(--soft)}
+.cp-table .cp-thumb{display:flex;gap:1px;width:67px;height:36px;flex:none;margin-right:5px;background:var(--panel)}
+.cp-thumb img{object-fit:cover;min-width:0;width:50%;height:100%}
+.cp-thumb img:not([src]){visibility:hidden}
+.cp-empty{padding-left:8px;color:var(--soft)}
+.cp-title{display:none}
+@media(max-width:1000px){
+ .cp-table .cp-thumb{width:51px;height:30px}
+ .cp-table button.cp-link{padding:5px;font-size:12.5px}
+ .cp-table td,.cp-table tbody th{padding:4px}
+ .cp-table thead th{padding:7px}
+ .cp-table thead th:first-child{width:11%}
+ .cp-table thead th:nth-child(3){width:35%}
+}
+@media(max-width:720px){
+ .cp-table,.cp-table tbody,.cp-table tr,.cp-table tbody th{display:block}
+ .cp-table thead,.cp-table td[data-empty=true]{display:none}
+ .cp-table tbody th{background:var(--steel);padding:3px 6px}
+ .cp-table td{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:baseline;padding:3px 6px;border-left:0;border-top:var(--faint)}
+ .cp-table .cp-title{display:block;font-size:12px;color:var(--dim);font-weight:600;padding:8px 5px}
+ .cp-table td>div{min-width:0}
+ .cp-table .cp-link{max-width:100%;overflow-wrap:anywhere}
+ .cp-table .cp-thumb{align-self:center;flex-shrink:1;min-width:38px}
+ .cp-table tbody th button{min-height:32px}
+}
+
+
+.su-cross{border-bottom:var(--faint);background:var(--panel)}
+.su-cross button{color:var(--hot);font-size:13px;padding:8px 14px}
+.su-cross svg{width:14px;height:14px}
+
+/* One specimen catalogue for both the WSI viewer and section comparison. */
+.sh-home .sh-pair{font-size:12px;white-space:nowrap;color:var(--hot);gap:5px;padding:6px 8px;min-height:31px;border:var(--rule);background:var(--paper)}
+.sh-home .sh-pair:hover{background:var(--over)}
+.sh-home .sh-pair .lucide{width:15px;height:15px}
+.sh-home .sh-gallery[data-mode=slides] .sh-item{flex-direction:column}
+.sh-home .sh-gallery .sh-pair{border:0;border-top:var(--faint);min-height:33px;background:var(--panel)}
+@media(max-width:570px){
+  .sh-home .sh-results:not(.sh-gallery) .sh-pair{padding:5px 6px}
+  .sh-home .sh-results:not(.sh-gallery) .sh-pair svg{display:none}
+  .sh-results[data-mode=slides]:not(.sh-gallery) .sh-open{grid-template-columns:40px minmax(0,1fr);padding-inline:6px;gap:2px 9px}
+  .sh-results[data-mode=slides] .sh-open>.lucide{display:none}
+  .sh-results[data-mode=slides] .sh-star{width:34px}
+}
+.su-matches,.su-matches strong{display:flex;align-items:center}
+.su-matches{flex-wrap:wrap;margin:10px 0 15px;gap:5px}
+.su-matches strong{font-weight:610;font-size:13px;gap:6px;margin-right:6px}
+.su-matches .lucide{width:15px;height:15px;flex-shrink:0}
+.su-matches button{padding:5px 9px;border:var(--rule);background:var(--paper);font-size:12.5px;min-height:31px;gap:4px;border-radius:2px;color:var(--hot)}
+.su-matches button .lucide{height:12px;width:12px;color:var(--soft)}

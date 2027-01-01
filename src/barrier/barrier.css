@@ -79,7 +79,8 @@
   .gb-sub {gap:3px}
 }
 @media(max-width:760px) and (orientation:portrait),(max-width:705px) {
-  .gb-work {grid-template-rows:auto minmax(0,1fr) auto auto 39px}
+  .gb-work {overflow:auto;grid-template-rows:auto minmax(232px,1fr) auto auto 39px}
+  .gb-tabs {position:sticky;bottom:0;background:var(--panel);z-index:1}
   .gb-head {display:grid;grid-template-columns:minmax(0,1fr) auto auto;padding:5px 7px 6px;gap:4px}
   .gb-head>div:first-child {flex-direction:row;gap:9px;align-items:baseline}
   .gb-head h3 {font-size:14px}
@@ -87,7 +88,7 @@
   .gb-head nav button {flex:auto;padding:0 4px;height:31px;font-size:12px}
   .gb-head nav small {font-size:11px}
   .gb-head .gb-gap {display:none}
-  .gb-work:has(.gb-mobile-depth) {grid-template-rows:auto minmax(0,1fr) 36px auto auto 39px}
+  .gb-work:has(.gb-mobile-depth) {grid-template-rows:auto minmax(232px,1fr) 36px auto auto 39px}
   .gb-mobile-depth {display:flex}
   .gb-mobile-depth output {min-width:65px;text-align:right}
   .gb-tabs {display:flex;border-top:1px solid var(--heavy);align-items:center;padding:4px 6px;gap:5px}
@@ -118,7 +119,6 @@
   .gb-work {overflow:auto;grid-template-rows:auto minmax(245px,1fr) auto auto}
   .gb-work:has(.gb-mobile-depth) {grid-template-rows:auto minmax(245px,1fr) 36px auto auto auto}
   .gb-foot {height:auto;min-height:114px;max-height:none}
-  .gb-tabs {position:sticky;bottom:0;background:var(--panel)}
   .gb-head>div:first-child {display:none}
   .gb-head {display:flex}
   .gb-head nav {flex:1}

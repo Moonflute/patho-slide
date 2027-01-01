@@ -2,7 +2,7 @@ import type {Mode} from './index.ts'
 import {rotationTitle} from '../crypt/directory.ts'
 import {tissueTitle} from '../sections/directory.ts'
 
-export const interpretation='검사 판독',structure='분자 3D',retry='다시 풀기'
+export const interpretation='검사 판독',structure='분자 3D'
 export const lesions='병변 전체',starred='즐겨찾기'
 export const reference='정상 참고'
 export const imaging='실제 영상·단면',simulated='모의 절단',precision='정밀 모형'
@@ -18,8 +18,7 @@ export const groups:Record<Mode,string[]>={
   models:['장기 해부',imaging,precision,simulated,'혈액도말','조직 도해'],
   stain:[organStudy,singleStain,followUp],
   hem:['말초혈액',marrowCase,marrowFeature],
-  mol:[interpretation,structure,retry],
-  practice:[]
+  mol:[interpretation,structure],
 }
 export const routes:Partial<Record<Mode,Record<string,string>>>={
   models:{measured:imaging,gross:'장기 해부',virtual:simulated,fine:precision,diagrams:'조직 도해',blood:'혈액도말'},
@@ -44,9 +43,8 @@ export const hints:Record<string,string>={
   '혈액도말':'도말 사진에서 관찰한 모양과 그 윤곽을 참고한 모형을 비교하세요.',
   [readPair]:'왼쪽은 정상 참고, 오른쪽은 병변입니다. 두 표본의 같은 폭을 비교하세요.',
   [compare]:'두 시야에서 근거를 직접 표시하고 관찰 예시와 대조하세요.',
-  [interpretation]:'사진을 비교해 답을 고르면 해설과 다음 검사를 볼 수 있습니다.',
+  [interpretation]:'검체별 소견과 해석, 다음 검사의 근거를 대조합니다.',
   [structure]:'분자를 회전하고 결합 부위와 기전을 확인하세요.',
-  [retry]:'물음표가 표시된 단계를 다시 풀어 보세요.',
   '말초혈액':'세포별 사진 40장과 회전 모형을 비교하세요.',
   [marrowCase]:'증례의 여러 시야를 살펴보세요. 사진 한 장으로 진단을 정할 수 없습니다.',
   [marrowFeature]:'세포 형태, 성숙도, 인공물과 판독이 갈린 예시를 비교하세요.',

@@ -123,7 +123,7 @@ export function Guide({at,select,visit,close,go,visible}:GuideProps){
       <button className="bf-link" onClick={()=>visit(info.compare)}><ArrowUpRight/>비교 · {cases[fields[info.compare].group].abbr}</button>
       <button className="bf-link" onClick={()=>go('atlas/hem/'+keys[field.group])}><ArrowUpRight/>사전 · {info.abbr}</button>
       {field.group<=1&&<button className="bf-link" onClick={()=>go('atlas/mol/2HYY/pathway/1/variant')}><Dna/>BCR::ABL1 융합 기전</button>}
-      <button className="bf-link" onClick={()=>go('HEM-03')}><ArrowUpRight/>골수 조직 단면 실습</button>
+      <button className="bf-link" onClick={()=>go('HEM-03')}><ArrowUpRight/>골수 조직 단면</button>
       <h4>원자료와 분류 참고 문헌</h4>
       {references.map(([text,doi])=><a key={doi} href={'https://doi.org/'+doi} target="_blank" rel="noreferrer">{text}<ExternalLink/></a>)}
     </article>:<article>

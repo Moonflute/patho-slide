@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {ArrowUpRight,Box,ChevronLeft,ChevronRight,Dna,ExternalLink,GraduationCap,Microscope} from 'lucide-react'
+import {ArrowUpRight,Box,ChevronLeft,ChevronRight,Dna,ExternalLink,Microscope} from 'lucide-react'
 import {directory,families} from '../blood/directory'
 import {notes} from '../blood/notes'
 import {cell,imagePath} from '../blood/study'
@@ -46,7 +46,6 @@ function Peripheral({kind,jump,go}:{kind:Family}&Props){
     <div className="rb-buttons">
       <button onClick={()=>jump('pbc-'+pair)}>{directory[pair].ko}<ChevronRight/></button>
       <button onClick={()=>go(path+'1/vs/'+pair+'/1')}>두 사진 나란히</button>
-      <button onClick={()=>go('blood/practice')}><GraduationCap/>말초혈액 연습</button>
     </div>
     <Credit blood/>
   </>
@@ -97,7 +96,7 @@ export default function Hematology(props:Props){
           <button onClick={()=>go('atlas/mol/2HYY/pathway/1/variant')}><Dna/>BCR::ABL1 기전</button>
           <button onClick={()=>go('atlas/mol/2HYY/compare/2')}>ABL1 구조 비교</button>
         </>}
-        <button onClick={()=>go('HEM-03')}>골수 조직 실습</button>
+        <button onClick={()=>go('HEM-03')}>골수 조직</button>
       </div>
       <Credit/>
     </>
@@ -113,7 +112,6 @@ export default function Hematology(props:Props){
     <div className="rb-buttons">
       <button onClick={()=>go('marrow/'+sample.id)}><Microscope/>원본 시야·판독 기록</button>
       {partner&&<button onClick={()=>jump('pbc-'+partner)}>말초혈액 · {directory[partner].ko}<ChevronRight/></button>}
-      <button onClick={()=>go('marrow/practice')}><GraduationCap/>골수 분류 연습</button>
     </div>
     <Credit/>
   </>

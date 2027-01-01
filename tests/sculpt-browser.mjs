@@ -126,7 +126,8 @@ try{
     await page.locator('.model canvas[data-backend="volume"]').waitFor()
     await page.setViewportSize({width:1360,height:840})
     await page.keyboard.press('Escape')
-    await page.getByLabel('정밀 해부 바로가기').selectOption('model/CNS-02')
+    await page.getByLabel('장기별 조직 선택').selectOption('CNS-02')
+    await click('정밀 해부')
     await fine('CNS-02')
     await page.getByRole('link',{name:'교육용 재구성 · 출처'}).waitFor()
   }

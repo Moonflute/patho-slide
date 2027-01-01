@@ -1,21 +1,28 @@
+import Missing from '../Missing'
 import {createRef,useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
-import {ArrowDownToLine,ChevronDown,Crosshair,Expand,FileImage,GraduationCap,Link2,Link2Off,Map as MapIcon,PanelLeft,Plus,Star,X} from 'lucide-react'
-import {scanNotes,pairFor,scans,type ScanKey} from '../wsi'
+import {Crosshair,Expand,FileImage,GraduationCap,Link2,Link2Off,Map as MapIcon,Plus,Star,X} from 'lucide-react'
+import {pairFor,type ScanKey} from '../wsi'
 import {clamp} from '../anatomy'
-import {alternative,at,begin,constrain,fields,fit,hashPose,isScan,linked,panBy,poseHash,powerText,powers,scanKeys,scanNumber,scanTopic,slideName,stainFor,type Position,type SlidePose} from './optics'
+import {alternative,begin,constrain,fields,fit,hashPose,isScan,linked,panBy,poseHash,powerText,powers,scanNumber,slideName,stainFor,type Position,type SlidePose} from './optics'
 import {center,change,colors,download,empty,inkTypes,isMarks,validViews,type SavedView,read,redo,save,toCSV,toolName,undo,type History,type Mark,type Tool} from './marks'
 import Stage,{original,peer,type Adjustment,type Pane,type StageRef} from './Stage'
+import {pairedTopic} from './pairing'
 import Dock,{organName,readingFor,type DockTab} from './Dock'
 import {Display,Files,Guide,Help} from './Panels'
 import Toolbar,{menuIcons as I,Menubar,toolItems,type Menu} from './Toolbar'
-import {recalled,chooseTrial,isLog,opening,reviewKey,type Card,type Trial,type Track} from './review'
+import type {Card,Trial,Track} from './review'
 import {loadView} from '../loadView'
 import './studio.css'
 
-const Review=loadView(()=>import('./Review'))
-if(location.hash==='#slide/practice')Review.prepare()
+// Old practice links are still usable, but opening a normal slide should
+// not download the grading rules or read the old review ledger.
+const ArchiveViewer=loadView<Props>(async()=>{
+  const legacy=await import('./Review')
+  return {default:props=><Viewer {...props} legacy={legacy}/>}
+})
+if(location.hash==='#slide/practice')ArchiveViewer.prepare()
 
-type Props={route:{view:string;recall?:ScanKey|'fresh'};dark:boolean;toggle:()=>void;go:(s:string)=>void;library:()=>void;book:(s:string)=>void;covered:boolean}
+type Props={route:{view:string;recall?:ScanKey|'fresh'};dark:boolean;toggle:()=>void;go:(s:string)=>void;book:(s:string)=>void;covered:boolean}
 type State={views:SlidePose[];active:Pane;lock:boolean}
 const initial=(route:string):State=>{
   const [a,b]=route.split('~')
@@ -66,11 +73,18 @@ function useDeferredSave(key:string,value:unknown,failed:()=>void){
   },[key])
 }
 
-export default function Studio({route,dark,toggle,go,library,book,covered}:Props){
-  const [log,archive]=useState(()=>read(reviewKey,[],isLog))
+export default function Studio(props:Props){
+  const {view}=props.route
+  if(view==='practice')return <ArchiveViewer {...props}/>
+  if(!view.split('~').every(part=>isScan(part.split('/')[0])))return <Missing list="start/slides" label="표본 목록"/>
+  return <Viewer {...props}/>
+}
+function Viewer({route,dark,toggle,go,book,covered,legacy}:Props & {legacy?:typeof import('./Review')}){
+  const Review=legacy?.default
+  const [log,archive]=useState<Card[]>(()=>legacy?read(legacy.reviewKey,[],legacy.isLog):[])
   const [temporary,volatile]=useState(false)
-  const [trial,ask]=useState(()=>route.view==='practice'?recalled(log,route.recall):undefined)
-  const [{views,active,lock},set]=useState<State>(()=>trial?{views:[opening(trial)],active:0,lock:true}:initial(route.view))
+  const [trial,ask]=useState(()=>legacy?.recalled(log,route.recall))
+  const [{views,active,lock},set]=useState<State>(()=>trial&&legacy?{views:[legacy.opening(trial)],active:0,lock:true}:initial(route.view))
   const [size,setSize]=useState(()=>read('width',281,(v):v is number=>typeof v==='number'&&v>=240&&v<=430))
   const [target,setTarget]=useState(trial?.point??0)
   const [sidebar,side]=useState(!trial&&!compact()),[inspector,inspect]=useState(!!trial&&!compact())
@@ -99,7 +113,7 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
   useLayoutEffect(()=>{
     if(initialRoute.current===route)return
     initialRoute.current=route
-    if(route.view==='practice'){quiz();return}
+    if(legacy){practice('auto');return}
     show(null)
     const n=initial(route.view);set(n);mask(false);inspect(false)
     openTabs(old=>n.views.reduce((prev,v)=>remember(prev,v.key),old))
@@ -236,21 +250,22 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
   }
   function updateLog(rows:Card[]){
     archive(rows)
-    volatile(!save(reviewKey,rows))
+    if(legacy)volatile(!save(legacy.reviewKey,rows))
   }
   function launch(next:Trial){
+    if(!legacy)return
     ask(next);setTarget(next.point);select('');showLink('');notify('')
     mask(true);inspect(!compact());side(false);setTool('pan');show(null)
-    set({views:[opening(next)],active:0,lock:true})
+    set({views:[legacy.opening(next)],active:0,lock:true})
     openTabs(old=>remember(old,next.key))
     historyReplace('#slide/practice')
   }
   function practice(track:Track,skip=true){
-    const item=chooseTrial(log,skip?key:undefined,track)
+    if(!legacy)return
+    const item=legacy.chooseTrial(log,skip?key:undefined,track)
     if(item)launch(item)
     else ledger()
   }
-  function quiz(){practice('auto')}
   function blocked(){
     notify('표본명과 해설을 확인한 뒤 사용할 수 있습니다.')
   }
@@ -322,8 +337,8 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
     }catch{notify('지원하는 Patho Slide 주석 파일인지 확인하세요.')}
     finally{if(importer.current)importer.current.value=''}
   }
-  const topic=scanTopic(key)
-  const files=()=>showFiles(),lab=()=>masked?blocked():go(topic),help=()=>show('help'),display=()=>show(modal==='display'?null:'display')
+  const topic=pairedTopic(key)
+  const files=()=>showFiles(),lab=()=>masked?blocked():go('cut/'+topic),help=()=>show('help'),display=()=>show(modal==='display'?null:'display')
   const capture=()=>masked?blocked():stages[active].current?.export(),toggleDock=()=>sidebar?side(false):revealDock(tab)
   const labelsToggle=()=>labels(!visible)
   const menus:Menu[]=[
@@ -346,9 +361,11 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
       ...toolItems.slice(4).map(([t,icon,hotkey])=>[toolName[t],()=>markTool(t),icon,hotkey,tool===t] as Menu[1][number]),null,
       ['실행 취소',back,I.Undo2,'Ctrl Z',undefined,!history.past.length],['다시 실행',forward,I.Redo2,'Ctrl Y',undefined,!history.future.length],['선택 주석 삭제',()=>remove(selected),I.Trash2,'Del',undefined,!selected]
     ]],
-    ['학습',[
-      ['판독 가이드',showGuide,I.PanelRight,'',inspector],['표본 분류 연습',quiz,I.Microscope],['복습 기록',ledger,I.BookOpenText],['병리 사전',()=>book('read'),I.BookOpenText,'D'],['학습 목록',library,I.BookOpen],null,
-      ['장기 해부 아틀라스',()=>go('anatomy/list'),I.Box],['세포 전자현미경',()=>go('anatomy/cell/33'),I.Microscope],['사구체 여과장벽 · 생쥐 EM',()=>go('anatomy/barrier'),I.Microscope],['연속 절편 · 광학현미경',()=>go('anatomy/series/'+(topic==='HPB-06'?'pancreas':'colon')),I.Microscope],['연속 단면 · CT',()=>go('anatomy/volume/chest'),I.Scan],['절단면 실습',lab,I.Box],['3D 모델 목록',()=>book('models/'+topic),I.Box],['장기별 염색 비교',()=>book('stain/mmr'),I.FlaskConical],['실제 염색 비교',()=>go('panel'),I.FlaskConical],['말초혈액 · 사진과 3D',()=>go('blood'),I.Microscope],['골수도말 · 백혈병',()=>go('marrow'),I.Microscope],['혈액·골수 사전',()=>book('hem'),I.BookOpenText],['염색·검사',()=>book('stain'),I.FlaskConical],['분자기전',()=>book('mol'),I.Dna]
+    ['관련 자료',[
+      ['현재 장기 자료',()=>masked?blocked():go('start/topic/'+pairFor(key).first),I.BookOpenText],
+      ['판독 가이드',showGuide,I.PanelRight,'',inspector],['병리 사전',()=>book(''),I.BookOpenText,'D'],null,
+      ['3D 조직 절단',lab,I.Box],readingFor(key)?['소견·증례 비교',()=>go('start/pairs/'+pairFor(key).first),I.Microscope]:null,
+      ['염색·검사',()=>go('start/stain'),I.FlaskConical],['분자병리',()=>go('start/mol'),I.Dna]
     ]],
     ['도움말',[
       ['사용 가이드',help,I.CircleHelp,'?'],['현재 표본 출처',()=>window.open(pairFor(key).link,'_blank','noopener,noreferrer'),I.ArrowUpRight],
@@ -374,7 +391,7 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
       if(k==='delete'&&selected)remove(selected)
       else if(k==='o')files()
       else if(k==='g')spot()
-      else if(k==='d')book('read')
+      else if(k==='d')book('')
       else if(k==='b')compare()
       else if(k==='l')sync()
       else if(k==='m')overview(!map)
@@ -401,7 +418,7 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
     go,book,anatomy:(id:string)=>go('anatomy/'+id)}
   const currentTabs=masked?[key]:tabs
   return <div className={'ps-desktop'+(dark?' dark':'')+(full?' ps-full':'')+(sidebar?' ps-sidebar':'')+(inspector?' ps-guide-open':'')} style={{'--desk-rail':size+'px'} as CSSProperties}>
-    <Menubar items={menus} dark={dark} toggle={toggle} openBook={book} library={library} screen={screen} full={full} files={files} lab={lab} blood={()=>go('blood')} help={help}/>
+    <Menubar items={menus} screen={screen} full={full} files={files} lab={lab} blood={()=>go('blood')} help={help}/>
     <Toolbar pan={sidebar} toggle={toggleDock} view={view} tool={tool} set={markTool} ink={ink}
       color={s=>{setInk(s);const m=marks.find(m=>m.id===selected);if(m&&tool==='select')commit({...m,stroke:s})}} marks={visible} labels={labelsToggle}
       undo={!masked&&history.past.length?back:undefined} redo={!masked&&history.future.length?forward:undefined}
@@ -460,9 +477,9 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
         {linkText&&<div className="ps-link"><span>시야 링크</span><input aria-label="시야 링크" readOnly value={linkText} onFocus={e=>e.currentTarget.select()} autoFocus/><button title="닫기" onClick={()=>showLink('')}><X/></button></div>}
         {message&&<div className="ps-notice" role="status">{message}</div>}
       </div>
-      {masked&&trial?<Review key={key} trial={trial} view={view} log={log} temporary={temporary} update={updateLog} hidden={!inspector}
+      {Review&&masked&&trial?<Review key={key} trial={trial} view={view} log={log} temporary={temporary} update={updateLog} hidden={!inspector}
         focus={target} visit={visit} close={()=>inspect(false)} ledger={ledger} next={()=>practice(trial.track)} reveal={()=>{mask(false);openTabs(old=>remember(old,key))}}/>:
-        inspector&&<Guide key={key} id={key} ledger={ledger} start={quiz} close={()=>inspect(false)} book={book}/>}
+        inspector&&<Guide key={key} id={key} close={()=>inspect(false)} book={book}/>}
     </div>
     <div className="ps-status">
       <span className="ps-id"><FileImage/>{masked?'판독 연습':'PS-'+scanNumber(key)+'　'+organName(key)+' / '+stainFor(key)}</span>
@@ -473,7 +490,7 @@ export default function Studio({route,dark,toggle,go,library,book,covered}:Props
       <span><GraduationCap/>교육용 · 진단 사용 불가</span>
     </div>
     {modal==='files'&&<Files {...fileProps} close={close}/>}
-    {modal==='review'&&<Review log={log} update={updateLog} temporary={temporary} close={close}
+    {Review&&modal==='review'&&<Review log={log} update={updateLog} temporary={temporary} close={close}
       study={track=>practice(track,false)} open={v=>{
         close();mask(false);setTool('pan');inspect(false)
         if(compact())side(false)

@@ -22,7 +22,7 @@ export function SculptLink({name}:{name?:string}){
       <optgroup label="아틀라스">
         <option value="anatomy/list">장기 해부</option>
         <option value="anatomy/units">조직 단위 도해</option>
-        <option value="anatomy/cell/33">세포 전자현미경</option>
+        <option value="anatomy/cells">세포 전자현미경</option>
         <option value="anatomy/series/colon">대장 연속 절편</option>
         <option value="anatomy/series/pancreas">췌장 연속 절편</option>
         <option value="anatomy/volume/chest">흉부 CT</option>

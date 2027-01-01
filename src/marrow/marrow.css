@@ -1,4 +1,4 @@
-dialog.bf-reader.mr-reader[open]{--families:clamp(214px,18vw,277px);--guide:clamp(265px,22vw,365px)}
+main.bf-reader.mr-reader{--families:clamp(214px,18vw,277px);--guide:clamp(265px,22vw,365px)}
 .mr-reader .bf-extra output{font-size:12px;color:var(--dim);min-width:45px;text-align:center}
 .mr-reader .bf-extra i{width:1px;background:var(--hairline);height:18px;margin-inline:5px}
 .mr-reader .bf-head{padding:0 6px;gap:2px;min-height:34px}
@@ -89,7 +89,7 @@ dialog.bf-reader.mr-reader[open]{--families:clamp(214px,18vw,277px);--guide:clam
   .mr-view .bf-caption>span{display:none}
 }
 @media(max-width:1100px){
-  dialog.bf-reader.mr-reader[open]{--families:202px;--guide:245px}
+  main.bf-reader.mr-reader{--families:202px;--guide:245px}
   .mr-list>div>button{font-size:12px;gap:5px}
 }
 @media(max-width:995px){

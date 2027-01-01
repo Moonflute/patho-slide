@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useReducer,useRef,useState} from 'react'
-import {ArrowRight,Check,ChevronLeft,ChevronRight,ClipboardCheck,Columns2,Microscope,Pause,Play,Rotate3D,ScanLine,X} from 'lucide-react'
-import {cryptFor,crypts,still,type CryptId} from './directory'
+import {ArrowRight,ChevronLeft,ChevronRight,Columns2,Microscope,Pause,Play,Rotate3D,ScanLine} from 'lucide-react'
+import {cryptFor,crypts,cryptTopic,still,type CryptId} from './directory'
 import {fieldNote,lessons,type Field} from './observations'
 import {crop,hasPair,pairMode,parse,subfield,turn,viewPath,wrap} from './view'
 import {photoImage} from '../imageRequest'
@@ -88,30 +88,6 @@ function Photo({id,field,site,setSite,large,expand,paired=false}:{
   </>
 }
 
-function Quiz({id,close}:{id:CryptId;close:()=>void}){
-  const [choice,answer]=useState<number>()
-  const {options,question,correct,feedback}=lessons[id]
-  const ref=useRef<HTMLButtonElement>(null)
-  useLayoutEffect(()=>{
-    const el=ref.current
-    if(!el)return
-    el.focus({preventScroll:true})
-    el.closest('.cr-quiz')?.scrollIntoView({block:'nearest'})
-  },[])
-  useLayoutEffect(()=>{
-    if(choice!==undefined)ref.current?.closest('.cr-quiz')?.querySelector('p')?.scrollIntoView({block:'nearest'})
-  },[choice])
-  return <section className="cr-quiz" aria-label="관찰 확인 문항">
-    <div><strong>{question}</strong><button ref={ref} onClick={close} aria-label="관찰 문제 닫기"><X/></button></div>
-    <div className="cr-answer">
-      {options.map((option,i)=><button key={option} aria-pressed={choice===i} onClick={()=>answer(i)}>
-        {i+1}. {option}
-      </button>)}
-    </div>
-    {choice!==undefined&&<p role="status"><b>{choice===correct?'맞습니다. ':'다시 살펴보세요. '}</b>{feedback}</p>}
-  </section>
-}
-
 export default function CryptDesk({id,start,link,go}:Props){
   const {fields,probe,title}=lessons[id]
   const first=parse(id,start)
@@ -122,9 +98,7 @@ export default function CryptDesk({id,start,link,go}:Props){
   const [view,choose]=useState(first.view)
   const [playing,play]=useState(false)
   const [large,enlarge]=useState<Large>()
-  const [quiz,question]=useState(false)
   const root=useRef<HTMLDivElement>(null)
-  const check=useRef<HTMLButtonElement>(null)
   const simple=cryptFor(id)
   function pick(f:Field){
     if(f===field)return
@@ -142,11 +116,6 @@ export default function CryptDesk({id,start,link,go}:Props){
     else if(field.key==='he'||field.key==='pas')setSite(pairedSite)
     pair(!paired)
     root.current?.querySelector('.cr-main')?.scrollTo(0,0)
-  }
-  function toggle(){
-    play(false)
-    question(v=>!v)
-    if(quiz)check.current?.focus()
   }
   useEffect(()=>{
     if(playing)return
@@ -173,25 +142,16 @@ export default function CryptDesk({id,start,link,go}:Props){
     return ()=>{cancelAnimationFrame(handle);document.removeEventListener('visibilitychange',stop)}
   },[playing])
   useEffect(()=>{
-    const el=root.current?.closest('dialog')
-    if(!el||(!quiz&&!large))return
-    function restore(e:Event){
-      if(e instanceof KeyboardEvent&&(e.key!=='Escape'||e.isComposing))return
-      if(!e.cancelable)return
+    if(!large)return
+    function restore(e:KeyboardEvent){
+      if(e.key!=='Escape'||e.isComposing)return
       e.preventDefault()
       e.stopPropagation()
-      if(quiz){question(false);check.current?.focus()}
-      else enlarge(undefined)
+      enlarge(undefined)
     }
-    // Native cancel may become non-cancelable after repeated dismissals.
-    // Handle the key while the quiz or a single pane is still visible.
-    el.addEventListener('keydown',restore,true)
-    el.addEventListener('cancel',restore,true)
-    return ()=>{
-      el.removeEventListener('keydown',restore,true)
-      el.removeEventListener('cancel',restore,true)
-    }
-  },[quiz,large])
+    document.addEventListener('keydown',restore,true)
+    return ()=>document.removeEventListener('keydown',restore,true)
+  },[large])
 
   return <div className="cr-desk" data-large={large} data-paired={paired} data-type={id} ref={root}>
     <div role="navigation" className="cr-list" aria-label="대장샘 소견 선택">
@@ -203,10 +163,10 @@ export default function CryptDesk({id,start,link,go}:Props){
         <span>{c.en}</span></span>
       </button>)}
       <div className="cr-related">
-        <h3>대장 관련 실습</h3>
+        <h3>관련 자료</h3>
         <button onClick={()=>go('slide/mucosa')}><Microscope/>정상 전장 표본<ArrowRight/></button>
         <button onClick={()=>link('series/colon')}><ScanLine/>연속 절편<ArrowRight/></button>
-        <button onClick={()=>go('GI-01')}><Rotate3D/>모의 절단<ArrowRight/></button>
+        <button onClick={()=>go('cut/'+cryptTopic(id))}><Rotate3D/>모의 절단<ArrowRight/></button>
       </div>
     </div>
     <div className="cr-main">
@@ -216,7 +176,6 @@ export default function CryptDesk({id,start,link,go}:Props){
           {hasPair(id)&&<button aria-pressed={paired} onClick={compare} title={paired?'회전 영상으로 돌아가기':'인접 조직의 H&E와 PAS를 나란히 보기'}>
             {paired?<><Rotate3D/>3D로 복귀</>:<><Columns2/>염색 비교</>}
           </button>}
-          <button ref={check} aria-pressed={quiz} onClick={toggle}><ClipboardCheck/>관찰 확인</button>
         </div>
       </div>
       <div className="cr-compare">
@@ -236,11 +195,10 @@ export default function CryptDesk({id,start,link,go}:Props){
         </section>
         </>}
       </div>
-      {quiz&&<Quiz id={id} close={toggle}/>}
       <div className="cr-more">
         <button onClick={()=>go('slide/mucosa')}>정상 전장 표본<ArrowRight/></button>
         <button onClick={()=>link('series/colon')}>연속 절편<ArrowRight/></button>
-        <button onClick={()=>go('GI-01')}>모의 절단<ArrowRight/></button>
+        <button onClick={()=>go('cut/'+cryptTopic(id))}>모의 절단<ArrowRight/></button>
       </div>
     </div>
   </div>

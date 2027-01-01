@@ -15,8 +15,7 @@ export function useTour(){
 }
 const Bar=loadView(()=>import('./StepBar'),<div className="tg-loading" role="status">실습 안내를 여는 중…</div>)
 export const prepareBar=Bar.prepare
-// A modal viewer makes the rest of the app inert. Put its controls inside
-// that dialog, while the two full-page workspaces share one slot in App.
+// Archived guide links share one slot in the common page shell.
 export function StepSlot(){
   const {ticket}=useTour()
   return ticket?<Bar key={ticket.id+ticket.at} ticket={ticket}/>:null

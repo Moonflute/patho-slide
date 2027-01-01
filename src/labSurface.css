@@ -1,0 +1,158 @@
+/* Only the simulated section viewer needs the specimen controls. */
+.topbar {background:var(--panel);color:var(--text);gap:15px;padding:0 10px;min-width:0;border-bottom:1px solid var(--hairline)}
+.title {gap:9px;min-width:0;}
+.code {font-size:11px;line-height:20px;border:1px solid var(--hairline);border-radius:2px;padding:0 5px;color:var(--dim);background:var(--paper);font-weight:580;white-space:nowrap}
+.english {font-size:12px;color:var(--dim);letter-spacing:0;white-space:nowrap}
+:where(.ps-area:not(.ps-shell))>main {display:grid; grid-template-columns:var(--rail) minmax(0,1fr)}
+.icon-button {border-radius:2px; width:30px; height:30px; color:var(--secondary); flex:none}
+.icon-button:hover,.sync:hover,.motion:hover,.toolbar button:not(:disabled):hover,.view-tools button:not(:disabled):hover {
+  background:var(--tint); color:var(--accent)
+}
+.sidebar {
+  display:flex; flex-direction:column; overflow:auto; min-width:0; background:var(--surface);
+  border-right:1px solid var(--border); scrollbar-width:thin; scrollbar-color:var(--track) transparent
+}
+.sidebar>section {flex-shrink:0}
+@media(max-width:800px),(max-height:590px) {
+  .sidebar.cell-lesson>.dock {order:-2}
+}
+.section-head {height:var(--head); padding:0 15px; gap:6px}
+.section-head h2 {margin-right:auto}
+.section-head h2 small {font-size:11px; padding:2px 6px; border-radius:2px; background:var(--bg); color:var(--secondary); font-weight:650}
+.case-bar {border-bottom:1px solid var(--border)}
+.compare-button,.sync,.compare-presets button {font-size:12px; font-weight:650; gap:5px; height:28px; border:1px solid var(--border); color:var(--body); border-radius:2px; padding:0 8px}
+.compare-button:hover,.compare-button[aria-pressed=true],.compare-presets button:hover {color:var(--accent); border-color:var(--edge); background:var(--selected)}
+.compare-button svg,.sync svg,.view-tools svg {width:15px; height:15px}
+.case-tabs {padding:0 0 8px}
+.case-tabs button {
+  height:clamp(54px,7vh,70px); justify-content:flex-start; width:100%; padding:0 15px; gap:12px; text-align:left;
+  border-left:3px solid transparent; color:var(--body)
+}
+.case-tabs img {width:clamp(56px,7.65vh,72px); height:auto; border-radius:2px; background:#f9eff2; border:1px solid #0001}
+.case-tabs b {font-size:14px; font-weight:630; letter-spacing:-.02em; white-space:nowrap}
+.case-tabs small {display:block; font-size:11.5px; margin-top:3px; letter-spacing:-.01em; color:var(--secondary)}
+.case-tabs button:hover {background:var(--bg)}
+.case-tabs button[aria-pressed=true] {background:var(--selected); border-color:var(--edge); color:var(--accent)}
+.case-tabs svg {margin-left:auto; stroke-width:2.5}
+.dock {display:flex; flex-direction:column; background:var(--surface)}
+.dock .section-head {padding-right:10px; flex:none}
+.sync {color:var(--accent); background:var(--tint); border:0}
+.sync[aria-pressed=false] {background:#fff1d3; color:#8a4710}
+/* Tip text changes with the selected stain. Keep the WebGL surface stable. */
+.dock:not(.expanded) .model-stage {height:clamp(238px,32dvh,355px)}
+.dock.expanded .model-stage {flex:1}
+.model-stage {position:relative; min-height:178px; background:var(--bg); isolation:isolate}
+.viewport {position:relative; overflow:hidden; min-height:0; min-width:0; isolation:isolate}
+.viewport>canvas {display:block; position:absolute; inset:0; width:100%; height:100%; cursor:grab; touch-action:none; outline-offset:-3px}
+.viewport>canvas:active {cursor:grabbing}
+.model {position:absolute; inset:0; background:radial-gradient(ellipse at 46% 42%,#373e46,#22272e 54%,#0c1828)}
+.model .model-loading {color:#d7e6f2}
+.model-loading,.no-cells {position:absolute; top:50%; left:50%; width:95%; text-align:center; transform:translate(-50%,-50%); color:var(--secondary); font-size:13px}
+.mode-switch,.motion,.view-tools,.cell-caption {
+  position:absolute; background:var(--surface); color:var(--body); border:1px solid var(--border); border-radius:2px;
+  box-shadow:0 2px 4px #373e460a; overflow:hidden
+}
+.mode-switch {display:flex; z-index:1; top:9px; left:10px; padding:2px}
+.mode-switch button {width:39px; height:22px; border-radius:3px; font-size:12px; font-weight:640}
+.mode-switch button[aria-pressed=true] {background:#373e46; color:white}
+.dark .mode-switch button[aria-pressed=true] {background:var(--selected); color:var(--accent)}
+.motion {right:10px; top:9px; width:28px; height:28px; z-index:1}
+.motion svg {width:14px}
+.motion[aria-checked=true] {color:var(--accent)}
+.axes {position:absolute; width:49px; height:49px; bottom:5px; left:6px; pointer-events:none}
+.view-tools {bottom:9px; right:10px}
+.view-tools button {width:27px; height:26px}
+.view-tools .divider {margin:0; height:16px}
+.cell-caption {bottom:9px; left:10px; padding:0 7px; height:28px; gap:5px; font-size:12px; font-weight:620}
+.cell-caption small {font-size:10px}
+.marker {width:7px; height:7px; border-radius:50%; background:#559ae0}
+.cell-highlight {pointer-events:none; filter:drop-shadow(0 0 1.5px #25496c)}
+.controls {padding:14px 16px; display:grid; gap:7px; border-top:1px solid var(--line)}
+.control-row {min-width:0; gap:12px; color:var(--body); font-size:13px; font-weight:580}
+.control-row:first-child .control-name {display:none}
+.control-name {white-space:nowrap; gap:6px}
+.control-name svg {width:16px; height:16px; color:var(--secondary)}
+.controls .options {flex:1}
+.options {border:1px solid var(--border); border-radius:2px; background:var(--surface)}
+.options button {gap:6px; height:30px; font-size:12px; font-weight:600; color:var(--body); white-space:nowrap; flex:1}
+.options button+button {border-left:1px solid var(--border)}
+.options button:first-child {border-radius:2px 0 0 5px}
+.options button:last-child {border-radius:0 5px 5px 0}
+.options button[aria-pressed=true] {color:var(--accent); background:var(--selected); box-shadow:0 0 0 1px var(--edge); border-color:transparent; z-index:1}
+.options button:hover {color:var(--accent)}
+.slider {gap:11px; flex:1; min-width:0}
+.tip {padding:15px 18px 17px; border-top:1px solid var(--border)}
+.tip h2 {font-size:14px; gap:5px}
+.tip svg {width:16px; color:var(--accent)}
+.tip p,.tip small {margin:6px 0; font-size:13px; line-height:1.52}
+.tip a,.tip button {display:inline-flex; gap:3px; align-items:center; font-size:12px; font-weight:610; color:var(--accent)}
+.tip a:hover,.tip button:hover {text-decoration:underline}
+.tip a svg,.tip button svg {width:14px}
+.viewer {container-type:inline-size; min-width:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto; background:var(--surface); position:relative}
+.expanded {position:fixed; inset:0; z-index:5; height:100dvh}
+.dock.expanded .controls {display:flex; align-items:center; justify-content:center; gap:26px; padding:16px; flex-wrap:wrap}
+.dock.expanded .control-row {width:min(300px,100%); flex:auto}
+.dock.expanded .axes {width:70px; height:70px}
+.dock.expanded .view-tools button,.dock.expanded .motion {height:34px; width:34px}
+.dock.expanded .cell-caption {font-size:14px; height:36px}
+.toolbar {padding:0 15px; min-height:50px; gap:12px; color:var(--body); border-bottom:1px solid var(--border); justify-content:space-between}
+.tools,.display-tools,.zoom-tools {gap:4px}
+.toolbar button:not(.options button) {border-radius:2px; min-width:32px; height:32px; gap:6px; font-size:13px; font-weight:600}
+.toolbar button[role=switch] {padding:0 8px}
+.tools button[aria-pressed=true],.display-tools button[aria-checked=true],.display-tools button[aria-pressed=true] {background:var(--tint); color:var(--accent)}
+.tools button[aria-pressed=true] {background:#215d9c; color:white}
+.linked {font-size:13px; color:var(--accent); gap:6px; white-space:nowrap}
+.optics {gap:12px}
+.optics .options button {height:28px; padding:0 12px; font-weight:620; font-size:12.5px}
+.swatch {display:inline-block; width:11px; height:11px; border-radius:50%; background:linear-gradient(125deg,#e68fb5 25%,#713992 90%)}
+.swatch.pas {background:linear-gradient(135deg,#f081b4,#be166b)}
+.slide {background:#fffafd}
+.dark .slide {background:#2c3643}
+.slide[data-tool=length]>canvas,.slide[data-tool=area]>canvas {cursor:crosshair}
+.navigator {
+  position:absolute; top:16px; right:16px; width:clamp(116px,12vw,186px); background:#fff;
+  border:3px solid #fff; outline:1px solid #373e464d; border-radius:2px; overflow:hidden; box-shadow:0 2px 10px #18112738
+}
+.navigator canvas {display:block; width:100%; height:auto; max-height:20vh; cursor:crosshair; touch-action:none}
+.navigator i {position:absolute; pointer-events:none; border:2px solid #2264ad; box-shadow:0 0 0 1px #fff,0 0 0 300px #17243b54,inset 0 0 0 1px #fffd}
+.scale {position:absolute; bottom:17px; left:18px; padding:6px 11px 9px; border-radius:2px; text-align:center; pointer-events:none;
+  background:#101b2bd9; color:#fff; font-size:11px; line-height:1.35; white-space:nowrap; letter-spacing:.012em}
+.scale b {font-weight:600}
+.scale i {display:block; margin:2px auto 0; height:5px; border:solid white; border-width:0 2px 2px}
+.measurement,.measurement svg {position:absolute; inset:0; pointer-events:none}
+.measurement svg {stroke:#86c7ff; stroke-width:2.5px; fill:#59a4ef27; filter:drop-shadow(0 0 1.2px #031121)}
+.measurement circle {fill:#22272e; stroke-width:2}
+.measurement span,.chosen {position:absolute; font-size:13px; font-weight:620; background:#22272eee; color:white; border-radius:2px; padding:6px 10px; white-space:nowrap}
+.measurement span {transform:translate(-50%,calc(-100% - 8px))}
+.chosen {top:15px; left:16px; gap:6px; z-index:1}
+.highlight {
+  border-radius: 100vmax; position: absolute; transform: translate(-50%,-50%); pointer-events: none;
+  border: 2px solid #205d9e; box-shadow: 0 0 0 2px #ffffffd6, inset 0 0 0 1px white;
+}
+.tag {
+  position: absolute; transform: translate(-50%,calc(-100% - 17px)); font-size: 13px; padding: 6px 10px;
+  font-weight: 600; background: #24203be8; color: white; border-radius:2px; box-shadow: 0 2px 6px #37325935;
+}
+.tag:hover { background: #205d9e }
+.tag::before,.tag::after { position: absolute; left: 50%; content: ""; background: white; transform: translateX(-50%) }
+.tag::before { top: 100%; width: 1px; height: 16px }
+.tag::after { top: calc(100% + 13px); width: 6px; height: 6px; border: 2px solid #205d9e; border-radius: 50% }
+.statusbar {min-height:44px; gap:22px; padding:0 18px; font-size:12px; font-variant-numeric:tabular-nums; border-top:1px solid var(--border); color:var(--secondary)}
+.statusbar>span {gap:6px; white-space:pre}
+.statusbar .lab-power {color:var(--dim);font-weight:570}
+.statusbar .magnification {color:var(--accent); font-weight:700; font-size:13px}
+.statusbar .coordinates {min-width:161px; letter-spacing:0}
+.statusbar .control-row {margin-left:auto; width:min(38%,380px)}
+.statusbar output {width:68px}
+.compare-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:2px; background:var(--border)}
+.compare-grid section {display:grid; grid-template-rows:36px minmax(0,1fr) 31px; background:var(--surface)}
+.compare-grid header,.compare-caption {padding:0 14px; justify-content:space-between}
+.compare-grid header button {font-size:14px; font-weight:680; gap:6px}
+.compare-grid header small {font-size:11px}
+.compare-grid button:hover {color:var(--accent)}
+.compare-grid button svg {width:15px; color:var(--muted)}
+.compare-grid .scale {left:11px; bottom:10px; padding:3px 8px 6px; font-size:10px}
+.compare-caption {font-size:12.5px; color:var(--secondary)}
+.compare-presets {display:flex; gap:6px; padding:0 14px 16px}
+.compare-presets button {flex:1; height:32px; white-space:nowrap}
+.sidebar:has(.compare-presets) .dock {flex:initial}

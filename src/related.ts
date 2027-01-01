@@ -1,13 +1,14 @@
+import {diagramTopic} from './human/diagramTopic.ts'
 import {isOrgan} from './atlasCatalog.ts'
 import {organs3d,poster} from './human/atlas.ts'
 import {units} from './human/unitIndex.ts'
 import {cellField,emFor} from './human/cellLinks.ts'
 import {scanKeys,scanTopic,kind,slideName} from './studio/optics.ts'
 import {studies} from './clinical/directory.ts'
-import {stains} from './gallery.ts'
+import {stains} from './stainGallery.ts'
 import {readings} from './reading.ts'
 import type {Topic} from './catalog.ts'
-import {modelList} from './atlasIndex.ts'
+import {modelList} from './atlasModels.ts'
 import type {ScanKey} from './wsi.ts'
 
 // A relation is an anatomical or didactic example. It never implies that the
@@ -75,7 +76,7 @@ export function related(topic:string,topics:Topic[]){
   if(['HPB-06','HPB-07','L-03','E-10','S-01','S-02'].includes(topic))
     add('anatomy/series/pancreas','췌장 · 연속 절편','10× / 40× 촬영과 절편 배열','./specimens/seq-p1-22-s.webp')
   const smear:Record<string,string>={'L-06':'neutrophil','L-07':'lymphocyte','L-08':'monocyte','L-09':'basophil','L-10':'platelet','HEM-01':'lymphocyte','HEM-02':'ig','HEM-03':'erythroblast','I-06':'eosinophil'}
-  if(smear[topic])add('blood/'+smear[topic]+'/model','혈액도말 · 사진과 3D','8개 군 320장 · 단면과 분류 연습','./specimens/smear-'+smear[topic]+'.webp')
+  if(smear[topic])add('blood/'+smear[topic]+'/model','혈액도말 · 사진과 3D','8개 군 320장 · 형태와 단면','./specimens/smear-'+smear[topic]+'.webp')
   if(smear[topic]||topic==='T-08')
     add('marrow','골수도말 · 백혈병','23개 시야 · 성숙 단계와 판독 차이','./specimens/bm-myeloid-0.jpg')
   const em=emFor(topic)
@@ -93,17 +94,17 @@ export function related(topic:string,topics:Topic[]){
     add('panel','림프종 · 염색 대조','같은 증례의 H&E, IHC, EBER ISH','./specimens/lymph-he-thumb.webp')
   if(['HEM-02','HEM-03','L-07','L-08','L-09','L-10','T-08','H-12','I-06'].includes(topic))
     add('L-06','과립구 · 도말 비교','실제 혈액 도말 · 과립구 모형','./specimens/card-neutrophil.webp')
-  const slides=examples[topic]??scanKeys.filter(id=>same(scanTopic(id)))
+  const slides=examples[topic]??scanKeys.filter(id=>topic===scanTopic(id))
   const notes=readings.filter(r=>slides.includes(r.key))
   for(const key of [...slides].sort((a,b)=>Number(b==='mucosa'||b==='alveoli')-Number(a==='mucosa'||a==='alveoli'))){
     add('slide/'+key,slideName(key),'H&E 전장 · '+kind(key),'./wsi/'+key+'/0/0/0.webp')
   }
   for(const r of notes)add('atlas/read/'+r.key,r.title,'소견 비교 · 감별과 분자검사','./wsi/'+r.key+'/0/0/0.webp')
-  for(const study of studies)if(same(study.topic)||notes.some(n=>n.key===study.reading))
+  for(const study of studies)if(study.topic===topic||notes.some(n=>n.key===study.reading))
     add('atlas/stain/'+study.id,study.title,'염색 비교 · '+study.sub,'./specimens/assay-'+study.id+'.webp')
   for(const [id,title,,,code] of stains)if(code===topic||extra[topic]?.includes(id))
     add('atlas/stain/'+id,title,'실제 사진 · 염색과 판독','./specimens/card-'+id+'.webp')
-  const diagrams=units.filter(u=>gross.some(o=>o.id===u.organ))
+  const diagrams=units.filter(u=>isOrgan(topic)||topic==='GI-01'?diagramTopic(u)===topic:gross.some(o=>o.id===u.organ))
   if(topic==='GU-01')diagrams.sort((a,b)=>Number(b.key.endsWith('corpuscle'))-Number(a.key.endsWith('corpuscle')))
   if(topic==='HPB-07')diagrams.sort((a,b)=>Number(b.key.includes('islets'))-Number(a.key.includes('islets')))
   for(const u of diagrams)add('anatomy/unit/'+u.key,u.ko,'조직 도해 · '+u.parts.length+'개 구조','./specimens/guide-'+u.key+'.webp')
@@ -112,7 +113,7 @@ export function related(topic:string,topics:Topic[]){
     const models=modelList(topics)
     for(const id of others){
       const model=models.find(m=>m.id===id),unit=topics.find(t=>t.id===id)
-      if(unit)add(id,unit.name,id+' · 연관 실습',model?.poster??'./specimens/card-'+id+'.webp')
+      if(unit)add(id,unit.name,id+' · 관련 구조',model?.poster??'./specimens/card-'+id+'.webp')
     }
   }
   return results

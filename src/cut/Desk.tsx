@@ -1,3 +1,4 @@
+import Missing from '../Missing'
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type KeyboardEvent} from 'react'
 import {Box,Check,Crosshair,Focus,Microscope,Minus,Plus,RotateCcw,Scan,Tags,X} from 'lucide-react'
 import {clamp,section,worldPoint,type Camera,type Cut,type Stain,type View} from '../anatomy'
@@ -9,11 +10,11 @@ import {useGestures} from '../barrier/gestures'
 import {useBox,useWheel} from '../barrier/useGrid'
 import {Coach,Enlarge,Header,Links,names,Plane,type Mode} from './Controls'
 import {bounded,cameraFor,fit,fromCamera,inside,navigation,onSlide,outline,place,project,span,type Point,type Size,type UV} from './geometry'
-import {block,dyes,make,opening,pathFor,read,type State} from './session'
+import {block,dyes,make,opening,pathFor,read,valid,type State} from './session'
 import {drawSurface,texture,matches,type Surface} from './texture'
 import './desk.css'
 
-type Props={path:string;dark:boolean;toggle:()=>void;go:(s:string)=>void}
+type Props={path:string;go:(s:string)=>void}
 const low=(e:WheelEvent)=>Math.exp(-clamp(e.deltaY*(e.deltaMode?14:1),-190,190)*.0024)
 const arrow:Record<string,[number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}
 function Reticle({point}:{point?:Point}){
@@ -37,7 +38,12 @@ function rotate(c:Camera,dx:number,dy:number,{w,h}:Size):Camera{
 }
 function changed(view:View,next:UV){return Math.abs(view.u-next.u)+Math.abs(view.v-next.v)>.001}
 
-export default function Desk({path,dark,toggle,go}:Props){
+export default function Desk(props:Props){
+  const id=props.path.split('/')[0]
+  if(!valid(id)&&id!=='GI-02')return <Missing list="start/cuts" label="절단 목록"/>
+  return <Viewer {...props}/>
+}
+function Viewer({path,go}:Props){
   const [s,set]=useState(()=>read(path))
   const [mode,show]=useState<Mode>('both')
   const [tags,label]=useState(false)
@@ -195,7 +201,7 @@ export default function Desk({path,dark,toggle,go}:Props){
   const px=mark&&projection&&!edge&&changed(view,target)?projection.screen(target):undefined
   const togglePane=(opening:Mode)=>{point(null);show(both?opening:'both')}
   return <div className="ct-desk" data-pane={mode} data-step={step} data-topic={topic} data-variant={variant}>
-    <Header s={s} dark={dark} toggle={toggle} go={jump} reset={reset} copy={copy} guide={step>=0}
+    <Header s={s} go={jump} reset={reset} copy={copy} guide={step>=0}
       help={()=>teach(step>=0?-1:0)} choose={t=>jump('cut/'+t)}
       change={n=>{point(null);adjust({variant:n})}}/>
     {step>=0&&<Coach index={step} move={teach}/>}

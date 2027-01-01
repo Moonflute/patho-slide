@@ -212,3 +212,5 @@
   .ct-header .ct-brand span:first-of-type,.ct-right strong,.ct-left strong{display:none}
   .ct-choose select{width:175px}
 }
+
+@media(max-width:600px){.ct-header h1{display:none}.ct-header .ct-list{font-size:12px;padding-inline:5px;white-space:nowrap}}

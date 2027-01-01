@@ -33,7 +33,7 @@ try{
     await page.goto('about:blank')
     await cdp.send('Network.clearBrowserCache')
     await page.goto(url)
-    await page.waitForSelector('.sh-primary')
+    await page.waitForSelector('.sh-task')
     const info=await page.evaluate(async()=>{
       await document.fonts.ready
       await Promise.all([...document.images].map(img=>img.decode()))

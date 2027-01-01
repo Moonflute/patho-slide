@@ -1,6 +1,6 @@
 import {stainPath} from '../clinical/directory'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
-import {ArrowRight,ArrowUpRight,BookOpenText,ChevronLeft,ChevronRight,Columns2,CornerDownLeft,Dna,FlaskConical,Microscope,RotateCcw,Search,Star,X} from 'lucide-react'
+import {ArrowUpRight,BookOpenText,ChevronLeft,ChevronRight,Columns2,CornerDownLeft,Dna,FlaskConical,Microscope,RotateCcw,Search,Star,X} from 'lucide-react'
 import {pairFor,scans,type ScanKey} from '../wsi.ts'
 import {categoryOptions,matchRows,options,organName,readingFor,SlideGlass,type FileProps} from './Dock'
 import {kind,limits,scanKeys,scanNumber,slideName,stainFor} from './optics'
@@ -82,8 +82,8 @@ export function Help({close}:{close:()=>void}){
         ['G · H','관찰점 저장 · 주석 표시 전환'],
       ].map(([a,b])=><div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
       <p><a href="./sources.html" target="_blank" rel="noreferrer">이미지 출처와 이용 조건 <ArrowUpRight size={13}/></a>에서 표본명, 저자, DOI 또는 파일명으로 검색할 수 있습니다.</p>
-      <h3>표본 분류와 복습</h3>
-      <p>학습 메뉴에서 표본 분류 연습을 엽니다. 관찰 근거와 감별점을 적고 분류를 고르면 현재 시야가 복습 기록에 남습니다. 해설만 열거나 건너뛴 경우에는 점수를 기록하지 않습니다. 복습 기록은 주석과 별도의 로컬 파일로 백업할 수 있습니다.</p>
+      <h3>관련 자료</h3>
+      <p>현재 장기에서 볼 수 있는 다른 표본과 3D 절단, 소견 비교를 관련 자료 메뉴에서 엽니다.</p>
       <h3>측정과 기록</h3>
       <dl>{[
         ['V · A','이동 · 주석 선택. 선택한 주석은 드래그해 옮깁니다.'],
@@ -114,7 +114,7 @@ export function Display({value,set,close}:{value:Adjustment;set:(n:Adjustment)=>
   </div>
 }
 
-export function Guide({id,book,start,close,ledger}:{id:ScanKey;book:(s:string)=>void;start:()=>void;close:()=>void;ledger:()=>void}){
+export function Guide({id,book,close}:{id:ScanKey;book:(s:string)=>void;close:()=>void}){
   const r=readingFor(id)
   const [step,change]=useState(0)
   const assessment=kind(id)
@@ -139,7 +139,5 @@ export function Guide({id,book,start,close,ledger}:{id:ScanKey;book:(s:string)=>
         <button onClick={()=>book(stainPath(r))}><FlaskConical/>염색·검사 자료</button>
         <p className="ps-disclosure">질환별 대표 소견을 설명합니다. 보고 있는 시야의 진단이나 해당 검체의 검사 결과를 의미하지 않습니다.</p>
       </div>
-      <button className="ps-practice" onClick={start}>다른 표본으로 분류 연습<ArrowRight/></button>
-      <button className="ps-practice" onClick={ledger}>복습 기록<ChevronRight/></button>
   </div>
 }

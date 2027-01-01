@@ -1,6 +1,6 @@
 import type {ScanKey} from '../wsi.ts'
 
-// Short links used by the microscope. Keep the case catalogue, images and
+// Organ classification used by the microscope. Keep the case catalogue, images and
 // annotations out of the initial workstation.
 export const chapters={
   stomach:['위','stad','위샘','gastric'],
@@ -14,7 +14,4 @@ export const chapters={
   colon:['대장','coad','결장','colorectal']
 } as const
 export type Chapter=keyof typeof chapters
-export const caseEntry:Partial<Record<ScanKey,string>>={
-  stomach:'gastritis',kidney:'interstitium',breast:'sampling',thyroid:'thyroiditis',pancreas:'fibrosis',lung:'egfr-control',
-  colon:'colon-mmr',skin:'braf-melanoma',cortex:'glioma-idh'
-}
+export const hasComparisons=(key:ScanKey):key is Chapter=>Object.hasOwn(chapters,key)

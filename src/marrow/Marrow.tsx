@@ -1,36 +1,42 @@
-import {StepSlot} from '../tour/context'
-import {dialogBack} from '../dialogBack'
+import Missing from '../Missing'
+import {usePageBack} from '../usePageBack'
 import {useEffect,useRef,useState} from 'react'
-import {ChevronLeft,ChevronRight,Columns3,ExternalLink,GraduationCap,Microscope,PanelLeft,PanelRight,Ruler,Scan,SquareDashed,X} from 'lucide-react'
+import {ChevronLeft,ChevronRight,Columns3,ExternalLink,Microscope,PanelLeft,PanelRight,Ruler,Scan,SquareDashed} from 'lucide-react'
 import {cases} from './cases'
 import {featureAt,peripheral} from './atlas'
 import {advance,defaults,here,name,pad,parse,pathFor,scope,tracks,type Filter,type Site} from './catalog'
 import {fields} from './fields'
 import MicroscopeView from './Microscope'
 import {Counter,Film,Guide,Ladder,SearchPanel} from './Panels'
-import Exercise from './Exercise'
+import {loadView} from '../loadView'
+const Exercise=loadView(()=>import('./Exercise'))
 import '../blood/blood.css'
 import './marrow.css'
 
 type Props={route:string;close:()=>void;go:(s:string)=>void}
 const small=(side:string)=>matchMedia(side==='left'?'(max-width: 995px)':'(max-width: 835px)').matches
 
-export default function Marrow({route,close,go}:Props){
-  const modal=useRef<HTMLDialogElement>(null)
+export default function Marrow(props:Props){
+  const [,id]=props.route.split('/')
+  if(id&&id!=='practice'&&!fields.some(f=>f.id===id))return <Missing list="start/hem" label="혈액·골수 목록"/>
+  return <Viewer {...props}/>
+}
+function Viewer({route,close,go}:Props){
+  const modal=useRef<HTMLElement>(null)
   const [p,show]=useState(()=>parse(route))
   const {at}=p,{field:f,index,kind}=at,note=cases[f.group]
   const [filter,limit]=useState<Filter>('field')
   const [outlines,overlay]=useState(false),[measure,tool]=useState(false)
   const [series,steps]=useState<number|null>(null)
-  const [test,practice]=useState(route==='marrow/practice'),[trained,train]=useState(test)
+  const [test,practice]=useState(route==='marrow/practice')
   const [drawer,cover]=useState<'left'|'right'|'none'>('none')
   const [left,tree]=useState(true),[right,guide]=useState(true)
   useEffect(()=>{
     const d=modal.current!,title=document.title
-    d.showModal();d.querySelector('h2')?.focus({preventScroll:true})
+    d.querySelector('h2')?.focus({preventScroll:true})
     function reset(){if(!small('left'))cover('none')}
     window.addEventListener('resize',reset)
-    return ()=>{window.removeEventListener('resize',reset);d.close();document.title=title}
+    return ()=>{window.removeEventListener('resize',reset);document.title=title}
   },[])
   useEffect(()=>{
     const path=test?'marrow/practice':pathFor(p)
@@ -63,10 +69,6 @@ export default function Marrow({route,close,go}:Props){
     const i=tracks.findIndex(t=>t.members.some(s=>s.kind===at.kind))
     steps(Math.max(0,i))
   }
-  function switchMode(){
-    cover('none');tool(false)
-    train(true);practice(!test)
-  }
   useEffect(()=>{
     if(test)return
     function keys(e:KeyboardEvent){
@@ -82,13 +84,13 @@ export default function Marrow({route,close,go}:Props){
     return ()=>window.removeEventListener('keydown',keys)
   })
   const pbc=peripheral(kind)
-  return <dialog ref={modal} className="bf-reader mr-reader" aria-label="골수도말" {...dialogBack(()=>{
+  usePageBack(()=>{
     if(drawer!=='none')cover('none')
     else if(measure)tool(false)
     else if(test)practice(false)
     else close()
-  },close)}>
-    <StepSlot/>
+  })
+  return <main tabIndex={-1} ref={modal} className="bf-reader mr-reader" aria-label="골수도말">
     <header className="bf-title">
       <Microscope/><h2 tabIndex={-1}>골수도말</h2><i/>
       <strong>{test?'분류 연습':note.abbr}</strong>
@@ -96,7 +98,8 @@ export default function Marrow({route,close,go}:Props){
       <span>Pappenheim　·　IDC</span>
       <button className="mr-blood" title="말초혈액 도말" onClick={()=>go('blood'+(!test&&pbc?'/'+pbc+'/1':''))}>말초혈액</button>
       <a title="자료 출처" href="./specimens/marrow.html" target="_blank" rel="noreferrer"><ExternalLink/></a>
-      <button aria-label="골수도말 닫기" title="닫기 (Esc)" onClick={close}><X/></button>
+      {!test&&<button className="mr-blood" onClick={()=>go('start/topic/HEM-03')}>골수 자료</button>}
+      <button aria-label="골수에서 돌아가기" title="이전 화면 (Esc)" onClick={close}><ChevronLeft/></button>
     </header>
     <nav className="bf-tools" aria-label="골수도말 도구">
       {!test&&<button className="bf-edge" aria-label="시야와 분류" title="시야와 분류" onClick={()=>toggle('left')}><PanelLeft/></button>}
@@ -104,7 +107,6 @@ export default function Marrow({route,close,go}:Props){
         <button aria-label="도말 탐색" title="도말 탐색" aria-pressed={!test&&series===null} onClick={()=>{practice(false);steps(null)}}><Scan/><span>도말 탐색</span></button>
         <button aria-label="성숙 단계" title="성숙 단계 나란히 보기" aria-pressed={!test&&series!==null} onClick={()=>{practice(false);if(!test||series===null)ladder()}}>
           <Columns3/><span>성숙 단계</span></button>
-        <button aria-label="골수 분류 연습" title="분류 연습" aria-pressed={test} onClick={switchMode}><GraduationCap/><span>분류 연습</span></button>
       </div>
       {!test&&<>
         <div className="bf-extra">
@@ -124,7 +126,7 @@ export default function Marrow({route,close,go}:Props){
       {!test&&<>
         {drawer!=='none'&&<button className="bf-shade" aria-label="패널 닫기" onClick={()=>cover('none')}/>}
         <SearchPanel at={at} filter={filter} select={select} visit={visit} close={()=>toggle('left')} visible={left||drawer==='left'}/>
-        <main className="bf-work">
+        <div className="bf-work">
           <div className="mr-view">
             <div className="bf-caption">
               <b>{pad(index+1)}</b><span>{featureAt(f.id)[0]}</span>
@@ -137,10 +139,10 @@ export default function Marrow({route,close,go}:Props){
           </div>
           {series===null?<Film at={at} select={select}/>:
             <Ladder at={at} index={series} set={steps} select={select} close={()=>steps(null)}/>}
-        </main>
+        </div>
         <Guide at={at} go={go} visit={visit} select={select} close={()=>toggle('right')} visible={right||drawer==='right'}/>
       </>}
-      {trained&&<div className="bf-test" hidden={!test}><Exercise active={test} inspect={s=>{practice(false);select(s,'field')}}/></div>}
+      {test&&<div className="bf-test"><Exercise active={test} inspect={s=>{practice(false);select(s,'field')}}/></div>}
     </div>
     <footer className="bf-status">
       <span>{test?'원자료 분류 대조':(1024*f.cols)+' × '+(1024*f.rows)+' px　·　'+f.step[0].toFixed(4)+' µm/px'}</span>
@@ -148,5 +150,5 @@ export default function Marrow({route,close,go}:Props){
       <div/>
       <a href="./specimens/marrow.html" target="_blank" rel="noreferrer">Höfener 외 · CC BY 4.0</a>
     </footer>
-  </dialog>
+  </main>
 }

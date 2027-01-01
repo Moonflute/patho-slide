@@ -1,18 +1,18 @@
-import {HomeBrand} from './HomeBrand'
+import Missing from './Missing'
 import {useTour} from './tour/context'
 import { startTransition, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {readLocal,writeLocal} from './plane'
-import { Star,PanelsTopLeft, ArrowUpRight, Bookmark, BookOpen, Box, Check, CircleHelp, History, House, Lightbulb,
-  Link2, Link2Off, Microscope, Maximize, Minimize, GraduationCap, Pause, Play, Moon, RotateCcw, Sun, Trash2, X } from 'lucide-react'
+import {Star,PanelsTopLeft, ArrowUpRight, Bookmark, Box, Check, CircleHelp, History, Lightbulb,
+  Link2, Link2Off, Microscope, Maximize, Minimize, GraduationCap, Pause, Play, RotateCcw, Trash2, X} from 'lucide-react'
 import {dyes} from './stainLab'
 import { goblet, intersection, startView, type Specimen, type Cut, type Stain, type View } from './anatomy'
 import { home, specimens, type Camera } from './anatomy'
-import {pathFor,read as readSection,type State as CutState} from './cut/session'
+import {pathFor,valid,read as readSection,type State as CutState} from './cut/session'
 import { cellLessons, lessons } from './lessons'
 import {hasVolume} from './practical'
 import {isStudy,studyStart,choices,type Study} from './foundations'
 import {deckStart,organs,fields,organIndex,type Deck} from './caseCatalog'
-import { Library, Finding, topics } from './Library'
+import { Finding, topics } from './Library'
 import { measureText, type Measurement, type Tool } from './Navigation'
 import { cellStrip, type CellSite } from './cells'
 import { cases, sourceFor } from './pathology'
@@ -24,18 +24,19 @@ import { defaultAngle,isOrgan } from './atlasCatalog'
 import type { OrganView } from './slide'
 import { hasPreview,warmOrgan,type FirstView } from './useSlide'
 import { SlideViewer } from './Viewers'
+import './labSurface.css'
 import './lab.css'
 import './study.css'
 import './atlas.css'
 import './work.css'
-import {descriptions,isLibraryKey} from './scanLibrary'
-import {stains} from './gallery'
-import { BookOpenText, Images } from 'lucide-react'
+import {pairedTopic} from './studio/pairing'
+import {stains} from './stainGallery'
+import {scanNumber,slideName} from './studio/optics'
+import { Images} from 'lucide-react'
 import { followModel, followScan, landmark, pairFor,scans,type ScanKey, type Reference } from './wsi'
 
 const StudyLab=lazy(()=>import('./StudyLab'))
 const CaseLab=lazy(()=>import('./CaseLab'))
-const ScanGallery=lazy(()=>import('./ScanGallery'))
 const ReferenceSlide=lazy(()=>import('./ReferenceSlide'))
 
 const ModelViewer = lazy(()=>import('./ModelViewer'))
@@ -70,7 +71,7 @@ function fromTopic(id:string,paired=false):Experiment {
   }
   if(id.startsWith('wsi/')&&Object.hasOwn(scans,id.slice(4))){
     const key=id.slice(4) as ScanKey
-    const topic=isLibraryKey(key)?descriptions[key].topic:organs.find(o=>o[2]===pairFor(key).first)![0]
+    const topic=pairedTopic(key)
     return {...fromTopic(topic),reference:landmark(false,200,key==='colon'?undefined:key)}
   }
   if(id.startsWith('stain/')){
@@ -95,8 +96,8 @@ function getRecords(): Note[] {
   try { return JSON.parse(localStorage.getItem(storageKey) || '[]') }
   catch { return [] }
 }
-type Modal = 'scans' | 'tabs' | 'guide' | 'lessons' | 'history' | 'save'
-const titles = { scans:'전장 표본 보관함',tabs:'슬라이드 탭과 즐겨찾기',guide: '사용 가이드', lessons: '학습 목록', history: '관찰 기록', save: '관찰 저장' }
+type Modal = 'tabs' | 'guide' | 'history' | 'save'
+const titles = { tabs:'슬라이드 탭과 즐겨찾기',guide: '사용 가이드', history: '관찰 기록', save: '관찰 저장' }
 
 function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -164,21 +165,39 @@ function experiment(route:LabRoute){
   }
   return dye?{...next,stain:dye}:next
 }
-type Props={route:LabRoute;dark:boolean;toggle:()=>void;covered:boolean;openBook:(s:string)=>void;showAtlas:(s:string)=>void}
-export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas}:Props){
+type Props={route:LabRoute;onSection:(path?:string)=>void;covered:boolean;showAtlas:(s:string)=>void}
+function available(code:string){
+  const [group,id,extra]=code.split('/')
+  if(group==='lab')return valid(id)||id==='GI-02'
+  if(extra)return false
+  if(group==='wsi')return Object.hasOwn(scans,id)
+  if(group==='stain')return stains.some(s=>s[0]===id)
+  if(group==='cases')return organIndex(id)>=0
+  if(group==='diagram')return isStudy(id)
+  if(group==='volume')return isStudy(id)&&hasVolume(id)
+  const topic=group==='model'?id:code
+  return isStudy(topic)||isOrgan(topic)||lessons.some(l=>l.id===topic)
+}
+export default function Laboratory(props:Props){
+  if(!available(props.route.code))return props.route.code.startsWith('wsi/')?<Missing list="start/slides" label="표본 목록"/>:<Missing/>
+  return <Viewer {...props}/>
+}
+function Viewer({route,covered,showAtlas,onSection}:Props){
   const {ticket}=useTour()
   const [state, set] = useState<Experiment>(()=>experiment(route))
   const [cutaway,expose]=useState(state.initialPose?.open??(ticket?.id==='colon'&&ticket.at===1))
   const { study,deck,organ,reference, layers, mark, lesson, camera, cut, frozen, view, selected, focus, stain, moving, labels, specimen, compare, cell } = state
-  const pairKey=reference?.organ
+  const pairKey=reference?(reference.organ??'colon'):undefined
   useEffect(()=>{
-    // Direct links to the additional scans must follow the actual selected slide.
-    const extra=pairKey&&pairFor(pairKey).extra
-    if(extra||location.hash.startsWith('#wsi/')){
-      const code=extra?'wsi/'+pairKey:organ?.topic??lessons[lesson].id
-      history.replaceState(history.state,'',location.pathname+location.search+(code?'#'+code:''))
+    // Keep direct links and the selected site section in sync when opening,
+    // closing or changing a WSI inside the same mounted microscope.
+    onSection(pairKey?'start/slides':'atlas')
+    if(pairKey||location.hash.startsWith('#wsi/')){
+      const code=pairKey?'wsi/'+pairKey:organ?.topic??lessons[lesson].id
+      if(location.hash!=='#'+code)history.replaceState(history.state,'',location.pathname+location.search+'#'+code)
     }
-  },[pairKey,organ?.topic,lesson])
+    return ()=>onSection(undefined)
+  },[pairKey,organ?.topic,lesson,onSection])
   const [showMap,toggleMap] = useState(true)
   const [tool,setTool] = useState<Tool>('pan')
   const coordinates = useRef<HTMLSpanElement>(null)
@@ -221,12 +240,12 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
   const changeLab=useCallback((next:Experiment,saveRoute=true)=>{
     cancelAnimationFrame(pendingTab.current)
     if(!next.study?.id.startsWith('C-'))sourceCell.current=null
-    const code=next.study?.mode==='volume'?'volume/'+next.study.id:next.reference?.organ&&pairFor(next.reference.organ).extra?'wsi/'+next.reference.organ:next.deck?'cases/'+organs[next.deck.index][0]:next.study?.id??next.organ?.topic??(next.compare?'GI-02':lessons[next.lesson].id)
+    const code=next.study?.mode==='volume'?'volume/'+next.study.id:next.reference?'wsi/'+(next.reference.organ??'colon'):next.deck?'cases/'+organs[next.deck.index][0]:next.study?.id??next.organ?.topic??(next.compare?'GI-02':lessons[next.lesson].id)
     const path=location.pathname+location.search+(code?'#'+code:'')
-    if(saveRoute && location.hash.slice(1)!==code)history.pushState(history.state?.psTour?{psTour:history.state.psTour}:null,'',path)
+    if(saveRoute && location.hash.slice(1)!==code)history.pushState(history.state,'',path)
     if(next.initialPose)expose(next.initialPose.open)
     setTool('pan');set(next);setLabel('');show(null);expand(null)
-    if(window.scrollY)window.scrollTo(0,0)
+    document.getElementById('ps-page')?.scrollTo(0,0)
   },[])
   const paired=!!reference
   const firstView=useRef<FirstView|null>(null)
@@ -287,6 +306,13 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
     })
   },[])
   function moveScan(next:Reference) {
+    if(reference&&next.organ!==reference.organ){
+      const topic=pairedTopic(next.organ??'colon')
+      if(isOrgan(topic)&&topic!==organ?.topic){
+        changeLab({...fromTopic(topic),reference:next},false)
+        return
+      }
+    }
     if(reference?.linked && next.linked){
       patch({reference:next,view:followScan(view,reference,next,frozen??cut),cell:cell===null?null:0})
     } else patch({reference:next})
@@ -297,7 +323,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
       return
     }
     if(organ){
-      patch({reference:landmark(long,view.zoom,sourceKey(organ.topic))})
+      patch({reference:landmark(long,view.zoom,reference?.organ??sourceKey(organ.topic))})
       return
     }
     patch({reference:landmark(long),cut:{angle:long?90:0,position:50},frozen:null,view:startView,
@@ -309,7 +335,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
     setTool('pan')
     set(study?fromTopic(study.id):deck?fromTopic('cases/'+item.id):organ?fromTopic(organ.topic):{...preset(compare ? 5 : lesson),specimen})
     setLabel('')
-    notify('실습 설정을 초기화했습니다.')
+    notify('관찰 설정을 초기화했습니다.')
   }
   const [notes, setNotes] = useState(getRecords)
   const [memo, setMemo] = useState('')
@@ -319,7 +345,9 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
   const tabId=slideKey(state)
   const latest=useRef<SlideTab>(null)
   const star=!!tabs.find(t=>t.id===tabId)?.star
-  const current:SlideTab={id:tabId,title:item.name+(reference?' · '+scans[reference.organ??'colon'].name:''),state:{...state,moving:false},star}
+  const heading=pairKey?slideName(pairKey):item.name
+  const title=pairKey?heading+' · 모형 대조':heading
+  const current:SlideTab={id:tabId,title:pairKey?heading+' · 참고 모형 '+item.name:item.name,state:{...state,moving:false},star}
   const recent=[current,...tabs.filter(t=>t.id!==tabId)]
   useEffect(()=>{
     const old=latest.current
@@ -340,8 +368,8 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
     return ()=>{clearTimeout(timer);window.removeEventListener('pagehide',save)}
   },[state,tabs,covered,route])
   useEffect(() => {
-    if(!covered)document.title = item.name + ' · Patho Slide'
-  }, [item.name,covered])
+    if(!covered)document.title = title + ' · Patho Slide'
+  }, [title,covered])
   useEffect(() => {
     if (!toast) return
     const timer = setTimeout(() => notify(''), 2300)
@@ -404,28 +432,23 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
             pickLabel={(s,id)=>{if(organ)return highlight(id??0);if(id) patch({cell:id,selected:null});inspect(s)}}/>
   return <>
     <header className="topbar">
-      <HomeBrand><a href="#start" aria-label="홈으로" title="홈으로" className="brand">
-        <img src="./mark.svg" alt="" width="29" height="29"/>Patho Slide<span className="ps-home-key"><House/>홈</span>
-      </a></HomeBrand>
       <div className="title">
-        <span className="code">{item.id}</span><h1>{item.name}</h1><span className="english" lang="en">{item.english}</span>
+        <span className="code">{pairKey?'PS-'+scanNumber(pairKey):item.id}</span>
+        <h1 title={title}>{heading}</h1>
+        {pairKey?<span className="english">참고 모형 · {item.name}</span>:<span className="english" lang="en">{item.english}</span>}
       </div>
       <nav aria-label="메인">
-        <button aria-label="병리 사전" className="dictionary-key" title="병리 사전 · 소견, 3D 모델, 염색, 분자기전" onClick={()=>openBook('atlas')}><BookOpenText/><span>병리 사전</span></button>
-        <button aria-label="학습 목록" title="학습 목록" onClick={()=>show('lessons')}><BookOpen/><span>학습 목록</span></button>
-        <button aria-label="전장 표본" title="전장 표본 보관함" onClick={()=>show('scans')}><Images/><span>전장 표본 {Object.keys(scans).length}</span></button>
+        <button aria-label="전장 표본" title="슬라이드 목록에서 실물 표본 또는 모형 대조 열기" onClick={()=>go('start/slides')}><Images/><span>전장 표본 {Object.keys(scans).length}</span></button>
         <button aria-label="슬라이드 탭" title="슬라이드 탭과 즐겨찾기" onClick={()=>show('tabs')}><PanelsTopLeft/></button>
         <button aria-label="관찰 기록" title="관찰 기록" onClick={()=>show('history')}><History/><span>관찰 기록</span></button>
         <button aria-label="사용 가이드" title="사용 가이드" onClick={()=>show('guide')}><CircleHelp/></button>
-        <button aria-label={dark?'라이트 모드':'다크 모드'} title={dark?'라이트 모드':'다크 모드'} onClick={toggle}>
-          {dark?<Sun/>:<Moon/>}</button>
         <i className="divider"/>
         <button aria-label="초기화" title="초기화" onClick={reset}><RotateCcw/></button>
         <button className="primary" aria-label="관찰 저장" title="관찰 저장" onClick={()=>{setMemo('');show('save')}}><Bookmark/><span>관찰 저장</span></button>
       </nav>
     </header>
-    <OrganBar subject={item.id} active={study||deck?item.id:organ?.topic??(compare?'GI-02':'GI-01')} go={go} deck={!!deck} paired={!!reference} togglePair={togglePair}/>
-    {study||deck?<Suspense fallback={<main className="work-loading">실습 여는 중…</main>}>
+    <OrganBar slide={pairKey} subject={item.id} active={study||deck?item.id:organ?.topic??(compare?'GI-02':'GI-01')} go={go} deck={!!deck} paired={!!reference} togglePair={togglePair}/>
+    {study||deck?<Suspense fallback={<main className="work-loading">자료를 여는 중…</main>}>
       {study?<StudyLab value={study} back={sourceCell.current?()=>{if(sourceCell.current)changeLab(sourceCell.current)}:undefined} set={study=>patch({study})} go={go}/>:
         <CaseLab deck={deck!} set={deck=>patch({deck})} view={view} move={view=>patch({view})} go={go}/>}
     </Suspense>:<main>
@@ -525,19 +548,16 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
       <span className="hint">{study||deck?'확대 후 드래그로 이동 · 펜 버튼으로 필기 및 사진 저장':compare?'드래그로 네 시야 동시 이동':tool==='pan'?'드래그로 이동 · 휠로 확대 및 축소 · 클릭으로 구조 선택':
         tool==='length'?'두 지점 사이를 드래그해 길이를 측정하세요.':'드래그로 사각형의 면적을 측정하세요.'}</span></footer>
     {label && <Finding label={label} specimen={findingSpecimen} stain={stain} close={()=>setLabel('')}/>}
-    {modal==='lessons' ? <Library go={go} activeTopic={study?.id??organ?.topic} lesson={compare||specimen!=='normal'?5:lesson} open={index=>{
-      changeLab(preset(index))
-    }} close={close}/> : modal && <Dialog title={titles[modal]} close={close}>
-      {modal==='scans'&&<Suspense fallback={<p>표본 목록을 여는 중…</p>}><ScanGallery go={go}/></Suspense>}
+    {modal && <Dialog title={titles[modal]} close={close}>
       {modal==='tabs'&&<div className="slide-tabs">
-        <p>최근 실습을 다시 열거나 별표로 고정하세요. 배율과 절단면, 마지막 측정값도 이 브라우저에 저장됩니다.</p>
+        <p>최근 자료를 다시 열거나 별표로 고정하세요. 배율과 절단면, 마지막 측정값도 이 브라우저에 저장됩니다.</p>
         {[true,false].map(favorite=><section key={String(favorite)}>
           <h3>{favorite?'즐겨찾기':'최근 슬라이드'}</h3>
           {recent.filter(t=>t.star===favorite).map(t=><div key={t.id} className={t.id===tabId?'active-tab':''}>
             <button aria-label={t.star?'즐겨찾기 해제':'즐겨찾기 추가'} title={t.star?'즐겨찾기 해제':'즐겨찾기 추가'} aria-pressed={t.star}
               onClick={()=>setTabs(recent.map(r=>r.id===t.id?{...r,star:!r.star}:r))}><Star fill={t.star?'currentColor':'none'}/></button>
             <button onClick={()=>changeLab(t.state)}><strong>{t.title}</strong>
-              <small>{t.id===tabId?'현재 탭 · ':''}{t.state.study||t.state.deck?'실습':t.state.view.zoom+'× · '+t.state.stain}
+              <small>{t.id===tabId?'현재 탭 · ':''}{t.state.study||t.state.deck?'조직':t.state.view.zoom+'× · '+t.state.stain}
               {t.state.mark?' · '+measureText(t.state.mark):''}</small></button>
             {t.id!==tabId&&<button aria-label={t.title+' 탭 닫기'} onClick={()=>setTabs(tabs.filter(r=>r.id!==t.id))}><X/></button>}
           </div>)}
@@ -549,14 +569,14 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
         <p>슬라이드를 끌거나 방향키로 움직이고 마우스 휠로 커서 주변을 확대하세요. 터치 화면에서는 두 손가락을 벌리거나 모아 배율을 바꿉니다. 오른쪽 위 지도를 누르면 해당 위치로 이동합니다. 좌표는 절편 왼쪽 위를 기준으로 합니다.</p>
         <p>자 또는 사각형 도구를 고른 뒤 드래그하면 모형 기준 길이나 면적이 표시됩니다. 마지막 측정 하나를 관찰 기록에 함께 저장할 수 있습니다. 절편을 바꾸면 표시가 지워집니다.</p>
         <h3>필기와 이미지 저장</h3>
-        <p>화면 왼쪽 위 펜 버튼에서 자유 필기, 영역 표시, 수동 세포 계수를 선택하세요. 누른 도구를 다시 누르면 드래그로 시야를 옮길 수 있습니다. 필기, 계수, 측정은 이 브라우저에 저장됩니다. 사이트 데이터를 지우면 사라집니다. 같은 표본이나 절단면을 열면 필기가 다시 보입니다. 펜 옆 버튼으로 90° 회전과 색상 조절이 가능하며 PNG 저장에도 적용됩니다. 상단 탭 메뉴에서 이전 실습을 열거나 별표를 눌러 고정하세요.</p>
+        <p>화면 왼쪽 위 펜 버튼에서 자유 필기, 영역 표시, 수동 세포 계수를 선택하세요. 누른 도구를 다시 누르면 드래그로 시야를 옮길 수 있습니다. 필기, 계수, 측정은 이 브라우저에 저장됩니다. 사이트 데이터를 지우면 사라집니다. 같은 표본이나 절단면을 열면 필기가 다시 보입니다. 펜 옆 버튼으로 90° 회전과 색상 조절이 가능하며 PNG 저장에도 적용됩니다. 상단 탭 메뉴에서 이전 자료를 열거나 별표를 눌러 고정하세요.</p>
         <p>100배 넓은 시야는 3D 블록 주변까지 조직을 생성합니다. 세포 추적은 원래 블록 안에서만 가능합니다. 실제 표본은 원본 범위를 유지합니다.</p>
         <h3>병리 사전</h3>
-        <p>소견 비교에서 정상과 병변의 같은 폭을 보며 시야를 전환하세요. 해설을 가리고 관찰한 뒤 복습 별표를 남길 수 있습니다. 3D 모델은 표지 그림으로 고를 수 있습니다. 정밀 해부의 단면 대조는 현재 절단면의 구조도를 표시합니다. 염색·검사와 분자기전에서 실제 사진 및 실험 구조를 볼 수 있습니다. 사전을 닫으면 관찰 중인 화면으로 돌아옵니다.</p>
-        <h3>기초 실습과 병변 비교</h3>
-        <p>학습 목록에서 기초 도식 두 개를 나란히 놓고 구조나 염색 반응을 바꾸세요. 밀어서 비교로 경계를 움직이고, 입체 관찰에서 모형을 돌려 보세요. 방향과 위치를 바꾸면 같은 모형의 단면이 갱신됩니다. H-03~12에서는 실제 사진을 고를 수 있습니다. 병변 비교에서는 각 창의 표본을 따로 고르거나 장기별 기준·염증·양성·악성 예시를 한 번에 볼 수 있습니다. 사진 확대율은 각 창의 맞춤 크기에 대한 비율입니다.</p>
-        <h3>장기별 실습</h3>
-        <p>상단의 장기별 실습 메뉴에서 90개 주제를 고를 수 있습니다. 장기 모형에서 구조 이름이나 절편을 누르면 선택한 부분이 입체로 분리됩니다. 전체 보기로 돌아가 절단 각도와 위치를 바꿔 보세요. 각 모형은 해당 조직의 일부 구조를 단순화해 표현합니다.</p>
+        <p>소견 비교에서 정상과 병변의 같은 폭을 보며 시야를 전환하세요. 해설을 가리고 관찰한 뒤 즐겨찾기 별표를 남길 수 있습니다. 3D 모델은 표지 그림으로 고를 수 있습니다. 정밀 해부의 단면 대조는 현재 절단면의 구조도를 표시합니다. 염색·검사와 분자기전에서 실제 사진 및 실험 구조를 볼 수 있습니다. 이전 화면으로 돌아가려면 브라우저의 뒤로 가기를 사용하세요.</p>
+        <h3>기본 구조와 병변 비교</h3>
+        <p>병리 사전의 주제 자료에서 구조와 소견을 열면 기초 도식 두 개를 나란히 놓고 구조나 염색 반응을 바꿀 수 있습니다. 밀어서 비교로 경계를 움직이고, 입체 관찰에서 모형을 돌려 보세요. 방향과 위치를 바꾸면 같은 모형의 단면이 갱신됩니다. H-03~12에서는 실제 사진을 고를 수 있습니다. 병변 비교에서는 각 창의 표본을 따로 고르거나 장기별 기준·염증·양성·악성 예시를 한 번에 볼 수 있습니다. 사진 확대율은 각 창의 맞춤 크기에 대한 비율입니다.</p>
+        <h3>장기별 조직</h3>
+        <p>상단의 장기별 조직 메뉴에서 90개 주제를 고를 수 있습니다. 장기 모형에서 구조 이름이나 절편을 누르면 선택한 부분이 입체로 분리됩니다. 전체 보기로 돌아가 절단 각도와 위치를 바꿔 보세요. 각 모형은 해당 조직의 일부 구조를 단순화해 표현합니다.</p>
         <h3>대장 세포 단위 관찰</h3>
         <p>세포 모드에서 청록색으로 강조된 세포와 가운데 입체 모형의 번호를 비교하세요. 이웃 세포를 누르면 선택이 바뀝니다. 현재 모의 절편에 걸린 세포를 펼쳐 보여주는 확대 도식입니다.</p>
         <h3>실제 표본과 비교</h3>
@@ -574,10 +594,10 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
         <h3>구조와 염색</h3>
         <p>어느 화면에서든 샘을 선택해 보세요. 구조 표시를 켜고 이름을 누르면 설명이 나옵니다. H&E와 PAS를 번갈아 보며 점액의 색을 비교하세요. 초점은 절단 위치를 유지한 채 깊이별 선명도만 바꿉니다.</p>
         <h3>관찰 기록</h3>
-        <p>메모와 실습 설정은 이 브라우저에만 저장됩니다. 전체 화면이나 창을 닫으려면 Esc 키를 누르세요.</p>
+        <p>메모와 관찰 설정은 이 브라우저에만 저장됩니다. 전체 화면이나 창을 닫으려면 Esc 키를 누르세요.</p>
       </div>}
       {modal === 'save' && <>
-        <h3>{item.name}</h3>
+        <h3>{title}</h3>
         {study?<p>{choices(study.id)[study.left]}{study.pair&&' · '+choices(study.id)[study.right]} · {Math.round(study.zoom*100)}%</p>:
           deck?<p>{(deck.mode==='both'?[deck.active]:deck.indices.slice(0,deck.four?4:2)).map(i=>fields[i][0]).join(' · ')}</p>:
           <p>{(frozen ?? cut).angle}° · 방위 {(frozen ?? cut).azimuth??0}° · 위치 {(frozen ?? cut).position}%{reference?' · 실제 표본 비교':''} · {stain} · {view.zoom}× · 초점 {Number((focus*.02).toFixed(2))} µm{mark && ' · '+measureText(mark)}</p>}
@@ -588,7 +608,7 @@ export default function Laboratory({route,dark,toggle,covered,openBook,showAtlas
         {!notes.length && <div className="empty"><Bookmark/><h3>아직 저장한 관찰이 없습니다.</h3><p>관찰 저장을 눌러 기록을 남겨 보세요.</p></div>}
         {notes.map(note => <div className="note" key={note.time}>
           <button onClick={() => {changeLab({...preset(note.state.lesson),...note.state,cell:note.state.cell??null})}}>
-            <b>{note.state.study?topics.find(t=>t.id===note.state.study?.id)?.name:
+            <b>{note.state.reference&&slideName(note.state.reference.organ??'colon')+' · 참고 모형 '}{note.state.study?topics.find(t=>t.id===note.state.study?.id)?.name:
               note.state.deck?organs[note.state.deck.index][1]+' 병변 비교':<>{note.state.organ?topicInfo(note.state.organ.topic).name:note.state.compare?'대장 병변 비교':note.state.specimen&&note.state.specimen!=='normal'?cases[note.state.specimen].name:lessons[note.state.lesson].name} · {note.state.stain} · {note.state.view.zoom}×</>}</b>
             {note.memo && <p>{note.memo}</p>}
             <small>{new Date(note.time).toLocaleString('ko-KR')}</small>

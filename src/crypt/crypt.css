@@ -7,7 +7,7 @@
 .cr-desk h3{margin:0;font-size:14px;font-weight:650;color:var(--text)}
 .cr-desk button{min-height:29px;display:inline-flex;align-items:center;justify-content:center;padding:3px 7px}
 .cr-list{display:block;min-width:0;border-right:var(--rule);overflow:auto;background:var(--panel)}
-.cr-list h3,.cr-intro,.cr-tab,.cr-controls,.cr-lensbar,.cr-quiz>div,.cr-more {display:flex;align-items:center;min-width:0}
+.cr-list h3,.cr-intro,.cr-tab,.cr-controls,.cr-lensbar,.cr-more {display:flex;align-items:center;min-width:0}
 .cr-list h3{justify-content:space-between;background:var(--steel);font-size:13px;padding:0 13px;height:35px;border-bottom:var(--rule)}
 .cr-list h3 span{font-size:12px;color:var(--dim);font-weight:520}
 .cr-list>button{height:auto;width:100%;padding:11px 10px;white-space:normal;text-align:left;justify-content:flex-start;gap:10px;border:0;border-bottom:var(--rule);border-radius:0;background:var(--paper)}
@@ -69,11 +69,6 @@
 .cr-desk[data-large] .cr-compare{grid-template-columns:minmax(0,1fr)}
 .cr-desk[data-large=rotation] .cr-plate,.cr-desk[data-large=photo] .cr-turn{display:none}
 .cr-desk[data-large=photo] .cr-plate{grid-column:1}
-.cr-quiz{padding:8px 15px 14px;background:var(--panel);border-top:1px solid var(--heavy);min-height:0;overflow:auto}
-.cr-quiz>div{justify-content:space-between;gap:6px}
-.cr-quiz .cr-answer{justify-content:flex-start;flex-wrap:wrap;margin:4px 0}
-.cr-answer button{white-space:normal;text-align:left;background:var(--paper);border:var(--rule);font-size:12.5px}
-.cr-quiz p{padding-top:4px}
 .cr-more{display:none}
 @media(max-width:700px){.ha-source .cr-extra{display:none}}
 @media(max-width:1110px){
@@ -83,7 +78,6 @@
  .cr-tab,.cr-controls{padding:3px 5px;gap:2px;font-size:12px}
  .cr-tab button,.cr-segment button{padding:3px 7px;min-width:0}
  .cr-describe,.cr-desk p.cr-describe{padding:8px 11px;font-size:12.5px}
- .cr-quiz{max-height:170px}
 }
 @media(max-width:940px),(max-height:600px){
  .cr-desk{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -107,10 +101,6 @@
  .cr-intro p{line-height:1.45}
  .cr-compare{grid-template-rows:auto clamp(220px,47dvh,470px) auto auto}
  .cr-desk[data-large] .cr-compare{grid-template-rows:auto max(220px,56dvh) auto auto}
- .cr-quiz{max-height:none;padding:7px 11px}
- .cr-answer{display:grid;grid-template-columns:1fr}
- .cr-answer button{width:100%;justify-content:flex-start;padding:6px;text-align:left}
- .cr-quiz[aria-label]{border-top:2px solid var(--on-line)}
 }
 @media(max-width:700px),(max-width:850px) and (orientation:portrait){
  .cr-compare{display:block}

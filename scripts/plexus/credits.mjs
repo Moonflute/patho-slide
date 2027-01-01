@@ -64,7 +64,7 @@ h3{font-size:16px;line-height:1.47;margin:0}p{margin:7px 0}article{padding:15px 
 small,code,summary{font-size:13px;color:#465765}summary{cursor:pointer;text-decoration:underline}code{word-break:break-all}
 ul{margin:10px 0 4px;padding-left:21px}li+li{margin-top:6px}[lang=en]{word-break:normal}
 </style>
-<nav><a href="../#start/guide/plexus">신경총 실습 따라 하기</a><a href="../sources.html">이미지 출처</a></nav>
+<nav><a href="../#anatomy/plexus/donor">신경총 3D와 조직 사진</a><a href="../sources.html">이미지 출처</a></nav>
 <main>
 <h1>대장 신경총과 직장 생검</h1>
 <p><a href="#confocal">공초점 3D</a> · <a href="#wall">근육층 비교</a> · <a href="#biopsy">직장 생검</a> · <a href="#notes">판독 참고</a></p>

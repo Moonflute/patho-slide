@@ -1,11 +1,9 @@
 import {useEffect,useState,type ComponentType,type ReactNode} from 'react'
 
-// Show a downloaded workspace as soon as it is available. These are
-// independent dialogs, so there is no need to synchronise their reveal
-// with the suspense boundary around a slide or its inner inspectors.
+// Reuse modules across page visits and share any preload already in flight.
 export function loadView<P extends object>(
   importer:()=>Promise<{default:ComponentType<P>}>,
-  placeholder:ReactNode=<div className="toast" role="status">학습 자료 읽는 중…</div>
+  placeholder:ReactNode=<div className="toast" role="status">자료를 여는 중…</div>
 ){
   let ready:ComponentType<P>|undefined
   let pending:Promise<void>|undefined

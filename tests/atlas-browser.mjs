@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {localSite} from './localSite.mjs'
+import {slideName,scanNumber} from '../src/studio/optics.ts'
 import {primary} from '../src/atlasCatalog.ts'
 import {chromium} from 'playwright'
 import {readFileSync} from 'node:fs'
@@ -35,15 +36,20 @@ try {
   const canvas=await page.locator('.slide>canvas').first().elementHandle()
   // A pending slice from a previous organ must neither own the canvas
   // nor replace the final selection when the user changes tabs quickly.
-  for(const name of ['신장','소장','간','위'])await click(name)
+  const select=code=>page.getByLabel('장기별 조직 선택').selectOption(code)
+  assert.equal(await page.locator('.organ-tabs button').count(),2)
+  for(const code of ['GU-01','GI-08','HPB-01','GI-05'])await select(code)
   await slide()
   assert.ok(await canvas.evaluate(el=>el===document.querySelector('.slide>canvas')&&el.dataset.topic==='GI-05'))
   assert.equal(requests.length,0)
   await click('실제 표본')
   for(const [code,name,key] of primary){
-    if(code!=='GI-05')await click(name)
-    await page.waitForURL(url+'#'+code)
+    if(code!=='GI-05')await select(code)
+    await page.waitForURL(url+'#wsi/'+key)
     await Promise.all([model(),slide(),actual()])
+    assert.equal(await page.locator('.site-nav nav a[aria-current=page]').getAttribute('href'),'#start/slides')
+    assert.equal(await page.locator('.topbar h1').textContent(),slideName(key))
+    assert.equal(await page.locator('.topbar .code').textContent(),'PS-'+scanNumber(key))
     const image=page.locator('.scan-map img')
     assert.match(await image.getAttribute('src'),new RegExp('wsi/'+key+'/0/'))
     const count=requests.filter(f=>f.includes('/'+key+'/')).length
@@ -60,16 +66,15 @@ try {
     await click('전체 보기')
   }
   await click('실제 표본 닫기')
-  await click('신장')
+  await select('GU-01')
   await click('사구체 경화')
   await click('PAS');await click('사선면')
   await click('보먼주머니공간')
   await model();await slide()
   await click('관찰 저장');await click('저장')
-  await click('학습 목록')
-  assert.equal(await page.locator('.topic').count(),186)
+  await click('통합 검색 열기')
   await page.getByRole('searchbox').fill('EYE-03')
-  await page.locator('.topic').first().click()
+  await page.locator('[data-id="lab-EYE-03"] .sh-open').click()
   await page.waitForURL(url+'#EYE-03')
   await slide()
   assert.equal(await page.getByRole('button',{name:'실제 표본',exact:true}).count(),0)
@@ -89,7 +94,7 @@ try {
     assert.deepEqual(problems,[])
     if(width===390){await slide();await actual();await capture('atlas-mobile')}
   }
-  await click('대장');await slide();await model()
+  await select('GI-01');await slide();await model()
   await click('실제 표본');await actual();await slide()
   await capture('colon-final')
   console.log('All scan and atlas checks finished',errors)

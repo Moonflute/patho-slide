@@ -76,7 +76,7 @@ const ready=async path=>{
   }
   const overlap=await page.evaluate(()=>{
     const bar=document.querySelector('.tg-bar')
-    const top=bar.parentElement.querySelector(':scope > :is(.ps-desktop,.topbar,.ha-top,.rb-header,.bf-title,.lp-title)')
+    const top=bar.parentElement.querySelector('.ps-desktop,.topbar,.ha-top,.rb-path,.bf-title,.lp-title')
     return !top||top.getBoundingClientRect().top<bar.getBoundingClientRect().bottom-1
   })
   assert.equal(overlap,false,path+' top toolbar covered')
@@ -84,10 +84,11 @@ const ready=async path=>{
 }
 try{
   await direct()
-  await wait('.sh-walk')
+  await wait('.ix-home')
   assert.equal(await get('canvas,dialog[open],.tg-library,.tg-bar').count(),0)
   assert.equal(files.some(f=>/\/(?:Tours|courses|StepBar|patho-ui-detail)-/.test(f)),false)
-  await click('.sh-title .sh-walk')
+  assert.equal(await get('.sh-walk').count(),0)
+  await page.goto(url+'#start/guide')
   await wait('.tg-library')
   assert.equal(await get('.tg-choices button').count(),7)
   assert.equal(await get('.tg-steps li').count(),4)
@@ -150,9 +151,9 @@ try{
   await position(2)
   await page.getByRole('button',{name:'이 화면에서 안내만 끄기',exact:true}).click()
   await bar().waitFor({state:'detached'})
-  assert.equal(await get('dialog.resident[open]').count(),1)
+  assert.equal(await get('main.resident').count(),1)
   await page.reload({waitUntil:'domcontentloaded'})
-  await wait('dialog.resident[open]')
+  await wait('main.resident')
   assert.equal(await bar().count(),0)
   await direct('start/guide/colon')
   await click('.tg-steps button[data-index="0"]')
@@ -175,7 +176,7 @@ try{
   await btn('실습 순서와 기록')
   await wait('.tg-library')
   await page.evaluate(()=>{location.hash='start'})
-  await wait('.sh-launch')
+  await wait('.ix-home')
   assert.equal(await get('.tg-bar,.tg-library,canvas').count(),0)
   await direct('slide/mucosa')
   await wait('.ps-plate[data-quality=fine]')

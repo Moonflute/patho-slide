@@ -1,5 +1,4 @@
-dialog.lp-panel[open] {display:grid;grid-template-rows:43px 36px minmax(0,1fr) 27px;position:fixed;inset:0;margin:auto;width:min(97vw,1850px);height:95dvh;max-height:none;max-width:none;overflow:hidden;background:var(--panel);color:var(--text);padding:0;border:1px solid var(--heavy);border-radius:3px;box-shadow:1px 8px 34px #0004;font:470 13px/1.44 'Segoe UI','Patho Slide UI',sans-serif;letter-spacing:-.01em}
-.lp-panel::backdrop {background:#171b2178}
+main.lp-panel {display:grid;grid-template-rows:43px 36px minmax(0,1fr) 27px;position:relative;width:100%;height:100%;max-height:none;max-width:none;overflow:hidden;background:var(--panel);color:var(--text);padding:0;border:0;font:470 13px/1.44 'Segoe UI','Patho Slide UI',sans-serif;letter-spacing:-.01em}
 .lp-panel * {scrollbar-width:thin;scrollbar-color:var(--heavy) transparent}
 .lp-panel :is(button,select) {font:inherit;letter-spacing:inherit;color:inherit;transition:none;border-radius:2px;white-space:nowrap;gap:5px}
 .lp-panel b {font-weight:630}
@@ -90,8 +89,7 @@ dialog.lp-panel[open] {display:grid;grid-template-rows:43px 36px minmax(0,1fr) 2
   .lp-body.no-left .lp-list,.lp-body.no-right .lp-guide {display:none}
 }
 @media(max-width:990px){
-  dialog.lp-panel[open] {height:100dvh;width:100vw;border:0;border-radius:0}
-  .lp-list,.lp-guide {display:none}
+    .lp-list,.lp-guide {display:none}
   .lp-body.open-left .lp-list,.lp-body.open-right .lp-guide {display:flex;flex-direction:column;position:absolute;top:0;bottom:0;z-index:3;width:min(310px,82vw)}
   .lp-body .lp-list {left:0;width:min(242px,73vw)}
   .lp-head button {display:flex;margin-left:auto;padding:3px 6px}
@@ -120,7 +118,7 @@ dialog.lp-panel[open] {display:grid;grid-template-rows:43px 36px minmax(0,1fr) 2
 }
 .lp-break {display:none}
 @media(max-width:720px){
-  dialog.lp-panel[open] {grid-template-rows:41px auto minmax(0,1fr) 24px}
+  main.lp-panel {grid-template-rows:41px auto minmax(0,1fr) 24px}
   .lp-panel .lp-tools {flex-wrap:wrap;justify-content:space-between;gap:1px;padding:2px 4px;overflow:visible}
   .lp-tools .lp-break {display:block;flex-basis:100%;height:0}
   .lp-tools>i,.lp-tools>div {display:none}

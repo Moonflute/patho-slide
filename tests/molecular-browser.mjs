@@ -100,7 +100,7 @@ try{
   assert.deepEqual(files(),['atoms-1M17.vol'])
   console.log('Covalent display, two independent picks, selectors, zoom reset and bounded cache passed')
   for(const code of (live?['1TUP','3INM']:Object.keys(structures))){
-    await get('.rb-index button').filter({hasText:code}).click()
+    await get('.rb-path select').selectOption(code)
     await fit()
     await modes.nth(1).click()
     for(let i=0;i<3;i++){

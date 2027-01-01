@@ -1,6 +1,5 @@
-import { clamp, section, type Cut, type View } from './anatomy.ts'
+import { clamp, fieldWidth, section, type Cut, type View } from './anatomy.ts'
 import {newScans,descriptions,isLibraryKey} from './scanLibrary.ts'
-import { fieldWidth } from './slide.ts'
 
 // Only tissue volume pixels. MPP is the spacing of the published level.
 export const scans = {

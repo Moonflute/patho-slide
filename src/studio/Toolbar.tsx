@@ -1,11 +1,10 @@
-import {HomeBrand} from '../HomeBrand'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
-import {ArrowUpRight,BookOpen,BookOpenText,Bookmark,Box,Camera,Check,ChevronDown,CircleHelp,Columns2,Contrast,Crosshair,Dna,Download,Eye,EyeOff,FileDown,FileUp,FlaskConical,FolderOpen,Fullscreen,Hand,House,Link2,Link2Off,Map,MapPin,Maximize,Microscope,Minus,Monitor,MousePointer2,Moon,PanelLeft,PanelRight,PenLine,Plus,Redo2,RotateCcw,RotateCw,Rotate3D,Ruler,Scan,Share2,Square,Sun,SwitchCamera,Tally5,Trash2,Triangle,Undo2,ZoomIn,type LucideIcon} from 'lucide-react'
+import {ArrowUpRight,BookOpen,BookOpenText,Bookmark,Box,Camera,Check,ChevronDown,CircleHelp,Columns2,Contrast,Crosshair,Dna,Download,Eye,EyeOff,FileDown,FileUp,FlaskConical,FolderOpen,Fullscreen,Hand,House,Link2,Link2Off,Map,MapPin,Maximize,Microscope,Minus,Monitor,MousePointer2,PanelLeft,PanelRight,PenLine,Plus,Redo2,RotateCcw,RotateCw,Rotate3D,Ruler,Scan,Share2,Square,SwitchCamera,Tally5,Trash2,Triangle,Undo2,ZoomIn,type LucideIcon} from 'lucide-react'
 import {inkTypes,colors,toolName,type Tool} from './marks'
 import {powers,powerText,type SlidePose} from './optics'
 type Entry=[string,()=>void,LucideIcon?,string?,boolean?,boolean?]
 export type Menu=[string,(Entry|null)[]]
-export function Menubar({items,dark,toggle,openBook,library,screen,full,files,lab,blood,help}:{items:Menu[];dark:boolean;toggle:()=>void;openBook:(s:string)=>void;library:()=>void;screen:()=>void;full:boolean;files:()=>void;lab:()=>void;blood:()=>void;help:()=>void}){
+export function Menubar({items,screen,full,files,lab,blood,help}:{items:Menu[];screen:()=>void;full:boolean;files:()=>void;lab:()=>void;blood:()=>void;help:()=>void}){
   const [menu,show]=useState(-1)
   const root=useRef<HTMLDivElement>(null)
   const sub=useRef<HTMLDivElement>(null)
@@ -16,7 +15,6 @@ export function Menubar({items,dark,toggle,openBook,library,screen,full,files,la
     return ()=>{document.removeEventListener('pointerdown',away);document.removeEventListener('focusin',away);document.removeEventListener('keydown',escape)}
   },[])
   return <div className="ps-menubar">
-    <HomeBrand><a className="ps-logo" href="#start" aria-label="홈으로" title="홈으로"><img width="22" height="22" src="./mark.svg" alt=""/>Patho Slide<span className="ps-home-key"><House/>홈</span></a></HomeBrand>
     <div className="ps-menus" ref={root} role="menubar" aria-label="메뉴" onKeyDown={e=>{
       if(menu<0)return
       const buttons=Array.from(sub.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')??[])
@@ -44,12 +42,9 @@ export function Menubar({items,dark,toggle,openBook,library,screen,full,files,la
     </div>
     <div className="ps-nav">
       <button title="전장 표본 보관함 (O)" aria-label="전장 표본" onClick={files}><FolderOpen/><span>전장 표본</span></button>
-      <button title="3D 절단 실습" aria-label="3D 절단 실습" onClick={lab}><Box/><span>절단 실습</span></button>
-      <button title="병리 사전 (D)" aria-label="병리 사전" onClick={()=>openBook('read')}><BookOpenText/><span>병리 사전</span></button>
+      <button title="3D 조직 절단" aria-label="3D 조직 절단" onClick={lab}><Box/><span>3D 조직 절단</span></button>
       <button title="혈액도말 · 사진 320장과 입체 단면" aria-label="혈액도말" className="ps-nav-blood" onClick={blood}><Microscope/><span>혈액도말</span></button>
-      <button title="학습 목록" aria-label="학습 목록" onClick={library}><BookOpen/><span>학습 목록</span></button>
       <i/>
-      <button title={dark?'밝은 테마':'어두운 테마'} aria-label={dark?'라이트 모드':'다크 모드'} onClick={toggle}>{dark?<Sun/>:<Moon/>}</button>
       <button title="전체 화면 (F)" aria-label="전체 화면" aria-pressed={full} onClick={screen}><Fullscreen/></button>
       <button title="사용 가이드" aria-label="사용 가이드" onClick={help}><CircleHelp/></button>
     </div>

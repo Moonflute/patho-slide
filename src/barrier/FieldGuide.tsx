@@ -16,7 +16,7 @@ export function FieldGuide({name,lesson,at,guide,blind,hide}:Props){
             {lesson.sites.map((s,i)=><option key={s.label} value={i}>{i+1}{blind?'번 지점':'　'+s.label}</option>)}
           </select>
           <button title="다음 관찰 지점" onClick={()=>guide((at+1)%n)}><ChevronRight/></button>
-          <button title="설명 가리고 복습" aria-pressed={blind} onClick={()=>{hide(!blind);if(!landmark)guide(0)}}>
+          <button title="관찰 지점의 명칭과 설명 표시 전환" aria-pressed={blind} onClick={()=>{hide(!blind);if(!landmark)guide(0)}}>
             {blind?<Eye/>:<EyeOff/>}{blind?'해설':'가리기'}
           </button>
           {landmark&&!blind&&<small>{landmark.term}</small>}

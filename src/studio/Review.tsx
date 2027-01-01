@@ -6,6 +6,7 @@ import {options,confidence,correct,format,isLog,merge,nextLabel,pitfalls,queue,r
 import {download} from './marks'
 import {SlideGlass} from './Dock'
 import './review.css'
+export {recalled,chooseTrial,isLog,opening,reviewKey} from './review'
 
 type Common={log:Card[];update:(list:Card[])=>void;close:()=>void;temporary:boolean}
 type Task=Common&{trial:Trial;view:SlidePose;hidden:boolean;focus:number;visit:(n:number)=>void;reveal:()=>void;next:()=>void;ledger:()=>void}

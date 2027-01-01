@@ -111,7 +111,12 @@ export function useRaster(grid:ReturnType<typeof useGrid>,model:Model,w:number,h
       scheduled.current=undefined
       sendNext.current?.()
     })
-    const full=playing?0:window.setTimeout(()=>send(true),100)
+    const full=playing?0:window.setTimeout(()=>{
+      // A busy or hidden tab can delay the preview frame beyond this timer.
+      // A late coarse job would cancel the fine render in the worker.
+      sendNext.current=undefined
+      send(true)
+    },100)
     return ()=>{sendNext.current=undefined;clearTimeout(full)}
   },[ready,model,w,h,playing])
   function pick(x:number,y:number):Vector|undefined{

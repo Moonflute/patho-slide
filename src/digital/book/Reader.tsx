@@ -1,4 +1,4 @@
-import {useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {useLayoutEffect,useRef,useState} from 'react'
 import {ChevronLeft,ChevronRight,ExternalLink,Search,X,BookOpenText} from 'lucide-react'
 import {sections} from '../guide'
 import {contents,numberOf,pageOf,searchChapters,type Entry} from './index'
@@ -28,12 +28,12 @@ function Passage({block}:{block:Block}){
   </div>
 }
 
-function ChapterText({entry,compact}:{entry:Entry;compact:boolean}){
+function ChapterText({entry}:{entry:Entry}){
   const {id,index,lab,title,question,blocks,review,answer,sources}=entry
   const target=useRef<HTMLDivElement>(null)
   const [shown,show]=useState(false)
-  const destination=compact?pageOf(id):'#start/digital/'+id
-  const label=compact?'교재에서 열기':lab+' 실습'
+  const destination='#start/digital/'+id
+  const label=lab+' 시뮬레이션'
   const headings=blocks.flatMap((b,i)=>b[0]==='text' || b[0]==='math'?[{i,title:b[1]}]:[])
   function jump(i:number){
     const el=target.current?.children[i] as HTMLElement|undefined
@@ -45,7 +45,6 @@ function ChapterText({entry,compact}:{entry:Entry;compact:boolean}){
   return <div className="dt-chapter" data-chapter={id}>
     <div className="dt-bar">
       <span>{sections[Math.floor(index/4)]}　/　{numberOf(index)}장</span>
-      <a href={destination}>{label}<ChevronRight/></a>
     </div>
     <div className="dt-main">
       <h2>{title}</h2>
@@ -56,7 +55,7 @@ function ChapterText({entry,compact}:{entry:Entry;compact:boolean}){
       </div>
       <div ref={target}>{blocks.map((block,i)=><div className="dt-block" tabIndex={-1} key={i}><Passage block={block}/></div>)}</div>
       <div className="dt-response"><h3>첫 사례로 돌아가면</h3><p>{answer}</p></div>
-      <details className="dt-review"><summary><b>생각해 볼 문제</b>{review[0]}</summary><p>{review[1]}</p></details>
+      <details className="dt-review"><summary><b>해석 시 주의점</b>{review[0]}</summary><p>{review[1]}</p></details>
       <div className="dt-sources"><h3>근거와 더 읽을 자료</h3>
         {sources.map(key=>{
           const [title,href]=references[key]
@@ -113,20 +112,16 @@ function Directory({entry}:{entry:Entry}){
   </aside>
 }
 
-export default function Reader({chapter,compact=false}:{chapter?:string;compact?:boolean}){
+export default function Reader({chapter}:{chapter:string}){
   const entry=contents.find(c=>c.id===chapter)??contents[0]
   const {index}=entry
-  useEffect(()=>{
-    if(!compact)document.title=entry.name+' · 디지털병리·AI 이론 — Patho Slide'
-  },[entry,compact])
-  if(compact)return <ChapterText entry={entry} compact/>
   return <div className="dt-layout">
     <Directory entry={entry}/>
     <div className="dt-column">
-      <ChapterText entry={entry} compact={false}/>
+      <ChapterText entry={entry}/>
       <div className="dt-turn">
-        {index>0?<a href={pageOf(contents[index-1].id)}><ChevronLeft/>{contents[index-1].name}</a>:<a href="#start/digital"><ChevronLeft/>기초 개념</a>}
-        {index+1<contents.length?<a href={pageOf(contents[index+1].id)}>{contents[index+1].name}<ChevronRight/></a>:<a href={pageOf(contents[0].id)}>첫 장으로<ChevronRight/></a>}
+        {index>0?<a href={pageOf(contents[index-1].id)}><ChevronLeft/>{contents[index-1].name}</a>:<a href="#start/digital"><ChevronLeft/>전체 목차</a>}
+        {index+1<contents.length?<a href={pageOf(contents[index+1].id)}>{contents[index+1].name}<ChevronRight/></a>:<a href="#start/digital">전체 목차<ChevronRight/></a>}
       </div>
     </div>
   </div>

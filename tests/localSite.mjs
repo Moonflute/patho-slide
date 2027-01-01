@@ -35,6 +35,7 @@ export async function localSite(root=process.env.TEST_ROOT||'dist',tileReference
     args:['--enable-unsafe-swiftshader'],
   })
   const page = await browser.newPage({reducedMotion:'reduce', viewport:{width:1440,height:900}})
+  if(process.env.BROWSER_TIMEOUT)page.setDefaultTimeout(Number(process.env.BROWSER_TIMEOUT))
   const url = 'http://127.0.0.1:' + server.address().port + '/patho-slide/'
   return {page,url, async close(){ await browser.close(); server.close() }}
 }

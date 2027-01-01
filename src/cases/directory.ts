@@ -46,7 +46,7 @@ const core=[
 const syllabus=[...core,...investigationRows]
 export type Course=typeof syllabus[number][0]
 export const comparisons=syllabus.map(([id,organ,name,sub,words])=>{
-  const [title,scan,...aliases]=chapters[organ]
-  return {id,organ,title:title+' · '+name,sub,tags:[words,scan,organ,...aliases].join(' ')}
+  const [title,,...aliases]=chapters[organ]
+  return {id,organ,title:title+' · '+name,sub,tags:[words,organ,...aliases].join(' ')}
 })
 export function findCase(id:string){return comparisons.find(row=>row.id===id)}

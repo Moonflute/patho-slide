@@ -1,7 +1,10 @@
 // Build-time join. The browser only reads a small name index on the home
 // screen, then a deduplicated set of links when a subject is actually opened.
+import {blood} from './bloodCells.ts'
+import {buildOutline} from './outline.ts'
+import {buildFocus} from './focus.ts'
 import type {Topic} from '../catalog.ts'
-import {organs as decks,fields,photo} from '../caseCatalog.ts'
+import {organs as decks,fields} from '../caseCatalog.ts'
 import {organs} from './shelfData.ts'
 import {related} from '../related.ts'
 import {isOrgan} from '../atlasCatalog.ts'
@@ -9,13 +12,12 @@ import {hasVolume} from '../practical.ts'
 import {studies} from '../foundations.ts'
 import {branches} from '../marrow/names.ts'
 import type {Label} from '../marrow/source.ts'
-import {courses} from '../tour/courses.ts'
 import type {Row} from './menu.ts'
 
 export type Subject={key:string;name:string;tab:string;group:string;aliases:string}
 export type Link={title:string;path:string;picture?:string}
 export type Collection={groups:[string,number[]][];see:string[]}
-export type Directory={links:Link[];pages:Record<string,Collection>}
+export type Directory={links:Link[];pages:Record<string,Collection>;focus:Record<string,number[]>}
 type Spec=Subject&{ids:string[];blood?:string}
 
 // The slide shelf has 18 organs. Include all other dissection sites, even
@@ -34,14 +36,6 @@ const synonyms:Record<string,string>={
   cortex:'뇌|brain|cerebral',breast:'유선|mammary',uterus:'자궁체부|endometrium',bladder:'오줌보',
   'L-02':'배상세포', 'L-06':'과립백혈구|granulocyte', 'HEM-01':'임파절', 'C-06':'사립체|mitochondria',
   'L-08':'대식세포|macrophage', 'L-07':'형질세포|plasma cell', 'L-10':'적혈구|erythrocyte|RBC'
-}
-const blood:Record<string,[string,string,string]>={
-  neutrophil:['호중구','L-06','중성구|neutrophilic'],
-  eosinophil:['호산구','L-06','호산성구|eosinophilic'],
-  basophil:['호염기구','L-06','호염기성구|basophilic'],
-  ig:['미성숙 과립구','L-06','immature granulocytes'],
-  lymphocyte:['림프구','L-07','lymphocyte'],monocyte:['단핵구','L-08','monocyte'],
-  erythroblast:['적혈모구','L-10','erythroblast'],platelet:['혈소판','L-10','thrombocyte']
 }
 // Match the marrow dictionary's lineage, not the staining adjective
 // (a basophilic erythroblast belongs to the erythroid series).
@@ -63,7 +57,7 @@ const proteins:Record<string,string>={
 const examples:Record<string,string>={
   colon:'L-01 L-02 E-03 E-08 M-07',small:'L-01 L-02 E-03 C-10',stomach:'E-09 L-03',liver:'H-04 H-05',
   breast:'E-06 T-04 H-07',kidney:'E-02 H-02 H-09 C-06',pancreas:'L-03 E-10 E-11',lung:'E-01 E-04 L-08',
-  thyroid:'E-02 E-11',heart:'M-03',bladder:'E-07',uterus:'M-01 E-09',skin:'E-05 T-02',
+  'V-05':'CV-01 CV-02',thyroid:'E-02 E-11',heart:'M-03 CV-01 CV-02',bladder:'E-07',uterus:'M-01 E-09',skin:'E-05 T-02',
   spleen:'T-08 L-07',cerebellum:'M-04 M-05',cortex:'M-04 M-05',esophagus:'E-05 L-02',
   'HEM-02':'T-08 L-06 L-07 L-08 L-10 H-12','HEM-03':'T-08 H-12 L-06 L-07 L-10',
   'L-06':'HEM-02 HEM-03 I-06','L-02':'H-02 H-03 E-03','L-01':'E-03 C-10',
@@ -83,7 +77,7 @@ function list(topics:Topic[]){
       if(!family)used.add(id)
       return [t.name,t.english].join('|')
     })
-    all.push({key,name,ids,tab,group,blood:family,aliases:[key,alias,synonyms[key],...ids,...names].filter(Boolean).join('|')})
+    all.push({key,name,ids,tab,group,blood:family,aliases:[key,alias,synonyms[key],...(family?[]:[...ids,...names])].filter(Boolean).join('|')})
   }
   for(const organ of organs)append(organ.key,organ.name,words(sites[organ.key]??organ.model),'장기','전장 표본 보유')
   for(const t of topics)if(!used.has(t.id)){
@@ -100,13 +94,9 @@ function list(topics:Topic[]){
 // avoid false matches between similar names and unrelated clinical material.
 const crossReferences:Record<string,string>={
   'HEM-01':'atlas/cases/node-mmr atlas/hem/pbc-lymphocyte',
-  'HEM-02':'blood/practice',
-  'HEM-03':'marrow/practice',
   'L-02':'atlas/stain/barrett atlas/cases/metaplasia',
   'L-08':'atlas/cases/mastitis',
-  'L-06':'blood/practice marrow/practice',
   'L-03':'anatomy/tissue/acinus',
-  'L-10':'marrow/practice',
   'E-02':'anatomy/tissue/tubule',
   'E-08':'anatomy/crypt/straight anatomy/crypt/twist',
   'E-10':'anatomy/tissue/acinus',
@@ -122,7 +112,6 @@ const crossReferences:Record<string,string>={
   'H-09':'atlas/stain/crescent atlas/stain/membrane',
   'H-10':'atlas/cases/her2-blocks atlas/cases/alk-rna',
   'H-11':'anatomy/barrier atlas/stain/membrane',
-  'H-12':'blood/practice marrow/practice',
   'I-01':'atlas/cases/atrophy atlas/cases/metaplasia',
   'I-05':'anatomy/cell/19',
   'I-06':'anatomy/crypt/cryptitis anatomy/crypt/abscess',
@@ -143,14 +132,14 @@ const crossReferences:Record<string,string>={
   'P-10':'atlas/cases/vessels atlas/cases/node-mmr',
   'P-11':'atlas/cases/sampling-three',
 }
-const headings=['전장 슬라이드','병변 사진 비교','도말 사진','분류 연습','3D 세포','3D 조직 절단','실제 영상·단면','해부·정밀 모형','조직 도해','정상과 병변','염색·검사','증례 비교','검사 판독','분자기전','골수 증례','골수 소견','실습 따라 하기','기초·상세 실습','함께 볼 자료']
+const headings=['전장 슬라이드','병변 사진 비교','도말 사진','도말 소견','3D 세포','3D 조직 절단','실제 영상·단면','해부·정밀 모형','조직 도해','정상과 병변','염색·검사','증례 비교','검사 판독','분자기전','골수 증례','골수 소견','구조와 소견','함께 볼 자료']
 function category(row:Row){
   if(row.id==='slides')return '전장 슬라이드'
   if(row.id==='pairs')return row.group!
   if(row.id==='mol')return '분자기전'
   if(row.id==='hem')return row.group==='말초혈액'?'도말 사진':row.group!
   if(row.id==='stain')return '염색·검사'
-  if(row.id==='lab')return '기초·상세 실습'
+  if(row.id==='lab')return '구조와 소견'
   if(row.group==='혈액도말')return '3D 세포'
   if(row.group==='조직 도해'||row.group==='실제 영상·단면')return row.group
   return '해부·정밀 모형'
@@ -176,7 +165,7 @@ export function buildSubjects(topics:Topic[],rows:Row[]){
       const title=row.title.startsWith(name+' · ')?row.title.slice(name.length+3):row.title
       add(group,row.path,row.id==='slides'?row.type+' · '+row.title:title,row.poster)
     }
-    for(const id of ids){
+    for(const id of family?[]:ids){
       const lab=labs.find(r=>r.path===id)!
       if(isOrgan(id)||id==='GI-01'){
         const pic=id==='GI-01'?'./specimens/colon-normal-cutaway.webp':
@@ -188,24 +177,26 @@ export function buildSubjects(topics:Topic[],rows:Row[]){
         const model=byPath.get('volume/'+id)
         add(tab==='세포'?'3D 세포':'해부·정밀 모형','volume/'+id,model?.title??lab.title,model?.poster??lab.poster)
       }
-      use(lab,['C-01','C-02','C-03','L-01','L-02','E-03'].includes(id)?'3D 세포':'기초·상세 실습')
+      use(lab,['C-01','C-02','C-03','L-01','L-02','E-03'].includes(id)?'3D 세포':'구조와 소견')
     }
     const families=family?[family]:Object.keys(blood).filter(f=>ids.includes(blood[f][1])||['HEM-02','HEM-03','T-08'].includes(key))
     for(const f of families){
-      use(byKey.get('hem-pbc-'+f)!)
+      const smear=byKey.get('hem-pbc-'+f)!
+      add('도말 사진','blood/'+f+'/field',blood[f][0]+' · 40장',smear.poster)
+      use(smear,'도말 소견')
       use(byKey.get('models-blood-'+f)!)
     }
     for(const row of rows){
       if(row.id==='hem'&&row.group!=='말초혈액'){
         const code=row.key.slice(4)
         if(key==='HEM-03'||key==='T-08'||row.group==='골수 소견'&&families.some(f=>cells[f].includes(code))||
-          row.group==='골수 증례'&&families.some(f=>f==='lymphocyte'?/all|mpal/.test(code):f==='monocyte'?/amml|amol/.test(code):blood[f][1]==='L-06'&&/cml|aml|apl/.test(code)))use(row)
+          row.group==='골수 증례'&&families.some(f=>f==='lymphocyte'?/all|mpal/.test(code):f==='monocyte'?/amml|amol/.test(code):['ig','neutrophil'].includes(f)&&/cml|aml|apl/.test(code)))use(row)
       }
       if(row.topic===key&&(row.id==='slides'||row.id==='pairs'))use(row)
-      if(row.topic&&ids.includes(row.topic)&&row.id==='models'&&row.group!=='모의 절단'&&row.group!=='혈액도말')use(row)
+      if(!family&&row.topic&&ids.includes(row.topic)&&row.id==='models'&&row.group!=='모의 절단'&&row.group!=='혈액도말')use(row)
       if(row.id==='stain'&&(row.title.startsWith(name+' · ')||key==='pancreas'&&row.key==='core'))use(row)
     }
-    for(const id of ids)for(const entry of related(id,topics)){
+    for(const id of family?[]:ids)for(const entry of related(id,topics)){
       if(entry.path.startsWith('cut/')||entry.path.startsWith('blood/')||seen.has(entry.path))continue
       const match=byPath.get(entry.path)
       // A neighbouring organ used by the legacy lesson is a reference,
@@ -217,19 +208,13 @@ export function buildSubjects(topics:Topic[],rows:Row[]){
       }else add('함께 볼 자료',entry.path,entry.name,entry.image)
     }
     for(const code of words(proteins[key]))use(byKey.get('mol-'+code)!)
-    for(const t of courses){
-      if(t.id===key||key==='colon'&&t.id==='plexus'||t.id==='blood'&&families.length)
-        add('실습 따라 하기','start/guide/'+t.id,t.topic)
-    }
     const deck=decks.findIndex(([, ,organ])=>organ===key)
     if(deck>=0){
       const start=deck*4
-      add('병변 사진 비교','cases/'+decks[deck][0],fields[start][0]+' 외 병변 3종',photo(start+1).url)
+      add('병변 사진 비교','cases/'+decks[deck][0],fields[start][0]+' 외 병변 3종')
     }
     for(const path of words(crossReferences[key])){
-      if(path==='blood/practice')add('분류 연습',path,'말초혈액 도말 · 16문항')
-      else if(path==='marrow/practice')add('분류 연습',path,'골수 도말 · 12문항')
-      else if(path==='cut/CV-01')add('3D 조직 절단',path,byPath.get('CV-01')!.title,'./specimens/CV-01-3d.webp')
+      if(path==='cut/CV-01')add('3D 조직 절단',path,byPath.get('CV-01')!.title,'./specimens/CV-01-3d.webp')
       else use(byPath.get(path)!)
     }
     const see=new Set(words(examples[key]))
@@ -238,11 +223,13 @@ export function buildSubjects(topics:Topic[],rows:Row[]){
     }
     if(family)see.add(ids[0])
     else if(ids[0].startsWith('L-'))families.forEach(f=>see.add(f))
-    const order=tab==='세포'?['도말 사진','3D 세포','실제 영상·단면','기초·상세 실습',...headings]:headings
+    const order=tab==='세포'?['도말 사진','3D 세포','실제 영상·단면','구조와 소견',...headings]:headings
     const groups=[...records.entries()].sort(([a],[b])=>order.indexOf(a)-order.indexOf(b))
     pages[key]={groups,see:[...see]}
   }
   const index=specs.map(({ids,blood,...subject})=>subject)
   const lookup=Object.fromEntries(specs.filter(s=>!s.blood).flatMap(s=>s.ids.map(id=>[id,s.key])))
-  return {index,lookup,data:{links,pages}}
+  const outline=buildOutline(topics,index,lookup)
+  const focus=buildFocus(outline,{links,pages})
+  return {index,lookup,outline,data:{links,pages,focus}}
 }

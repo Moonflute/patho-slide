@@ -37,7 +37,7 @@ test('one credited article, four distinct rotations and 17 fields, no video or a
     assert.ok(x+w<=1280&&y+h<=720)
     const model=rows.find(m=>m.path===cryptPath(id))
     assert.ok(model.poster.endsWith('/crypt/'+id+'-thumb.webp'))
-    assert.equal(model.topic,'GI-01')
+    assert.equal(model.topic,id==='straight'?'GI-01':'GI-03')
     assert.deepEqual(dims(id+'-thumb'),[144,156])
     assert.deepEqual(dims(id+'-preview'),[4*w,3*h])
     assert.ok(read(id+'-preview').length<280000)

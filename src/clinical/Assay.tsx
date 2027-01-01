@@ -1,8 +1,8 @@
 import {useEffect,useState} from 'react'
-import {ArrowLeftRight,BookOpenText,Box,Check,ChevronRight,Columns2,Dna,ExternalLink,Eye,EyeOff,FlaskConical,Link2,Link2Off,Maximize2,Microscope,Minus,Plus,RotateCcw,RotateCw,Scan} from 'lucide-react'
+import {ArrowLeftRight,BookOpenText,Box,ChevronRight,Columns2,Dna,ExternalLink,Eye,EyeOff,FlaskConical,Link2,Link2Off,Maximize2,Microscope,Minus,Plus,RotateCcw,RotateCw,Scan} from 'lucide-react'
 import {credits,sizes,type Plate} from './plates'
 import {findStudy,photoURL,studies,type Lesson} from './directory'
-import {lessons,openPair,platePath,replacePlate,type Photo,type Study} from './studies'
+import {lessons,openPair,platePath,replacePlate,type Photo} from './studies'
 import {start,type View} from './photoView'
 import {usePhoto} from './usePhoto'
 import {readings} from '../reading'
@@ -57,23 +57,10 @@ function Pane({photo,list,slot,selected,choose,alone,select,onSize,explain,view,
   </section>
 }
 
-function Checkpoint({study,answer,respond}:{study:Study;answer:number;respond:(choice:number)=>void}){
-  const [prompt,answers,right,why]=study.check
-  return <div className="as-check">
-    <strong>{prompt}</strong>
-    <div className="rb-buttons">
-      {answers.map((v,i)=><button key={v} aria-pressed={answer===i} onClick={()=>respond(i)}>{answer>=0&&right===i&&<Check/>}{v}</button>)}
-      {answer>=0&&<button onClick={()=>respond(-1)}><RotateCcw/>다시 풀기</button>}
-    </div>
-    <div aria-live="polite">{answer>=0&&<p><b>{answer===right?'맞았습니다.':'다시 살펴보세요.'}</b> {why}</p>}</div>
-  </div>
-}
-
 export default function Assay({id,tail,link,jump,go}:Props){
   const entry=findStudy(id)!,study=lessons[id]
   const [active,pick]=useState(0)
   const [sync,connect]=useState(false)
-  const [answer,respond]=useState(-1)
   const [hidden,hide]=useState(false)
   const [saved,remember]=useState<Plate>()
   const [views,setViews]=useState<Partial<Record<Plate,View>>>({})
@@ -81,7 +68,7 @@ export default function Assay({id,tail,link,jump,go}:Props){
   const at=Math.min(active,pair.length-1),current=pair[at]
   const solo=pair.length===1
   const viewing=(key:Plate)=>study.photos.find(p=>p[0]===key)!
-  const reading=readings.find(r=>r.key===entry.reading)!
+  const reading=readings.find(r=>r.key===entry.reading)
   const siblings=studies.filter(row=>row.id!==id&&entry.topic===row.topic)
   const guide=entry.reading==='brca'&&id!=='er-low'?['ASCO/CAP · HER2',sources.breast]:id==='mmr'?['CAP · MMR/MSI',sources.mmr]:study.further
   useEffect(()=>{
@@ -147,10 +134,10 @@ export default function Assay({id,tail,link,jump,go}:Props){
       {study.photos.map(([file,label])=><button key={file} aria-pressed={file===current} onClick={()=>change(at,file)}>{label}</button>)}
     </div>
     <div className="as-status">논문 발췌 · 각 창의 맞춤 크기 기준 · 사진 간 실제 배율과 위치는 다를 수 있습니다.</div>
-    <Checkpoint study={study} answer={answer} respond={respond}/>
     {!hidden&&<dl className="rb-notes">
       <div><dt>대조 확인</dt><dd>{study.control}</dd></div>
       <div><dt>판독 근거</dt><dd>{study.interpret}</dd></div>
+      <div><dt>주의점</dt><dd>{study.check[3]}</dd></div>
     </dl>}
     <div className="rb-buttons">
       {siblings.map(s=><button key={s.id} onClick={()=>jump('stain',s.id)}><FlaskConical/>{s.title}</button>)}
@@ -158,7 +145,8 @@ export default function Assay({id,tail,link,jump,go}:Props){
         <button onClick={()=>go('anatomy/barrier/wall')}><Microscope/>여과장벽 · 생쥐 EM</button>
         <button onClick={()=>go('model/GU-01')}><Box/>사구체 단면</button>
         <button onClick={()=>go('slide/kidney')}><Microscope/>신장 H&amp;E</button>
-      </>:<button onClick={()=>jump('read',reading.key)}><BookOpenText/>다른 증례 · {reading.title}</button>}
+      </>:reading?<button onClick={()=>jump('read',reading.key)}><BookOpenText/>별도 표본 · {reading.title}</button>:
+        <button onClick={()=>go(id==='liver'?'slide/liver':'slide/esophagus')}><Microscope/>정상 참고 · {id==='liver'?'간':'식도'} H&amp;E</button>}
       {entry.reading==='brca'&&<button onClick={()=>jump('mol','1N8Z')}><Dna/>HER2 구조</button>}
       {id==='pulmonary'&&<button onClick={()=>jump('mol','1M17')}><Dna/>EGFR 구조</button>}
       {id==='mmr'&&<button onClick={()=>jump('mol','1UWH')}><Dna/>BRAF 구조</button>}
@@ -167,7 +155,6 @@ export default function Assay({id,tail,link,jump,go}:Props){
       {[...new Set(study.photos.map(([file])=>file.split('-')[0]))].map((k,index)=>
         <a key={k} href={'./specimens/assays.html#'+k} target="_blank" rel="noreferrer">사진 출처{study.photos.some(([file])=>!file.startsWith(k+'-'))?' '+(index+1):''} · {credits[k]}<ExternalLink/></a>)}
       {guide&&<a href={guide[1]} target="_blank" rel="noreferrer">{guide[0]}<ExternalLink/></a>}
-      <button onClick={()=>go('panel')}>림프종 염색 비교<ChevronRight/></button>
     </div>
   </div>
 }

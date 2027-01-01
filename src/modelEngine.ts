@@ -1,3 +1,4 @@
+import workerUrl from './modelWorker.ts?worker&url'
 import { glandAt, type Specimen } from './anatomy'
 import { createFallback } from './fallback'
 import { loadFaces } from './faces'
@@ -10,12 +11,12 @@ export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:(
   const ctx = canvas.getContext('2d')!
   let worker:Worker|null=null
   if(typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined'){
-    try{worker=new Worker(new URL('./modelWorker.ts',import.meta.url),{type:'module'})}
+    try{worker=new Worker(workerUrl,{type:'module'})}
     catch{ /* Some embedded browsers block module workers. Use the local projection. */ }
   }
   let disposed = false, busy = true, dirty = false
   let last:ModelState | undefined
-  let preview:ReturnType<typeof createFallback>|undefined
+  let preview=createFallback(canvas,null,specimen)
   let timer:number|undefined
   let projection:ReturnType<typeof createFallback> | undefined
   let select:((id:number|null)=>void) | undefined
@@ -39,7 +40,7 @@ export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:(
     canvas.dataset.quality="fine"
   }
   function project(state:ModelState) {
-    if(!preview || !canvas.clientWidth || !canvas.clientHeight)return
+    if(!canvas.clientWidth || !canvas.clientHeight)return
     preview.render(state)
     canvas.dataset.quality='preview'
     ready()
@@ -48,7 +49,7 @@ export function modelEngine(canvas:HTMLCanvasElement, specimen:Specimen, ready:(
     last = state
     if (busy) {
       dirty=true
-      if(state.layers && preview) project(state)
+      if(state.layers) project(state)
       return
     }
     const width=canvas.clientWidth,height=canvas.clientHeight

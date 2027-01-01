@@ -60,6 +60,7 @@ body:has(.reference-full) {overflow:hidden}
 .layer-list [data-part=vessels] i {background:#c52d46}
 .layer-list [data-part=muscle] i {background:#b1556f}
 .layer-list [data-part=stroma] i {background:#e2a074}
+.model canvas:not([data-backend=fallback][data-quality=fine])~.internal-note {display:none}
 .internal-note {position:absolute;bottom:9px;left:9px;background:#19232bd9;color:#eff4ff;padding:4px 7px;font-size:11px;pointer-events:none}
 .dock.expanded .layers-panel {display:flex;justify-content:center;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .dock.expanded .layer-list {display:flex;flex-wrap:wrap;justify-content:center}
@@ -79,15 +80,5 @@ body:has(.reference-full) {overflow:hidden}
 }
 .projection-status {display:none;position:absolute;bottom:8px;left:51px;font-size:11px;color:var(--secondary);pointer-events:none}
 .model canvas[data-quality=preview]~.projection-status {display:block}
-dialog:has(.scan-library) {width:min(900px,96vw);max-width:none}
-.scan-library {font-size:13px}
-.scan-library input {border:1px solid var(--border);border-radius:2px;width:100%;padding:10px;font:inherit;color:var(--ink);background:var(--surface)}
-.scan-library>div:first-of-type {display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-.scan-library button {border:1px solid var(--border);border-radius:2px;padding:6px 9px}
-.scan-library button[aria-pressed=true],.scan-library button:hover {color:var(--accent);background:var(--tint);border-color:var(--edge)}
-.scan-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:10px}
-.scan-list button {align-items:stretch;text-align:left;flex-direction:column;gap:6px;justify-content:flex-start;max-width:260px}
-.scan-list img {object-fit:contain;width:100%;height:100px;background:#f7f7f7;border-radius:2px}
-.scan-list small,.scan-library p {color:var(--secondary)}
 @media(max-width:1110px){nav button[aria-label="전장 표본"] span{display:none}}
-@media(max-width:420px){.topbar nav {gap:0}.topbar nav button {min-width:25px;padding:0 3px}.scan-list {grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.topbar nav {gap:0}.topbar nav button {min-width:25px;padding:0 3px}}

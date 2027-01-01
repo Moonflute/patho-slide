@@ -17,12 +17,13 @@ try{
   const signatures=new Set()
   for(const [id,label] of primary.slice(1)){
     const {quality,topic,sample}=await page.evaluate(label=>{
-      const button=Array.from(document.querySelectorAll('.organ-tabs button')).find(b=>b.textContent===label)
-      button.click()
+      const select=document.querySelector('.organ-select select')
+      select.value=label
+      select.dispatchEvent(new Event('change',{bubbles:true}))
       const el=document.querySelector('.slide>canvas')
       return {quality:el.dataset.quality,topic:el.dataset.topic,
         sample:Array.from(el.getContext('2d').getImageData(el.width/2,el.height/2,4,4).data)}
-    },label)
+    },id)
     assert.equal(topic,id)
     assert.equal(quality,'preview')
     assert.ok(sample.some(x=>x>0))

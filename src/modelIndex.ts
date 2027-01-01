@@ -1,8 +1,9 @@
+import {diagramTopic} from './human/diagramTopic.ts'
 import {specimens as plexuses,itemPath,plexusTags,source as plexusImage} from './plexus/directory.ts'
-import {crypts,cryptPath,still,rotationTitle} from './crypt/directory.ts'
+import {crypts,cryptTopic,cryptPath,still,rotationTitle} from './crypt/directory.ts'
 import {series as tissueStudies,tissuePath,tissueTitle} from './sections/directory.ts'
 import {photo,sets,sequence} from './serial/library.ts'
-import {modelList} from './atlasIndex.ts'
+import {modelList} from './atlasModels.ts'
 import {specimens} from './sculptCatalog.ts'
 import type {Topic} from './catalog.ts'
 import {gross,organs3d,origin,poster} from './human/atlas.ts'
@@ -31,11 +32,11 @@ const cells:ModelEntry[]=cellFields.map(([key,title,topic,line])=>{
     description:g.axes[0]+'개 단면 · '+g.units.length+'개 구조',search:[topic,'세포 전자현미경',line,...g.units.flatMap(s=>labels[s].slice(0,2))].join(' ')}
 })
 const diagrams:ModelEntry[]=units.map(unit=>{
-  const m=gross(unit.organ)
-  return {id:'unit-'+unit.key,name:unit.ko,type:'조직 도해',source:'HuBMAP HRA · 공개 도해',topic:m.topic,
+  const m=gross(unit.organ),topic=diagramTopic(unit)
+  return {id:'unit-'+unit.key,name:unit.ko,type:'조직 도해',source:'HuBMAP HRA · 공개 도해',topic,
     path:'anatomy/unit/'+unit.key,poster:'./specimens/guide-'+unit.key+'.webp',
     description:unit.en+' · '+unit.parts.length+'개 구조',
-    search:[unit.en,m.name,m.english,m.topic,...unit.parts.flatMap(p=>[p.ko,p.en,p.code])].join(' ')}
+    search:[unit.en,m.name,m.english,topic,...unit.parts.flatMap(p=>[p.ko,p.en,p.code])].join(' ')}
 })
 const barrier:ModelEntry={id:'barrier',name:'사구체 여과장벽',topic:'GU-01',type:'연속 단면',
   source:'CellMap · 생쥐 FIB-SEM',poster:'./specimens/barrier.webp',path:'anatomy/barrier',
@@ -47,14 +48,14 @@ const measured:ModelEntry[]=tissueStudies.map(s=>({
   search:s.topic+' '+s.search+' 실제 연속 단면 실측 인체 조직 '+s.method
 }))
 const ganglia:ModelEntry[]=plexuses.map(s=>({
-  id:'plexus-'+s.id,name:'대장 신경총 · '+s.label,topic:'GI-01',type:tissueTitle,source:'SPARC · 소아 결장',
+  id:'plexus-'+s.id,name:'대장 신경총 · '+s.label,topic:'GI-11',type:tissueTitle,source:'SPARC · 소아 결장',
   description:s.topic,path:itemPath(s.id),poster:plexusImage(s.id+'-thumb.webp'),
   search:[s.en,s.topic,plexusTags].join(' ')
 }))
 const colon:ModelEntry[]=crypts.map(c=>({
-  id:'crypt-'+c.id,name:c.name,topic:'GI-01',type:rotationTitle,source:'Nojima 외 · 공개 회전 영상',
+  id:'crypt-'+c.id,name:c.name,topic:cryptTopic(c.id),type:rotationTitle,source:'Nojima 외 · 공개 회전 영상',
   description:c.detail+' · 96시점',path:cryptPath(c.id),poster:still(c.id,'thumb'),
-  search:'GI-01 대장 점막 대장샘 대장염 PAFhy-3D 공초점 사람 조직 형광 colon '+c.en+' '+c.tags
+  search:cryptTopic(c.id)+' 대장 점막 대장샘 PAFhy-3D 공초점 사람 조직 형광 colon '+c.en+' '+c.tags
 }))
 const optical:ModelEntry[]=sets.map(group=>{
   const list=sequence(group.id),high=list.filter(f=>f.box).length

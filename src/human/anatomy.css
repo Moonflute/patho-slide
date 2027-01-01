@@ -7,8 +7,7 @@
 .ha-render:has(>canvas[data-quality]) .ha-wait {display:none}
 
 
-dialog.ha-atlas[open] {position:fixed;inset:0;margin:auto;width:min(96vw,1610px);height:min(94dvh,1150px);max-width:none;max-height:none;display:grid;grid-template-rows:44px minmax(0,1fr) 27px;padding:0;border:1px solid var(--heavy);background:var(--panel);border-radius:3px;color:var(--text);font:470 13px/1.42 'Segoe UI','Patho Slide UI',sans-serif;letter-spacing:-.01em;box-shadow:1px 8px 34px #0004;overflow:hidden}
-.ha-atlas::backdrop {background:#171b2178;backdrop-filter:none}
+main.ha-atlas {position:relative;width:100%;height:100%;max-width:none;max-height:none;display:grid;grid-template-rows:44px minmax(0,1fr) 27px;padding:0;border:0;background:var(--panel);color:var(--text);font:470 13px/1.42 'Segoe UI','Patho Slide UI',sans-serif;letter-spacing:-.01em;overflow:hidden}
 .ha-atlas * {scrollbar-width:thin;scrollbar-color:var(--heavy) transparent}
 .ha-atlas :is(button,select,input) {font:inherit;color:inherit;letter-spacing:inherit}
 .ha-atlas button {border-radius:2px;gap:5px;transition:none;white-space:nowrap}
@@ -24,9 +23,6 @@ dialog.ha-atlas[open] {position:fixed;inset:0;margin:auto;width:min(96vw,1610px)
 .ha-top h2 {gap:8px;margin-right:9px;font-size:15px;white-space:nowrap}
 .ha-top>button,.ha-catalog-head>button {min-width:29px;height:29px;border:1px solid var(--hairline);padding:0 8px;background:var(--paper)}
 .ha-top select {width:min(345px,37vw);height:29px;padding:0 5px}
-.ha-top>button:last-child {margin-left:auto;border:none;background:transparent;padding:0}
-.ha-top>button:last-child:hover {color:#b01823}
-.ha-top>button:last-child .lucide {width:19px;height:19px}
 .ha-work {position:relative;align-items:stretch;min-height:0}
 .ha-parts,.ha-inspect {display:flex;flex-direction:column;min-height:0;min-width:0;width:clamp(235px,20.5vw,310px);border-right:1px solid var(--heavy);background:var(--paper)}
 .ha-head {background:var(--steel);padding:0 8px 0 11px;flex:none;height:33px;border-bottom:1px solid var(--hairline);gap:9px}
@@ -51,10 +47,10 @@ dialog.ha-atlas[open] {position:fixed;inset:0;margin:auto;width:min(96vw,1610px)
 .ha-row>button:first-child span {display:block;min-width:0}
 .ha-row b {font-size:12.5px}
 .ha-atlas small,.ha-note {display:block;color:var(--dim);font-size:11.5px;overflow-wrap:anywhere}
-.ha-card,.ha-challenge {flex:none;display:flex;flex-direction:column;align-items:stretch;padding:12px;gap:6px;border-top:1px solid var(--hairline);background:var(--panel);max-height:42%;overflow-y:auto}
+.ha-card {flex:none;display:flex;flex-direction:column;align-items:stretch;padding:12px;gap:6px;border-top:1px solid var(--hairline);background:var(--panel);max-height:42%;overflow-y:auto}
 .ha-card a {gap:6px;color:var(--hot);font-size:12px}
-.ha-card p,.ha-challenge p,.ha-section p {font-size:12.5px;color:var(--dim)}
-.ha-card button,.ha-challenge button,.ha-axes button,.ha-apply button {padding:4px 6px;background:var(--paper);border:1px solid var(--hairline);font-size:12px}
+.ha-card p,.ha-section p {font-size:12.5px;color:var(--dim)}
+.ha-card button,.ha-axes button,.ha-apply button {padding:4px 6px;background:var(--paper);border:1px solid var(--hairline);font-size:12px}
 .ha-stage {flex:1;flex-direction:column;align-items:stretch;min-height:0}
 .ha-tools {height:33px;flex:none;padding:0 7px;gap:2px;background:var(--steel);overflow-x:auto;scrollbar-width:none}
 .ha-tools i {border-left:1px solid var(--hairline);height:21px;margin:0 5px}
@@ -120,13 +116,12 @@ dialog.ha-atlas[open] {position:fixed;inset:0;margin:auto;width:min(96vw,1610px)
 .hu-grid img {background:#fff}
 .ha-grid span {font-size:11.5px;color:var(--dim);white-space:normal}
 @media(max-width:1080px){
-  dialog.ha-atlas[open] {width:100vw;height:100dvh;border:none;border-radius:0}
-  .ha-parts {width:215px}
+    .ha-parts {width:215px}
   .ha-inspect {width:239px}
   .ha-tools button {padding:0 5px}
 }
 @media(max-width:850px){
-  dialog.ha-atlas[open] {grid-template-rows:41px minmax(0,1fr) 23px}
+  main.ha-atlas {grid-template-rows:41px minmax(0,1fr) 23px}
   .ha-top {gap:4px;padding:0 6px}
   .ha-top h2 {display:none}
   .ha-top select {flex:1;width:auto;font-size:12px}
@@ -162,7 +157,6 @@ dialog.ha-atlas[open] {position:fixed;inset:0;margin:auto;width:min(96vw,1610px)
   .ha-top>button span {display:none}
   .ha-top>button {padding:0 4px;gap:2px}
   .ha-top>button svg {display:none}
-  .ha-top>button:last-child svg,.ha-top>button:has(>span) svg {display:block}
 }
 .ha-stage {container-type:inline-size}
 .ha-positions {display:flex;min-width:0;align-items:center;flex:1;margin-left:auto;justify-content:flex-end;padding-left:3px}
@@ -192,28 +186,6 @@ dialog.ha-atlas[open] {position:fixed;inset:0;margin:auto;width:min(96vw,1610px)
   .ha-caption span,.ha-caption b {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 
-.ha-quiz .ha-row>button:disabled {opacity:.85;cursor:default}
-.ha-quiz .ha-row.active>button:disabled {opacity:1;color:var(--edge)}
-.ha-quiz .ha-positions,.ha-quiz .ha-head button {display:none}
-@media(max-width:850px){
-  .ha-quiz.ha-mode-parts .ha-parts {box-shadow:none}
-  .ha-quiz.ha-mode-parts .ha-head {display:none}
-  .ha-quiz.ha-mode-parts .ha-challenge {display:grid;gap:3px;grid-template-columns:1fr 1fr;padding:5px}
-  .ha-quiz .ha-challenge strong,.ha-quiz .ha-challenge p {grid-column:1/-1}
-}
-@media(max-width:850px) and (orientation:portrait){
-  .ha-quiz.ha-mode-parts {padding-bottom:calc(38px + 37dvh)}
-  .ha-quiz.ha-mode-parts .ha-parts {top:auto;height:37dvh;width:100%;border-right:0}
-  .ha-quiz.ha-mode-parts .ha-list {display:grid;grid-template-columns:1fr 1fr;align-content:start}
-  .ha-quiz.ha-mode-parts .ha-row {min-width:0;border-right:1px solid var(--fine)}
-  .ha-quiz.ha-mode-parts .ha-filter {margin:4px}
-  .ha-quiz.ha-mode-parts .ha-challenge p,.ha-quiz .ha-hint {display:none}
-}
-@media(max-width:850px) and (orientation:landscape){
-  .ha-quiz.ha-mode-parts {padding-left:34%}
-  .ha-quiz.ha-mode-parts .ha-parts {width:34%}
-  .ha-quiz .ha-hint,.ha-quiz.ha-mode-parts .ha-challenge p {display:none}
-}
 .ha-top .td-library {width:155px;flex:none;color:var(--deep);font-weight:600}
 @media(min-width:701px){
   .ha-top .td-more {display:none}
@@ -246,3 +218,29 @@ dialog.ha-atlas[open] {position:fixed;inset:0;margin:auto;width:min(96vw,1610px)
   .ha-top[data-shelf=true] .td-library {width:34%}
   .ha-top[data-shelf=true] button.ha-collection :is(svg,.ha-long) {display:none}
 }
+
+.ha-top .td-library{margin-left:auto}
+.ha-top>button.ha-collection{gap:4px}
+.ha-grid{flex:1;min-height:0}
+.ha-grid img:not([src]){visibility:hidden}
+.ha-grid button{min-width:0}
+@media(max-width:975px){
+  .ha-top h2{display:none}
+}
+@media(max-width:700px){
+  main.ha-atlas{grid-template-rows:auto minmax(0,1fr) 23px}
+  .ha-top{flex-wrap:wrap;gap:4px;padding:5px}
+  .ha-top>button.ha-collection,.ha-top>button.ha-to-cuts,.ha-top[data-shelf=true]>button.ha-collection{
+    display:inline-flex;min-width:0;flex:1 0 auto;justify-content:center;padding:0 4px;gap:2px}
+  .ha-top .ha-collection .ha-long,.ha-top>button.ha-collection svg,.ha-top>button.ha-to-cuts svg{display:none}
+  .ha-top .td-library,.ha-top[data-shelf=true] .td-library{flex:1 0 44%;margin-left:0;width:auto}
+  .ha-top[data-shelf=true] .td-library{flex:1 0 60%}
+  .ha-top[data-shelf=true] .ha-all{flex:1 0 25%;order:2}
+  .ha-top select:not(.td-library){flex:1 0 48%;max-width:55%}
+  .ha-grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;padding:8px}
+}
+
+.ha-grid>p{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:16px}
+.ha-grid>p>button{display:inline-flex;padding:6px 10px;color:var(--hot)}
+.ha-top button,.ha-top select{white-space:nowrap}
+.ha-top select{min-width:0}

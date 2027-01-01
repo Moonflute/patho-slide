@@ -180,7 +180,7 @@ export function createModel(canvas: OffscreenCanvas, specimen: Specimen, faces: 
       mesh.material.depthWrite=opacity===1
     }
     sheet.material.opacity=layers?.opened ? .025 : layers ? .061 : .24
-    interior?.render(state,layers,camera,state.stain)
+    interior?.render(state,layers,camera,state.stain,(camera.top-camera.bottom)/canvas.height)
     block.scale.y = 1 + state.motion
     plane.set(sa*sin, cos*block.scale.y, ca*sin, -offset)
     indicator.visible = state.selected !== null

@@ -40,7 +40,7 @@ export default function CaseLab({deck,set,view,move,go}:{deck:Deck;set:(next:Dec
         <p>소견 강조는 모형의 변화 부위를 청록색으로 표시합니다.</p>
       </div>
       <button className="compare-button" onClick={()=>go('wsi/'+companions[organs[index][2]])}>{index===2?'추가 회장 전장 표본':'종양 전장 표본 열기'}</button>
-      <button className="compare-button" onClick={()=>go(organs[index][0])}>장기 실습으로 돌아가기</button>
+      <button className="compare-button" onClick={()=>go(organs[index][0])}>모의 절편으로 돌아가기</button>
     </aside>
     <section className="lab-work">
       <div className="lab-controls">

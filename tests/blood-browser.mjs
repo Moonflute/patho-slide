@@ -132,7 +132,9 @@ try{
   await route('blood/neutrophil/section/x/0/0')
   await fine()
   await layout()
-  await btn('분류 연습')
+  assert.equal(await get('.bf-switch').getByText('분류 연습').count(),0)
+  // Legacy bookmarks remain usable without recommending a quiz.
+  await page.goto(url+'#blood/practice')
   await route('blood/practice')
   await wait('[data-sample=blind]')
   const seen=new Set()

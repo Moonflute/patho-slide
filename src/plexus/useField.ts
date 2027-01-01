@@ -62,7 +62,11 @@ export function useDraw(worker:Worker|null,model:Model,w:number,h:number){
       seq:stamp,w:Math.max(1,Math.round(w*ratio)),h:Math.max(1,Math.round(h*ratio)),fine:false
     }
     const raf=requestAnimationFrame(()=>worker.postMessage(frame))
-    const timer=window.setTimeout(()=>worker.postMessage({...frame,fine:true}),116)
+    const timer=window.setTimeout(()=>{
+      // A throttled animation frame must not supersede the settled view.
+      cancelAnimationFrame(raf)
+      worker.postMessage({...frame,fine:true})
+    },116)
     return ()=>{cancelAnimationFrame(raf);clearTimeout(timer)}
   },[worker,id,cut,trim,slice,smooth,channels,gain,mono,matrix,x,y,zoom,projection,surface,w,h])
 }

@@ -3,18 +3,23 @@ import {ArrowLeftRight,ChevronLeft,ChevronRight,Lightbulb,Scan} from 'lucide-rea
 import {cellFocus} from './cellNotes'
 import {emFor} from './human/cellLinks'
 import topics from '../PLAN.md?topics'
+import outline from '../PLAN.md?subjects-outline'
 import {hintField,cancelHint} from './fieldAssets'
 import {field} from './studyFormats'
 import {PhotoField} from './PhotoField'
-import {choices,studies,type Study,type StudyID} from './foundations'
+import {choices,isStudy,studies,type Study,type StudyID} from './foundations'
 
 import {hasVolume} from './practical'
-import {stains} from './gallery'
+import {stains} from './stainGallery'
 const EMDesk=lazy(()=>import('./human/EMDesk'))
 const Sculpt=lazy(()=>import('./Sculpt'))
 const VolumeLab=lazy(()=>import('./VolumeLab'))
-const ids=Object.keys(studies) as StudyID[]
-const list=ids.map(id=>topics.find(t=>t.id===id)!)
+const sections=outline.flatMap(p=>p.chapters.flatMap(c=>{
+  const entries=c.units.flatMap(u=>u.entries.map(e=>e.id)).filter(isStudy)
+  return entries.length?[{title:c.title,entries}]:[]
+}))
+const ids=sections.flatMap(s=>s.entries)
+const byId=new Map(topics.map(t=>[t.id,t]))
 const blood:Record<string,readonly [string,string]>={
   'L-06-0':['neutrophil','호중구의 분엽은 가는 핵사로 이어집니다. 주위 적혈구와 크기를 비교하세요.'],
   'L-06-1':['eosinophil','두 핵엽 사이와 세포 가장자리에 보이는 주황빛 과립을 찾으세요.'],
@@ -55,7 +60,7 @@ function Diagram({id,index,choose,zoom,setZoom,label,blend,other}:{
 }
 export default function StudyLab({value,set,go,back}:{back?:()=>void;value:Study;set:(next:Study)=>void;go:(id:string)=>void}){
   const {id,pair,left,right,zoom}=value
-  const at=ids.indexOf(id),topic=list[at]
+  const at=ids.indexOf(id),topic=byId.get(id)!
   const change=(patch:Partial<Study>)=>set({...value,...patch})
   const props={id,zoom,setZoom:(zoom:number)=>change({zoom})}
   const target=emFor(id)
@@ -72,13 +77,15 @@ export default function StudyLab({value,set,go,back}:{back?:()=>void;value:Study
   return <main className={'work-lab study-lab'+(microscope?' em-lesson':'')}>
     <aside className="lab-side">
       <div className="lab-step">
-        <button aria-label="이전 실습" disabled={!at} onClick={()=>go(ids[at-1])}><ChevronLeft/></button>
-        <select aria-label="기초 실습 선택" value={id} onChange={e=>go(e.target.value)}>
-          {list.map(t=><option key={t.id} value={t.id}>{t.id} · {t.name}</option>)}</select>
-        <button aria-label="다음 실습" disabled={at===list.length-1} onClick={()=>go(ids[at+1])}><ChevronRight/></button>
+        <button aria-label="이전 주제" disabled={!at} onClick={()=>go(ids[at-1])}><ChevronLeft/></button>
+        <select aria-label="주제 선택" value={id} onChange={e=>go(e.target.value)}>
+          {sections.map(s=><optgroup key={s.title} label={s.title}>
+            {s.entries.map(id=><option key={id} value={id}>{id} · {byId.get(id)!.name}</option>)}
+          </optgroup>)}</select>
+        <button aria-label="다음 주제" disabled={at===ids.length-1} onClick={()=>go(ids[at+1])}><ChevronRight/></button>
       </div>
-      <small>{topic.group}</small><h2>{topic.name}</h2>
-      <h3>학습 과제</h3><p>{topic.task}</p>
+      <small>{sections.find(s=>s.entries.includes(id))?.title}</small><h2>{topic.name}</h2>
+      <h3>비교할 소견</h3><p>{topic.task}</p>
       <h3>관찰할 구조</h3><p>{topic.structures}</p>
       {id.startsWith('C-')&&<button className="zoom-path" onClick={back??(()=>go('L-01'))}>{back?'선택한 세포로 돌아가기':'세포 모형으로 이동'}</button>}
       <div className="lab-note"><h3><Lightbulb/>관찰 포인트</h3><p>{studies[id][1]}</p></div>

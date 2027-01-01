@@ -121,7 +121,11 @@ test('context menu reaches a real destination for every topic without mistaken f
     }
   }
   for(const study of studies)assert.ok(set.has('atlas/stain/'+study.id),study.id)
-  assert.ok(count>=659)
+  // Repeated sibling diagrams were removed. Require every unique diagram
+  // and every distinct destination to remain reachable.
+  assert.equal(count,648)
+  assert.equal(set.size,323)
+  for(const unit of units)assert.ok(set.has('anatomy/unit/'+unit.key),unit.key)
   for(const k of scanKeys)assert.ok(set.has('slide/'+k),k)
 })
 test('every illustrated cell structure has a focus and bilingual caption',()=>{

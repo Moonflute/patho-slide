@@ -18,7 +18,6 @@
 .hu-work .ha-inspect {border-left:1px solid var(--heavy)}
 .hu-caption {height:30px;display:flex;gap:6px;align-items:center;justify-content:center;padding:0 6px;font-size:12px;border-top:1px solid var(--hairline)}
 .hu-caption span {overflow:hidden;text-overflow:ellipsis}
-.hu-caption.testing {background:var(--row);color:var(--hot)}
 .hu-caption button {font-size:11px;height:22px;min-width:34px;background:var(--paper);border:1px solid var(--hairline)}
 .hu-reading {padding:12px 14px}
 .hu-reading b,.hu-reading p {display:block;margin-bottom:11px}

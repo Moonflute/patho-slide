@@ -1,10 +1,10 @@
 import {specialStain} from './stainLab.ts'
-import { cellID, cellsPerUnit, sectorCount, cryptAxis, type Axis, goblet, nuclearLevel, profile, lumenRadius, trait, type Specimen, clamp, D, glands, H, random, section, W, type Cut, type Stain, type View } from './anatomy.ts'
+import { fieldWidth, cellID, cellsPerUnit, sectorCount, cryptAxis, type Axis, goblet, nuclearLevel, profile, lumenRadius, trait, type Specimen, clamp, D, glands, H, random, section, W, type Cut, type Stain, type View } from './anatomy.ts'
 
 import type { TopicCode } from './atlasCatalog.ts'
 export type OrganView = { topic:TopicCode; altered:boolean; mask:number; disease?:number }
 export type Drawing = Cut & View & Partial<OrganView> & { wide?:boolean; face?: Face; specimen?: Specimen; w: number; h: number; stain: Stain; focus: number }
-export const fieldWidth = (zoom: number) => 820 / zoom
+export {fieldWidth}
 
 // Value noise in specimen coordinates keeps fine detail fixed when panning or zooming.
 const rand = random(471)

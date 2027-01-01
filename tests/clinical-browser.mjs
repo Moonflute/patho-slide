@@ -27,7 +27,7 @@ async function dims(node){
   const b=await node.boundingBox()
   return {x:b.x+b.width/2,y:b.y+b.height/2,w:b.width,h:b.height}
 }
-import {review,sets} from '../src/clinical/notes.ts'
+import {sets} from '../src/clinical/notes.ts'
 import {readPanel} from '../src/clinical/route.ts'
 const byTitle=title=>get('.lp-panel [title="'+title+'"]').click()
 const channel=()=>get('.lp-field').evaluateAll(list=>list.map(el=>el.dataset.channel))
@@ -91,18 +91,14 @@ try{
   await get('.lp-link').first().click()
   await ready(2)
   assert.equal((await channel())[0],'mum1')
-  await btn('판독 연습')
-  for(let i=0;i<review.length;i++){
-    await ready(sets[i][1].length)
-    assert.deepEqual(await channel(),sets[i][1])
-    assert.equal(await get('.lp-question>p').textContent(),review[i][0])
-    await get('.lp-question>button').nth(review[i][2]).click()
-    assert.match(await get('.lp-question [role=status]').textContent(),/맞았습니다/)
-    if(i<review.length-1)await btn('다음')
+  assert.equal(await get('.lp-question').count(),0)
+  for(const [i,[,channels]] of sets.entries()){
+    await get('[aria-label="염색 조합 선택"]').selectOption(String(i))
+    await ready(channels.length)
+    assert.deepEqual(await channel(),channels)
   }
-  await route('panel/he~eber/1/2/sq4')
-  await btn('설명 보기')
-  await route('panel/eber')
+  await jump('panel/eber/1/1/s')
+  await ready(1)
   await byTitle('4개 화면')
   for(const width of [1440,1000,991,990,811,721,720,600,480,390,360,320]){
     await page.setViewportSize({width,height:800})
@@ -124,10 +120,9 @@ try{
     await ready(2)
     await layout()
   }
-  await byTitle('염색 비교 닫기')
-  // A directly opened comparison closes to the task chooser, with no sample chosen.
-  await wait('.sh-task')
-  await route('start')
+  await byTitle('이전 화면 (Esc)')
+  await route('start/stain')
+  await wait('.sh-open')
   assert.equal(await get('.ps-pane,canvas').count(),0)
   assert.ok(!files.some(f=>f.includes('/wsi/')||f.endsWith('.vol')))
   assert.deepEqual(errors,[])

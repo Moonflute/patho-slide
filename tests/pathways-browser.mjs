@@ -57,7 +57,7 @@ try{
   const storyIDs=live?['4OBE','3INM']:Object.keys(routes)
   for(const code of storyIDs){
     if(code!=='4OBE'){
-      await get('.rb-index button').filter({hasText:code}).click()
+      await get('.rb-path select').selectOption(code)
       await btn('신호 경로')
       await after(1,false)
     }

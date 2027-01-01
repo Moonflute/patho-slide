@@ -48,18 +48,6 @@ export function warmOrgan(topic:string,altered=false) {
   return img
 }
 
-// Decode the six first views after the initial frame. On constrained
-// devices keep hover/touch prefetch only. No slide tiles or photos here.
-let scheduled=false
-function warmTabs(){
-  const network=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
-  if(scheduled||network?.saveData||/2g|3g/.test(network?.effectiveType??'')||innerWidth<800)return
-  scheduled=true
-  const warm=()=>{for(const [topic] of primary)warmOrgan(topic)}
-  if(window.requestIdleCallback)window.requestIdleCallback(warm,{timeout:1200})
-  else setTimeout(warm,320)
-}
-
 function raster(view: Drawing, image: ImageData): Raster {
   const source = document.createElement('canvas')
   source.width = image.width
@@ -210,7 +198,6 @@ function renderer(el: HTMLCanvasElement, update: (frame: Frame | null) => void,
     }
     if (data.fine) {
       remember(data)
-      if(!compact&&!paired)warmTabs()
       // Fetch only the other two standard cuts of the active specimen, once
       // its detailed section is on screen. Skip small screens and data saver.
       const connection=(navigator as Navigator & {connection?:{saveData:boolean}}).connection

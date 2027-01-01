@@ -1,15 +1,27 @@
 // Build the release first. VERIFY_PAGES=1 exercises the public Pages site.
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {localSite} from './localSite.mjs'
+// The worker must refer to the same hashed engine as the cell viewer.
+// A self-contained worker used to ship another complete copy of Three.js.
+const assets=(process.env.TEST_ROOT||'dist')+'/assets/'
+const files=readdirSync(assets)
+const workers=files.filter(f=>f.startsWith('modelWorker-')&&f.endsWith('.js'))
+const engines=files.filter(f=>f.startsWith('engine-')&&f.endsWith('.js'))
+assert.equal(workers.length,1)
+assert.equal(engines.length,1)
+assert.ok(readFileSync(assets+workers[0],'utf8').includes(engines[0]))
 const {page,url,close}=await localSite()
 const errors=[],failed=[]
 const routes=[
-  ['', '.sh-task',4],
+  ['', '.sh-task',6],
+  ['atlas','.ix-chapter',33],
+  ['atlas/index/systems/GU','.ix-chapter [data-key=kidney]'],
   ['start/topic/kidney','.su-row [data-path="anatomy/barrier"]'],
   ['start/topic/L-06','.su-row [data-path="blood/eosinophil/model"]'],
   ['start/review','.rc-entry'],
-  ['start/digital','.dp-intro .dp-art',6],
+  ['start/digital','.dp-intro .dp-row',16],
+  ['start/digital/basics','.dp-intro .dp-art',6],
   ['start/guide/colon','.tg-choices button[aria-pressed=true] img'],
   ['start/guide/plexus','.tg-choices button[aria-pressed=true] img'],
   ['start/guide/blood','.tg-choices button[aria-pressed=true] img'],
@@ -87,7 +99,7 @@ try{
     await page.locator(selector).nth(count-1).waitFor()
     if(!route){
       assert.equal(await page.locator('.ps-pane,canvas').count(),0)
-      assert.equal(await page.locator('.sh-organ[role=group]').count(),18)
+      assert.equal(await page.locator('.ix-system').count(),16)
       assert.ok(!await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('.vol')||e.name.includes('/wsi/'))))
     }
     if(route==='start/review'){
@@ -95,6 +107,9 @@ try{
       assert.equal(await page.locator('.rc-board canvas,.rc-board img').count(),0)
       assert.ok(!await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('.vol')||e.name.includes('/wsi/'))))
     }else if(route==='start/digital'){
+      assert.equal(await page.locator('.dp-row').count(),16)
+      assert.equal(await page.locator('.dp-row a').count(),32)
+    }else if(route==='start/digital/basics'){
       assert.equal(await page.locator('canvas,.ct-desk,.ps-pane').count(),0)
       assert.equal(await page.locator('.sh-computing[aria-current=page]').count(),1)
       await page.locator('.dp-levels button').first().click()
@@ -108,12 +123,11 @@ try{
       await page.locator('.su-feature img').evaluateAll(images=>Promise.all(images.map(image=>image.decode())))
     }else if(route.startsWith('start/')){
       const example=page.locator(selector).nth(count-1)
-      await example.evaluate(async item=>{
-        const image=item instanceof HTMLImageElement?item:item.querySelector('img')
-        if(!image)throw Error('Missing preview')
-        image.loading='eager'
-        await image.decode()
-      })
+      await example.scrollIntoViewIfNeeded()
+      const photo=await example.evaluateHandle(item=>item instanceof HTMLImageElement?item:item.querySelector('img'))
+      await page.waitForFunction(img=>img?.complete&&img.naturalWidth>0,photo)
+      await photo.evaluate(img=>img.decode())
+      await photo.dispose()
     }
     if(route==='start/guide/colon'){
       await page.locator('.tg-steps button[data-index="1"]').click()
@@ -140,7 +154,7 @@ try{
     }
     if(route==='slide/practice')await page.locator('.ps-plate[data-quality=fine]').waitFor()
     assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1))
-    if(route.startsWith('atlas/mol/'))assert.match(await page.title(),/분자기전/)
+    if(route.startsWith('atlas/mol/'))assert.match(await page.title(),/분자병리/)
     console.log('✓',route||'home',await page.title())
   }
   const link=url+'specimens/markers.html'

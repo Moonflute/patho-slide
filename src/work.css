@@ -253,30 +253,6 @@
 }
 .study-lab .smear-hint{border-top:1px solid var(--fine);background:var(--panel);padding:7px 11px}
 .study-lab .smear-hint strong{font-weight:650;color:var(--text)}
-.organ-bar>.related-toggle{height:28px;padding:0 7px;color:var(--text);border:1px solid var(--hairline);gap:5px;background:var(--paper);flex:none;font-size:12px}
-.organ-bar>.related-toggle:hover,.organ-bar>.related-toggle[aria-expanded=true]{background:var(--over);border-color:var(--on-line)}
-.organ-bar>.related-toggle svg:last-child{width:13px}
-.related-list{position:fixed;inset:auto;margin:0;border:1px solid var(--heavy);width:min(332px,100vw - 12px);padding:0;
-  border-radius:2px;box-shadow:0 3px 10px #11182729;color:var(--text);background:var(--paper);font-size:13px}
-.related-list[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-.related-list::backdrop{background:transparent}
-.related-list>header,.related-list>footer{display:flex;align-items:center;margin:0;padding:5px 9px;gap:7px;background:var(--steel);color:var(--dim);border-bottom:1px solid var(--hairline);font-size:12px}
-.related-list>header strong{color:var(--text);font-size:13px}
-.related-list>header button{margin-left:auto;width:26px;height:25px}
-.related-list>div{overflow:auto;overscroll-behavior:contain}
-.related-list>div button{width:100%;padding:5px 9px;border-bottom:1px solid var(--fine);gap:11px;justify-content:start;text-align:left;border-radius:0}
-.related-list button:hover,.related-list button:focus-visible{background:var(--over)}
-.related-list img{background:#fff;object-fit:contain;border:1px solid var(--fine)}
-.related-list span{font-weight:600;line-height:1.6}
-.related-list span small{font-weight:400;color:var(--dim);display:block}
-.related-list>div svg{margin-left:auto;color:var(--soft)}
-.related-list>footer{border-top:1px solid var(--hairline);border-bottom:none;flex-wrap:wrap}
-.related-list>footer button{color:var(--hot);gap:5px;height:27px;font-weight:600}
-@media(max-width:1190px){.organ-bar>.sculpt-link{display:none}}
-@media(max-width:1060px){.organ-bar>.related-toggle span,.organ-bar>.related-toggle svg:last-child{display:none}}
-@media(max-width:650px){.organ-bar>.related-toggle{height:30px;padding-inline:5px}}
-@media(max-width:490px){.organ-bar>.organ-tabs{overflow:auto;scrollbar-width:none;flex:1}.organ-bar>.organ-tabs button{min-width:37px}}
-
 .app:not(.ps-shell){grid-template-columns:minmax(0,1fr)}
 .organ-bar .compare-button,.organ-bar .organ-select {white-space:nowrap;flex-shrink:0}
 @media(min-width:801px) and (max-width:1190px){
@@ -290,4 +266,29 @@
   .organ-bar .organ-select {padding-inline:5px}
   .organ-bar .organ-tabs {min-width:0}
   .organ-bar .organ-tabs button {min-width:25px;font-size:11px}
+}
+
+.organ-bar .organ-tabs{min-width:0;max-width:100%;overflow:auto;scrollbar-width:thin}
+.organ-bar .organ-tabs button{flex:0 0 auto;min-width:auto;padding-inline:10px;white-space:nowrap}
+@media(max-width:650px){.organ-bar .organ-tabs button{padding-inline:6px}}
+
+.organ-bar>.related-toggle{height:28px;padding:0 7px;color:var(--text);border:1px solid var(--hairline);gap:5px;background:var(--paper);flex:none;font-size:12px}
+.organ-bar>.related-toggle:hover{background:var(--over);border-color:var(--on-line)}
+@media(max-width:1060px){
+  .organ-bar>.related-toggle{padding-inline:6px}
+  .organ-bar>.related-toggle svg{display:none}
+}
+@media(max-width:610px){
+  .organ-bar{height:auto;min-height:36px;flex-wrap:wrap;padding:3px 5px;gap:4px}
+  .organ-bar .organ-select{height:28px;padding:0 6px;gap:4px}
+  .organ-bar .organ-select span{display:inline}
+  .organ-bar .organ-select svg{display:none}
+  .organ-bar>.related-toggle{padding-inline:5px;font-size:11px}
+  .organ-bar .organ-tabs{flex:1 0 100%;max-width:none;height:30px;order:2;border-top:1px solid var(--hairline)}
+  .organ-bar .organ-tabs button{flex:1 0 auto}
+}
+@media(max-width:392px){
+  .organ-bar .organ-select{font-size:11px;padding:0 3px;gap:0}
+  .organ-bar:has(.pair-open) .organ-select span{display:none}
+  .organ-bar:has(.pair-open) .organ-select svg:first-child{display:inline}
 }

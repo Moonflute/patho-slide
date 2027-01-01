@@ -1,24 +1,27 @@
-import {HomeBrand} from '../HomeBrand'
+import {topicPath} from '../topicPath'
 import type {CSSProperties} from 'react'
-import {ArrowRight,Check,ChevronLeft,CircleHelp,Copy,House,Maximize2,Minimize2,Moon,RotateCcw,Sun,X} from 'lucide-react'
-import topics from '../../PLAN.md?topics'
+import {ArrowRight,Check,ChevronLeft,CircleHelp,Copy,Maximize2,Minimize2,RotateCcw,X} from 'lucide-react'
+import outline from '../../PLAN.md?subjects-outline'
 import {isOrgan,regionChange} from '../atlasCatalog'
 import type {Cut} from '../anatomy'
 import {organs} from '../start/shelfData'
 import {colon,pathFor,valid,type Topic,type State} from './session'
 
-const list=topics.filter(t=>valid(t.id))
+const chapters=outline.find(part=>part.key==='systems')!.chapters.map(c=>({
+  title:c.title,items:c.units.flatMap(u=>u.entries).filter(t=>valid(t.id))
+}))
+const list=chapters.flatMap(c=>c.items)
 export const names=new Map(list.map(t=>[t.id,t.name]))
 function displayName(id:string,name:string){
   const organ=organs.find(o=>o.model===id)?.name
   return organ&&!name.startsWith(organ)?organ+' · '+name:name
 }
-const groups=Array.from(new Set(list.map(t=>t.group)),group=>
-  <optgroup key={group} label={group}>
-    {list.filter(t=>t.group===group).map(t=><option key={t.id} value={t.id}>{displayName(t.id,t.name)} · {t.id}</option>)}
+const groups=chapters.map(({title,items})=>
+  <optgroup key={title} label={title}>
+    {items.map(t=><option key={t.id} value={t.id}>{displayName(t.id,t.name)} · {t.id}</option>)}
   </optgroup>)
 type HeaderProps={
-  s:State;dark:boolean;toggle:()=>void;go:(path:string)=>void;
+  s:State;go:(path:string)=>void;
   reset:()=>void;help:()=>void;guide:boolean;copy:()=>void;
   choose:(t:Topic)=>void;change:(n:number)=>void
 }
@@ -27,23 +30,21 @@ export function Links({s,go}:Pick<HeaderProps,'s'|'go'>){
   const reference=organs.find(o=>o.model===t)
   return <div className="ct-jump">
     {reference&&<button title={reference.normalTitle+' 실제 전장 슬라이드 열기'} onClick={()=>go('slide/'+reference.normal)}>실제 표본<ArrowRight/></button>}
-    <button title="구조 표시와 측정 등 상세 실습 열기" onClick={()=>go('lab/'+pathFor(s).slice(4))}>상세 실습<ArrowRight/></button>
+    <button title="구조 표시와 측정 등 상세 관찰 열기" onClick={()=>go('lab/'+pathFor(s).slice(4))}>상세 관찰<ArrowRight/></button>
   </div>
 }
-export function Header({s,dark,toggle,go,reset,help,guide,copy,choose,change}:HeaderProps){
+export function Header({s,go,reset,help,guide,copy,choose,change}:HeaderProps){
   const t=s.topic,variant=s.variant
   const options=isOrgan(t)?['기본',regionChange(t)]:colon
   return <>
     <header className="ct-header">
-      <HomeBrand><button className="ct-brand" aria-label="홈으로" onClick={()=>go('start')}>
-        <img src="./mark.svg" alt="" width="22" height="22"/><span>Patho Slide</span><House/><span>홈</span>
-      </button></HomeBrand>
+      <button className="ct-list" onClick={()=>go('start/cuts')}>절단 목록</button>
       <h1>3D 조직 절단</h1>
+      <button className="ct-list" onClick={()=>go(topicPath(t==='GI-01'&&variant!==0?'GI-02':t))}>주제 자료</button>
       <div className="ct-actions">
         <button className="ct-help" aria-pressed={guide} onClick={help}><CircleHelp/>조작 안내</button>
         <button onClick={reset} aria-label="이 조직 처음부터" title="이 조직 처음부터"><RotateCcw/><span>초기화</span></button>
         <button onClick={copy} aria-label="현재 시야 링크 복사" title="현재 시야 링크 복사"><Copy/><span>시야 복사</span></button>
-        <button onClick={toggle} aria-label={dark?'라이트 모드':'다크 모드'} title={dark?'라이트 모드':'다크 모드'}>{dark?<Sun/>:<Moon/>}</button>
       </div>
     </header>
     <div className="ct-choose">

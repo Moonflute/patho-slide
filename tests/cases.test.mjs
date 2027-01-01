@@ -7,7 +7,7 @@ import {renderCredits} from '../scripts/cases/credits.mjs'
 import {imageInfo,clinicalPhoto} from '../src/cases/media.ts'
 import {observations,fieldList,isReference} from '../src/cases/observations.ts'
 import {comparisons,findCase} from '../src/cases/directory.ts'
-import {chapters,caseEntry} from '../src/cases/topics.ts'
+import {chapters,hasComparisons} from '../src/cases/topics.ts'
 import {cases,initialPair,parsePair,pairPath,replaceField,isAssigned,connection,choicesFor} from '../src/cases/studies.ts'
 import {start,fit,locate,screenPoint} from '../src/clinical/photoView.ts'
 import {slidePoint,slidePath,aim} from '../src/cases/geometry.ts'
@@ -66,9 +66,10 @@ test('each lesson, including its alternate fields, stays in one organ and opens 
   const used=new Set()
   assert.equal(comparisons.length,56)
   assert.deepEqual(new Set(comparisons.map(c=>c.id)),new Set(Object.keys(cases)))
-  assert.deepEqual(Object.keys(chapters).sort(),Object.keys(caseEntry).sort())
-  for(const [organ,k] of Object.entries(caseEntry)){
-    assert.equal(findCase(k).organ,organ)
+  const organs=new Set(comparisons.map(c=>c.organ))
+  assert.deepEqual(Object.keys(chapters).sort(),[...organs].sort())
+  for(const scan of Object.keys(scans))assert.equal(hasComparisons(scan),organs.has(scan))
+  for(const organ of organs){
     assert.ok(scans[organ]&&scans[chapters[organ][1]])
   }
   for(const row of comparisons){

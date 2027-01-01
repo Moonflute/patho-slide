@@ -154,7 +154,7 @@ function Workspace({level,start,link,go,cache,via,save}:Props&{
     </footer>
     <nav className="gb-tabs" aria-label="관찰 화면">
       {['image','model','clinical'].map((mode,i)=><button key={mode} aria-pressed={tab===mode} onClick={()=>{play(false);show(mode)}}>
-        {['2D 단면','3D 재구성','비교 학습'][i]}
+        {['2D 단면','3D 재구성','표본 비교'][i]}
       </button>)}
     </nav>
   </div>

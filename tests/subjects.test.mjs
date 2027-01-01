@@ -18,14 +18,14 @@ test('Subject index includes all lesson routes, slides, dictionary entries and 3
   for(const topic of topics)assert.ok(paths(lookup[topic.id]).includes(topic.id))
   assert.equal(new Set(index.map(s=>s.key)).size,index.length)
   const used=new Set(index.flatMap(s=>paths(s.key)))
-  assert.equal(used.size,704)
-  assert.equal(index.flatMap(s=>paths(s.key)).length,1479)
+  assert.equal(used.size,703)
+  assert.equal([...used].filter(p=>p.endsWith('/field')&&p.startsWith('blood/')).length,8)
   for(const key of ['colon','stomach','small','liver','kidney','lung','breast'])
     assert.equal(paths(key).filter(s=>s.startsWith('cases/')).length,1)
-  for(const key of ['L-06','H-12'])for(const s of ['blood/practice','marrow/practice'])assert.ok(paths(key).includes(s))
+  for(const path of used)assert.doesNotMatch(path,/practice|review|^start\/guide\//)
   assert.ok(paths('V-05').includes('cut/CV-01'))
   assert.ok(paths('H-10').includes('atlas/cases/alk-rna'))
-  for(const {path} of rows)if(path!=='slide/practice')assert.ok(used.has(path),path)
+  for(const {path} of rows)assert.ok(used.has(path),path)
   for(const key of Object.keys(studies).filter(hasVolume))assert.ok(used.has('volume/'+key),key)
   const cuts=[...used].filter(x=>x.startsWith('cut/'))
   assert.equal(cuts.length,89)
@@ -41,10 +41,10 @@ test('Subject index includes all lesson routes, slides, dictionary entries and 3
 test('Links use explicit specimen and family keys, including look-alike names',()=>{
   for(const [key,expected] of Object.entries({
     kidney:['cut/GU-01','anatomy/barrier','anatomy/tissue/tubule','slide/kidney','atlas/read/ccrcc','atlas/cases/sdhb','atlas/stain/membrane','atlas/mol/1LM8'],
-    'L-06':['volume/L-06','blood/eosinophil/model','atlas/hem/pbc-basophil','atlas/hem/segmented_neutrophil','start/guide/blood'],
+    'L-06':['volume/L-06','blood/eosinophil/model','atlas/hem/pbc-basophil','atlas/hem/segmented_neutrophil','blood/basophil/field'],
     'C-06':['C-06','volume/C-06','anatomy/cell/33'],
     'L-02':['L-02','slide/mucosa','atlas/stain/alc'],
-    colon:['start/guide/plexus','atlas/cases/colon-mmr','anatomy/crypt/twist','GI-02'],
+    colon:['GI-11','atlas/cases/colon-mmr','anatomy/crypt/twist','GI-02'],
     heart:['anatomy/heart','cut/CV-03']
   }))for(const route of expected)assert.ok(paths(key).includes(route),key+' → '+route)
   assert.ok(!paths('neutrophil').includes('blood/basophil/model'))

@@ -58,14 +58,19 @@ test('84 native panel sizes and web derivatives are traceable to CC BY figures i
 test('guided pairs, single-field routes, notes, review questions and independent WSI links are total',()=>{
   const all=[]
   assert.equal(studies.length,10)
-  assert.equal(new Set(studies.map(s=>s.reading)).size,6)
+  assert.deepEqual(studies.filter(s=>s.reading===null).map(s=>s.id),['membrane','crescent','liver','barrett'])
+  assert.deepEqual([...new Set(studies.flatMap(s=>s.reading?[s.reading]:[]))].sort(),['brca','coad','luad'])
   for(const row of studies){
     const lesson=lessons[row.id]
     const {photos,pairs,check}=lesson
     assert.ok(lesson.context&&lesson.interpret&&lesson.control)
     assert.equal(stains.some(([key])=>key===row.id),false)
     const entry=readings.find(r=>r.key===row.reading)
-    assert.ok(entry&&stainPath(entry).includes('stain/'))
+    if(row.reading===null)assert.equal(entry,undefined)
+    else {
+      assert.equal(entry.topic,row.topic)
+      assert.ok(stainPath(entry).startsWith('stain/'))
+    }
     assert.ok(readFileSync(folder+'assay-'+row.id+'.webp').length<52000)
     assert.ok(check[0]&&check[1][check[2]]&&check[3].length>20)
     assert.equal(new Set(check[1]).size,3)

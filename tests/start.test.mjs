@@ -1,28 +1,27 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
-import {organs,sectionFor,codes,modules,sampleCount,readingCount,caseCount,isMode} from '../src/start/index.ts'
+import {organs,codes,modules,sampleCount,readingCount,caseCount,isMode} from '../src/start/index.ts'
 import {organs3d} from '../src/human/atlas.ts'
 import {parsePlan} from '../src/catalog.ts'
 import {readings} from '../src/reading.ts'
 import {pairFor,scans} from '../src/wsi.ts'
 import {kind} from '../src/studio/optics.ts'
-import {findCase} from '../src/cases/directory.ts'
-import {findStudy,studies} from '../src/clinical/directory.ts'
+import {comparisons} from '../src/cases/directory.ts'
+import {studies} from '../src/clinical/directory.ts'
 import {stains} from '../src/gallery.ts'
 import {startIndex} from '../scripts/start-index.mjs'
 import * as shelf from '../src/start/shelf.ts'
 
-test('all seven tasks are opt-in and all entry previews are small',()=>{
+test('six reference collections and small visual shortcuts are available',()=>{
   const list=Object.keys(modules)
-  assert.equal(list.length,7)
+  assert.deepEqual(list,['slides','pairs','models','stain','hem','mol'])
   for(const key of list){
     assert.ok(isMode(key))
-    assert.equal(sectionFor(key),key==='practice'?'slide/practice':'start/'+key)
   }
-  for(const bad of ['unknown','','__proto__','constructor'])assert.equal(isMode(bad),false)
-  for(const key of ['kidney','mucosa','adenoma']){
-    const image=readFileSync('public/specimens/home-'+key+'.webp')
+  for(const bad of ['practice','review','unknown','','__proto__','constructor'])assert.equal(isMode(bad),false)
+  for(const key of ['slide-kidney','slide-mucosa','slide-adenoma','assay-membrane','card-neutrophil','pdb-1LM8','colon-normal-cutaway']){
+    const image=readFileSync('public/specimens/'+key+'.webp')
     assert.ok(image.byteLength<35000)
     assert.equal(image.toString('ascii',8,12),'WEBP')
   }
@@ -42,25 +41,17 @@ test('organ shelf covers every WSI exactly once, with real links and no false pa
     for(const k of o.list)assert.equal(pairFor(k).first,o.key)
     assert.ok(topics.some(t=>t.id===o.model),o.key)
     assert.ok(organs3d.some(m=>m.id===o.gross),o.key)
-    assert.equal(o.examples.length,o.list.filter(k=>kind(k)!=='정상 참고').length)
-    if(o.examples.length){
-      assert.ok(o.list.includes(o.read),o.key)
-      assert.notEqual(kind(o.read),'정상 참고')
-      assert.ok(readings.some(r=>r.key===o.read))
-    }else assert.ok(!o.read)
-    if(o.stain)assert.equal(findStudy(o.stain).topic,o.model)
-    if(o.caseId){
-      assert.ok(o.task)
-      assert.equal(findCase(o.caseId).organ,o.key)
-    }
+    for(const k of o.list)if(kind(k)!=='정상 참고')assert.ok(readings.some(r=>r.key===k),k)
+    assert.ok(!o.caseId&&!o.task&&!o.stain,'no arbitrary first case')
   }
+  for(const row of comparisons)assert.ok(organs.some(o=>o.key===row.organ))
 })
 
 test('the generated first screen has the latest links without loading each content module',()=>{
   assert.equal(readFileSync('src/start/shelfData.ts','utf8'),startIndex())
   assert.deepEqual(organs,JSON.parse(JSON.stringify(shelf.organs)))
 })
-test('Korean used on the start screen is included in the first of two disjoint font ranges',()=>{
+test('Korean used on the start screen is included in the first of three disjoint font ranges',()=>{
   const css=readFileSync('src/font.css','utf8')
   const ranges=[...css.matchAll(/unicode-range:([A-F0-9U+,-]+)/g)].map(([,list])=>{
     const points=new Set()
@@ -71,9 +62,12 @@ test('Korean used on the start screen is included in the first of two disjoint f
     }
     return points
   })
-  assert.equal(ranges.length,2)
-  const [home,detail]=ranges
-  assert.ok(detail.size&&home.isDisjointFrom(detail))
+  assert.equal(ranges.length,3)
+  const [home,nav,detail]=ranges
+  assert.ok(nav.size&&detail.size&&home.isDisjointFrom(detail)&&nav.isDisjointFrom(detail)&&nav.isDisjointFrom(home))
+  for(const topic of parsePlan(readFileSync('PLAN.md','utf8'))){
+    for(const c of topic.name.match(/[가-힣]/g)??[])assert.ok(home.has(c.charCodeAt(0)),topic.name)
+  }
   for(const file of ['src/start/Start.tsx','src/start/index.ts','src/start/shelfData.ts','src/main.tsx','src/loadView.tsx','index.html']){
     const korean=readFileSync(file,'utf8').match(/[가-힣]/g)
     for(const char of new Set(korean))assert.ok(home.has(char.charCodeAt(0)),file+' '+char)
@@ -114,10 +108,10 @@ test('each lazy list matches the dictionary, with independent search terms and s
   const menus=buildMenus(parsePlan(readFileSync('PLAN.md','utf-8')))
   const all=menuFor(menus,'all').rows
   assert.equal(all.length,new Set(all.map(r=>r.key)).size)
-  const sizes={slides:45,pairs:79,hem:66,stain:26,models:276,mol:31,practice:1}
+  const sizes={slides:45,pairs:79,hem:66,stain:26,models:276,mol:31}
   for(const [id,n] of Object.entries(sizes)){
-    const {rows,anatomical}=menuFor(menus,id)
-    assert.equal(anatomical.length,id==='models'?organs3d.length:0)
+    const {rows}=menuFor(menus,id)
+    if(id==='models')assert.ok(rows.every(r=>r.topic))
     assert.equal(rows.length,n)
     assert.ok(rows.every(r=>!r.index&&!r.alias&&!r.synonyms))
     assert.deepEqual(rows.map(r=>r.path),all.filter(r=>r.id===id||id==='mol'&&r.exam).map(r=>r.path))

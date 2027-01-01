@@ -38,7 +38,8 @@ async function previews(){
     const missing=fields.filter(f=>!f.querySelector('img')).map(f=>f.dataset.id)
     const images=[...document.querySelectorAll('.sh-item img')]
     const result=await Promise.all(images.map(async img=>{
-      img.loading='eager'
+      // Verify off-screen assets without relying on the browser's scroll margin.
+      if(!img.hasAttribute('src'))img.src=img.dataset.src
       await img.decode()
       return img.naturalWidth>0&&img.naturalHeight>0
     }))
